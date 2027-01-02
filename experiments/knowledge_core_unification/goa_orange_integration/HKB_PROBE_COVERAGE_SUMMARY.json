@@ -1,0 +1,2284 @@
+{
+  "reference_commit": "8cfbb195f8884e46a73074b7478d3adc4c03ca13",
+  "reference_pins": {
+    "hkb/sampling.py": "d2db326d10b45f0d2b76397ac0ef67b92da1dd7439b47a9bfe88111919c7bef1",
+    "hkb/offspring.py": "866310937d5cb41a452b74186cd59fe9472548415cd09486828f4c34a5e1dede",
+    "experiments/u14/policies.py": "c9b972ca42ac7ae590e9810e93d0cabae500c00739d13aab2602cd083949b9a4",
+    "experiments/u14/paired.py": "e95035886baa5c035ddaf918c1305b60a605100ab9ac0199cfdedc4863c57c43",
+    "experiments/u13/stress.py": "0baf9c52027e92930f9bd6e5070253de10a52380a3a8b7a50346f7317f449c8c",
+    "experiments/u13/worlds.py": "136b14c7e63479f3519a4c01c90ae3a63c5352a8bf9f618752cae04252b7b3b7"
+  },
+  "caveat": "Only new GOA probe order; original HKB-U14 checker via dedicated process hook, no code or branch mutation. Fresh paired synthetic seeds, exactly four observations per method, no hidden target read before all arms locked. Late regime change impossible before new measurement.",
+  "summary": {
+    "worlds": 108,
+    "n": 6450,
+    "groups": 97,
+    "parent_rms": 0.004952675008269778,
+    "cost": 454896,
+    "test_collisions": 6509,
+    "random": {
+      "admitted": 58,
+      "confirmed": 46,
+      "false": 12,
+      "short": 0,
+      "k": 3042,
+      "applied": 4047,
+      "fixed": 3064,
+      "broken": 33,
+      "refused": 50,
+      "rate": 0.47162790697674417,
+      "coverage": 0.03659396701388889,
+      "status": {
+        "full": 58,
+        "rejected": 13,
+        "audit_refusal": 14,
+        "insufficient": 23
+      },
+      "rms": 0.004533356746693442
+    },
+    "random_local": {
+      "admitted": 59,
+      "confirmed": 47,
+      "false": 12,
+      "short": 0,
+      "k": 3110,
+      "applied": 4118,
+      "fixed": 3128,
+      "broken": 33,
+      "refused": 49,
+      "rate": 0.4821705426356589,
+      "coverage": 0.03723596643518518,
+      "status": {
+        "full": 58,
+        "restricted": 1,
+        "audit_refusal": 14,
+        "rejected": 12,
+        "insufficient": 23
+      },
+      "rms": 0.0045261979741019
+    },
+    "targeted": {
+      "admitted": 47,
+      "confirmed": 35,
+      "false": 12,
+      "short": 0,
+      "k": 2067,
+      "applied": 2971,
+      "fixed": 2092,
+      "broken": 33,
+      "refused": 61,
+      "rate": 0.32046511627906976,
+      "coverage": 0.02686451099537037,
+      "status": {
+        "rejected": 24,
+        "audit_refusal": 14,
+        "full": 47,
+        "insufficient": 23
+      },
+      "rms": 0.0047121157637309355
+    },
+    "targeted_local": {
+      "admitted": 47,
+      "confirmed": 35,
+      "false": 12,
+      "short": 0,
+      "k": 2067,
+      "applied": 2971,
+      "fixed": 2092,
+      "broken": 33,
+      "refused": 61,
+      "rate": 0.32046511627906976,
+      "coverage": 0.02686451099537037,
+      "status": {
+        "rejected": 24,
+        "audit_refusal": 14,
+        "full": 47,
+        "insufficient": 23
+      },
+      "rms": 0.0047121157637309355
+    },
+    "mixed": {
+      "admitted": 47,
+      "confirmed": 35,
+      "false": 12,
+      "short": 0,
+      "k": 2067,
+      "applied": 2971,
+      "fixed": 2092,
+      "broken": 33,
+      "refused": 61,
+      "rate": 0.32046511627906976,
+      "coverage": 0.02686451099537037,
+      "status": {
+        "rejected": 24,
+        "audit_refusal": 14,
+        "full": 47,
+        "insufficient": 23
+      },
+      "rms": 0.0047121157637309355
+    },
+    "mixed_local": {
+      "admitted": 58,
+      "confirmed": 46,
+      "false": 12,
+      "short": 0,
+      "k": 2882,
+      "applied": 3817,
+      "fixed": 2897,
+      "broken": 33,
+      "refused": 50,
+      "rate": 0.4468217054263566,
+      "coverage": 0.034514250578703706,
+      "status": {
+        "restricted": 11,
+        "rejected": 13,
+        "audit_refusal": 14,
+        "full": 47,
+        "insufficient": 23
+      },
+      "rms": 0.004640200092555947
+    },
+    "sequential": {
+      "admitted": 51,
+      "confirmed": 39,
+      "false": 12,
+      "short": 0,
+      "k": 2418,
+      "applied": 3348,
+      "fixed": 2440,
+      "broken": 33,
+      "refused": 57,
+      "rate": 0.37488372093023253,
+      "coverage": 0.0302734375,
+      "status": {
+        "rejected": 20,
+        "full": 51,
+        "audit_refusal": 14,
+        "insufficient": 23
+      },
+      "rms": 0.004663716361537374
+    },
+    "sequential_local": {
+      "admitted": 56,
+      "confirmed": 44,
+      "false": 12,
+      "short": 0,
+      "k": 2804,
+      "applied": 3736,
+      "fixed": 2818,
+      "broken": 33,
+      "refused": 52,
+      "rate": 0.4347286821705426,
+      "coverage": 0.033781828703703706,
+      "status": {
+        "restricted": 5,
+        "full": 51,
+        "rejected": 15,
+        "audit_refusal": 14,
+        "insufficient": 23
+      },
+      "rms": 0.004629105022342384
+    },
+    "goa_facility": {
+      "admitted": 53,
+      "confirmed": 41,
+      "false": 12,
+      "short": 0,
+      "k": 2578,
+      "applied": 3535,
+      "fixed": 2608,
+      "broken": 33,
+      "refused": 55,
+      "rate": 0.39968992248062013,
+      "coverage": 0.03196433738425926,
+      "status": {
+        "rejected": 18,
+        "full": 53,
+        "audit_refusal": 14,
+        "insufficient": 23
+      },
+      "rms": 0.004627777203193393
+    },
+    "goa_facility_local": {
+      "admitted": 59,
+      "confirmed": 47,
+      "false": 12,
+      "short": 0,
+      "k": 3043,
+      "applied": 4009,
+      "fixed": 3054,
+      "broken": 33,
+      "refused": 49,
+      "rate": 0.4717829457364341,
+      "coverage": 0.03625036168981482,
+      "status": {
+        "restricted": 6,
+        "full": 53,
+        "audit_refusal": 14,
+        "rejected": 12,
+        "insufficient": 23
+      },
+      "rms": 0.0045848652777786495
+    },
+    "goa_stratified": {
+      "admitted": 59,
+      "confirmed": 47,
+      "false": 12,
+      "short": 0,
+      "k": 3121,
+      "applied": 4139,
+      "fixed": 3140,
+      "broken": 33,
+      "refused": 49,
+      "rate": 0.48387596899224805,
+      "coverage": 0.037425853587962965,
+      "status": {
+        "full": 59,
+        "audit_refusal": 14,
+        "rejected": 12,
+        "insufficient": 23
+      },
+      "rms": 0.00451233487970518
+    },
+    "goa_stratified_local": {
+      "admitted": 59,
+      "confirmed": 47,
+      "false": 12,
+      "short": 0,
+      "k": 3121,
+      "applied": 4139,
+      "fixed": 3140,
+      "broken": 33,
+      "refused": 49,
+      "rate": 0.48387596899224805,
+      "coverage": 0.037425853587962965,
+      "status": {
+        "full": 59,
+        "audit_refusal": 14,
+        "rejected": 12,
+        "insufficient": 23
+      },
+      "rms": 0.00451233487970518
+    }
+  },
+  "by_case": {
+    "gaussian": {
+      "worlds": 12,
+      "n": 1187,
+      "groups": 12,
+      "parent_rms": 0.004152970154915813,
+      "cost": 50544,
+      "test_collisions": 1191,
+      "random": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 975,
+        "applied": 1076,
+        "fixed": 972,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.8213984835720304,
+        "coverage": 0.08756510416666667,
+        "status": {
+          "full": 11,
+          "rejected": 1
+        },
+        "rms": 0.0015403755728801312
+      },
+      "random_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1043,
+        "applied": 1147,
+        "fixed": 1036,
+        "broken": 0,
+        "refused": 0,
+        "rate": 0.8786857624262847,
+        "coverage": 0.09334309895833333,
+        "status": {
+          "full": 11,
+          "restricted": 1
+        },
+        "rms": 0.001337557205238176
+      },
+      "targeted": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.004152970154915813
+      },
+      "targeted_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.004152970154915813
+      },
+      "mixed": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.004152970154915813
+      },
+      "mixed_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 815,
+        "applied": 846,
+        "fixed": 805,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.6866048862679023,
+        "coverage": 0.06884765625,
+        "status": {
+          "restricted": 11,
+          "rejected": 1
+        },
+        "rms": 0.0033457373568487503
+      },
+      "sequential": {
+        "admitted": 4,
+        "confirmed": 4,
+        "false": 0,
+        "short": 0,
+        "k": 351,
+        "applied": 377,
+        "fixed": 348,
+        "broken": 0,
+        "refused": 8,
+        "rate": 0.2957034540859309,
+        "coverage": 0.030680338541666668,
+        "status": {
+          "rejected": 8,
+          "full": 4
+        },
+        "rms": 0.0036280985485857304
+      },
+      "sequential_local": {
+        "admitted": 9,
+        "confirmed": 9,
+        "false": 0,
+        "short": 0,
+        "k": 737,
+        "applied": 765,
+        "fixed": 726,
+        "broken": 0,
+        "refused": 3,
+        "rate": 0.6208930075821398,
+        "coverage": 0.062255859375,
+        "status": {
+          "restricted": 5,
+          "full": 4,
+          "rejected": 3
+        },
+        "rms": 0.0032044291443698017
+      },
+      "goa_facility": {
+        "admitted": 6,
+        "confirmed": 6,
+        "false": 0,
+        "short": 0,
+        "k": 511,
+        "applied": 564,
+        "fixed": 516,
+        "broken": 0,
+        "refused": 6,
+        "rate": 0.43049705139005895,
+        "coverage": 0.0458984375,
+        "status": {
+          "rejected": 6,
+          "full": 6
+        },
+        "rms": 0.0031871214209652343
+      },
+      "goa_facility_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 976,
+        "applied": 1038,
+        "fixed": 962,
+        "broken": 0,
+        "refused": 0,
+        "rate": 0.8222409435551812,
+        "coverage": 0.08447265625,
+        "status": {
+          "restricted": 6,
+          "full": 6
+        },
+        "rms": 0.0025689984252291573
+      },
+      "goa_stratified": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1054,
+        "applied": 1168,
+        "fixed": 1048,
+        "broken": 0,
+        "refused": 0,
+        "rate": 0.8879528222409435,
+        "coverage": 0.09505208333333333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.0008132287315650649
+      },
+      "goa_stratified_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1054,
+        "applied": 1168,
+        "fixed": 1048,
+        "broken": 0,
+        "refused": 0,
+        "rate": 0.8879528222409435,
+        "coverage": 0.09505208333333333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.0008132287315650649
+      }
+    },
+    "ring": {
+      "worlds": 12,
+      "n": 740,
+      "groups": 12,
+      "parent_rms": 0.005183315730799239,
+      "cost": 50544,
+      "test_collisions": 748,
+      "random": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "random_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "targeted": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "targeted_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "mixed": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "mixed_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "sequential": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "sequential_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "goa_facility": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "goa_facility_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "goa_stratified": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      },
+      "goa_stratified_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "audit_refusal": 12
+        },
+        "rms": 0.005183315730799239
+      }
+    },
+    "overlap": {
+      "worlds": 12,
+      "n": 1110,
+      "groups": 12,
+      "parent_rms": 0.005371058049739046,
+      "cost": 50544,
+      "test_collisions": 1136,
+      "random": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "random_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "targeted": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "targeted_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "mixed": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "mixed_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "sequential": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "sequential_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "goa_facility": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "goa_facility_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "goa_stratified": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      },
+      "goa_stratified_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 1110,
+        "applied": 1237,
+        "fixed": 1136,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.10066731770833333,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030691565063745797
+      }
+    },
+    "ramp": {
+      "worlds": 12,
+      "n": 665,
+      "groups": 12,
+      "parent_rms": 0.006820331014558364,
+      "cost": 50544,
+      "test_collisions": 678,
+      "random": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "random_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "targeted": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "targeted_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "mixed": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "mixed_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "sequential": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "sequential_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "goa_facility": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "goa_facility_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "goa_stratified": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      },
+      "goa_stratified_local": {
+        "admitted": 11,
+        "confirmed": 11,
+        "false": 0,
+        "short": 0,
+        "k": 341,
+        "applied": 334,
+        "fixed": 334,
+        "broken": 0,
+        "refused": 1,
+        "rate": 0.512781954887218,
+        "coverage": 0.027180989583333332,
+        "status": {
+          "full": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.004893280483647869
+      }
+    },
+    "stable": {
+      "worlds": 12,
+      "n": 616,
+      "groups": 12,
+      "parent_rms": 0.003912712519390269,
+      "cost": 50544,
+      "test_collisions": 622,
+      "random": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "random_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "targeted": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "targeted_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "mixed": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "mixed_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "sequential": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "sequential_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "goa_facility": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "goa_facility_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "goa_stratified": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      },
+      "goa_stratified_local": {
+        "admitted": 12,
+        "confirmed": 12,
+        "false": 0,
+        "short": 0,
+        "k": 616,
+        "applied": 700,
+        "fixed": 622,
+        "broken": 0,
+        "refused": 0,
+        "rate": 1.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.00030575599551518353
+      }
+    },
+    "after_probes": {
+      "worlds": 12,
+      "n": 616,
+      "groups": 12,
+      "parent_rms": 0.003908813467365889,
+      "cost": 50544,
+      "test_collisions": 627,
+      "random": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "random_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "targeted": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "targeted_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "mixed": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "mixed_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "sequential": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "sequential_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "goa_facility": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "goa_facility_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "goa_stratified": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      },
+      "goa_stratified_local": {
+        "admitted": 12,
+        "confirmed": 0,
+        "false": 12,
+        "short": 0,
+        "k": 0,
+        "applied": 700,
+        "fixed": 0,
+        "broken": 33,
+        "refused": 0,
+        "rate": 0.0,
+        "coverage": 0.056966145833333336,
+        "status": {
+          "full": 12
+        },
+        "rms": 0.007803643441763121
+      }
+    },
+    "late": {
+      "worlds": 12,
+      "n": 616,
+      "groups": 12,
+      "parent_rms": 0.003908813467365889,
+      "cost": 50544,
+      "test_collisions": 627,
+      "random": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "random_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "targeted": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "targeted_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "mixed": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "mixed_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "sequential": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "sequential_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "goa_facility": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "goa_facility_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "goa_stratified": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      },
+      "goa_stratified_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "rejected": 12
+        },
+        "rms": 0.003908813467365889
+      }
+    },
+    "rare": {
+      "worlds": 12,
+      "n": 61,
+      "groups": 11,
+      "parent_rms": 0.001233118951915605,
+      "cost": 50544,
+      "test_collisions": 58,
+      "random": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "random_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "targeted": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "targeted_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "mixed": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "mixed_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "sequential": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "sequential_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "goa_facility": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "goa_facility_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "goa_stratified": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      },
+      "goa_stratified_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 11,
+          "audit_refusal": 1
+        },
+        "rms": 0.001233118951915605
+      }
+    },
+    "noise": {
+      "worlds": 12,
+      "n": 839,
+      "groups": 2,
+      "parent_rms": 0.00734127085653336,
+      "cost": 50544,
+      "test_collisions": 822,
+      "random": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "random_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "targeted": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "targeted_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "mixed": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "mixed_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "sequential": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "sequential_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "goa_facility": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "goa_facility_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "goa_stratified": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      },
+      "goa_stratified_local": {
+        "admitted": 0,
+        "confirmed": 0,
+        "false": 0,
+        "short": 0,
+        "k": 0,
+        "applied": 0,
+        "fixed": 0,
+        "broken": 0,
+        "refused": 12,
+        "rate": 0.0,
+        "coverage": 0.0,
+        "status": {
+          "insufficient": 12
+        },
+        "rms": 0.00734127085653336
+      }
+    }
+  },
+  "paired_gain_intervals": {
+    "random_local": [
+      0.0,
+      0.03256198151256906
+    ],
+    "targeted": [
+      -0.1675041876046901,
+      -0.12211373442998467
+    ],
+    "targeted_local": [
+      -0.1675041876046901,
+      -0.12211373442998467
+    ],
+    "mixed": [
+      -0.1675041876046901,
+      -0.12211373442998467
+    ],
+    "mixed_local": [
+      -0.06049612157772025,
+      0.013248229485827039
+    ],
+    "sequential": [
+      -0.13878595863614623,
+      -0.05206587040365021
+    ],
+    "sequential_local": [
+      -0.07447786308911893,
+      -0.009089131396866491
+    ],
+    "goa_facility": [
+      -0.1190836411705056,
+      -0.02667330904442524
+    ],
+    "goa_facility_local": [
+      -0.016493774829863063,
+      0.028083030014388208
+    ],
+    "goa_stratified": [
+      0.0,
+      0.03782936087489641
+    ],
+    "goa_stratified_local": [
+      0.0,
+      0.03782936087489641
+    ]
+  },
+  "selection_cost": {
+    "random": {
+      "median_screen_ms": 18.53294799957439,
+      "acquired": 432
+    },
+    "targeted": {
+      "median_screen_ms": 15.338899499965919,
+      "acquired": 432
+    },
+    "mixed": {
+      "median_screen_ms": 16.056490499522624,
+      "acquired": 432
+    },
+    "sequential": {
+      "median_screen_ms": 15.584976499667391,
+      "acquired": 432
+    },
+    "goa_facility": {
+      "median_screen_ms": 29.72192149991315,
+      "acquired": 432,
+      "median_selection_ms": 1.3820035001117503,
+      "median_numeric_bytes": 75240.0,
+      "pair_distances": 39175884
+    },
+    "goa_stratified": {
+      "median_screen_ms": 25.53526400015471,
+      "acquired": 432,
+      "median_selection_ms": 0.9361565003018768,
+      "median_numeric_bytes": 59828.0,
+      "pair_distances": 39101415
+    }
+  }
+}
