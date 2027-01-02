@@ -37,3 +37,4 @@ from .offspring import (Archive as ExceptionArchive, Evidence as ExceptionEviden
                         ChildLaw, discover_children, screen_transfer)
 from .sampling import Review as DomainReview, screen as screen_domain
 from .evolution import Vocabulary as ResponseVocabulary, generalize, evolve_family
+from .regimes import Diagnosis as RegimeDiagnosis, recheck as recheck_regime

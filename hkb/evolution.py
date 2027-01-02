@@ -38,6 +38,14 @@ class Profile:
     amplitude: float
     definition: str = ""
 
+    def __post_init__(self):
+        if (self.operation not in GRAMMAR or len(self.center) != 2 or len(self.scale) != 2
+                or min(self.scale) <= 0 or self.amplitude == 0
+                or len(self.coefficients) != (3 if self.operation[0] else 6)
+                or not np.isfinite((*self.center, *self.scale, *self.coefficients,
+                                    self.amplitude)).all()):
+            raise ValueError("invalid normalized response")
+
     @property
     def cap_sign(self):
         return 1 if self.amplitude > 0 else -1
@@ -149,7 +157,7 @@ class Vocabulary:
         return digest([self.context, [d.key for d in self.definitions], self.pooled,
                        [(r.family.key, r.witnesses) for r in self.trials]])
 
-    def affected(self, group):
+    def direct_dependencies(self, group):
         return tuple(d.key for d in self.definitions
                      if any(group in c.sources and c.key in d.witnesses
                             for r in self.trials for c in r.children))
@@ -214,7 +222,7 @@ class Derived(Family):
 
 def evolve_family(family, *, method="free", vocabulary=None, withdrawn=()):
     """Transfer shape, re-estimate local roles. No audit or final outcome is read."""
-    if method not in ("free", "shared", "pooled") or (method == "free") != (vocabulary is None):
+    if method not in ("free", "shared", "pooled", "adaptive") or (method == "free") != (vocabulary is None):
         raise ValueError("supply a vocabulary precisely for shared and pooled models")
     context = _context(family)
     dims = context[-1]
@@ -246,16 +254,20 @@ def evolve_family(family, *, method="free", vocabulary=None, withdrawn=()):
         best = float(np.sqrt(np.mean((old.predict(x)-y)**2))) if old else np.inf
         scores = []
         if best > .25*t:
-            for op, key in ops.items():
-                if op[0] and dims[0] != dims[1]:
-                    continue
-                m = _fit(x, y, op, key)
-                if m is None:
-                    continue
-                error = float(np.sqrt(np.mean((m.predict(x)-y)**2)))
-                scores.append((op, error))
-                if error < best:
-                    winner, best = m, error
+            stages = [ops]
+            if method == "adaptive":
+                stages.append({op: "" for op in GRAMMAR if op not in ops})
+            for stage in stages:
+                if best <= .25*t:
+                    break
+                for op, key in stage.items():
+                    if op[0] and dims[0] != dims[1]:
+                        continue
+                    m = _fit(x, y, op, key)
+                    error = float(np.sqrt(np.mean((m.predict(x)-y)**2))) if m else None
+                    scores.append((op, error))
+                    if error is not None and error < best:
+                        winner, best = m, error
         models.append(winner)
         ledger.append(tuple(scores))
     return Derived(family.archive, family.mode, family.groups, tuple(models),
