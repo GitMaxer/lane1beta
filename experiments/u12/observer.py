@@ -22,7 +22,8 @@ def trial(seed, case):
     options = (duplicate, repeat, premium, path)
     assert view.choose(options, 3.) is None
     assert view.choose([repeat, replace(path, available=False)], 10.) is None
-    assert view.choose(options, 8.) == path
+    selected = view.choose(options, 8.)
+    assert selected == path
     assert view.choose([premium, replace(path, price=8.)], 8.) == premium
     # Extra sensor sees the physical pulse plus its own noise. The cause label
     # never crosses the observer boundary. Its isolation is a simulator assumption.
@@ -32,7 +33,7 @@ def trial(seed, case):
     extra = force*signs+rng.normal(0., .004, len(signs))
     baseline = np.mean([w.effect[0] for w in result.windows])
     observed = float(np.mean(signs*extra)/baseline)
-    revised = view.record(path, observed)
+    revised = view.record(selected, observed)
     assert revised.choose(options, 8.) is None
     restored = revised.without("isolated")
     return result.trace, dict(old=result.status, before=view.alternatives,

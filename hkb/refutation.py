@@ -51,7 +51,22 @@ def single(sample, language=None, budget=12000):
     return Formula(language.expand(tree), *coef), count, ancestors
 
 
-def contest(base, x, y, menu, noise):
+def integrated_gain(shared, rivals, noise):
+    """Mean reduction of predictive variance after one noisy response.
+
+    shared @ shared.T gives the common standardized covariance of the two
+    original regressors. Each column z contributes one rival z @ z.T.
+    Evaluate the squared column norms without forming a full menu kernel.
+    """
+    base = np.sum((shared@(shared.T@shared))*shared, axis=1, keepdims=True)
+    cross = 2*rivals*(shared@(shared.T@rivals))
+    extra = rivals**2*np.sum(rivals**2, axis=0)
+    leverage = (shared**2).sum(axis=1, keepdims=True)+rivals**2
+    reduction = np.maximum(0., base+cross+extra)/(1+leverage)
+    return noise**2*reduction.mean(axis=1)/len(shared)
+
+
+def contest(base, x, y, menu, noise, *, integrated=False):
     """Residualize each extra monomial against the intercept and original feature."""
     n = len(x)
     design = np.column_stack((np.ones(n), _values(base.expression, x)))
@@ -76,6 +91,9 @@ def contest(base, x, y, menu, noise):
     # so a barely excited direction can be probed before it wins.
     keep = (norm > 1e-12) & (improvement >= max(0., improvement[best]-2*penalty))
     gap = features(menu)[:, keep]-reference@projection[:, keep]
+    if integrated:
+        standardized = gap/np.sqrt(norm[keep]) if keep.any() else np.zeros((len(menu), 1))
+        return rival, integrated_gain(reference@pinv, standardized, noise)
     variance = (noise**2/np.maximum(norm[keep], 1e-14))
     risk = np.mean(gap**2*(weights[keep]**2+variance), axis=1) if keep.any() else np.zeros(len(menu))
     return rival, risk
@@ -208,7 +226,7 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
             language=None, search_limit=12000):
     """Plan without witnesses. Only read(index) yields a response for that row."""
     if (opening.units != ("1", "1") or len(opening.inputs) < 12 or
-            policy not in ("random", "cover", "adaptive", "frozen") or
+            policy not in ("random", "cover", "adaptive", "frozen", "variance") or
             type(cap) is not int or cap < 0 or budget < 0 or floor < 0 or noise <= 0 or
             not np.isfinite([noise, budget, floor]).all() or source.groups & opening.source.groups):
         raise ValueError("invalid experiment or dependent acquisition")
@@ -249,7 +267,10 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
         else:
             novelty = distance(menu[eligible]/scale, x/scale).min(axis=1)
             utility = novelty**2
-            if policy in ("adaptive", "frozen"):
+            if policy == "variance":
+                _, utility = contest(base, x, y, menu[eligible], noise, integrated=True)
+                tested += len(POWERS)+1
+            elif policy in ("adaptive", "frozen"):
                 _, risk = contest(base, x, y, menu[eligible], noise)
                 tested += len(POWERS)+1
                 utility *= 1+np.log1p(risk/FIT**2)

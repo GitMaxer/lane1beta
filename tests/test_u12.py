@@ -230,3 +230,55 @@ class LanguageAndObserver(unittest.TestCase):
             after.record(good, .8)
         with self.assertRaises(ValueError):
             after.record(ObserverPath(Source("linked", ("good",)), (0., 1.)), 0.)
+
+    def test_inherited_domain_uses_swapped_arguments(self):
+        from experiments.u11.grammar import mechanism
+        rng = np.random.default_rng(12801)
+
+        def task(key):
+            x = rng.uniform(-1., 1., (48, 2))
+            return Sample.read(Source(key), x, mechanism(*x.T, 2, 0))
+
+        fit = bind_roles(self.third, task("o"), (task("a"), task("b")), "1")
+        ctx = dict(units=("1", "1"), mode="lab")
+        probes = [[.2, .2], [.2, -.4], [-.4, .2]]
+        with self.assertRaises(Unresolved):
+            fit.checked(self.third, probes, {}, **ctx)
+        charts = {}
+        for i, d in enumerate(self.third.definitions):
+            a = np.linspace(.05 if i == 0 else -.8, .8, 15)
+            b = np.linspace(-.8, .8, 15)
+            x = np.column_stack((np.repeat(a, len(b)), np.tile(b, len(a))))
+            data = Sample.read(Source("anchor"+str(i)), x, x[:, 0])
+            charts[d.name] = ValidityChart.fit(d.name, (data,), lambda u: u[:, 0], .01)
+        prediction = fit.checked(self.third, probes, charts, **ctx)
+        self.assertEqual(np.isfinite(prediction).tolist(), [True, False, False])
+
+
+class ExperimentPrice(unittest.TestCase):
+    def test_gain_matches_explicit_rank_one_update(self):
+        from hkb.refutation import integrated_gain
+        rng = np.random.default_rng(12880)
+        shared = rng.normal(size=(11, 2))
+        rivals = rng.normal(size=(11, 7))
+        direct = []
+        for u in rivals.T:
+            kernel = shared@shared.T+np.outer(u, u)
+            direct.append(.1**2*(kernel**2).mean(axis=1)/(1+np.diag(kernel)))
+        np.testing.assert_allclose(integrated_gain(shared, rivals, .1), np.mean(direct, axis=0))
+
+    def test_expensive_query_is_never_read(self):
+        w = World(12500, "weak")
+        chosen = []
+        prices = np.full(len(w.menu), 1.5)
+        prices[0] = 15.
+
+        def read(i):
+            chosen.append(i)
+            return w.truth(w.menu[[i]])[0]
+
+        plan = explore_validity(w.opening, w.menu, Source("test"), read,
+                                cost=prices, budget=3., policy="variance")
+        self.assertEqual(len(chosen), 2)
+        self.assertEqual(plan.cost, 3.)
+        self.assertNotIn(0, chosen)

@@ -6,7 +6,7 @@ from pathlib import Path
 from ..verify import check
 
 ROOT = Path(__file__).resolve().parents[2] / "evidence" / "u12"
-SERIES = ("frontier", "tiles", "replay", "generation", "geometry", "observer", "external")
+SERIES = ("frontier", "tiles", "replay", "generation", "geometry", "observer", "cost", "external")
 
 
 def verify(csv=None):
@@ -20,7 +20,7 @@ def verify(csv=None):
         data = run(csv) if name == "external" else run()
         got = json.loads(json.dumps(data, allow_nan=False))
         expected = json.loads((ROOT / (name+".json")).read_text(encoding="utf-8"))
-        if name in ("frontier", "tiles"):
+        if name in ("frontier", "tiles", "cost"):
             for record in (got, expected):
                 record.pop("seconds")
         check(got, expected, name)

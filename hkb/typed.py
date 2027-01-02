@@ -96,6 +96,31 @@ class Binding:
         return b+g*evaluate(tree, matrix(x, len(units)))
 
 
+    def checked(self, language, x, charts, *, units, mode):
+        """Require a chart for every invoked macro, including swapped arguments."""
+        x = matrix(x, len(units))
+        values = self.predict(language, x, units=units, mode=mode)
+        accepted = np.ones(len(x), bool)
+
+        def visit(t):
+            name = t[0]
+            if name in language.live:
+                chart = charts.get(name)
+                if chart is None or chart.law != name:
+                    raise Unresolved("missing_operator_domain")
+                roles = tuple(int(a[0]) for a in t[1:])
+                applied = chart.inspect(x[:, roles], units=tuple(units[i] for i in roles),
+                                        mode=mode, withdrawn=language.excluded)
+                accepted[:] &= applied.accepted
+                visit(substitute(language.live[name].body, *t[1:]))
+            else:
+                for a in t[1:]:
+                    visit(a)
+
+        visit((self.name, *((str(i),) for i in self.roles[:2])))
+        return np.where(accepted, values, np.nan)
+
+
 def expand(language, name, roles, operation):
     t = language.expand((name, X, Y))
     rows = tuple((str(k),) for k in roles)
