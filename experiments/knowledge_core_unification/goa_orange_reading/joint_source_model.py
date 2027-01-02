@@ -79,6 +79,17 @@ class JointSourceModelResult:
     cell_round_encode_cpu_ms:float
     cell_round_decode_cpu_ms:float
     model_command_cpu_ms:float
+    irreducible_missing_witness:bool
+    witness_pairs:tuple
+    witness_best_vertices:tuple
+    witness_worst_vertices:tuple
+    witness_checks:int
+    witness_partial_max:int
+    witness_center_evaluations:int
+    witness_pair_evaluations:int
+    witness_hypothetical_packet_bytes:int
+    witness_local_numeric_bytes:int
+    witness_cpu_ms:float
     factual_match_verified:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
@@ -262,12 +273,13 @@ def _best_choice(scores,eligible,limit):
     sel=ids[np.argsort(-scores.ravel()[ids],kind='stable')[:min(limit,len(ids))]]
     return sel,float(np.sum(scores.ravel()[sel]))
 
-def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,coarse_depth=0,max_depth=16,round_width=8,model_width=3):
+def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,coarse_depth=0,max_depth=16,round_width=8,model_width=3,witness_policy='none'):
     """Explicit local numeric reading only; no source/readout authority."""
     if type(producer)is not TriangleProducer or policy not in ('bulk16','fixed16','fixed8','joint')or type(budget_bits)is not int or not 0<=budget_bits<=len(producer.known)*FACES*2*max_depth or type(max_depth)is not int or not 1<=max_depth<=16 or type(round_width)is not int or not 1<=round_width<=64 or type(model_width)is not int or not 1<=model_width<=D+1:
         raise ValueError('bounded joint precision policy')
     if policy=='bulk16'and (type(bulk_depth)is not int or not 0<=bulk_depth<=max_depth or 2*bulk_depth*int(producer.known.sum())>budget_bits):raise ValueError('bulk cell quota')
     if type(coarse_depth)is not int or not 0<=coarse_depth<=max_depth or (policy=='bulk16'and coarse_depth)or 2*coarse_depth*int(producer.known.sum())>budget_bits:raise ValueError('coarse initial cell quota')
+    if witness_policy not in ('none','initial','periodic4')or (policy=='bulk16'and witness_policy!='none'):raise ValueError('explicit optional missing witness policy')
     start=time.process_time_ns();n=len(producer.known);initial=16 if policy in ('bulk16','fixed16')else 8
     modelwire=bytearray();cellwire=bytearray();actions=[];bits=cellrounds=modelrounds=0;producer_cpu=decision_cpu=0.;initial_cells=None;packets=()
     initial_encode=initial_decode=round_encode=round_decode=model_cmd_cpu=0.
@@ -278,8 +290,19 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
         producer_cpu+=initial_encode+initial_decode
     st=_State(x,mean,scale,planes,source_view,target_view,initial,n,producer.available,initial_cells)
     bits=initial_bits=int(2*st.depths.sum())
+    witness=None;wchecks=wpartial=wcenter=wpairs=wpack=wlocal=0;wcpu=0.
+    enabled=witness_policy!='none'and producer.available.all()and not producer.known.all()
+    def check_witness():
+        nonlocal witness,wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu
+        from .missing_ambiguity_witness import prove_irreducible
+        startw=time.process_time_ns()
+        z=prove_irreducible(st.prepared,st.x,st.theta,st.rad,planes.max_ref,tuple(st.cells),producer.known,producer.available)
+        wcpu+=(time.process_time_ns()-startw)/1e6;wchecks+=1;wpartial=max(wpartial,len(z.pairs))
+        wcenter+=z.center_evaluations;wpairs+=z.pair_evaluations;wpack+=z.hypothetical_packet_bytes;wlocal+=z.local_numeric_bytes
+        if z.certified:witness=z
+    if enabled and st.bounds.winner is None:check_witness()
     if policy!='bulk16'and producer.available.all():
-        while st.bounds.winner is None:
+        while st.bounds.winner is None and witness is None:
             t=time.process_time_ns();remaining=(budget_bits-bits)//2
             active=np.zeros(n,bool);active[list(st.bounds.possible)]=True
             eligible=producer.known&(st.depths<max_depth)&active[:,None]
@@ -307,11 +330,13 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
                 affected=tuple(sorted({i for i,j in cells}))
                 for i in affected:st.cells[i]=TriangleEnvelope(tuple(map(int,st.depths[i])),tuple(map(int,st.codes[i])),engine='vectorized')
                 st.refresh(affected)
+            if enabled and witness_policy=='periodic4'and len(actions)%4==0 and st.bounds.winner is None:check_witness()
     b=st.bounds;online=(time.process_time_ns()-start)/1e6;finalwire=sum(len(encode_triangle_wire(c))for c in st.cells)
     initial_wire=sum(map(len,packets));transport=planes.read_bytes(st.tiers)+len(modelwire)+len(cellwire)+initial_wire
     with_archive=transport if packets and not cellwire else transport+finalwire
     total=(time.process_time_ns()-start)/1e6
-    status='unavailable_candidate'if not producer.available.all()else'numeric_certificate_only'if b.winner is not None else'candidate_set_only'
+    status='unavailable_candidate'if not producer.available.all()else'irreducible_missing_cell_ambiguity'if witness is not None else'numeric_certificate_only'if b.winner is not None else'candidate_set_only'
     return JointSourceModelResult(status,b.winner,b.independent_winner,b.possible,b.lower,b.upper,b.shared_gap_lower,tuple(map(float,st.L)),tuple(map(float,st.H)),tuple(map(int,st.tiers)),
       tuple(tuple(map(int,v))for v in st.depths),tuple(tuple(map(int,v))for v in st.codes),bytes(modelwire),bytes(cellwire),tuple(actions),bits,finalwire,cellrounds,modelrounds,
-      planes.read_bytes(st.tiers),st.model_decode_bytes,planes.bytes,st.center_evaluations,st.pair_evaluations,total,st.model_decode_cpu,st.bounds_cpu,producer_cpu,decision_cpu,packets,initial_bits,initial_wire,transport,with_archive,online,initial_encode,initial_decode,round_encode,round_decode,model_cmd_cpu)
+      planes.read_bytes(st.tiers),st.model_decode_bytes,planes.bytes,st.center_evaluations,st.pair_evaluations,total,st.model_decode_cpu,st.bounds_cpu,producer_cpu,decision_cpu,packets,initial_bits,initial_wire,transport,with_archive,online,initial_encode,initial_decode,round_encode,round_decode,model_cmd_cpu,witness is not None,
+      witness.pairs if witness else(),witness.best_vertices if witness else(),witness.worst_vertices if witness else(),wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu)
