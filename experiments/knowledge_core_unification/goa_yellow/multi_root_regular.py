@@ -15,6 +15,7 @@ import json
 from .proofs import Query,Receipt,MAX_WORK
 from .law_catalog import CatalogBudget,CatalogPin
 from .recursive_reasoning import RecursiveBudget,_Stop,_Refuse
+from .slot_signatures import SlotSignature,slot_signature
 from .regular_recursive import (_Regular,_Ineligible,ProductState,Production,ObservedHop,ProductLink,RegularValue,RegularResult)
 
 MAX_ROOTS=128
@@ -72,6 +73,9 @@ class MultiRootVerification:
     ok:bool
     reason:str
     work:int
+    demand_masks:tuple[tuple[str,str,int],...]|None=None
+    capture_work:int=0
+    slot_signatures:tuple[SlotSignature,...]|None=None
 
 @dataclass(frozen=True)
 class MultiRootCertified:
@@ -229,13 +233,19 @@ def _path(e,x,p,hops,guard):
     return a
 
 
-def verify_multi_root_regular(binding,world,laws,result,*,pin,queries,budget=RecursiveBudget(),catalog_budget=CatalogBudget()):
+def verify_multi_root_regular(binding,world,laws,result,*,pin,queries,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),capture_demand_masks=False,capture_slot_signatures=False):
     """Independent exact per-root rank soundness and all enabled transition
     mask closure. Fresh actual current reads, no producer cache/transition
     table. Each root's exact current observations/acceptances/missing guards.
     """
     e=_Multi(binding,world,pin,queries,laws,budget,catalog_budget)
+    capture=0;demands={}
+    def record(a,p,bits):
+        nonlocal capture
+        if capture_demand_masks or capture_slot_signatures:
+            e.charge(e.words);capture+=e.words;demands[a,p]=demands.get((a,p),0)|bits
     try:
+        if type(capture_demand_masks) is not bool or type(capture_slot_signatures) is not bool:raise _Refuse("explicit_boolean_demand_capture_required")
         if type(result) is not MultiRootRegularResult or type(result.pin) is not CatalogPin or result.pin!=pin or type(result.queries) is not tuple or result.queries!=queries or result.complete is not True or result.status!='complete_current_multi_root' or result.execution_permitted is not False or result.write_permitted is not False or result.hkb_support_qualified is not False or type(result.method) is not str or result.method not in ('packed','scalar') or not all(type(v) is tuple for v in (result.link_groups,result.acceptance_groups,result.roots)):raise _Refuse('invalid_multi_root_result')
         e.preflight_multi();w=e.words;allbits=e.allbits;byid={p.key:p for p in e.productions};e.charge(len(byid))
         if type(result.productions) is not tuple or len(result.productions)>budget.max_laws or not all(type(p) is Production and all(_text(x) for x in (p.key,p.head)) and type(p.prefix) is tuple and len(p.prefix)<=4 and all(_text(x) for x in p.prefix) and (p.tail is None or _text(p.tail)) and (p.guard is None or type(p.guard) is tuple and len(p.guard)==2 and all(_text(x) for x in p.guard)) for p in result.productions):raise _Refuse('malformed_productions')
@@ -264,7 +274,7 @@ def verify_multi_root_regular(binding,world,laws,result,*,pin,queries,budget=Rec
         # root-direct observations and per-root missing guard provenance.
         expected={};direct={};missing={}
         for x,bits in reach.items():
-            e.state(w);obs=e.read(x.subject,x.predicate);e.charge(w*len(obs))
+            e.state(w);record(x.subject,x.predicate,bits);obs=e.read(x.subject,x.predicate);e.charge(w*len(obs))
             root_bit=expected_roots.get(x,0)
             for v in obs:
                 if v not in expected and len(expected)>=budget.max_values:raise _Stop('expected_output_limit')
@@ -273,14 +283,14 @@ def verify_multi_root_regular(binding,world,laws,result,*,pin,queries,budget=Rec
             for p in e.by[x.predicate]:
                 active,_=e.guard(x.subject,p)
                 if p.guard:
-                    gp,gv=p.guard;e.charge(w)
+                    gp,gv=p.guard;e.charge(w);record(x.subject,gp,bits)
                     if not e.slots[x.subject,gp]:missing[x.subject,gp]=missing.get((x.subject,gp),0)|bits
                 if not active:continue
                 front={x.subject}
                 for pred in p.prefix:
                     nxt=set();e.charge(len(front)*(1+len(front).bit_length()))
                     for u in sorted(front):
-                        vs=e.read(u,pred);e.state(len(vs));nxt.update(vs)
+                        record(u,pred,bits);vs=e.read(u,pred);e.state(len(vs));nxt.update(vs)
                         if len(nxt)>budget.max_values:raise _Stop('prefix_frontier_limit')
                     front=nxt
                     if not front:break
@@ -330,7 +340,15 @@ def verify_multi_root_regular(binding,world,laws,result,*,pin,queries,budget=Rec
             vs=answers[i];e.charge(len(vs)*(1+len(vs).bit_length())+len(root_missing[i])*(1+len(root_missing[i]).bit_length()));expected_values=tuple(vs[x] for x in sorted(vs));status='unknown' if not expected_values else 'fact' if all(v.status=='observed' for v in expected_values) else 'conditional_derived'
             if not all(type(v) is RootAnswer and _text(v.object) and type(v.rank) is int and type(v.acceptance) is int and type(v.status) is str for v in r.values) or r.values!=expected_values or r.status!=status or r.missing_guards!=tuple(sorted(root_missing[i])):raise _Refuse('root_specific_output_or_missing_guard_mismatch')
         if type(result.product_states) is not int or type(result.root_state_incidence) is not int or result.product_states!=len(reach) or result.root_state_incidence!=support:raise _Refuse('root_incidence_receipt_mismatch')
-        return MultiRootVerification(True,'independent_current_each_root_rank_and_complete_enabled_transition_closure',e.engine.work)
+        if capture_demand_masks or capture_slot_signatures:
+            n=len(demands)*(1+len(demands).bit_length());e.charge(n);capture+=n
+            if set(demands)!=set(e.slots):raise _Refuse('nonexact_demand_slot_capture')
+            packed=tuple((a,p,bits) for (a,p),bits in sorted(demands.items()))
+        else:packed=None
+        signatures=None
+        if capture_slot_signatures:
+            start=e.engine.work;signatures=tuple(slot_signature((a,p),e.slots[a,p],e.charge) for a,p,_ in packed);capture+=e.engine.work-start
+        return MultiRootVerification(True,'independent_current_each_root_rank_and_complete_enabled_transition_closure',e.engine.work,packed,capture,signatures)
     except (_Ineligible,_Stop,_Refuse,ValueError,TypeError,KeyError,AttributeError) as ex:return MultiRootVerification(False,str(ex),e.engine.work)
 
 
