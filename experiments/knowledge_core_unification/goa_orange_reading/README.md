@@ -1182,3 +1182,75 @@ to preserve correlation rather than combining independent extrema.
 Raw locked protocol/results/summary and benchmark:
 R23_SLAB_ENVELOPE_{PROTOCOL,RESULTS,SUMMARY}.json,
 benchmark_slab_anchor.py.
+
+## R24 — same-row signed joint group support
+
+R23's independent block extrema can belong to distinct rows and be
+very loose. R24 stores outward group maxima of actual same-row
+signed sums of clipped literal stock anchor-dot/stock-denominator
+ratios. Bounded actual query projection sign and scale, residual
+norm, stock denominator-ratio drift, dot/division rounding and
+group source-norm maxima certify current score transfer. No
+assumption about true unit norm or pair polarity. Compact26
+patterns are eligible only if independently measured current block
+signs match; full94 supports all active masks/signs. Matrix build
+uses exact binary incidence and a conservative uniform FP64
+accumulation error applied after group max; outward FP32 storage.
+Joint-first strict actual threshold, independent R23 on surviving
+groups only, original R22 per-row and exact native scorer.
+See JOINT_SIGNED_GROUP_CERTIFICATE.md.
+
+Component counterexample: independent upper≈1 with per-row actual
+joint maximum .5; joint certified upper<.501. Numerical adversarial
+checks cover >18,000 valid group-row bounds and >10,000 independent
+fallback rows, near ties/subnormal/zero/invalid denominator and
+unsupported compact signs. Native cap precheck, actual dormant
+trace, source revision/phase/activation/role pins and complete
+threshold-set controls. Full96/96 tests, 16,800/16,800 exact held
+reads (1,680 direct,15,120 comparisons), 7 panels/7 regimes/10 arms.
+All490 representative working samples pass. Each arm280 actual
+pin-group censuses vs1,680 per-item, qualifier hashes3,894,272B vs
+43,111,424B. Source scoring bytes matched the same-resolution R23
+control in every panel; this is a local-screen reduction, not a
+new source read or source authority.
+
+Seven-panel median relative to matching R23 orthogonal slab:
+
+| Regime / group | R23→R24 groups rejected | Local traffic | Cold logical proxy | Cold CPU |
+|---|---:|---:|---:|---:|
+| Nearby broad / compact16 | 0→6.9% | 103.0% | 164.6% | 137.1% |
+| Nearby high .6 / compact16 | 17.7→86.2% | 85.9% | 168.3% | 110.1% |
+| Nearby high .6 / compact64 | 25.0→57.4% | 77.5% | 162.0% | 134.7% |
+| Very high / compact64 | 33.7→87.5% | 91.7% | 165.3% | 125.6% |
+| Fragmented high / compact16 | 17.6→86.1% | 87.9% | 187.1% | 112.8% |
+| Generic drift / compact64 | 2.3→6.2% | 100.9% | 134.7% | 91.5% |
+| Mixed-role reverse / compact16 | 94.8→100% | 54.9% | 197.9% | 74.1% |
+| Mixed-role reverse / compact64 | 80.6→100% | 18.0% | 183.7% | 106.1% |
+
+Compact64 actual total group metadata <=R23 slab16 on6/7 panels,
+full64 on2/7. In C512/2048 source the actual metadata bytes are
+R23 slab16 24,768, compact64 13,524, full64 24,060; retained total
+still <=28.1% energy16 cap for all arms. Synthetic correlated
+512 nearby .6 compact16 1→86% group rejection/local23%,
+C512/2048 12→90%/local20%. Actual HAPT and MHEALTH nearby .6
+improvement much smaller (HAPT33→38%; MHEALTH18→23%/11→11%),
+so cannot generalize synthetic correlation. Mixed-role high
+true joint logic removes nearly every false survivor; compact64
+median false survivor fraction0, versus R23 median100% for
+remaining groups in prior panel.
+
+Build is the barrier: compact26 padded matrix multiply/accumulate
+count6,056,544 per regime across the seven source panels; full94
+21,896,736. Full64 never improves the above valid nearby/reversal
+pattern decisions, and compact falls back for median54.5% of
+generic large-drift groups (full0%, little additional pruning).
+Repeated12-item cold logical traffic 1.3–2.5× same-resolution R23
+even when local screening improves; CPU mixed. These are local
+fixed-order measurements and explicit array/operation logical
+proxies, not physical memory-bus or energy. No default. Actual
+serialized request pattern inventory (R25) may reduce setup without
+changing geometry; this work establishes the need, not success.
+
+Raw locked protocol/results/summary and benchmark:
+R24_JOINT_SIGNED_GROUP_{PROTOCOL,RESULTS,SUMMARY}.json,
+benchmark_joint_signed_group.py.

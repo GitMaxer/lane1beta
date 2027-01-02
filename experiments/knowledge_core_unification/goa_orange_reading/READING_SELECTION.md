@@ -179,3 +179,14 @@ erased CPU benefit; broad/correlated/fragmented cases did not justify
 automatic use, and strong prepared R13/R18 remain alternatives.
 No general latency default. Use original exact R20/R22 when uncertain.
 See SLAB_ANCHOR_CERTIFICATE.md and R23 locked results.
+
+## Optional R24 joint signed correlation-preserving threshold
+
+Joint same-row group maxima tighten independent slab extrema,
+especially correlated synthetic source and mixed-role reversal, but
+full26/94-pattern preparation was too costly for short serialized
+batches. Real HAPT/MHEALTH nearby improvement was modest, strong
+prepared screens remain alternatives. Compact signs checked against
+actual block operators; unsupported/zero/tiny falls back to R23.
+No automatic default or semantic claim. See
+JOINT_SIGNED_GROUP_CERTIFICATE.md and R24 locked results.
