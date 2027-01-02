@@ -33,3 +33,13 @@ explicit branches enforce identical base distances in hard and a genuinely
 false base winner in misleading. New tests assert distinct full winner and
 more-than-minimum reads in both adverse cases. No algorithm or real-data
 selection changed.
+
+Stronger equal-read controls after first result: block-major fixed alone
+is weak because it delays complete candidate verification. Add shuffled
+candidate-major fixed and base-nearest-first candidate-major at exact
+same total calls, with full direct still strongest unlimited comparator.
+Controlled fixture candidate order shuffled via independent predetermined
+seed to avoid revealing deliberate target-one/target-two structure.
+External policy already randomized explicit inventory by fixed RNG.
+This adds controls only, does not alter best-first, metric, masks or
+source contract. Report adverse cases where base order matches best-first.

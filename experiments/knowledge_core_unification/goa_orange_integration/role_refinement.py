@@ -82,7 +82,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first'):
     """
     if type(body)is not KnowledgeBody or type(blocks)is not tuple or not 1<=len(blocks)<=8 or any(type(b)is not RoleBlock or type(b.spec)is not RegionSpec for b in blocks):
         raise ValueError('bounded typed relation blocks required')
-    if len({b.spec.key for b in blocks})!=len(blocks)or policy not in ('best_first','fixed'):
+    if len({b.spec.key for b in blocks})!=len(blocks)or policy not in ('best_first','fixed','candidate_fixed','base_order'):
         raise ValueError('unique region keys and known read policy required')
     B=len(blocks);N=len(blocks[0].candidates)
     if not 1<=N<=256 or B*(N+1)>4096:raise ValueError('bounded candidate inventory')
@@ -163,10 +163,13 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first'):
             best=int(min(done,key=lambda i:(h[i],keys[i][0])))
             if not all(h[best]<l[i]for i in valid if i!=best):best=None
         return l,h,complete,valid,done,best
-    if policy=='fixed':
-        for j in range(1,B):
-            for i in range(1,N+1):
-                if (j,i)not in seen:read(j,i)
+    if policy!='best_first':
+        if policy=='fixed':planned=((j,i)for j in range(1,B)for i in range(1,N+1))
+        else:
+            ids=range(N)if policy=='candidate_fixed'else sorted(range(N),key=lambda i:(low[i,0],keys[i][0]))
+            planned=((j,i+1)for i in ids for j in range(1,B))
+        for j,i in planned:
+            if (j,i)not in seen:read(j,i)
         consume_packets(tuple(cache))
     else:
         while len(cache)<budget:
