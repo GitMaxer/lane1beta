@@ -15,7 +15,7 @@ def subset(inv,m):
     return LexList(*(getattr(inv,k)[m]for k in ('q','y','mask','pos','groups','source','candidate','no_phrase')))
 
 def gate_score(base,delta,mask,th,alpha):
-    if base.shape!=delta.shape or not np.isfinite(delta).all()or not np.isfinite(alpha)or not 0<=alpha<=1:raise ValueError("finite bounded residual")
+    if base.shape!=delta.shape or not np.isfinite(delta).all()or not np.isfinite(alpha)or not np.isfinite(th)or not 0<=alpha<=1:raise ValueError("finite bounded residual")
     g=margin(base,mask)<=th
     if alpha==0:g=np.zeros_like(g)
     q=np.array(base,copy=True);q[g]+=alpha*delta[g]
@@ -48,7 +48,7 @@ def lexical_features(inv,nodes,raw,sparse,space,cos,bm,hashcos):
 
 def fit_residual(inv,base,H,pos,reg,initial=None,maxiter=180):
     p=np.asarray(pos,bool);w=group_weights(inv.groups)
-    if H.shape!=(*inv.mask.shape,128)or p.shape!=inv.pos.shape or np.any(p&~inv.mask)or not p.any(axis=1).all():raise ValueError("matched explicit residual feature inventory")
+    if H.shape!=(*inv.mask.shape,128)or base.shape!=inv.mask.shape or not np.isfinite(base).all()or not np.isfinite(H).all()or not np.isfinite(reg)or reg<=0 or p.shape!=inv.pos.shape or np.any(p&~inv.mask)or not p.any(axis=1).all():raise ValueError("matched explicit residual feature inventory")
     def objective(t):
         s=base+H@t;l=logsumexp(np.where(inv.mask,-s,-np.inf),axis=1);lp=logsumexp(np.where(p,-s,-np.inf),axis=1)
         pr=np.exp(np.where(inv.mask,-s-l[:,None],-np.inf));pp=np.exp(np.where(p,-s-lp[:,None],-np.inf));e=(pp-pr)*w[:,None]
@@ -56,6 +56,7 @@ def fit_residual(inv,base,H,pos,reg,initial=None,maxiter=180):
     q=minimize(objective,np.zeros(128)if initial is None else initial,jac=True,method='L-BFGS-B',bounds=[(-8.,8.)]*128,options={'maxiter':maxiter,'ftol':1e-9,'gtol':1e-6})
     return q.x,dict(converged=bool(q.success),steps=int(q.nit),loss=float(q.fun))
 def acceptance(scores,inv,threshold):
+    if np.isnan(threshold):raise ValueError("explicit acceptance threshold")
     m=margin(scores,inv.mask);o=np.argmin(np.where(inv.mask,scores,np.inf),axis=1);ok=(m>0)&(m>=threshold);correct=inv.pos[np.arange(len(o)),o]
     n=int(ok.sum());tp=int(np.sum(ok&correct))
     return dict(n=len(o),accepted=n,coverage=n/len(o),correct=tp,false_accept=n-tp,precision=tp/n if n else None,groups=len(np.unique(inv.groups[ok])))
