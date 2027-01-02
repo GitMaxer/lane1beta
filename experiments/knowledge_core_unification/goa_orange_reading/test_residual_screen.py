@@ -60,7 +60,7 @@ class ResidualTests(unittest.TestCase):
  def test_empty_scope_and_overflow_refusal(self):
   b,_=make_bank(n=8,zones=4);c=b.pages[0].code;empty=b.plan(c,[0.]*4,[0.]*4,[.5]*4,4);s=ResidualScreenSession(b,max_prepared_bytes=100000)
   p=tuple(s.prepare_role(i,c,empty,packing='slab') for i in range(3));r=s.prepare_residual(c,empty)
-  x=s.read_residual_C(p,r,c,empty,threshold=-1,limit=None);self.assertEqual(x.stats.prepared_bytes,0);self.assertEqual(x.stats.matrix_calls,0);self.assertFalse(x.receipt.hits)
+  x=s.read_residual_C(p,r,c,empty,threshold=-1,limit=None);self.assertEqual(x.stats.prepared_bytes,sum(b.index_bytes for b in r.blocks));self.assertEqual(x.stats.matrix_calls,0);self.assertFalse(x.receipt.hits)
   self.assertIs(s.qualify_result(x.receipt,activation=empty),x.receipt)
   with self.assertRaises(ValueError):pack_residual(0,np.full((1,64),1e20,np.float32),(0,1))
   b=pack_residual(0,np.ones((4,64),np.float32),(0,1))

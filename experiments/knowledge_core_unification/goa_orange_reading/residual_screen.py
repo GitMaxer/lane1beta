@@ -13,14 +13,19 @@ from ziwago.memory.native_knowledge_core import ROLES,PAIRS,integer,number,froze
 @dataclass(frozen=True,eq=False)
 class ResidualBlock:
     pair:int
-    coords:tuple
+    coords:np.ndarray
+    remaining:np.ndarray
     width:int
     matrix:np.ndarray
     norm32:np.ndarray
     norm64:np.ndarray
     residual64:np.ndarray
     @property
-    def logical_bytes(self):return sum(x.nbytes for x in (self.matrix,self.norm32,self.norm64,self.residual64))
+    def array_bytes(self):return sum(x.nbytes for x in (self.matrix,self.norm32,self.norm64,self.residual64))
+    @property
+    def index_bytes(self):return self.coords.nbytes+self.remaining.nbytes
+    @property
+    def logical_bytes(self):return self.array_bytes+self.index_bytes
 
 @dataclass(frozen=True,eq=False)
 class ResidualView:
@@ -30,6 +35,7 @@ class ResidualView:
     owner:object
     preparation_source_sha:str
     coordinates:int
+    selection_policy:str
     pages:tuple
     offsets:tuple
     blocks:tuple
@@ -49,6 +55,8 @@ class ResidualStats:
     matrix_calls:int
     max_residual_radius:float
     candidate_upper_bytes:int
+    query_gather_bytes:int
+    query_index_bytes:int
 
 @dataclass(frozen=True,eq=False)
 class ResidualRead:
@@ -63,10 +71,10 @@ def pack_residual(pair,source,coords):
     remaining=tuple(i for i in range(d) if i not in set(coords));norm64=_upper_norm64(source);norm32=np.array([np.linalg.norm(row) for row in source],np.float32)
     if not np.isfinite(norm32).all():raise ValueError('unsupported native norm')
     residual=_upper_norm64(source[:,remaining]) if remaining else np.zeros(len(source))
-    return ResidualBlock(pair,coords,d,frozen(source[:,coords]),frozen(norm32),_frozen_typed(norm64,np.float64),_frozen_typed(residual,np.float64))
+    return ResidualBlock(pair,_frozen_typed(coords,np.uint16),_frozen_typed(remaining,np.uint16),d,frozen(source[:,coords]),frozen(norm32),_frozen_typed(norm64,np.float64),_frozen_typed(residual,np.float64))
 
 def sliced_residual(block,a,b):
-    return ResidualBlock(block.pair,block.coords,block.width,block.matrix[a:b],block.norm32[a:b],block.norm64[a:b],block.residual64[a:b])
+    return ResidualBlock(block.pair,block.coords,block.remaining,block.width,block.matrix[a:b],block.norm32[a:b],block.norm64[a:b],block.residual64[a:b])
 
 def pair_upper(block,q):
     """Cauchy–Schwarz on omitted coordinates + conservative native FP32 error.
@@ -82,11 +90,11 @@ def pair_upper(block,q):
     if not np.isfinite(den32).all():raise ValueError('unsafe norm product')
     valid=den32>1e-12;rows=len(valid)
     if not valid.any():return np.zeros(rows),0.,block.norm32.nbytes,0
-    coords=block.coords;remaining=tuple(i for i in range(d) if i not in set(coords))
-    qres=float(_upper_norm64(q[list(remaining)])) if remaining else 0.
+    coords=block.coords;remaining=block.remaining
+    qres=float(_upper_norm64(q[remaining])) if remaining.size else 0.
     # Selected source and query remain actual native FP32 components.
     # BLAS reduction order can differ; its own gamma bound covers it.
-    qsub=q[list(coords)];raw=block.matrix@qsub
+    qsub=q[coords];raw=block.matrix@qsub
     if raw.dtype!=np.float32:raise ValueError('unsupported screen accumulation dtype')
     dot=raw.astype(np.float64)
     pnorm=block.norm64;prod=pnorm*q64
@@ -106,7 +114,8 @@ class ResidualScreenSession(HybridScreenSession):
     @property
     def prepared_bytes(self):
         return super().prepared_bytes+sum(p.logical_bytes for p in self._residual)
-    def prepare_residual(self,code,activation,*,active=(0,1,2),coordinates=16,zones=None):
+    def prepare_residual(self,code,activation,*,active=(0,1,2),coordinates=16,zones=None,selection_policy='stride'):
+        if selection_policy not in ("stride","energy"):raise ValueError("unsupported residual coordinate policy")
         weights=self._check(code,activation);active=tuple(active)
         if not active or len(set(active))!=len(active) or any(type(i) is not int or i not in (0,1,2) for i in active):raise ValueError('typed active mask')
         integer(coordinates,1);pairs=tuple(k for k,(i,j) in enumerate(PAIRS) if i in active and j in active)
@@ -115,14 +124,14 @@ class ResidualScreenSession(HybridScreenSession):
         if len(set(sel))!=len(sel) or any(type(z) is not int or z not in weights for z in sel):raise ValueError('prepared zones must be an authoritative ZAP subset')
         sel=tuple(sorted(sel))
         for p in self._residual:
-            if p.active==active and p.zones==sel and p.coordinates==coordinates:return p
+            if p.active==active and p.zones==sel and p.coordinates==coordinates and p.selection_policy==selection_policy:return p
         pages=[];offsets=[]
         for z in sel:
             ps=self._buckets.get(z,())
             if not ps:continue
             a=len(pages);pages.extend(ps);offsets.append((z,a,len(pages)))
         pages=tuple(pages);slices=self.bank.layout.slices
-        needed=len(pages)*sum(min(coordinates,slices[k+3].stop-slices[k+3].start)*4+20 for k in pairs)
+        needed=sum(len(pages)*(min(coordinates,slices[k+3].stop-slices[k+3].start)*4+20)+2*(slices[k+3].stop-slices[k+3].start) for k in pairs)
         if self.prepared_bytes+needed>self.max_prepared_bytes:raise MemoryError('prepared residual exceeds live array byte budget')
         blocks=[];build_source=0
         for k in pairs:
@@ -130,8 +139,12 @@ class ResidualScreenSession(HybridScreenSession):
             mat=np.empty((len(pages),d),np.float32)
             for i,p in enumerate(pages):
                 v=p.payload[sl];mat[i]=v;build_source+=v.nbytes
+            if selection_policy=="energy" and len(pages):
+                m64=mat.astype(np.float64);energy=np.einsum("ij,ij->j",m64,m64)
+                if not np.isfinite(energy).all():raise ValueError("unsupported source coordinate energy")
+                coords=tuple(sorted(map(int,np.argsort(-energy,kind="stable")[:m])))
             blocks.append(pack_residual(k,mat,coords))
-        p=ResidualView(active,sel,self.revision,self._issuer,code.fingerprint,coordinates,pages,tuple(offsets),tuple(blocks),sum(b.logical_bytes for b in blocks),build_source)
+        p=ResidualView(active,sel,self.revision,self._issuer,code.fingerprint,coordinates,selection_policy,pages,tuple(offsets),tuple(blocks),sum(b.logical_bytes for b in blocks),build_source)
         if p.logical_bytes!=needed:raise RuntimeError('residual accounting mismatch')
         self._guard();self._residual.add(p);return p
     def read_residual_C(self,screens,residual,code,activation,*,chart=None,delta=None,
@@ -157,7 +170,7 @@ class ResidualScreenSession(HybridScreenSession):
         # prepared path, never a hidden gather over dormant role matrices.
         if any((p.slab is None and residual.pages) or p.offsets!=residual.offsets or p.zones!=residual.zones for p in screens):raise ValueError('canonical slab scopes must exactly match residual screen')
         if residual.pages and any(p.slab.pages!=residual.pages for p in screens):raise RuntimeError('residual source census mismatch')
-        matrix_calls=0;radius_max=0.;qpair={};pair_norm={};pair_arrays=[]
+        matrix_calls=0;radius_max=0.;qpair={};pair_norm={};pair_arrays=[];query_gather=query_indices=0
         if any(z in sel for z,_,_ in residual.offsets):
             for k in pairs:
                 i,j=PAIRS[k];qpair[k]=self.bank.operator.pair(q[i],q[j],k);pair_norm[k]=np.linalg.norm(qpair[k])
@@ -171,7 +184,7 @@ class ResidualScreenSession(HybridScreenSession):
                     pb=b.matrix.size*4;promotion+=pb;promotion_peak=max(promotion_peak,pb)
             pair_uppers=[]
             for block in residual.blocks:
-                b=sliced_residual(block,a,e);u,rad,lb,mm=pair_upper(b,qpair[b.pair]);upper+=u;pair_uppers.append(u);radius_max=max(radius_max,rad);local+=lb;matrix_calls+=mm
+                b=sliced_residual(block,a,e);u,rad,lb,mm=pair_upper(b,qpair[b.pair]);upper+=u;pair_uppers.append(u);radius_max=max(radius_max,rad);local+=lb;matrix_calls+=mm;query_gather+=mm*b.width*4;query_indices+=mm*b.index_bytes
             upper=np.minimum(1.,upper/total+8e-15);keep=np.flatnonzero(upper>=threshold);pth+=len(ps)-len(keep)
             pages.extend(ps[int(i)] for i in keep);ranks.append(np.nextafter(upper[keep]*w[keep],np.inf));ws.append(w[keep]);pair_arrays.append(np.stack(pair_uppers,axis=1)[keep])
         rank=np.concatenate(ranks) if ranks else np.empty(0,dtype=np.float64);wvals=np.concatenate(ws) if ws else np.empty(0,dtype=np.float64);pair_upper_rows=np.concatenate(pair_arrays) if pair_arrays else np.empty((0,len(pairs)))
@@ -215,4 +228,4 @@ class ResidualScreenSession(HybridScreenSession):
         self._reads+=1;covered=set(sel)==set(ctx.activation_zones);certificate=covered or self._unseen_certificate(sel,ctx.activation_zones,ctx.activation_weights,hits,limit)
         r=ReadResult(ctx.origin_sha,ctx.oriented_sha,ctx.orientation_sha,self.revision,ctx.activation_zones,ctx.activation_weights,sel,active,threshold,limit,hits,counts,covered and not truncated,not truncated,certificate,self._issuer,ctx.activation_pin)
         self._issued.add(r)
-        return ResidualRead(r,ResidualStats(sum(p.logical_bytes for p in screens)+residual.logical_bytes,sum(p.build_source_bytes for p in screens)+residual.build_source_bytes,local,promotion,promotion_peak,rows,role_rows,fully,matrix_calls,radius_max,pair_upper_rows.nbytes))
+        return ResidualRead(r,ResidualStats(sum(p.logical_bytes for p in screens)+residual.logical_bytes,sum(p.build_source_bytes for p in screens)+residual.build_source_bytes,local,promotion,promotion_peak,rows,role_rows,fully,matrix_calls,radius_max,pair_upper_rows.nbytes,query_gather,query_indices))
