@@ -8,7 +8,7 @@ def _ratio(num,den):
     if type(num)is not int or type(den)is not int or not -16<=num<=16 or not 1<=den<=16:raise ValueError('bounded rational exponent')
     g=gcd(num,den);return num//g,den//g
 
-@dataclass(frozen=True)
+@dataclass(frozen=True,eq=False)
 class PhaseBranches:
     centers:np.ndarray=field(compare=False)
     radii:np.ndarray=field(compare=False)
@@ -39,7 +39,7 @@ def branch_resonance(query,branches,*,weights=None):
     lo,hi=_cos_interval(query.center[:,None]-branches.centers,np.minimum(.5,query.radius[:,None]+branches.radii+TURN_PAD))
     return ResonanceInterval(max(-1.,float(w@lo.min(-1))-SCORE_PAD),min(1.,float(w@hi.max(-1))+SCORE_PAD))
 
-@dataclass(frozen=True)
+@dataclass(frozen=True,eq=False)
 class LiftedPhaseCell:
     lo:np.ndarray=field(compare=False)
     hi:np.ndarray=field(compare=False)

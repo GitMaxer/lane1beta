@@ -9,7 +9,7 @@ SCORE_PAD=2e-9
 def _frozen(x):
     return np.frombuffer(x.tobytes(),dtype=np.float64).reshape(x.shape)
 
-@dataclass(frozen=True)
+@dataclass(frozen=True,eq=False)
 class PhaseArcs:
     center:np.ndarray=field(compare=False)
     radius:np.ndarray=field(compare=False)
