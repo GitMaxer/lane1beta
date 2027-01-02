@@ -1,0 +1,37 @@
+"""Shape-specific same-current independent full post certificates.
+
+No caller-supplied shape or plan accepted: actual post local shape checked
+from current immutable typed HKB then exact per-shape grants. Unknown hidden
+target may still violate shape; hard budget/fail closed. No observation or write.
+"""
+from dataclasses import dataclass,replace
+try:
+    from .typed_voi_post_shared import (_Ledger,_Stop,_Refuse,_grammar,_slot,_name,_question_menu,HKBReadBinding,_binding_current,caller_catalog_pin,CatalogBudget,issue_law_catalog,verify_selection_scan,LogicalTask,LogicalRead,FlatCertificate,_flat,_walk,PIN_WORK,ISSUE_WORK,WALK_WORK,SELECTION_WORK,MATERIAL_WORK,ADMISSION_WORK,GUARD_GRANT,BATCH_FINAL_GRANT,SUBJECT_CHECK_GRANT,SharedPostCost)
+    from .typed_voi_shape_budget import (MIN_POST_RESERVE,GUARD_FIXED,SHAPE_GUARD,SHAPE_FLAT_GRANT,SHAPE_MENU,SHAPE_SLOT_EDGE,SHAPE_FLAT_WORK,SHAPE_EXTRACTION,SHAPE_VERIFY,SHAPE_REASON)
+except ImportError:
+    from typed_voi_post_shared import (_Ledger,_Stop,_Refuse,_grammar,_slot,_name,_question_menu,HKBReadBinding,_binding_current,caller_catalog_pin,CatalogBudget,issue_law_catalog,verify_selection_scan,LogicalTask,LogicalRead,FlatCertificate,_flat,_walk,PIN_WORK,ISSUE_WORK,WALK_WORK,SELECTION_WORK,MATERIAL_WORK,ADMISSION_WORK,GUARD_GRANT,BATCH_FINAL_GRANT,SUBJECT_CHECK_GRANT,SharedPostCost)
+    from typed_voi_shape_budget import (MIN_POST_RESERVE,GUARD_FIXED,SHAPE_GUARD,SHAPE_FLAT_GRANT,SHAPE_MENU,SHAPE_SLOT_EDGE,SHAPE_FLAT_WORK,SHAPE_EXTRACTION,SHAPE_VERIFY,SHAPE_REASON)
+@dataclass(frozen=True)
+class ShapeTypedPostRead:
+    status:str
+    reason:str
+    owner:str|None
+    generation:str|None
+    context:str|None
+    scope_version:str|None
+    results:tuple
+    cost:SharedPostCost
+    budget:int
+    shape_checked:bool=False
+    qualified:bool=False
+    actual_shapes:tuple[int,...]=()
+    actual_required_grant:int|None=None
+    conditional_only:bool=True
+    external_action_performed:bool=False
+    execution_permitted:bool=False
+    write_permitted:bool=False
+    source_authority:bool=False
+    native_authority:bool=False
+    production_admitted:bool=False
+    @property
+    def work(self):return self.cost.work

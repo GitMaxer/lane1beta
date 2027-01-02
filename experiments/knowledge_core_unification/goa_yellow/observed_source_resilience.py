@@ -186,7 +186,8 @@ def _verify_witness(other,proof,minimum,total,m):
     if len(N-cut)>=len(proof.hall_atoms) or minimum>0 and len(N)-len(proof.hall_atoms)+1!=minimum:
         raise _Invalid('deletion_not_a_minimum_hall_deficit')
 
-def qualify_source_resilience(binding,w,request,*,budget,method='subset_bitset',limits=PatternBudget()):
+def qualify_source_resilience(binding,w,request,*,budget,method='subset_bitset',limits=PatternBudget(),slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(request)is not DistinctSourceIntent or type(limits)is not PatternBudget or type(method)is not str or method not in ('subset_bitset','subset_incidence','flow_classes','flow_scalar') or type(budget)is not int or not 0<=budget<=MAX_WORK:raise ValueError('explicit bounded observed source-deletion diagnostic required')
     i=request.pattern;m=_Meter(budget);reserve=False
     def finish(status,reason,base=None,minimum=None,proof=None,labels=0,subsets=0):
@@ -204,7 +205,7 @@ def qualify_source_resilience(binding,w,request,*,budget,method='subset_bitset',
         if not _current(binding,w,i):return finish('refused','stale_or_unbound_scope')
         if m.rem<4:raise _Limit('final_pin_reserve')
         m.cap-=4;reserve=True
-        base=qualify_source_capacity(binding,w,request,budget=m.rem,method='kuhn',limits=limits)
+        base=qualify_source_capacity(binding,w,request,budget=m.rem,method='kuhn',limits=limits,slot_intake=slot_intake) if slot_intake!='generic' else qualify_source_capacity(binding,w,request,budget=m.rem,method='kuhn',limits=limits)
         for k,v in vars(base.cost).items():m.pay(k,v)
         if type(base)is not SourceCapacityResult or base.request!=request or not base.current_pin_verified:
             return finish('deferred' if base.status=='deferred' else 'refused','unqualified_current_capacity')

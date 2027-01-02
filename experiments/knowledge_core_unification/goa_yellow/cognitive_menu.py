@@ -142,6 +142,34 @@ class RecursiveMultiRootIntent:
 
 
 @dataclass(frozen=True)
+class RecursiveSourceSensitivityIntent:
+    """Explicit finite single-label exclusion sensitivity, not HKB facts.
+
+    One same-current root catalog, exact finite observation labels, explicit
+    policy and algorithm. No source independence, deletion or native use.
+    """
+    pin: CatalogPin
+    laws: tuple
+    queries: tuple[Query,...]
+    labels: tuple[str,...]
+    policy: str
+    method: str
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.queries) is not tuple or not 1<=len(self.queries)<=128
+                or not all(type(q) is Query and q.object is None and all(type(x) is str and 0<len(x)<=256 and x.strip() and '\x00' not in x for x in (q.subject,q.predicate)) for q in self.queries)
+                or len({q.subject for q in self.queries})!=len(self.queries)
+                or len({q.predicate for q in self.queries})!=1
+                or type(self.labels) is not tuple or not 1<=len(self.labels)<=64
+                or not all(type(x) is str and 0<len(x)<=256 and x.strip() and '\x00' not in x for x in self.labels)
+                or len(set(self.labels))!=len(self.labels)
+                or type(self.policy) is not str or self.policy not in ('observations_only','observations_and_declared_law_sources')
+                or type(self.method) is not str or self.method not in ('reverse','scenario_reverse','scenario_forward','root_scalar')):
+            raise ValueError('explicit bounded current root and single-source-label scenarios required')
+
+
+@dataclass(frozen=True)
 class RecursiveWhyNotIntent:
     """Explicit current right-regular unknown-slot diagnosis.
 
@@ -531,8 +559,11 @@ class ObservedCutsetCountIntent:
     task:CutsetIntent
     method:str
     limits:CutsetBudget=CutsetBudget()
+    slot_intake:str='generic'
 
     def __post_init__(self):
+        if type(self.slot_intake) is not str or self.slot_intake not in ('generic','compact_depth_one'):
+            raise ValueError('explicit finite slot intake mode required')
         if type(self.task) is not CutsetIntent or type(self.limits) is not CutsetBudget or type(self.method) is not str or self.method not in ('condition_bucket','condition_stream','condition_grouped'):
             raise ValueError('explicit finite conditioned observed count method required')
 
@@ -543,8 +574,11 @@ class ObservedTreewidthCountIntent:
     task:TreewidthIntent
     method:str='bucket'
     limits:TreewidthBudget=TreewidthBudget()
+    slot_intake:str='generic'
 
     def __post_init__(self):
+        if type(self.slot_intake) is not str or self.slot_intake not in ('generic','compact_depth_one'):
+            raise ValueError('explicit finite slot intake mode required')
         if (type(self.task) is not TreewidthIntent or type(self.limits) is not TreewidthBudget
                 or type(self.method) is not str or self.method not in ('bucket','stream_hash')
                 or self.method=='stream_hash' and self.task.include_tables):
@@ -558,8 +592,11 @@ class ObservedFactorizedIntent:
     method:str='separator'
     qualification:str='full_cartesian'
     limits:FactorizedBudget=FactorizedBudget()
+    slot_intake:str='generic'
 
     def __post_init__(self):
+        if type(self.slot_intake) is not str or self.slot_intake not in ('generic','compact_depth_one'):
+            raise ValueError('explicit finite slot intake mode required')
         if (type(self.task) is not FactorizedIntent or type(self.limits) is not FactorizedBudget
                 or type(self.method) is not str or self.method not in ('separator','separator_adaptive','enumerate','enumerate_independent')
                 or type(self.qualification) is not str or self.qualification not in ('full_cartesian','support_keys')
@@ -953,6 +990,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif type(intent) is RecursiveMultiRootIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_current_multi_root_relation'
+    elif type(intent) is RecursiveSourceSensitivityIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='recursive_current_single_source_sensitivity'
     elif type(intent) is RecursiveWhyNotIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_current_why_not'
@@ -1184,7 +1224,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         from .law_catalog import MAX_WORK
         if cap>MAX_WORK:
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_count_cap_required')
-        r=read_cutset_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+        if type(intent.slot_intake) is not str or intent.slot_intake not in ('generic','compact_depth_one'):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','explicit_finite_slot_intake_required')
+        if intent.slot_intake=='compact_depth_one':
+            r=read_cutset_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits,slot_intake='compact_depth_one')
+        else:
+            r=read_cutset_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
         if r.count_independently_verified and (not r.decomposition_independently_verified or not r.condition_coverage_independently_verified
                 or r.conditions_checked!=r.cutset_universe
                 or intent.method=='condition_grouped' and not r.class_membership_independently_verified):
@@ -1198,7 +1243,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         from .law_catalog import MAX_WORK
         if cap>MAX_WORK:
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_count_cap_required')
-        r=read_treewidth_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+        if type(intent.slot_intake) is not str or intent.slot_intake not in ('generic','compact_depth_one'):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','explicit_finite_slot_intake_required')
+        if intent.slot_intake=='compact_depth_one':
+            r=read_treewidth_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits,slot_intake='compact_depth_one')
+        else:
+            r=read_treewidth_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units,cost_scope='pooled_current_scoped_slots_width2_decomposition_and_independent_count_tables')
     if type(intent) is ObservedFactorizedIntent:
@@ -1208,8 +1258,14 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         from .law_catalog import MAX_WORK
         if cap>MAX_WORK:
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_count_cap_required')
-        r=read_factorized_patterns(hkb_binding,world,intent.task,budget=cap,method=intent.method,
-                                   qualification=intent.qualification,limits=intent.limits)
+        if type(intent.slot_intake) is not str or intent.slot_intake not in ('generic','compact_depth_one'):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','explicit_finite_slot_intake_required')
+        if intent.slot_intake=='compact_depth_one':
+            r=read_factorized_patterns(hkb_binding,world,intent.task,budget=cap,method=intent.method,
+                                       qualification=intent.qualification,limits=intent.limits,slot_intake='compact_depth_one')
+        else:
+            r=read_factorized_patterns(hkb_binding,world,intent.task,budget=cap,method=intent.method,
+                                       qualification=intent.qualification,limits=intent.limits)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units,cost_scope='pooled_current_scoped_slots_and_independent_finite_observed_count_blocks')
     if type(intent) is ObservedConjunctiveIntent:
@@ -1352,6 +1408,31 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                 or any(type(x) is not RootClosure for x in r.result.roots)
                 or tuple(x.query for x in r.result.roots)!=intent.queries)):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_multi_root_certificate_required',relation_work=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
+    if type(intent) is RecursiveSourceSensitivityIntent:
+        if navigation is not None:raise ValueError('source sensitivity requires explicit typed roots and labels')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .multi_root_regular import MultiRootRegularResult
+        from .multi_root_source_sensitivity import (MultiRootSourceCertified,MultiRootSourceResult,SourceRootOutcome,
+            certified_multi_root_source_sensitivity)
+        r=certified_multi_root_source_sensitivity(hkb_binding,world,intent.pin,intent.queries,intent.laws,
+            labels=intent.labels,policy=intent.policy,method=intent.method,total_work_units=cap)
+        if (type(r) is not MultiRootSourceCertified or any(type(x) is not int or x<0 for x in (r.work,r.base_work,r.read_work,r.verification_work))
+            or r.work!=r.base_work+r.read_work+r.verification_work or r.work>cap or type(r.complete) is not bool
+            or r.execution_permitted is not False or r.write_permitted is not False or r.complete!=(r.result is not None)
+            or r.complete and (r.status!='complete_current_source_sensitivity' or type(r.result) is not MultiRootSourceResult
+                or r.result.complete is not True or r.result.pin!=intent.pin or r.result.queries!=intent.queries
+                or r.result.labels!=intent.labels or r.result.policy!=intent.policy or r.result.method!=intent.method
+                or r.result.execution_permitted is not False or r.result.write_permitted is not False
+                or r.result.hkb_support_qualified is not False or r.result.source_authority is not False
+                or type(r.result.base) is not MultiRootRegularResult or r.result.base.complete is not True
+                or r.result.base.pin!=intent.pin or r.result.base.queries!=intent.queries or r.result.base.work!=r.base_work
+                or type(r.result.outcomes) is not tuple or len(r.result.outcomes)!=len(intent.queries)
+                or any(type(x) is not SourceRootOutcome or type(x.statuses) is not tuple or len(x.statuses)!=len(intent.labels) for x in r.result.outcomes)
+                or tuple(x.query for x in r.result.outcomes)!=intent.queries)):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_source_sensitivity_certificate_required',relation_work=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work)
     if type(intent) is RecursiveWhyNotIntent:

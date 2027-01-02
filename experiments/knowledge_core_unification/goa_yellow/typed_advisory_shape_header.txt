@@ -1,0 +1,27 @@
+"""Separate exact current shape-reserve adviser, no hidden provider outcome."""
+from dataclasses import dataclass,asdict
+from hashlib import sha256
+try:
+    from .typed_advisory_budgeted import (TypedVOIAdvisory,VisibleFeature,ShadowSuggestion,MAX_ADVISORY_WORK,QUERY_GRANT,MAX_MENU_WORK,FEATURE_GRANT,MAX_OFFERS,POLICY_BYTES,POLICY_SHA,POLICY_HASH_WORK,_Ledger,_Refuse,_Stop,_name,_grammar,_read_current,_demand_check,_question_menu,_rich,check_fixture_menu_authority,suggest_filtered_guarded,_prepare_shared,_read_shared,_binding_current,AdvisoryGrantDecision)
+    from .typed_voi_shape_budget import (ShapePlan,planning_fee,plan_current_shape_upper,FIXED_ACTION_RESERVE)
+except ImportError:
+    from typed_advisory_budgeted import (TypedVOIAdvisory,VisibleFeature,ShadowSuggestion,MAX_ADVISORY_WORK,QUERY_GRANT,MAX_MENU_WORK,FEATURE_GRANT,MAX_OFFERS,POLICY_BYTES,POLICY_SHA,POLICY_HASH_WORK,_Ledger,_Refuse,_Stop,_name,_grammar,_read_current,_demand_check,_question_menu,_rich,check_fixture_menu_authority,suggest_filtered_guarded,_prepare_shared,_read_shared,_binding_current,AdvisoryGrantDecision)
+    from typed_voi_shape_budget import (ShapePlan,planning_fee,plan_current_shape_upper,FIXED_ACTION_RESERVE)
+@dataclass(frozen=True)
+class ShapeRoutedVOI:
+    advice:TypedVOIAdvisory
+    requested_mode:str
+    used_mode:str|None
+    post_grant:int
+    post_admissible:bool
+    shape_plan:ShapePlan|None
+    static_post_grant:int
+    conservative_frozen_post_grant:int
+    grant_decision:AdvisoryGrantDecision|None
+    legacy_standalone_equivalent_feature:bool=True
+    execution_permitted:bool=False
+    hkb_write_permitted:bool=False
+    source_authority:bool=False
+    production_admitted:bool=False
+    @property
+    def work(self):return self.advice.work

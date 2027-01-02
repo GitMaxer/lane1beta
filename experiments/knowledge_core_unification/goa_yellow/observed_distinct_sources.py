@@ -163,7 +163,8 @@ def _verify_certificate(support,choice,deficit,m):
     m.pay('witness',len(union)+len(deficit.source_groups))
     if len(union)>=len(deficit.atoms) or len(union)!=len(deficit.source_groups) or union!=set(deficit.source_groups):raise _Invalid('invalid_hall_neighborhood')
 
-def qualify_distinct_sources(binding,w,request,*,budget,method='augment',limits=PatternBudget()):
+def qualify_distinct_sources(binding,w,request,*,budget,method='augment',limits=PatternBudget(),slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(request)is not DistinctSourceIntent or type(limits)is not PatternBudget or type(method)is not str or method not in ('augment','augment_free_first','stream','hall_then_augment') or type(budget)is not int or not 0<=budget<=MAX_WORK:raise ValueError('explicit current selected distinct source query required')
     i=request.pattern;m=_Meter(budget);reserve=False
     def finish(status,reason,choices=(),deficit=None,slots=(),edges=()):
@@ -185,7 +186,10 @@ def qualify_distinct_sources(binding,w,request,*,budget,method='augment',limits=
         if any(x not in v.subjects for x,v in zip(request.subjects,i.variables)):raise _Invalid('foreign_selected_subject')
         # Only selected slots, not the complete unselected domain inventory.
         q=replace(i,variables=tuple(replace(v,subjects=(x,)) for v,x in zip(i.variables,request.subjects)))
-        views,variables,roles=_slots(binding,w,q,limits,m)
+        if slot_intake=='compact_depth_one':
+            from .compact_observed_slots import _slots_compact
+            views,variables,roles=_slots_compact(binding,w,q,limits,m)
+        else:views,variables,roles=_slots(binding,w,q,limits,m)
         relations,slots,edges=_project(q,views,variables,roles,m)
         other,check_slots=_independent_project(q,views,variables,roles,m)
         m.pay('independent_projection',len(slots)+sum(map(len,relations))+sum(len(v.edges) for v in views))

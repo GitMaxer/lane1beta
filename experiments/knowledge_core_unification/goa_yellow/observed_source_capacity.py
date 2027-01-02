@@ -150,7 +150,8 @@ def _verify(support,choices,cover,m):
     m.pay('witness',n)
     return tuple(a for a in range(n) if a not in seen_a)
 
-def qualify_source_capacity(binding,w,request,*,budget,method='kuhn',limits=PatternBudget()):
+def qualify_source_capacity(binding,w,request,*,budget,method='kuhn',limits=PatternBudget(),slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(request)is not DistinctSourceIntent or type(limits)is not PatternBudget or type(method)is not str or method not in ('kuhn','kuhn_free_first','hopcroft_karp','subset_dp') or type(budget)is not int or not 0<=budget<=MAX_WORK:raise ValueError('explicit bounded observed capacity query required')
     i=request.pattern;m=_Meter(budget);reserve=False
     def finish(status,reason,choices=(),cover=None,unmatched=(),slots=(),edges=()):
@@ -172,7 +173,10 @@ def qualify_source_capacity(binding,w,request,*,budget,method='kuhn',limits=Patt
         if any(w.entities.get(x)!=v.kind for v in i.variables for x in v.subjects):raise _Invalid('unknown_or_ill_typed_domain_member')
         if any(x not in v.subjects for v,x in zip(i.variables,request.subjects)):raise _Invalid('foreign_selected_subject')
         q=replace(i,variables=tuple(replace(v,subjects=(x,)) for v,x in zip(i.variables,request.subjects)))
-        views,variables,roles=_slots(binding,w,q,limits,m)
+        if slot_intake=='compact_depth_one':
+            from .compact_observed_slots import _slots_compact
+            views,variables,roles=_slots_compact(binding,w,q,limits,m)
+        else:views,variables,roles=_slots(binding,w,q,limits,m)
         relations,slots,edges=_project(q,views,variables,roles,m)
         other,replay_slots=_independent_project(q,views,variables,roles,m)
         m.pay('independent_projection',len(slots)+sum(map(len,relations))+sum(len(v.edges) for v in views))

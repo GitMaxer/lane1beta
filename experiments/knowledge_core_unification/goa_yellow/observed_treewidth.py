@@ -278,7 +278,8 @@ def _bag_replay(i,order,bags,rels,domains,b,m):
         visit();total_cells+=len(out);tables.append(out)
     return tables[-1].get((),0),tuple(tables),total_cells
 
-def read_treewidth_count(binding,world,intent,*,budget,method='bucket',limits=TreewidthBudget()):
+def read_treewidth_count(binding,world,intent,*,budget,method='bucket',limits=TreewidthBudget(),slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(intent)is not TreewidthIntent or type(limits)is not TreewidthBudget or method not in ('bucket','stream_hash') or method=='stream_hash' and intent.include_tables or type(budget)is not int or not 0<=budget<=MAX_WORK:
         raise ValueError('explicit bounded width≤2 finite count intent required')
     i=intent.pattern;order=intent.elimination_order;names=tuple(v.name for v in i.variables);m=_Meter(budget);reserve=False
@@ -310,7 +311,10 @@ def read_treewidth_count(binding,world,intent,*,budget,method='bucket',limits=Tr
         for assignment in intent.selected_assignments:
             m.pay('identity',len(names))
             if any(x not in domain_sets[v] for x,v in zip(assignment,names)):raise _Invalid('selected_assignment_outside_declared_domain')
-        views,variables,roles=_slots(binding,world,i,limits.pattern,m)
+        if slot_intake=='compact_depth_one':
+            from .compact_observed_slots import _slots_compact
+            views,variables,roles=_slots_compact(binding,world,i,limits.pattern,m)
+        else:views,variables,roles=_slots(binding,world,i,limits.pattern,m)
         relations,slots,edges=_project(i,views,variables,roles,m)
         other,check_slots=_independent_project(i,views,variables,roles,m)
         m.pay('independent_projection',len(slots)+sum(map(len,relations))+sum(len(v.edges) for v in views))

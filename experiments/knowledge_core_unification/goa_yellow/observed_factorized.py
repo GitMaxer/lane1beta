@@ -400,7 +400,8 @@ def _independent_selected(i,assignment,relations,slots,names,m):
     if issues:return SelectedPattern(assignment,'not_observed_compatible_in_declared_domain',None,tuple(issues))
     return SelectedPattern(assignment,'observed_compatible',ObservedPattern(assignment,tuple(refs),multi),())
 
-def read_factorized_patterns(binding,world,intent,*,budget,method='separator',limits=FactorizedBudget(),qualification='full_cartesian'):
+def read_factorized_patterns(binding,world,intent,*,budget,method='separator',limits=FactorizedBudget(),qualification='full_cartesian',slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(intent)is not FactorizedIntent or type(limits)is not FactorizedBudget or method not in ('separator','separator_adaptive','enumerate','enumerate_independent') or method=='enumerate_independent' and intent.include_blocks or qualification not in ('full_cartesian','support_keys') or method=='enumerate_independent' and qualification!='full_cartesian' or type(budget)is not int or not 0<=budget<=MAX_WORK:
         raise ValueError('explicit finite count or factorized output required')
     i=intent.pattern;sep=intent.separator;names,free=_shape(i,sep);m=_Meter(budget);reserve=False
@@ -431,7 +432,10 @@ def read_factorized_patterns(binding,world,intent,*,budget,method='separator',li
         for assignment in intent.selected_assignments:
             m.pay('identity',len(names))
             if any(x not in domain_sets[v] for x,v in zip(assignment,names)):raise _Invalid('selected_assignment_outside_declared_domain')
-        views,variables,roles=_slots(binding,world,i,limits.pattern,m)
+        if slot_intake=='compact_depth_one':
+            from .compact_observed_slots import _slots_compact
+            views,variables,roles=_slots_compact(binding,world,i,limits.pattern,m)
+        else:views,variables,roles=_slots(binding,world,i,limits.pattern,m)
         relations,slots,edges=_project(i,views,variables,roles,m)
         other,check_slots=_independent_project(i,views,variables,roles,m)
         m.pay('independent_projection',len(slots)+sum(map(len,relations))+sum(len(v.edges) for v in views))

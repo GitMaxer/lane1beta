@@ -432,7 +432,8 @@ def _verify_classes(groups,ref_groups,universe,total,m):
 def _condition_keys(domains,cutset):
     return product(*(domains[x] for x in cutset))
 
-def read_cutset_count(binding,world,intent,*,budget,method='condition_bucket',limits=CutsetBudget()):
+def read_cutset_count(binding,world,intent,*,budget,method='condition_bucket',limits=CutsetBudget(),slot_intake='generic'):
+    if type(slot_intake)is not str or slot_intake not in ('generic','compact_depth_one'):raise ValueError('explicit finite slot intake mode')
     if type(intent)is not CutsetIntent or type(limits)is not CutsetBudget or method not in ('condition_bucket','condition_stream','direct_stream','condition_grouped') or method=='direct_stream' and intent.include_conditions or type(budget)is not int or not 0<=budget<=MAX_WORK:
         raise ValueError('explicit bounded cutset count intent required')
     i=intent.pattern;cutset=intent.cutset;order=intent.residual_order;names=tuple(v.name for v in i.variables);m=_Meter(budget);reserve=False
@@ -469,7 +470,10 @@ def read_cutset_count(binding,world,intent,*,budget,method='condition_bucket',li
         for assignment in intent.selected_assignments:
             m.pay('identity',len(names))
             if any(x not in domain_sets[v] for x,v in zip(assignment,names)):raise _Invalid('selected_assignment_outside_declared_domain')
-        views,variables,roles=_slots(binding,world,i,limits.tree.pattern,m)
+        if slot_intake=='compact_depth_one':
+            from .compact_observed_slots import _slots_compact
+            views,variables,roles=_slots_compact(binding,world,i,limits.tree.pattern,m)
+        else:views,variables,roles=_slots(binding,world,i,limits.tree.pattern,m)
         relations,slots,edges=_project(i,views,variables,roles,m)
         other,check_slots=_independent_project(i,views,variables,roles,m)
         m.pay('independent_projection',len(slots)+sum(map(len,relations))+sum(len(v.edges) for v in views))
