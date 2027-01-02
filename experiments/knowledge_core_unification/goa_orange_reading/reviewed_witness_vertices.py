@@ -4,7 +4,7 @@ from dataclasses import dataclass,field
 import numpy as np
 import hashlib
 from ..goa_orange.cross_space import _SIMPLEX
-from ..goa_orange_integration.triangular_facet_geometry import TriangleEnvelope
+from ..goa_orange_integration.triangular_facet_geometry import TriangleEnvelope,triangular_envelope
 from ..goa_orange_integration.triangular_facet_wire import _pack
 from ..goa_orange_integration.directed_score_bounds import PreparedDirectedScore
 from ..goa_orange_integration.fast_directed_score_bounds import FastDirectedBounds
@@ -47,7 +47,7 @@ def _digest(d,c,v,w):
 def _check_batch(batch):
     if type(batch)is not _ReviewedSynthetic or type(batch.vertices)is not np.ndarray or batch.vertices.dtype!=np.float64 or batch.vertices.shape!=(len(batch.depths),FACES,3,3)or batch.vertices.flags.writeable or _digest(batch.depths,batch.codes,batch.vertices,batch.packets)!=batch.digest:raise ValueError('reviewed synthetic integrity mismatch')
 
-def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes,*,worst_ids=None):
+def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes,*,worst_ids=None,best_points=None):
     """Only stock typed immutable geometry + exact explicit current pins.
 
     Reconstruct and compare the entire current prefix in one batch;
@@ -77,20 +77,30 @@ def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes,*,wor
     # Analytic exact repeated-corner depth-16 templates. Every value is dyadic.
     eye=np.eye(3);template=(1.-2**-16)*eye[:,None,:]+2**-16*eye[None,:,:]
     vertexcodes=tuple(i*((1<<32)-1)//3 for i in range(3))
+    best_template=None;bestbytes=0
+    if best_points is not None:
+        if type(best_points)is not tuple or len(best_points)!=FACES or any(type(v)is not tuple or len(v)!=3 for v in best_points):raise ValueError('explicit legal hypothetical points')
+        bp=np.asarray(best_points,np.float64)
+        if bp.shape!=(FACES,3)or not np.isfinite(bp).all()or (bp<0.).any()or (bp>1.).any()or not np.all(abs(bp.sum(axis=1)-1.)<=1e-12):raise ValueError('hypothetical points outside simplex')
+        best_template=triangular_envelope(bp,np.full(FACES,16,dtype=int),engine='vectorized')
+        bestbytes=bp.nbytes+best_template.vertices.nbytes+best_template.offset.nbytes+best_template.scales.nbytes
+
     worst_v=vv if len(worst_ids)==n else vv[list(worst_ids)];gatherbytes=0 if len(worst_ids)==n else worst_v.nbytes
     aug=np.concatenate((worst_v,vv),axis=0);ad=[];ac=[];row=0
-    for choice,ids in ((worst,worst_ids),(best,tuple(range(n)))):
+    for side,(choice,ids)in enumerate(((worst,worst_ids),(best,tuple(range(n))))):
         for i in ids:
             di=list(d[i]);ci=list(c[i])
             for j in np.flatnonzero(~k[i]):
-                j=int(j);di[j]=16;ci[j]=vertexcodes[choice[j]];aug[row,j]=template[choice[j]]
+                j=int(j);di[j]=16
+                if side==1 and best_template is not None:ci[j]=best_template.codes[j];aug[row,j]=best_template.vertices[j]
+                else:ci[j]=vertexcodes[choice[j]];aug[row,j]=template[choice[j]]
             ad.append(tuple(di));ac.append(tuple(ci));row+=1
     packets=tuple(_wire(x,y)for x,y in zip(ad,ac,strict=True))
     frozen=_frozen(aug)
     # Logical explicit geometry allocations (not process peak): audit
     # stacks/decoded arrays, current pin bytes, template, transient and
     # retained synthetic vertex arrays. Source packets are hypothetical.
-    arraybytes=reviewbytes+template.nbytes+aug.nbytes+frozen.nbytes+gatherbytes
+    arraybytes=reviewbytes+template.nbytes+aug.nbytes+frozen.nbytes+gatherbytes+bestbytes
     return _ReviewedSynthetic(tuple(ad),tuple(ac),frozen,packets,reviewbytes,arraybytes,_digest(tuple(ad),tuple(ac),frozen,packets))
 
 def reviewed_fast_bounds(prepared,batch):

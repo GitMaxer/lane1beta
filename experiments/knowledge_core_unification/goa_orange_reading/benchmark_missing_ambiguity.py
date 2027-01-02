@@ -49,7 +49,7 @@ def run_panel(root,meta,lock,engine=None):
                         elif r.irreducible_missing_witness:
                             assert oracle.winner is None and baseline.winner is None and r.winner is None
                             assert len(r.witness_pairs)==n and r.status=='irreducible_missing_cell_ambiguity'
-                            gaps=validate_constructive_pairs(points,known,q,t,ym,ys,r.witness_best_vertices,r.witness_worst_vertices,r.witness_pairs,meta['source'],meta['target'])
+                            gaps=validate_constructive_pairs(points,known,q,t,ym,ys,r.witness_best_vertices,r.witness_worst_vertices,r.witness_pairs,meta['source'],meta['target'],best_points=r.witness_best_points)
                             assert all(g>=l for g,(_,_,l)in zip(gaps,r.witness_pairs,strict=True))
                         else:compare(r,baseline)
                         if variant=='full':assert r.witness_checks==0
@@ -62,10 +62,11 @@ def run_panel(root,meta,lock,engine=None):
                             checks.update(witness_negative_gates=r.witness_negative_gates,witness_positive_gates=r.witness_positive_gates,witness_fallback_gates=r.witness_fallback_gates)
                             checks.update(witness_geometry_setup_cpu_ms=r.witness_geometry_setup_cpu_ms,witness_geometry_review_bytes=r.witness_geometry_review_bytes,witness_geometry_array_bytes=r.witness_geometry_array_bytes)
                             checks.update(witness_current_pairs=r.witness_current_pairs,witness_excluded_rows=r.witness_excluded_rows,witness_context_bytes=r.witness_context_bytes,witness_context_cpu_ms=r.witness_context_cpu_ms)
+                            checks.update(witness_best_points=r.witness_best_points,witness_interior_locations=r.witness_interior_locations,witness_interior_attempts=r.witness_interior_attempts,witness_interior_checks=r.witness_interior_checks,witness_interior_proofs=r.witness_interior_proofs,witness_interior_improved_facets=r.witness_interior_improved_facets,witness_interior_logical_bytes=r.witness_interior_logical_bytes,witness_interior_cpu_ms=r.witness_interior_cpu_ms)
                             if r.witness_current_pairs:
                                 assert all(i not in r.possible and i!=j and r.shared_gap_lower[i][j]==g>0. for i,j,g in r.witness_current_pairs)
-                            if engine in ('gated_reuse','gated_exclusion'):
-                                ordinary_only=tuple(k for k in exact if not k.startswith('witness_') and k!='irreducible_missing_witness')
+                            if engine in ('gated_reuse','gated_exclusion','gated_interior'):
+                                ordinary_only=tuple(k for k in exact if not k.startswith('witness_') and k not in ('irreducible_missing_witness','status'))
                                 checks['ordinary_only_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in ordinary_only)).encode()).hexdigest()
                                 checks.update(actions=r.actions,model_wire_hex=r.model_wire.hex(),cell_round_hex=r.cell_round_wire.hex(),initial_packets_hex=tuple(v.hex()for v in r.initial_cell_packets))
                         records.append(dict(actor=int(actor),query_index=int(qi),candidates=n,observed_pair=pair,variant=variant,cap=cap,arm=arm,

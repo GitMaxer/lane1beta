@@ -72,7 +72,7 @@ def verify_current_exclusions(context,prepared,x,theta,rad,max_ref,current_prefi
     if possible!=context.possible or pairs!=context.pairs or _proof_digest(scope,context.gap_bytes,possible,pairs)!=context.proof_sha:raise ValueError('current exclusion proof tampered')
     return possible,pairs,count+len(context.gap_bytes)+len(repr((possible,pairs)).encode())
 
-def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target):
+def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,*,best_points=None):
     from .missing_ambiguity_witness import IrreducibleWitness
     n=len(cells);setup=time.process_time_ns()
     possible,current,checkbytes=verify_current_exclusions(context,prepared,x,theta,rad,max_ref,current_prefix,known,available,source,target)
@@ -82,7 +82,7 @@ def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,c
     for j,v in enumerate(verts):
         a=prepared.a[2*j:2*j+2];l=prepared.l[2*j:2*j+2];scores=tuple(_poly(vertex,a,l)for vertex in v)
         best.append(min(range(3),key=lambda k:(scores[k],k)));worst.append(max(range(3),key=lambda k:(scores[k],-k)))
-    batch=reviewed_synthetic(cells,known,tuple(best),tuple(worst),*current_prefix,worst_ids=possible)
+    batch=reviewed_synthetic(cells,known,tuple(best),tuple(worst),*current_prefix,worst_ids=possible,best_points=best_points)
     wb=sum(map(len,batch.packets));reviewbytes=batch.review_bytes;arraybytes=batch.array_bytes+full.vertices.nbytes+full.offset.nbytes+full.scales.nbytes
     setupms=(time.process_time_ns()-setup)/1e6;b=reviewed_fast_bounds(prepared,batch)
     basebytes=wb+(n+m)*(16+FACES*8)+2*FACES*8
@@ -91,7 +91,7 @@ def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,c
     contextbytes=context.context_bytes+checkbytes
     def result(pairs,npairs,logical,gate):
         pairs=tuple(sorted(current+tuple(pairs)))
-        return IrreducibleWitness(len(pairs)==n,pairs,tuple(best),tuple(worst),n+m,npairs,wb,logical,gate,setupms,reviewbytes,arraybytes,current,len(current),contextbytes,verifyms)
+        return IrreducibleWitness(len(pairs)==n,pairs,tuple(best),tuple(worst),n+m,npairs,wb,logical,gate,setupms,reviewbytes,arraybytes,current,len(current),contextbytes,verifyms,best_points if best_points is not None else())
     if not rectangular_center_gate(b.lower,b.upper,possible):
         return result((),0,basebytes+(n+m)*8,'negative')
     lo,hi=reviewed_coordinate_box(prepared,batch);boxbytes=lo.nbytes+hi.nbytes

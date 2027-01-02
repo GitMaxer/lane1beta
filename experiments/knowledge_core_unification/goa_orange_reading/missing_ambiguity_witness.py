@@ -29,6 +29,14 @@ class IrreducibleWitness:
     excluded_rows:int=0
     context_bytes:int=0
     context_verify_cpu_ms:float=0.
+    best_points:tuple=()
+    interior_attempts:int=0
+    interior_checks:int=0
+    interior_proofs:int=0
+    interior_improved_facets:int=0
+    interior_logical_bytes:int=0
+    interior_cpu_ms:float=0.
+    interior_locations:tuple=()
     execution_permitted:bool=field(default=False,init=False)
 
 def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square',current_prefix=None,current_context=None):
@@ -39,7 +47,7 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     current known cells and shared model radius. It is not a statement
     about the actual missing point or the actual numerical winner.
     """
-    if engine not in ('square','cross','gated','gated_reuse','gated_exclusion'):raise ValueError('explicit witness engine')
+    if engine not in ('square','cross','gated','gated_reuse','gated_exclusion','gated_interior'):raise ValueError('explicit witness engine')
     if type(prepared)is not PreparedDirectedScore or type(cells)is not tuple:raise ValueError('explicit bounded witness geometry')
     n=len(cells);known=np.asarray(known);avail=np.asarray(available)
     if known.shape!=(n,FACES)or known.dtype!=np.bool_ or avail.shape!=(n,)or avail.dtype!=np.bool_:raise ValueError('typed witness availability')
@@ -47,11 +55,14 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     if not 2<=n<=128 or avail.size==0 or not avail.all()or known.all():return empty
     if any(type(c)is not TriangleEnvelope or len(c.depths)!=FACES for c in cells):raise ValueError('compatible explicit witness cells')
     if any(not known[i,j]and cells[i].depths[j]!=0 for i in range(n)for j in range(FACES)):raise ValueError('missing facet cannot carry an observed prefix')
-    if engine=='gated_exclusion':
+    if engine in ('gated_exclusion','gated_interior'):
         rr=np.asarray(rad)
         if rr.shape!=(D+1,)or np.any(rr>1e6):engine='gated_reuse'
         else:
             if type(current_context)is not tuple or len(current_context)!=3:raise ValueError('explicit current strict exclusion context')
+            if engine=='gated_interior':
+                from .convex_hypothetical_minimum import prove_convex_fallback
+                return prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context)
             from .current_exclusion_witness import prove_current_exclusion
             return prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context)
     setup=time.process_time_ns()
@@ -164,7 +175,7 @@ def direct_robust_oracle(x,t,points,mean,scale,available,source_view,target_view
         if all(i==j or hi[i]<lo[j]for j in range(len(lo))):winner=i
     return DirectRobustOracle(tuple(lo),tuple(hi),winner,tuple(map(bool,avail)))
 
-def validate_constructive_pairs(p,known,x,t,mean,scale,best,worst,pairs,source_view,target_view):
+def validate_constructive_pairs(p,known,x,t,mean,scale,best,worst,pairs,source_view,target_view,*,best_points=None):
     """Audit chosen possible completions with observed known values only.
 
     Actual hidden missing points must be NaN here. They are never used
@@ -173,8 +184,13 @@ def validate_constructive_pairs(p,known,x,t,mean,scale,best,worst,pairs,source_v
     p=np.asarray(p,np.float64);known=np.asarray(known)
     if p.ndim!=3 or p.shape[1:]!=(FACES,3)or known.shape!=p.shape[:2]or np.any(np.isfinite(p[~known]))or not np.isfinite(p[known]).all():raise ValueError('oracle must exclude actual missing values')
     bestp=p.copy();worstp=p.copy()
+    if best_points:
+        if type(best_points)is not tuple or len(best_points)!=FACES or any(type(v)is not tuple or len(v)!=3 for v in best_points):raise ValueError('explicit legal hypothetical points required')
+        bp=np.asarray(best_points,np.float64)
+        if bp.shape!=(FACES,3)or not np.isfinite(bp).all()or (bp<0.).any()or (bp>1.).any()or not np.all(abs(bp.sum(axis=1)-1.)<=1e-12):raise ValueError('hypothetical point outside simplex')
+
     for i,j in zip(*np.where(~known)):
-        bestp[i,j]=np.eye(3)[best[j]];worstp[i,j]=np.eye(3)[worst[j]]
+        bestp[i,j]=bp[j]if best_points else np.eye(3)[best[j]];worstp[i,j]=np.eye(3)[worst[j]]
     qb=((bestp@_SIMPLEX).reshape(len(p),D)-mean)/scale;qw=((worstp@_SIMPLEX).reshape(len(p),D)-mean)/scale
     model=center_model(t,source_view,target_view);b=model.score(np.asarray(x)[None,:],qb,source_view=source_view,target_view=target_view)[0];w=model.score(np.asarray(x)[None,:],qw,source_view=source_view,target_view=target_view)[0]
     gaps=tuple(float(w[i]-b[j])for i,j,_ in pairs)
