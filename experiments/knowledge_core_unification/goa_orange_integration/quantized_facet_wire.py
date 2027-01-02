@@ -70,6 +70,9 @@ def issue_current_precision(body,*,namespace,spec,request,bits):
     if k.shape!=(len(spec.labels),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>8).any():raise ValueError('bounded explicit precision inventory')
     k=k.copy()
     scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1)
+    return _issue_with_scope(scope,namespace,spec,request,k)
+
+def _issue_with_scope(scope,namespace,spec,request,k):
     if scope.status!='ready':return None
     p,reason,proof=scope.current(request)
     if reason is not None:return None
