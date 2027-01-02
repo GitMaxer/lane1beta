@@ -1,12 +1,12 @@
 """Look for a weak rival even if U11 returned one simple explanation."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import numpy as np
 from .core import digest
-from .language import Language, _search, _values
+from .language import Language, _search, _used, _values
 from .temporal import rms
 from .theories import FIT
 from .validity import Chart, Sample, distance, matrix
-from .witness import Unresolved
+from .witness import Source, Unresolved
 
 POWERS = tuple((n-j, j) for n in range(1, 9) for j in range(n+1))
 
@@ -47,7 +47,8 @@ def single(sample, language=None, budget=12000):
                                            np.asarray(sample.outputs), budget, True, None)
     if status != "conditional":
         raise Unresolved(status)
-    return Formula(language.expand(tree), *coef), count
+    ancestors = frozenset(g for k in _used(tree) for g in language.live[k].origin.groups)
+    return Formula(language.expand(tree), *coef), count, ancestors
 
 
 def contest(base, x, y, menu, noise):
@@ -183,7 +184,8 @@ class Revision:
 
 
 def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12.,
-            cost=None, available=None, seed=0, noise=.00015, floor=0.):
+            cost=None, available=None, seed=0, noise=.00015, floor=0.,
+            language=None, search_limit=12000):
     """Plan without witnesses. Only read(index) yields a response for that row."""
     if (opening.units != ("1", "1") or len(opening.inputs) < 12 or
             policy not in ("random", "cover", "adaptive", "frozen") or
@@ -200,7 +202,16 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
     rows = set(map(tuple, menu.tolist()))
     if len(rows) != n or rows.intersection(opening.inputs):
         raise ValueError("repeated question")
-    base, tested = single(opening)
+    if type(search_limit) is not int or not 2 <= search_limit <= 500000:
+        raise ValueError("invalid syntax budget")
+    if language is not None and language.excluded & source.groups:
+        raise Unresolved("withdrawn_experiment")
+    base, tested, inherited = single(opening, language, search_limit)
+    if inherited:
+        if inherited & (opening.source.groups | source.groups):
+            raise ValueError("dependent parent and observations")
+        origin = Source(opening.source.name, tuple(sorted(inherited.union(opening.source.lineage))))
+        opening = replace(opening, source=origin)
     chosen, answers, spent = [], [], 0.
     x, y = np.asarray(opening.inputs), np.asarray(opening.outputs)
     initial_span = np.ptp(x, axis=0)
