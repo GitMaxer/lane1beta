@@ -38,3 +38,12 @@ def test_actual_current_source_basis_cell_and_cold_revision():
     y=issue_current_phase_pair(b,**kw)
     assert y.cell_packet==x.cell_packet and y.binding_sha!=x.binding_sha
     assert verify_current_phase_pair(b,namespace=ns,spec=z,request=r[0],basis_a=a,basis_b=bb,receipt=x)is None
+
+def test_requested_precision_and_missing_policy_are_distinct_from_actual_cell():
+    b,z,r=setup();ns=b._owner.namespace;a=PhaseBasis(np.ones((4,4)),np.zeros(4))
+    kw=dict(namespace=ns,spec=z,request=r[4],basis_a=a,basis_b=a)
+    x=issue_current_phase_pair(b,**kw,depths=(3,3),missing='free')
+    y=issue_current_phase_pair(b,**kw,depths=(0,3),missing='refuse')
+    assert x.cell_packet==y.cell_packet and x.requested_depths!=(y.requested_depths)and x.binding_sha!=y.binding_sha
+    assert verify_current_phase_pair(b,**kw,receipt=x)==x
+    assert verify_current_phase_pair(b,**kw,receipt=y)==y

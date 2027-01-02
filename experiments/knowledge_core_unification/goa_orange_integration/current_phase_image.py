@@ -46,9 +46,9 @@ def shared_phase_difference(cell,a,b):
     scale=np.abs(a.matrix).sum(-1)+np.abs(b.matrix).sum(-1)+np.abs(a.bias)+np.abs(b.bias)
     return _image(cell,a.matrix-b.matrix,a.bias-b.bias,scale)
 
-def independent_phase_difference(a,b):
-    if type(a)is not LiftedPhaseCell or type(b)is not LiftedPhaseCell or a.lo.shape!=b.lo.shape:raise ValueError('compatible independent lifted images')
-    return LiftedPhaseCell(a.lo-b.hi,a.hi-b.lo,max(a.logical_bits,b.logical_bits))
+def independent_phase_difference(a,b,*,shared_storage=False):
+    if type(a)is not LiftedPhaseCell or type(b)is not LiftedPhaseCell or a.lo.shape!=b.lo.shape or type(shared_storage)is not bool:raise ValueError('compatible independent lifted images')
+    return LiftedPhaseCell(a.lo-b.hi,a.hi-b.lo,max(a.logical_bits,b.logical_bits)if shared_storage else a.logical_bits+b.logical_bits)
 
 @dataclass(frozen=True)
 class CurrentPhasePair:
@@ -62,6 +62,8 @@ class CurrentPhasePair:
     ratio:tuple
     cell_packet:bytes
     actual_depths:tuple
+    requested_depths:tuple
+    missing_policy:str
     source:object
     a_bounds:tuple
     b_bounds:tuple
@@ -80,7 +82,7 @@ def issue_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,depth
     if type(ratio)is not tuple or len(ratio)!=2 or missing not in ('free','refuse')or engine not in ('scalar','vectorized'):raise ValueError('bounded phase image policy')
     m,n=_ratio(*ratio);k=np.asarray(depths)
     if k.shape!=(len(spec.labels),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>16).any():raise ValueError('bounded phase cell precision')
-    k=k.astype(np.int64,copy=True);scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1)
+    k=k.astype(np.int64,copy=True);requested=tuple(map(int,k));scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1)
     if scope.status!='ready':return None
     p,why,proof=scope.current(request)
     if why is not None:return None
@@ -89,22 +91,22 @@ def issue_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,depth
     k=np.where(valid,k,0);cell=triangular_envelope(p,k,engine=engine)
     wire=encode_triangle_wire(cell);cell=decode_triangle_wire(wire,engine=engine)
     a=phase_image(cell,basis_a);b=phase_image(cell,basis_b)
-    independent=independent_phase_difference(a,b);shared=shared_phase_difference(cell,basis_a,basis_b)
+    independent=independent_phase_difference(a,b,shared_storage=True);shared=shared_phase_difference(cell,basis_a,basis_b)
     zero=exact_phase(np.zeros(len(a.lo)))
     ia=resonance_bounds(zero,fractional_lifted_arc(independent,m,n));sa=resonance_bounds(zero,fractional_lifted_arc(shared,m,n))
     def bounds(z):return tuple(map(float,z.lo)),tuple(map(float,z.hi))
     sh=sha256(encode(dict(namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels))).hexdigest();q=scope.ref_wire(request)[2]
     args=dict(version='goa.current-phase-pair.v1',scope=sh,query=q,anchor=request.anchor,identity=request.identity,frame=proof.frame_sha,
-        basis_a=basis_a.digest,basis_b=basis_b.digest,ratio=(m,n),wire=wire.hex(),a=bounds(a),b=bounds(b),independent=bounds(independent),shared=bounds(shared),
+        basis_a=basis_a.digest,basis_b=basis_b.digest,ratio=(m,n),requested_depths=requested,missing=missing,wire=wire.hex(),a=bounds(a),b=bounds(b),independent=bounds(independent),shared=bounds(shared),
         independent_score=(ia.lower,ia.upper),shared_score=(sa.lower,sa.upper))
     bind=sha256(encode(args)).hexdigest()
-    return CurrentPhasePair(namespace,sh,q,request.anchor,request.identity,basis_a.digest,basis_b.digest,(m,n),wire,tuple(map(int,k)),proof,bounds(a),bounds(b),
+    return CurrentPhasePair(namespace,sh,q,request.anchor,request.identity,basis_a.digest,basis_b.digest,(m,n),wire,tuple(map(int,k)),requested,missing,proof,bounds(a),bounds(b),
         bounds(independent),bounds(shared),(ia.lower,ia.upper),(sa.lower,sa.upper),bind,cell.logical_bits,scope.source_calls,scope.source_bytes)
 
 def verify_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,receipt):
     if type(receipt)is not CurrentPhasePair:return None
     e=decode_triangle_wire(receipt.cell_packet)
-    now=issue_current_phase_pair(body,namespace=namespace,spec=spec,request=request,basis_a=basis_a,basis_b=basis_b,depths=e.depths,ratio=receipt.ratio)
+    now=issue_current_phase_pair(body,namespace=namespace,spec=spec,request=request,basis_a=basis_a,basis_b=basis_b,depths=receipt.requested_depths,ratio=receipt.ratio,missing=receipt.missing_policy)
     # Compare every output value as well as digest; detached caller-owned
     # hashes are never authority.
     return now if now==receipt else None
