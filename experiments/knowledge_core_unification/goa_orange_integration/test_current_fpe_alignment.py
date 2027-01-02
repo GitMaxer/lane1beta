@@ -45,3 +45,19 @@ def test_wrong_cal_and_group_controls_refuse():
     q=tuple(replace(x,group=0)for x in p[:9])
     r=fit_current_fpe_alignment(b,namespace=b._owner.namespace,specs=s,basis_a=a,basis_b=bb,fit=q[:6],cal=q[6:],permute=True)
     assert r.status=='independent_support_refused'
+
+def test_read_budget_and_journal_epoch(monkeypatch):
+    b,s,a,bb,p,points,perm=fixture();raw=b.dumps();ns=b._owner.namespace
+    f=fit_current_fpe_alignment(b,namespace=ns,specs=s,basis_a=a,basis_b=bb,fit=p[:6],cal=p[6:9],permute=True,tolerance=1e-8)
+    denied=project_current_fpe_alignment(b,proof=f.proof,request=p[9].left,depths=(6,6),max_reads=18)
+    assert denied.status=='insufficient_query_budget' and denied.source_calls==0
+    original=KnowledgeBody.read
+    obs=next(o for op,o in decode(raw)['actions']if op=='write'and o['source']=='y:a0:0')
+    def changed(self,pk):
+        if self is b and pk==p[9].left.packet:
+            self.write(encode(dict(obs,revision=1)),expected_prior=0)
+        return original(self,pk)
+    monkeypatch.setattr(KnowledgeBody,'read',changed)
+    import pytest
+    with pytest.raises(ValueError,match='current source changed during batch'):
+        project_current_fpe_alignment(b,proof=f.proof,request=p[9].left,depths=(6,6))
