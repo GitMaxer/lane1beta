@@ -27,6 +27,8 @@ from .contrastive_observer import inspect_current_contrastive_observer,Contrasti
 from .union_contrastive_observer import inspect_union_current_contrastive_observer
 from .directed_cell_observer import inspect_current_directed_cell_observer,DirectedCellObserverPreflight
 from .progressive_directed_observer import inspect_current_progressive_observer,ProgressiveObserverPreflight
+from .calibrated_interval_observer import (inspect_current_calibrated_interval_observer,inspect_current_calibrated_progressive_observer,
+    CalibratedIntervalObserverPreflight,FIXED_VERSION,PROGRESSIVE_VERSION as CALIBRATED_PROGRESSIVE_VERSION)
 
 @dataclass(frozen=True)
 class GeometryObserverRequest:
@@ -87,6 +89,34 @@ class ProgressiveObserverRequest:
     max_reads:int=4096
 
 @dataclass(frozen=True)
+class CalibratedIntervalObserverRequest:
+    proof:CurrentSetProof
+    query:object
+    candidates:tuple
+    query_group:int
+    depths:tuple
+    wire:bytes
+    engine:str='fast'
+    source_engine:str='pooled'
+    calibration_engine:str='union'
+    exact_anchors:tuple=()
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class CalibratedProgressiveObserverRequest:
+    proof:CurrentSetProof
+    query:object
+    candidates:tuple
+    query_group:int
+    budget_bits:int
+    wire:bytes
+    policy:str='adaptive'
+    round_width:int=8
+    max_depth:int=16
+    stop_when_converged:bool=True
+    max_reads:int=4096
+
+@dataclass(frozen=True)
 class TypedObserverRequestCommitment:
     """Detached explicit request identity, not proof or source authorization.
 
@@ -109,7 +139,7 @@ class TypedObserverInspection:
     external_source_calls:int
     external_source_bytes:int
     native:IncomingReceiver|None
-    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|None
+    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|CalibratedIntervalObserverPreflight|None
     prepared_reuse:AdvisoryReuseStats|None
     missing:tuple
     diagnostic_binding_sha:str
@@ -144,6 +174,14 @@ def _request_kind(r):
     if t is ProgressiveObserverRequest:
         require(type(r.proof)is ContrastiveAtlasProof and type(r.engine)is str and r.engine in ('round','step'),'exact progressive proof and explicit reviewed engine')
         return 'progressive_directed',r.engine,PROGRESSIVE_VERSION
+    if t is CalibratedIntervalObserverRequest:
+        require(type(r.proof)is CurrentSetProof and type(r.query_group)is int and type(r.engine)is str and r.engine in ('fast','rational')and
+            type(r.source_engine)is str and r.source_engine in ('pooled','separate')and type(r.calibration_engine)is str and r.calibration_engine in ('legacy','union')and
+            (r.source_engine!='pooled'or r.calibration_engine=='union'),'exact calibrated fixed request and reviewed source engine')
+        return 'calibrated_interval',r.source_engine+':'+r.engine+':'+r.calibration_engine,FIXED_VERSION
+    if t is CalibratedProgressiveObserverRequest:
+        require(type(r.proof)is CurrentSetProof and type(r.query_group)is int,'exact calibrated progressive request')
+        return 'calibrated_progressive','pooled:round',CALIBRATED_PROGRESSIVE_VERSION
     raise ValueError('explicit exact typed observer request required')
 
 def _bounded_fingerprint(namespace,max_reads,value):
@@ -203,9 +241,10 @@ def commit_typed_observer_request(request):
         f=lambda z:_bounded_fingerprint(p.namespace,r.max_reads,z)
         if t in (ContrastiveObserverRequest,UnionContrastiveObserverRequest):
             policy=(r.query_group,)
-        elif t is DirectedCellObserverRequest:
+        elif t in (DirectedCellObserverRequest,CalibratedIntervalObserverRequest):
             require(type(r.depths)is tuple and len(r.depths)==len(r.candidates) and all(type(z)is tuple and len(z)==len(p.specs[1].labels)for z in r.depths) and type(r.exact_anchors)is tuple and len(r.exact_anchors)<=len(r.candidates),'bounded typed directed cell policy')
-            policy=(r.depths,r.exact_anchors)
+            policy=(r.depths,r.exact_anchors)if t is DirectedCellObserverRequest else(r.query_group,r.depths,r.exact_anchors,r.source_engine,r.calibration_engine)
+        elif t is CalibratedProgressiveObserverRequest:policy=(r.query_group,r.budget_bits,r.policy,r.round_width,r.max_depth,r.stop_when_converged)
         else:policy=(r.budget_bits,r.policy,r.round_width,r.max_depth,r.stop_when_certified)
         def pairtokens(v):return tuple((z.group,f(z.left),f(z.right))for z in v)
         parts=(f(p.binding_sha),tuple(f(z)for z in p.specs),f(p.mode),f(p.regs),p.maxiter,pairtokens(p.fit),pairtokens(p.select),
@@ -271,12 +310,20 @@ def inspect_typed_current_observer(body,*,request,commitment,receiver):
     elif t is DirectedCellObserverRequest:
         n=inspect_current_directed_cell_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,depths=r.depths,wire=r.wire,
             receiver=receiver,engine=r.engine,exact_anchors=r.exact_anchors,max_reads=r.max_reads);bytes_=n.external_source_bytes
-    else:
+    elif t is ProgressiveObserverRequest:
         n=inspect_current_progressive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,budget_bits=r.budget_bits,
             wire=r.wire,receiver=receiver,policy=r.policy,engine=r.engine,round_width=r.round_width,max_depth=r.max_depth,
             stop_when_certified=r.stop_when_certified,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    elif t is CalibratedIntervalObserverRequest:
+        n=inspect_current_calibrated_interval_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,query_group=r.query_group,
+            depths=r.depths,wire=r.wire,receiver=receiver,engine=r.engine,source_engine=r.source_engine,calibration_engine=r.calibration_engine,
+            exact_anchors=r.exact_anchors,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    else:
+        n=inspect_current_calibrated_progressive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,query_group=r.query_group,
+            budget_bits=r.budget_bits,wire=r.wire,receiver=receiver,policy=r.policy,round_width=r.round_width,max_depth=r.max_depth,
+            stop_when_converged=r.stop_when_converged,max_reads=r.max_reads);bytes_=n.external_source_bytes
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during typed observer dispatch')
-    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight),
+    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight,CalibratedIntervalObserverPreflight),
         'unexpected observer result type')
     require(not n.source_authenticated and not n.source_association_verified and not n.actual_native_admission and not n.old_skill_current_positive and
         not n.execution_permitted and n.native_role_lease is None and not getattr(n,'factual_match_verified',False) and
