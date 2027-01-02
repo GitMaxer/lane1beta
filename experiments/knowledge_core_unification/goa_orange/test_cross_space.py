@@ -36,12 +36,14 @@ def witness(context, left, target, point, group, *,
 
 def world(seed=11, *, width=2, nfit=None, ncal=3, nhold=8,
           degenerate=False, contradiction=False, repeated_groups=False,
-          noise=0., target_training_only=False, block_rotation=False):
+          noise=0., target_training_only=False, block_rotation=False,
+          fit_exceptions=0, held_exceptions=0):
     rng = np.random.default_rng(seed)
     nfit = width + 3 if nfit is None else nfit
     n = nfit + ncal + nhold
     labels = tuple(LABELS[:width // 2])
-    x = rng.uniform(-.12, .12, (n, width))
+    radius = .09 if fit_exceptions or held_exceptions else .12
+    x = rng.uniform(-radius, radius, (n, width))
     if degenerate:
         x[:, 1:] = 0.
     rot, _ = np.linalg.qr(rng.normal(size=(width, width)))
@@ -55,6 +57,16 @@ def world(seed=11, *, width=2, nfit=None, ncal=3, nhold=8,
         y = y + rng.normal(0., noise, y.shape)
     if contradiction:
         y[nfit:nfit + ncal, 0] += .08
+    if fit_exceptions:
+        # A true local effect differs by context, not a bad HKB witness.
+        # Magnitude exceeds fit tolerance; location predetermined by fixture.
+        offsets=rng.normal(size=(fit_exceptions,width))
+        offsets*=.13/np.linalg.norm(offsets,axis=1,keepdims=True)
+        y[:fit_exceptions]+=offsets
+    if held_exceptions:
+        offsets=rng.normal(size=(held_exceptions,width))
+        offsets*=.13/np.linalg.norm(offsets,axis=1,keepdims=True)
+        y[nfit+ncal:nfit+ncal+held_exceptions]+=offsets
     contexts = ("left", "right", "other")
     entities = tuple(f"entity{i:04d}" for i in range(n))
     ids = (*entities, "new-target", "extra-origin", "duplicate-origin",
