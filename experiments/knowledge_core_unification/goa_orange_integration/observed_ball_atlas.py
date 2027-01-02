@@ -58,7 +58,7 @@ def observed_ball_intersection(body,*,namespace,spec,positive,exclusions=(),cand
             if ball.radius_from is not None:refs.append(ball.radius_from)
     refs=tuple(refs)
     scope=_CurrentFacetScope(body,namespace,spec,refs,candidates,max_reads)
-    w=np.ones(len(spec.labels))if weights is None else np.asarray(weights,dtype=np.float64)
+    w=np.ones(len(spec.labels))if weights is None else np.array(weights,dtype=np.float64,copy=True)
     if w.shape!=(len(spec.labels),)or not np.isfinite(w).all()or(w<=0).any()or(w>1e6).any():raise ValueError('positive common geometric metric')
     recipe=sha256(encode(dict(version='goa.observed-ball.v1',namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels,weights=tuple(map(float,w)),
         groups=[[(scope.ref_wire(c.center),None if c.radius2 is None else float(c.radius2),None if c.radius_from is None else scope.ref_wire(c.radius_from),float(c.slack))for c in g]for g in groups],candidates=[scope.ref_wire(r)for r in candidates]))).hexdigest()
