@@ -1,0 +1,63 @@
+--- physical_window.py@dabe735
++++ physical_window_extension.py
+@@ -248,7 +248,7 @@
+     return out
+ 
+ @contextmanager
+-def observe_window(owner,mode,records,*,boundary=4,limit=8):
++def observe_window(owner,mode,records,*,boundary=4,limit=8,protocol=None):
+     """Scope one owner; experimental fixed budget (not adaptive stop).
+     
+     Call only around free evaluation. The boundary changes remaining lane
+@@ -273,9 +273,14 @@
+         source=s.source.fingerprint
+         if s.ambiguous or bank!=s.core_before or rev!=s.core_revision:raise RuntimeError('stale Window')
+         inv=win.by_zone
++        # A caller-scoped experimental protocol may validate the existing
++        # Window and produce typed metadata. It must not alter native readout,
++        # routing, source, plan, learning, ticks or decoder.
++        admission=None if protocol is None else protocol.admit(owner,win)
+         weight={lane_key(z,l):float(l.weight) for z,ls in inv.items() for l in ls}
+         if sum(map(len,inv.values()))!=len(weight):raise RuntimeError('ambiguous lane identity')
+-        resonances=tuple(Resonance(r['record'],int(r['zone']),tuple(r['fields']),tuple(r['relations']),float(r['score']),float(r['weight'])) for r in win.readout)
++        resonances=(tuple(Resonance(r['record'],int(r['zone']),tuple(r['fields']),tuple(r['relations']),float(r['score']),float(r['weight'])) for r in win.readout)
++                    if protocol is None else protocol.resonance_rows(admission,win))
+         deliveries=[]; captured=[]; live_frames=[]; prefixes=[]; token_events=[]
+         raw_afferent=win.afferent; raw_tick=life.tick
+         def unchanged():
+@@ -283,6 +288,7 @@
+                     or s.core.revision!=rev or s.core.fingerprint()!=bank or len(s.windows)!=initial_windows
+                     or s.ambiguous):
+                 raise RuntimeError('foreign or changed owner/source/HKB/window')
++            if protocol is not None:protocol.guard(admission,owner,win)
+         def afferent(z,x,tick):
+             group=win.by_zone.get(z,())
+             if not group:return raw_afferent(z,x,tick)
+@@ -305,6 +311,7 @@
+             unchanged()
+             if len(captured)>=limit:raise RuntimeError('physical budget overflow')
+             out=raw_tick(core,tick_input,*args,**kwargs)
++            if protocol is not None:unchanged()
+             fs=tuple(out.zone_event_frames)
+             if len(fs)!=1 or fs[0].tick_id!=win.start+len(captured)+1:
+                 raise RuntimeError('missing or noncontinuous physical frame')
+@@ -316,7 +323,10 @@
+                     resonances,tuple(captured),tuple(deliveries)))
+                 # The only optional intervention: modify future lane schedule,
+                 # not the first wave or present/tick count. Retain native routing.
+-                if mode in ('unread_first','repeat_prefix'):
++                if protocol is not None:
++                    win.by_zone=protocol.schedule(admission,inv,prefixes[-1],mode,limit)
++                    unchanged()
++                elif mode in ('unread_first','repeat_prefix'):
+                     win.by_zone=ordered_remaining(inv,prefixes[-1],mode)
+                 elif mode in ('balanced_relative','balanced_permuted'):
+                     win.by_zone=balanced_inventory(inv,prefixes[-1],limit,mode)
+@@ -340,6 +350,7 @@
+                 resonances,tuple(captured),tuple(deliveries))
+             if final.frames[:boundary]!=prefixes[0].frames or final.deliveries[:len(prefixes[0].deliveries)]!=prefixes[0].deliveries:
+                 raise RuntimeError('first wave overwritten')
++            if protocol is not None:protocol.record(admission,prefixes[0],final,tuple(token_events),initial_windows)
+             records.append((prefixes[0],final,token_events,initial_windows))
+             return out
+         finally:win.by_zone=inv

@@ -1,0 +1,120 @@
+{
+  "torch": "2.16.0+cpu",
+  "cuda_available": false,
+  "device": "cpu",
+  "gpu": null,
+  "scope": "grounded linear readout kernel only; wall timings include table materialization, not Flat ticks",
+  "actual_historical_tapes": 24,
+  "correctness": [
+    {
+      "dtype": "torch.float64",
+      "mode": "dense",
+      "n": 24,
+      "max_abs": 2.7755575615628914e-17,
+      "bitwise_exact": 0,
+      "tolerance": 1e-12
+    },
+    {
+      "dtype": "torch.float64",
+      "mode": "zone_first",
+      "n": 24,
+      "max_abs": 2.7755575615628914e-17,
+      "bitwise_exact": 0,
+      "tolerance": 1e-12
+    },
+    {
+      "dtype": "torch.float32",
+      "mode": "dense",
+      "n": 24,
+      "max_abs": 3.16067598760128e-08,
+      "bitwise_exact": 0,
+      "tolerance": 2e-06
+    },
+    {
+      "dtype": "torch.float32",
+      "mode": "zone_first",
+      "n": 24,
+      "max_abs": 3.16067598760128e-08,
+      "bitwise_exact": 0,
+      "tolerance": 2e-06
+    }
+  ],
+  "timings": [
+    {
+      "batch": 1,
+      "dense_products": 1024,
+      "zone_first_products": 512,
+      "same_reduction_adds": 960,
+      "max_abs_difference": 0.0,
+      "dense": {
+        "p50_us": 77.25399999999999,
+        "p95_us": 124.70655,
+        "min_us": 75.271,
+        "n": 40
+      },
+      "zone_first": {
+        "p50_us": 70.064,
+        "p95_us": 112.20684999999999,
+        "min_us": 57.735,
+        "n": 40
+      }
+    },
+    {
+      "batch": 16,
+      "dense_products": 16384,
+      "zone_first_products": 8192,
+      "same_reduction_adds": 15360,
+      "max_abs_difference": 0.0,
+      "dense": {
+        "p50_us": 255.7735,
+        "p95_us": 320.99195,
+        "min_us": 242.659,
+        "n": 40
+      },
+      "zone_first": {
+        "p50_us": 120.5735,
+        "p95_us": 185.52504999999996,
+        "min_us": 114.269,
+        "n": 40
+      }
+    },
+    {
+      "batch": 128,
+      "dense_products": 131072,
+      "zone_first_products": 65536,
+      "same_reduction_adds": 122880,
+      "max_abs_difference": 0.0,
+      "dense": {
+        "p50_us": 1578.505,
+        "p95_us": 1636.3228499999998,
+        "min_us": 1534.991,
+        "n": 40
+      },
+      "zone_first": {
+        "p50_us": 516.094,
+        "p95_us": 567.9512,
+        "min_us": 470.205,
+        "n": 40
+      }
+    },
+    {
+      "batch": 1024,
+      "dense_products": 1048576,
+      "zone_first_products": 524288,
+      "same_reduction_adds": 983040,
+      "max_abs_difference": 0.0,
+      "dense": {
+        "p50_us": 13736.526,
+        "p95_us": 14876.005699999998,
+        "min_us": 8485.173,
+        "n": 40
+      },
+      "zone_first": {
+        "p50_us": 3110.882,
+        "p95_us": 3912.652449999999,
+        "min_us": 2662.639,
+        "n": 40
+      }
+    }
+  ]
+}
