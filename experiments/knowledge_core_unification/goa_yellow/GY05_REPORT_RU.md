@@ -1,0 +1,48 @@
+# GY05 · экономная верификация, независимые источники и ресурсный контракт
+
+**Статус:** продолжающийся исследовательский цикл GOA-yellow. GY04 `22659b9462a3fa886163733fdbfc6eced590f87b`. Ни один механизм не подключён к stock runtime; нативные веса, HKB, общие ветки и глобальная геометрия не изменяются.
+
+## 1. Верификация с реальным логическим лимитом
+
+`budget_audit.py` заменяет фиксированное квадратичное **резервирование** измеряемыми независимо предварительно оплаченными scalar/bitset проверками, в том числе максимальности, relaxed missing-pairs и независимой root upper bound. 1 350/1 350 совпадений старой/новой проверки (686 complete,514 search cutoff,150 enumeration output cap). Ровно измеренный cap проходит, на единицу ниже отказывается. Aggregate measured audit915 588 против старой shape reservation103 162 410; безопасная верхняя резервация8 898 660 (−91,37% относительно прежней резервации, не доказанное CPU-ускорение). На n≥16 все1 080/1 080 и actual, и safe reserve меньше старой; на n6 safe150/270, не универсальная экономия. 87 независимых root certificates.
+
+В `cognitive_menu` actual audit оплачивается один раз; solver receipt сверяется с **исходным**, не фактически потраченным cap. Не завершённая проверка не выдаёт witness. Новый prospective actual HKB panel — 1 440 запросов; одинаковый legacy shape build в обоих arms (изолируем audit). 0 ложных свидетельств и превышений cap.
+
+| cap | старый shape аудит, emitted/complete | metered, emitted/complete |
+|---:|---:|---:|
+|512|36/180;24|50/180;15|
+|2048|81/180;63|130/180;71|
+|8192|126/180;106|180/180;110|
+|32768|171/180;141|180/180;142|
+
+При32768 audit-enabled work1 255 330 против1 752 230, при одинаковой полной search-модели. На512 более консервативная безопасная резервация теряет 9 завершений и 9 независимых root certificates; не скрываем этот trade-off. Следующий вариант проверит отдельную allocation под tight cap на новых задачах.
+
+## 2. Стоимость построения графа: не выдавать недоучёт за ускорение
+
+`graph_builder.py` отдельно оплачивает симметричные mask updates, валидацию и исходный строгий `CompatibilityGraph` constructor, сохраняет `BuildReceipt` только при полном проходе. 761 исчерпывающий трёхсостоянийный граф +25 random,3 фактических HKB fixtures; exact cap и one-less, tamper/refusal. Новый более подробный счётчик оказывается **дороже** старого shape estimate: 60 graph families/240 rows, aggregate explicit build3 912 192 vs old526 056. Это разные уровни детализации, не измерение ускорения или замедления CPU. Даже уже готовые masks без цены их создания2 044 336; не считаем сборку бесплатной.
+
+`fact_compatibility.py` теперь классифицирует текущие HKB пары ровно один раз и отдельно строит graph при `build_budget`, на недостающем бюджете не передаёт частичную структуру. Оркестратор по умолчанию использует metered exact build + metered independent audit; legacy shape — только явно диагностический контроль. Fresh accounting sensitivity 576 запросов, 0 unsafe. При cap8192 explicit granular build42/72 emitted vs72/72 legacy; при32768 60/72 vs72/72. Нельзя называть эти числа доказательством реальной регрессии CPU, но строгий бюджет должен честно учитывать операции. Следующий шаг — эквивалентная проверка симметрии через битовое транспонирование вместо Python-перебора всех направленных рёбер, без обхода invariants.
+
+## 3. Извлечение: линейный случай и амортизация длинного рекуррентного запроса
+
+`linear_path_extraction.py`: если один закон и все body predicates различны и не совпадают с head/guard, один `(subject,predicate)` не может понадобиться дважды при дедупликации frontier по subject. Поэтому trie/cache не нужны. 96/120 eligible actual Maps с точным результатом; 24 repeated-role/shared-prefix остаются в trie. 1152 равнобюджетных сравнений, 0 ложных определённых, median extraction37→29, end-to-end93→85; cap256 90→91/96. Узкая математическая оптимизация, не новый семантический механизм. Выбор в `path_read` явно оплачивает проверку декларации; strict independent verification неизменна.
+
+`verified_map_lease.py`: только локальный запрос, доверенный точный immutable Map object identity + version/scope, повторная проверка владельца, без переноса lease через `Map.revise`, итоговая независимая верификация обязательна. Короткая declared-law recurrence **не выиграла**: 120 fresh Maps/3600 сравнений, best lease = ordinary на всех основных caps; unrestricted median246 vs245. Длинная заранее зафиксированная последовательность 16 target rounds, 40 новых cyclic Maps, 1274 slots, 960 равнобюджетных сравнений: итог exact slot parity40/40. При cap1024 динамический reserve обеспечил40/40 финалов и1162/1274 квалифицированных slots vs ordinary587; fixed reserve20/40,587. Cap512 dynamic40/40 и512 slots vs364 ordinary, fixed lease0/40 (отрицательный контроль). Unrestricted median fixed1023,5 vs ordinary3299, 3,22× меньше логической работы за те же targets и финальную проверку. Это инженерная экономия длинного поискового сеанса, не повышение точности логики или глобальная память. Нужно отдельно проверить adaptive semantic recurrence.
+
+## 4. 64D cue и независимость источников
+
+`navigation_read.py`: существующая owner-bound 64D candidate batch и активные зоны только ранжируют локальные субъекты; каждый результат связывается с точными HKB наблюдениями, slot closure, scope/version и source group. Равный cue у разных источников с различными значениями возвращает **ambiguous**, совпадающее значение — `invariant_over_selected` только для проверенных кандидатов, не факт идентичности. Пропущенный кандидат/slot — явная incomplete alternative; запрос конкретного source не может скрыть functional conflict другого источника. 5 тестов реального HKB, включая одинаковую работу при0/2048 посторонних записей, cutoff, stale и конфликт. Ни один результат не подтверждает личность источника по косинусу, не разрешает нативное исполнение.
+
+`source_support.py`: независимый head source s существует тогда, когда реальный typed body/guard path избегает `training_groups ∪ {s}`. При этом одна training-free цепочка использует ≤глубина+guard групп; остальные источники head сразу пригодны, требуется перепроверить только её собственные группы. Битовые маски применяются для многих одновременно неопределённых выходов, а ограниченные provenance backpointers восстанавливают конкретные текущие свидетельства. 271 новых actual HKB worlds×7 modes=1897: 1862 точных согласований +35 известных консервативных отказов вместо unknown, 0 иных расхождений; 49 oracle +9532 масштабных receipts независимо проверено. На many-output192 full logical cost21820 vs сильный complement scalar412387 (18,9×); на малом числе групп plain complement предпочтительнее. Inverse reconstruction отрицательна; blocker prefilter полезен при нулевой независимости (median .478×), но при80–100% support накладные +12,8–15%. Нет универсального включения. `support_read`/cognitive menu явные `support_scalar/masked/blockers` возвращают `conditional_supported/dependent_match/inferred` со свидетелем, не новый истинный закон и не нативное разрешение. Полный текущий head, без фильтра цели, плюс strict independent PathPlan required.
+
+## 5. Стоимость когнитивной селекции и химический контракт
+
+Actual HKB fact-compatibility clique panel: 96 FIT/CAL/gate/новых held, независимый полный перебор n9–18, 16 scale n32/64 без global oracle. Цели разделены: максимальный incumbent, алгоритмически complete maximum, независимый certificate. Gate выбирает static core_color для первых двух, root certificate для строгого proof. Held66/96 exact vs ceiling67; root61/96 независимых (62 алгоритмических завершения) = ceiling61. Все шесть learned veto; пустая таблица не запускается и не оплачивается. На scale root15/16 vs component12/16 независимых сертификатов; без глобального oracle.
+
+Амортизированный режим 32 episodes×8 запросов в каждом FIT/CAL/GATE/HELD, сдвиг условий и одноразовый compile fee. Экономия компиляции относительно per-query shape реальна (gate exact214/256 при112668 vs195/256 при136528), но strong static238/256 при91793 всё ещё лучше. Девять learned отказов. Отдельная prospective drift correction помогает слабому compiled context (cert172 vs160/256, max211 vs203), но strong static202/226 лучше, не продвигаем. Все unsafe/cap=0. Дальше обучаем **порядок выбора фактически достижимого следующего slot**, а не перезапускаем почти одинаковые операторы.
+
+`stock_resource.py`: только read-only штатных `_validated_fraction_pool(zone_atp/zone_ado)` + `_validate_live_scalar_state`, exact chemistry/cortex clock, owner/source/context/intent и повторное считывание фактического состояния до/после. Консервативная Q8 округлённая доступность (ATP floor, ADO ceil), minimum cap по заявленным зонам, 133 точных рациональных oracle проверок, не завышает ресурс. Actual pinned HKB Map direct факт неизменен при cap1024 и384, при нуле unresolved/charged0. Архивная computed energy не восстанавливает ATP/ADO и не разрешает current lease; caller hint/fixture не actual observation. Production HKB→native owner/source association пока отсутствует, реальный stock physiology fixture без torch пропущен. Никаких физических заявлений, нативной пластичности или изменения chemistry.
+
+## Проверка и интеграция
+
+Локальная объединённая suite **284 passed, 1 skipped (stock physiology без torch), 132 subtests**. Dedicated remote CI GY04: **220 passed +115 subtests**, syntax success; предыдущая GY03 171+100 green. Общий NKB260 guard и missing SciPy не обходились. Пакет остаётся opt-in. Следующий этап: независимое bit-matrix symmetry, semantic lease recurrence, обучаемое frontier ordering с exact oracle, обязательства независимого свидетельства и динамическая ресурсная схема без ложной физической авторизации.

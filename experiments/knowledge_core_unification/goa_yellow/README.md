@@ -1,0 +1,23 @@
+# GOA-YELLOW · research-only cognitive operator layer
+
+HKB Ultimate is the only evidence authority. GOA reads current observations and declared laws, chooses bounded operators, returns typed alternatives, conditional proofs or structural hypotheses, and never writes facts or enables a native event. No global geometry or native plasticity is implemented here.
+
+- `cognitive_menu.dispatch`: opt-in routes `RelationIntent`, `NavigationIntent`, and explicit `GraphIntent` (compatibility or relaxed hypothesis). Graph construction and witness verification can use precise logical accounting; older shape estimates are diagnostic only. `ResourceHint` is not actual physiology.
+- `path_read`, `path_extraction`, `linear_path_extraction`, `path_plan_verify`: direct observation, optional exact typed path plan, independent declaration closure, conditional proof. `source_support` / `support_read`: independent-source conditional witness, not a new HKB observation.
+- `hkb_direct`: exact upstream HKB answer under visible operation/shape limits; its internal work is not metered and is not comparable to strict pooled GOA budgets.
+- `extraction`, `verified_map_lease`: bounded current immutable slots, contradiction closure, long-query lease candidate with exact final revalidation.
+- `operators`, `hybrid_clique`, `root_certificate`, `component_clique`, `relaxed_core`, `budget_audit`, `graph_builder`: explicitly qualified local compatibility algorithms. Relaxed outcomes always hypotheses. Independent upper certificates establish only the local combinatorial optimum.
+- `adaptive_routing`, `pairwise_routing`, `clique_routing`: experimental quality-gain/cost control; strict comparisons so far reject learned operator activation. Empty switch tables do not run. No hidden target features or stored HKB fact answers.
+- `goa_native`, `goa_native_bridge`, `stock_role_transport`, `stock_role_sequence`, `stock_resource`: typed stock 64D handoff/preflight only, no scheduler or native plasticity edit, no production owner association. Actual native physiological efficacy is unqualified.
+
+Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
+
+Run from the repo root using the independently obtained pinned HKB Ultimate source `a262b357b862b295c8ecb9396e82ceeb407b2b15`, `hkb/core.py` Git blob `c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31`, SHA256 `68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998`:
+
+```sh
+export GOA_HKB_CORE_PATH=/path/to/pinned/hkb/core.py
+export GOA_HKB_ULTIMATE_CORE="$GOA_HKB_CORE_PATH"
+python -m pytest -q experiments/knowledge_core_unification/goa_yellow
+```
+
+Dedicated GOA-YELLOW contracts workflow is branch-only and tests detached software contracts; optional actual stock chemistry fixture is skipped if runtime dependencies are unavailable. No raw model weights or new physical output archives are published.

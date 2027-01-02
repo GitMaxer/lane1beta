@@ -18,8 +18,13 @@ from .root_certificate import root_certificate_max_clique, verify_root_certifica
 from .component_clique import component_maximal_cliques, verify_component_enumeration
 from .relaxed_core import relaxed_core_max, verify_relaxed_core
 from .path_read import read_path
+from .navigation_read import NavigationIntent, read_navigation
 from .proofs import Query
 from .hkb_direct import HKBReadBinding, DirectBudget, direct_hkb_read
+from .support_read import read_support
+from .budget_audit import (worst_case_audit_reserve, audit_search_result, audit_hybrid_result,
+                           audit_relaxed_core, audit_enumeration_result,
+                           audit_component_enumeration, audit_root_certificate)
 
 
 @dataclass(frozen=True)
@@ -47,10 +52,10 @@ class RelationIntent:
     mode: str='strict_path'
 
     def __post_init__(self):
-        if self.mode not in ('strict_path','hkb_visible') or type(self.audit_laws) is not bool:
+        if self.mode not in ('strict_path','hkb_visible','support_scalar','support_masked','support_blockers') or type(self.audit_laws) is not bool:
             raise ValueError('invalid relation mode')
-        if self.mode=='hkb_visible' and (not self.laws or self.query.object is not None):
-            raise ValueError('upstream HKB read requires declared laws and unfiltered head')
+        if self.mode!='strict_path' and (not self.laws or self.query.object is not None):
+            raise ValueError('HKB/source-support read requires declared laws and unfiltered head')
 
 
 @dataclass(frozen=True)
@@ -93,11 +98,14 @@ class GraphWork:
     verification: int=0
     record_pair: int=0
     graph_build_reserved: int=0
+    graph_build_work: int=0
     search: int=0
     witness_audit_reserved: int=0
+    witness_audit_work: int=0
 
     @property
-    def total(self):return sum(vars(self).values())
+    def total(self):
+        return self.extraction+self.verification+self.record_pair+self.graph_build_work+self.search+self.witness_audit_work
 
 
 @dataclass(frozen=True)
@@ -121,6 +129,7 @@ class CognitiveResult:
     pair_evidence: Any=None
     view_verification: Any=None
     cost_scope: str='pooled_declared'
+    audit_receipt: Any=None
 
     @property
     def charged(self):return self.relation_work if self.work is None else self.work.total
@@ -138,7 +147,8 @@ def _shape(cap):
 
 
 def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
-             resources:ResourceHint|None=None,hkb_binding:HKBReadBinding|None=None) -> CognitiveResult:
+             resources:ResourceHint|None=None,hkb_binding:HKBReadBinding|None=None,
+             audit_mode:str='metered',build_mode:str='exact') -> CognitiveResult:
     """One HKB query, explicit admissible result class, hard accounting cap.
 
     Search units and HKB pooled units are declared logical accounting units;
@@ -148,9 +158,14 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     reservation and never compare it with native physical work.
     """
     budget=_limit(budget)
+    if audit_mode not in ('metered','legacy_shape') or build_mode not in ('exact','legacy_shape'):
+        raise ValueError('invalid audit or build mode')
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,NavigationIntent):
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='navigation_alternatives'
     elif isinstance(intent,GraphIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose=intent.purpose
@@ -163,8 +178,18 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         cap=budget if resources is None else resources.limit(budget,owner,generation)
     except ValueError:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
+    if isinstance(intent,NavigationIntent):
+        if not isinstance(navigation,NavigationBatch):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_navigation_batch')
+        r=read_navigation(world,intent,navigation,budget=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               view_digest=r.view_digest,relation_work=r.work_units)
     if isinstance(intent,RelationIntent):
         if navigation is not None:raise ValueError('relation identity must be explicit, not inferred from navigation')
+        if intent.mode.startswith('support_'):
+            method={'support_scalar':'complement_scalar','support_masked':'masked','support_blockers':'masked_blockers'}[intent.mode]
+            r=read_support(world,owner=owner,context=context,query=intent.query,laws=intent.laws,budget=cap,method=method)
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
         if intent.mode=='hkb_visible':
             if not isinstance(hkb_binding,HKBReadBinding) or any(l.head!=intent.query.predicate for l in intent.laws):
                 return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_or_mismatched_upstream_binding',cost_scope='visible_hkb_only')
@@ -182,13 +207,17 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         status=r.result.status if r.result is not None else 'unresolved'
         return CognitiveResult(purpose,owner,generation,context,budget,cap,status,r.stop,r,
                                relation_work=r.work_units)
-    work=GraphWork();view=None;out=None;f=None;verified=None
+    work=GraphWork();view=None;out=None;f=None;verified=None;audit_receipt=None
     def finish(status,why,result=None,cert=False):
         if work.total>cap:raise AssertionError('graph menu exceeded declared cap')
+        if world.version!=generation:
+            status,why,result,cert='refused','snapshot_changed',None,False
         return CognitiveResult(purpose,owner,generation,context,budget,cap,status,why,result,
                                view.view_digest if view is not None else None,work,
                                independently_certified=cert,query_view=view,
-                               pair_evidence=f,view_verification=verified)
+                               pair_evidence=f,view_verification=verified,
+                               cost_scope='pooled_'+('exact_build' if build_mode=='exact' else 'shape_build')+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit'),
+                               audit_receipt=audit_receipt)
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
@@ -212,54 +241,85 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     # Charge all fact reference resolutions/pair checks and a fixed shape
     # reservation for graph validation/adjacency build before making the graph.
     pair_cap=n+pairs;build_reserve=3*n+4*pairs
-    if pair_cap+build_reserve>cap-work.total:
+    remaining=cap-work.total
+    if pair_cap>remaining or (build_mode=='legacy_shape' and pair_cap+build_reserve>remaining):
         return finish('unresolved','pair_or_build_budget')
     f=fact_graph(world,scope=context,version=generation,scope_version=view.scope_version,
-                 keys=(e.id for e in view.edges),budget=pair_cap)
-    work=replace(work,record_pair=f.work,graph_build_reserved=build_reserve)
-    if not f.complete or f.graph is None:return finish('unresolved','pair_budget')
+                 keys=(e.id for e in view.edges),budget=pair_cap,
+                 build_budget=(remaining-pair_cap) if build_mode=='exact' else None)
+    construction=f.build_receipt.work if build_mode=='exact' and f.build_receipt is not None else build_reserve
+    work=replace(work,record_pair=f.work,graph_build_reserved=build_reserve,graph_build_work=construction)
+    if not f.complete or f.graph is None:
+        return finish('unresolved','pair_or_exact_build_budget')
     g=f.graph
-    # Shape-based audit reserve is explicit and conservative. It is the same
-    # for equal-objective variants; enumeration has bounded output inventory.
-    one_audit=4*n*n+4*n+1
-    audit=one_audit*intent.output_limit if purpose=='maximal_compatibility' else one_audit
-    if audit>cap-work.total:return finish('unresolved','witness_audit_budget')
-    work=replace(work,witness_audit_reserved=audit)
-    sb=cap-work.total
+    # Reserve enough for the new independent precharged verifier when
+    # affordable. If a valid-receipt bound exceeds available work, allocate a
+    # capped audit share and fail closed on incomplete validation. Distinct from
+    # a raw shape reserve, actual audit work is charged only once.
+    if purpose=='maximum_compatibility':
+        kind={'static_color':'hybrid','independent_certificate':'root_certificate'}.get(intent.solver,'clique')
+    elif purpose=='maximal_compatibility':
+        kind='component_enumeration' if intent.solver=='component' else 'enumeration'
+    else:
+        kind=('relaxed_core_' if intent.solver=='pruned' else '')+('kplex' if purpose=='kplex_hypothesis' else 'qc')
+    remaining=cap-work.total
+    if audit_mode=='legacy_shape':
+        old=4*n*n+4*n+1
+        reserve=old*intent.output_limit if purpose=='maximal_compatibility' else old
+        if reserve>remaining:return finish('unresolved','witness_audit_budget')
+    else:
+        bound=worst_case_audit_reserve(n,kind,output_limit=intent.output_limit,k=intent.k,
+                                      numerator=intent.numerator,denominator=intent.denominator)
+        reserve=bound if bound<=remaining else remaining//2
+    work=replace(work,witness_audit_reserved=reserve)
+    sb=remaining-reserve
     if purpose=='maximum_compatibility':
         if intent.solver=='static_color':
-            out=hybrid_max_clique(g,sb,policy='always_color')
-            search=out.search;ok=verify_hybrid_result(g,out,budget=sb,policy='always_color');cert=False
+            out=hybrid_max_clique(g,sb,policy='always_color');search=out.search
+            old_check=lambda:verify_hybrid_result(g,out,budget=sb,policy='always_color')
+            new_check=lambda ab:audit_hybrid_result(g,out,solver_budget=sb,audit_budget=ab,policy='always_color')
         elif intent.solver=='independent_certificate':
-            out=root_certificate_max_clique(g,sb)
-            search=out.search;ok=verify_root_certificate(g,out,budget=sb);cert=bool(ok and out.independently_certified)
+            out=root_certificate_max_clique(g,sb);search=out.search
+            old_check=lambda:verify_root_certificate(g,out,budget=sb)
+            new_check=lambda ab:audit_root_certificate(g,out,solver_budget=sb,audit_budget=ab)
         else:
-            search=max_clique(g,sb,coloring=intent.solver=='reference_color');out=search
-            ok=verify_search_result(g,search,budget=sb,operator='max_clique_color' if intent.solver=='reference_color' else 'max_clique_uncolored');cert=False
-        work=replace(work,search=search.work)
-        if not ok:return finish('refused','witness_verifier')
-        return finish('compatibility_witness',search.status,out,cert)
-    if purpose=='maximal_compatibility':
+            op='max_clique_color' if intent.solver=='reference_color' else 'max_clique_uncolored'
+            out=max_clique(g,sb,coloring=intent.solver=='reference_color');search=out
+            old_check=lambda:verify_search_result(g,out,budget=sb,operator=op)
+            new_check=lambda ab:audit_search_result(g,out,operator=op,solver_budget=sb,audit_budget=ab)
+    elif purpose=='maximal_compatibility':
         if intent.solver=='component':
-            out=component_maximal_cliques(g,sb,output_limit=intent.output_limit)
-            ok=verify_component_enumeration(g,out,budget=sb,output_limit=intent.output_limit)
-            search=out.result
+            out=component_maximal_cliques(g,sb,output_limit=intent.output_limit);search=out.result
+            old_check=lambda:verify_component_enumeration(g,out,budget=sb,output_limit=intent.output_limit)
+            new_check=lambda ab:audit_component_enumeration(g,out,solver_budget=sb,audit_budget=ab,output_limit=intent.output_limit)
         else:
             degeneracy=intent.solver=='degeneracy_pivot'
-            out=maximal_cliques(g,sb,output_limit=intent.output_limit,degeneracy=degeneracy,pivoting=True)
-            ok=verify_enumeration_result(g,out,budget=sb,output_limit=intent.output_limit,degeneracy=degeneracy,pivoting=True);search=out
-        work=replace(work,search=search.work)
-        if not ok:return finish('refused','witness_verifier')
-        return finish('compatibility_witness',search.status,out)
-    if purpose=='kplex_hypothesis':
-        args={'k':intent.k};search_fn=max_kplex;operator='max_kplex'
+            out=maximal_cliques(g,sb,output_limit=intent.output_limit,degeneracy=degeneracy,pivoting=True);search=out
+            old_check=lambda:verify_enumeration_result(g,out,budget=sb,output_limit=intent.output_limit,degeneracy=degeneracy,pivoting=True)
+            new_check=lambda ab:audit_enumeration_result(g,out,solver_budget=sb,audit_budget=ab,output_limit=intent.output_limit,degeneracy=degeneracy,pivoting=True)
     else:
-        args={'numerator':intent.numerator,'denominator':intent.denominator};search_fn=max_quasiclique;operator='max_quasiclique'
-    if intent.solver=='pruned':
-        out=relaxed_core_max(g,sb,**args);search=out.search;ok=verify_relaxed_core(g,out,budget=sb,**args)
-    else:
-        out=search_fn(g,sb,**args);search=out;ok=verify_search_result(g,out,budget=sb,operator=operator,**args)
+        if purpose=='kplex_hypothesis':
+            args={'k':intent.k};search_fn=max_kplex;op='max_kplex'
+        else:
+            args={'numerator':intent.numerator,'denominator':intent.denominator};search_fn=max_quasiclique;op='max_quasiclique'
+        if intent.solver=='pruned':
+            out=relaxed_core_max(g,sb,**args);search=out.search
+            old_check=lambda:verify_relaxed_core(g,out,budget=sb,**args)
+            new_check=lambda ab:audit_relaxed_core(g,out,solver_budget=sb,audit_budget=ab,**args)
+        else:
+            out=search_fn(g,sb,**args);search=out
+            old_check=lambda:verify_search_result(g,out,budget=sb,operator=op,**args)
+            new_check=lambda ab:audit_search_result(g,out,operator=op,solver_budget=sb,audit_budget=ab,**args)
     work=replace(work,search=search.work)
-    if not ok:return finish('refused','hypothesis_verifier')
-    # Never promote relaxed witness regardless of completion or exact optimum.
-    return finish('hypothesis',search.status,out)
+    if audit_mode=='legacy_shape':
+        ok=old_check();work=replace(work,witness_audit_work=reserve)
+        cert=bool(ok and intent.solver=='independent_certificate' and out.independently_certified)
+    else:
+        # Unspent solver allocation flows to the audit, but the original
+        # solver budget is pinned in the receipt (not rewritten to actual work).
+        audit_receipt=new_check(cap-work.total)
+        ok=audit_receipt.ok;work=replace(work,witness_audit_work=audit_receipt.work)
+        cert=bool(ok and audit_receipt.independently_certified)
+    if not ok:return finish('refused_or_unresolved','witness_audit:'+('legacy_refusal' if audit_receipt is None else audit_receipt.reason))
+    # Relaxed structures remain hypotheses even when search is mathematically exact.
+    return finish('hypothesis' if purpose.endswith('_hypothesis') else 'compatibility_witness',search.status,out,cert)

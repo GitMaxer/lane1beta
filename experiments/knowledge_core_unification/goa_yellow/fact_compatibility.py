@@ -31,6 +31,21 @@ class FactGraph:
     work: int
     budget: int
     complete: bool
+    build_receipt: Any = None
+
+
+@dataclass(frozen=True)
+class PairClassification:
+    ids: tuple[str, ...]
+    compatible: tuple[tuple[str,str], ...]
+    forbidden: tuple[tuple[str,str], ...]
+    version: str
+    scope: str
+    scope_version: str
+    pair_receipts: tuple[PairReceipt, ...]
+    work: int
+    budget: int
+    complete: bool
 
 
 def _text(x):
@@ -57,8 +72,8 @@ def _pair(a, b, schema):
     return 'unknown'
 
 
-def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
-               keys: Iterable[str], budget: int) -> FactGraph:
+def classify_fact_pairs(world: Any, *, scope: str, version: str, scope_version: str,
+                        keys: Iterable[str], budget: int) -> PairClassification:
     """Use at most budget deterministic record-read + pair-check units.
 
     HKB Map construction and its immutable indexes belong to HKB. Only the
@@ -109,12 +124,36 @@ def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
             yes.append((a.key,b.key))
     if world.version != version or world.scope_versions.get(scope) != scope_version:
         raise ValueError('HKB changed during graph extraction')
-    return FactGraph(CompatibilityGraph.from_edges(ids, yes, no) if complete else None, version,
-                     scope, scope_version, tuple(receipts), work, budget, complete)
+    return PairClassification(ids,tuple(yes),tuple(no),version,scope,scope_version,
+                              tuple(receipts),work,budget,complete)
+
+
+def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
+               keys: Iterable[str], budget: int, build_budget: int|None=None) -> FactGraph:
+    """Classify once; optionally precharge the independently validated constructor.
+
+    The legacy form meters record/pair classification but not constructor work.
+    Explicit build_budget uses the separate granular graph builder receipt;
+    classification is identical and the original validating graph constructor
+    is retained. A partial build never exposes an executable graph.
+    """
+    p=classify_fact_pairs(world,scope=scope,version=version,scope_version=scope_version,
+                          keys=keys,budget=budget)
+    graph=None;receipt=None;complete=p.complete
+    if complete:
+        if build_budget is None:
+            graph=CompatibilityGraph.from_edges(p.ids,p.compatible,p.forbidden)
+        else:
+            from .graph_builder import build_from_explicit_pairs
+            receipt=build_from_explicit_pairs(p.ids,p.compatible,p.forbidden,budget=build_budget)
+            graph=receipt.graph;complete=receipt.ok
+    if world.version!=version or world.scope_versions.get(scope)!=scope_version:
+        raise ValueError('HKB changed during graph construction')
+    return FactGraph(graph,version,scope,scope_version,p.pair_receipts,p.work,p.budget,complete,receipt)
 
 
 def qualified_fact_graph(world, view, extraction_budget, *, owner: str,
-                         pair_budget: int):
+                         pair_budget: int,build_budget:int|None=None):
     """Closed-view graph for reasoning; recheck every admitted slot first.
 
     Return (graph_build, verification_receipt). The receipt records separate
@@ -130,5 +169,5 @@ def qualified_fact_graph(world, view, extraction_budget, *, owner: str,
     # Full slot closure verified, including alternative conflicting facts.
     result = fact_graph(world, scope=view.context, version=view.generation,
                         scope_version=view.scope_version,
-                        keys=(edge.id for edge in view.edges), budget=pair_budget)
+                        keys=(edge.id for edge in view.edges), budget=pair_budget,build_budget=build_budget)
     return result, verification

@@ -11,6 +11,7 @@ from .extraction import ExtractionBudget, verify_current_view
 from .path_extraction import PathPlan, PathSpec, PlanLimits, extract_path_view
 from .proofs import Query, Rule, reason
 from .path_plan_verify import verify_path_plan
+from .linear_path_extraction import linear_applicable, extract_linear_view
 from .pipeline_pooled import pooled_stage
 
 
@@ -33,6 +34,7 @@ class PathRead:
     # No HKB write, physical endpoint, or brain state authority here.
     execution_permitted: bool = False
     independent_plan: bool = False
+    extraction_operator: str = 'none'
 
     @property
     def work_units(self):
@@ -47,7 +49,7 @@ def _budget(cap,max_roles=32):
 
 def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
               budget: int=512, direct_cap:int=90, audit_laws:bool=False,
-              independent_plan:bool=True) -> PathRead:
+              independent_plan:bool=True, prefer_linear:bool=True) -> PathRead:
     """Fast observed fact first, exact directed path plan only if needed.
 
     This API accepts HKB Law objects and checks them against the exact current
@@ -57,16 +59,17 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     """
     if type(budget) is not int or budget<0 or type(direct_cap) is not int or direct_cap<0:
         raise ValueError('nonnegative work caps required')
-    if type(independent_plan) is not bool or type(audit_laws) is not bool or not isinstance(query,Query) or type(laws) is not tuple or len(laws)>32:
+    if type(prefer_linear) is not bool or type(independent_plan) is not bool or type(audit_laws) is not bool or not isinstance(query,Query) or type(laws) is not tuple or len(laws)>32:
         raise ValueError('invalid query/law menu')
     generation=world.version
     type_work=direct_work=path_work=verification_work=proof_work=0
     direct=planned=verified=result=None
+    chosen='none'
 
     def finish(stop):
         out=PathRead(owner,generation,context,budget,type_work,direct_work,path_work,
                     verification_work,proof_work,direct,planned,verified,result,stop,False,
-                    bool(independent_plan and verified is not None and verified.ok and getattr(verified,'independently_closed',False)))
+                    bool(independent_plan and verified is not None and verified.ok and getattr(verified,'independently_closed',False)),chosen)
         if out.work_units>budget:
             raise AssertionError('pooled path read exceeded work cap')
         return out
@@ -82,6 +85,7 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     # Direct read resolves the current observed fact; it does not prove laws.
     dcap=min(direct_cap,budget-type_work)
     if dcap>=9:
+        chosen='direct'
         direct,_=pooled_stage(world,owner,context,query,(),Mode.FAST,dcap,False)
         direct_work=direct.measured
         if direct.result and direct.result.status=='refused':
@@ -117,9 +121,18 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     # Half of remaining shared cap is the deterministic path-plan reserve;
     # unspent work flows to verification then proof. Independent verifier
     # checks actual slots; proof independently evaluates all declared rules.
+    # Static theorem-based selection; count bounded declaration checks before
+    # testing applicability. Not a learned classifier or new geometry.
+    select_cost=1+(1+len(specs[0].chain)+int(specs[0].guard is not None) if len(specs)==1 else 0)
+    use_linear=False
+    if prefer_linear and select_cost<=remaining:
+        type_work+=select_cost; remaining-=select_cost
+        use_linear=linear_applicable(p)
+    chosen='linear' if use_linear else 'trie'
     exp=remaining//2
     authorized_digest=p.digest
-    planned=extract_path_view(world,p,_budget(exp),owner=owner,limits=PlanLimits())
+    fn=extract_linear_view if use_linear else extract_path_view
+    planned=fn(world,p,_budget(exp),owner=owner,limits=PlanLimits())
     path_work=planned.work_units
     if path_work>exp:raise AssertionError('extraction cap exceeded')
     if independent_plan:

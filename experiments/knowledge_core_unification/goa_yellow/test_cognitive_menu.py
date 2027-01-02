@@ -105,3 +105,35 @@ class TestCognitiveMenu(unittest.TestCase):
         self.assertEqual(strict.cost_scope,'pooled_declared')
         self.assertTrue(strict.result.independent_plan)
         self.assertFalse(strict.execution_permitted)
+
+    def test_navigation_menu_returns_alternative_not_fact(self):
+        from .navigation_read import NavigationIntent
+        from .test_navigation_read import NavigationReadTests
+        case=NavigationReadTests('test_equal_cue_distinct_sources_ambiguity');case.h=self.h
+        w,q,nav=case.fixture()
+        r=dispatch(w,NavigationIntent(q),budget=1024,navigation=nav)
+        self.assertEqual(r.purpose,'navigation_alternatives')
+        self.assertEqual(r.status,'ambiguous')
+        self.assertFalse(r.result.identity_verified or r.execution_permitted)
+        self.assertLessEqual(r.charged,r.effective_budget)
+
+    def test_support_menu_preserves_conditional_status(self):
+        from .test_support_read import SupportReadTests
+        case=SupportReadTests('test_support_matches_actual_hkb_and_no_fact_promotion');case.h=self.h
+        w,l,q=case.fixture('supported')
+        out=dispatch(w,RelationIntent('owner',w.version,'C',q,l,True,'support_masked'),budget=4096)
+        self.assertEqual(out.status,'conditional_supported')
+        self.assertTrue(out.result.support.complete)
+        self.assertFalse(out.execution_permitted)
+
+    def test_exact_build_and_metered_audit_accounted_once(self):
+        exact=dispatch(self.w,GraphIntent(self.req),budget=100000)
+        legacy=dispatch(self.w,GraphIntent(self.req),budget=100000,build_mode='legacy_shape',audit_mode='legacy_shape')
+        self.assertEqual(exact.pair_evidence.graph,legacy.pair_evidence.graph)
+        self.assertEqual(exact.work.graph_build_work,exact.pair_evidence.build_receipt.work)
+        self.assertEqual(exact.work.witness_audit_work,exact.audit_receipt.work)
+        self.assertEqual(exact.charged,exact.work.extraction+exact.work.verification+exact.work.record_pair+exact.work.graph_build_work+exact.work.search+exact.work.witness_audit_work)
+        self.assertNotEqual(exact.cost_scope,legacy.cost_scope)
+        tight=dispatch(self.w,GraphIntent(self.req),budget=256)
+        self.assertIsNone(tight.result)
+        self.assertLessEqual(tight.charged,256)
