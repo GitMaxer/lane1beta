@@ -158,6 +158,24 @@ class ReadResult:
     # Identity of the read session is an ephemeral capability, not a proof of
     # native physical delivery; it prevents combining unrelated sessions.
     issuer: object
+    activation_pin: str | None = None
+
+
+@dataclass(frozen=True)
+class StageProgress:
+    new_zones: tuple[int,...]
+    covered_zones: tuple[int,...]
+    counts: ReadCounts
+    certified_global_topk: bool
+    complete_threshold_set: bool
+
+
+@dataclass(frozen=True,eq=False)
+class StagedRead:
+    receipt: ReadResult
+    steps: tuple[StageProgress,...]
+    planned_stages: tuple[tuple[int,...],...]
+    stopped_early: bool
 
 
 @dataclass(frozen=True)
@@ -179,6 +197,27 @@ def _cos(a,b,a_norm):
 
 def _ordered(res):
     return (-res[0]*res[1],res[2].key)
+
+
+def _activation_pin(activation):
+    # Pin all authoritative plan fields, not just identical-looking ranks.
+    a=activation
+    return sha256(repr((a.source,a.revision,a.zones,a.weights,a.energy,a.budget,a.features.shape)).encode()
+                  +np.ascontiguousarray(a.features,dtype='<f4').tobytes()).hexdigest()
+
+
+def _signature(r):
+    return (r.origin_sha,r.oriented_sha,r.orientation_sha,r.bank_revision,r.activation_zones,r.activation_weights,
+            r.active_roles,r.threshold,r.limit,r.activation_pin)
+
+
+def _add_counts(*counts):
+    return ReadCounts(*(sum(getattr(c,k) for c in counts) for k in ReadCounts.__dataclass_fields__))
+
+
+def _delta_counts(new,old):
+    if old is None:return new
+    return ReadCounts(*(getattr(new,k)-getattr(old,k) for k in ReadCounts.__dataclass_fields__))
 
 
 class LocalReadingSession:
@@ -224,6 +263,12 @@ class LocalReadingSession:
     def read(self,code,activation,*,chart=None,delta=None,phase_roles=ROLES,
              active=(0,1,2),limit=2,threshold=.2,progressive=True,zones=None,
              adaptive_order=False):
+        return self._read(code,activation,chart=chart,delta=delta,phase_roles=phase_roles,active=active,
+                          limit=limit,threshold=threshold,progressive=progressive,zones=zones,adaptive_order=adaptive_order)
+
+    def _read(self,code,activation,*,chart=None,delta=None,phase_roles=ROLES,
+              active=(0,1,2),limit=2,threshold=.2,progressive=True,zones=None,
+              adaptive_order=False,previous=None,work=None):
         """Dense-or-certified progressive read on exactly the same geometry.
 
         Top-k ranking is stock score*ZAP weight, with stock page-key tie break.
@@ -249,13 +294,34 @@ class LocalReadingSession:
         else:
             if not isinstance(chart,LocalPhaseChart) or delta is None: raise ValueError('phase chart and shift required')
             oriented=chart.orient(code,delta,phase_roles);shift_sha=chart.shift_fingerprint(delta,phase_roles)
+        pin=_activation_pin(activation)
+        sig=(code.fingerprint,oriented.fingerprint,shift_sha,self.revision,tuple(activation.zones),tuple(activation.weights),active,threshold,limit,pin)
+        seen=set();old_hits={}
+        if previous is not None:
+            if not isinstance(previous,ReadResult) or previous not in self._issued or previous.issuer is not self._issuer or _signature(previous)!=sig:
+                raise ValueError('incumbent requires same issued source, geometry and activation')
+            seen=set(previous.zones_read)
+            if seen.intersection(selection):raise ValueError('staged reads must be disjoint')
+            old_hits={h.page.key:h for h in previous.hits}
+        union=tuple(z for z in activation.zones if z in seen or z in selection)
         pairs=tuple(k for k,(i,j) in enumerate(PAIRS) if i in active and j in active)
         total=len(active)+len(pairs)
         slices=self.bank.layout.slices
         # Query interactions are lazily calculated by the original operator.
-        qpair={};qnorm={};role_norm={i:np.linalg.norm(oriented.fields[i]) for i in active}; eligible=[]
+        # A single internal staged call reuses lazy query interactions; an
+        # externally continued receipt does not smuggle operator state.
+        if work is not None:
+            if not work:
+                work.update(signature=sig,qpair={},qnorm={},role_norm={i:np.linalg.norm(oriented.fields[i]) for i in active})
+            elif work['signature']!=sig:raise ValueError('changed internal staged query')
+            qpair=work['qpair'];qnorm=work['qnorm'];role_norm=work['role_norm']
+        else:
+            qpair={};qnorm={};role_norm={i:np.linalg.norm(oriented.fields[i]) for i in active}
+        initial_pairs=len(qpair);eligible=[]
         rread=iread=bytes_read=refined=pth=prank=0
-        admitted=[]; truncated=False
+        admitted=[(h.score,h.zap_weight,h.page,h.fields,h.interactions) for h in old_hits.values()]
+        admitted.sort(key=_ordered)
+        truncated=previous is not None and not previous.complete_local_threshold_set
 
         def role_scores(p):
             nonlocal rread,bytes_read
@@ -290,8 +356,15 @@ class LocalReadingSession:
                     prank+=1;truncated=True;return True
             return False
 
+        metadata=0
         for z in selection:
-            for p in self._buckets.get(z,()):
+            ps=self._buckets.get(z,());metadata+=len(ps)
+            # A zone's score*weight is bounded by its authoritative weight.
+            # A carried exact kth winner can reject an entire dominated zone
+            # before reading even a canonical role. Equal bounds never prune.
+            if progressive and ps and limit is not None and len(admitted)>=limit and weights[z] < admitted[-1][0]*admitted[-1][1]:
+                prank+=len(ps);truncated=True;continue
+            for p in ps:
                 fs=role_scores(p)
                 u=bound(fs,(0.,0.,0.),len(pairs))
                 eligible.append((u*weights[p.zone],p,fs,u))
@@ -322,18 +395,76 @@ class LocalReadingSession:
             admitted.sort(key=_ordered)
         # Only emitted hits pay full-payload source digest traffic. Report
         # these bytes separately so sparse scoring cannot hide receipt cost.
-        hits=tuple(LocalResonance(p,p.fingerprint,fs,ps,score,w) for score,w,p,fs,ps in admitted)
+        output=[];receipt_bytes=0
+        for score,w,p,fs,ps in admitted:
+            if p.key in old_hits:
+                h=old_hits[p.key]
+                if h.page is not p:raise RuntimeError('incumbent page identity changed')
+            else:
+                h=LocalResonance(p,p.fingerprint,fs,ps,score,w);receipt_bytes+=p.payload.nbytes
+            output.append(h)
+        hits=tuple(output)
         self._guard()
         first=self._reads==0
-        counts=ReadCounts(len(eligible),len(self._pages) if first else 0,len(eligible),rread,iread,bytes_read,len(qpair),refined,pth,prank,
-                          int(first),sum(h.page.payload.nbytes for h in hits))
+        counts=ReadCounts(metadata,len(self._pages) if first else 0,metadata,rread,iread,bytes_read,len(qpair)-initial_pairs,refined,pth,prank,
+                          int(first),receipt_bytes)
+        if previous is not None:counts=_add_counts(previous.counts,counts)
         self._reads+=1
-        covered=set(selection)==set(activation.zones)
-        certified=covered or self._unseen_certificate(selection,tuple(activation.zones),tuple(activation.weights),hits,limit)
+        covered=set(union)==set(activation.zones)
+        certified=covered or self._unseen_certificate(union,tuple(activation.zones),tuple(activation.weights),hits,limit)
         r=ReadResult(code.fingerprint,oriented.fingerprint,shift_sha,self.revision,tuple(activation.zones),
-                          tuple(activation.weights),selection,active,threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer)
+                          tuple(activation.weights),union,active,threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,pin)
         self._issued.add(r)
         return r
+
+    def continue_zones(self,previous,code,activation,*,zones,chart=None,delta=None,
+                       phase_roles=ROLES,progressive=True,adaptive_order=False):
+        """Continue a live qualified cumulative receipt in only new zones.
+
+        Externally supplied incumbents pay one explicit source qualification.
+        Their role mask, threshold and k are inherited, never silently changed.
+        The new read must use exactly the same query/phase chart and actual ZAP
+        activation pin. This is safe even if a partial receipt had no global
+        certificate: its incumbents are exact among already visited zones.
+        """
+        self.qualify_result(previous,activation=activation)
+        return self._read(code,activation,chart=chart,delta=delta,phase_roles=phase_roles,
+                          active=previous.active_roles,limit=previous.limit,threshold=previous.threshold,
+                          progressive=progressive,zones=zones,adaptive_order=adaptive_order,previous=previous)
+
+    def read_staged(self,code,activation,*,stages,chart=None,delta=None,phase_roles=ROLES,
+                    active=(0,1,2),limit=2,threshold=.2,progressive=True,adaptive_order=False,
+                    stop_early=True,max_stages=None):
+        """Ordered bounded zone reads carrying one exact incumbent and query cache.
+
+        Internal steps share a pinned session and read-side operator workspace;
+        no repeated source-authority enumerations. Qualify the final receipt
+        at the consumer, as for any local read. Global early stop requires the
+        strict unseen-zone certificate; an uncertified partial receipt still
+        reports the exact top-k *of visited zones only*.
+        """
+        weights=self._check(code,activation);active=tuple(active);phase_roles=tuple(phase_roles)
+        if type(stop_early) is not bool:raise ValueError('stop_early flag')
+        if max_stages is not None:integer(max_stages,1)
+        plan=tuple(tuple(group) for group in stages);seen=set()
+        for group in plan:
+            if not group or len(set(group))!=len(group) or any(type(z) is not int or z not in weights for z in group) or seen.intersection(group):
+                raise ValueError('nonempty disjoint authoritative zone stages')
+            seen.update(group)
+        budgeted=plan if max_stages is None else plan[:max_stages]
+        previous=None;steps=[];work={}
+        for group in budgeted:
+            r=self._read(code,activation,chart=chart,delta=delta,phase_roles=phase_roles,active=active,limit=limit,
+                         threshold=threshold,progressive=progressive,zones=group,adaptive_order=adaptive_order,previous=previous,work=work)
+            steps.append(StageProgress(tuple(z for z in activation.zones if z in group),r.zones_read,
+                                       _delta_counts(r.counts,previous.counts if previous is not None else None),
+                                       r.certified_global_topk,r.complete_threshold_set))
+            previous=r
+            if stop_early and r.certified_global_topk:break
+        if previous is None:
+            previous=self._read(code,activation,chart=chart,delta=delta,phase_roles=phase_roles,active=active,limit=limit,
+                                threshold=threshold,progressive=progressive,zones=(),adaptive_order=adaptive_order)
+        return StagedRead(previous,tuple(steps),plan,len(steps)<len(budgeted) and previous.certified_global_topk)
 
     @staticmethod
     def _unseen_certificate(selection,all_zones,weights,hits,limit):
@@ -352,11 +483,8 @@ class LocalReadingSession:
         self._guard()
         if not results or any(not isinstance(r,ReadResult) or r not in self._issued for r in results):
             raise ValueError('current issued results required')
-        def signature(r):
-            return (r.origin_sha,r.oriented_sha,r.orientation_sha,r.bank_revision,r.activation_zones,r.activation_weights,
-                    r.active_roles,r.threshold,r.limit)
-        r0=results[0];sig=signature(r0)
-        if any(signature(r)!=sig for r in results):
+        r0=results[0];sig=_signature(r0)
+        if any(_signature(r)!=sig for r in results):
             raise ValueError('only identical query geometry/activation can be staged')
         seen=set();hs={}
         for r in results:
@@ -374,17 +502,17 @@ class LocalReadingSession:
         complete=covered and local_complete
         # For truncated per-zone reads, conservatively all omitted pages are
         # unknown even if global top-k is exactly certified.
-        counts=ReadCounts(*(sum(getattr(r.counts,k) for r in results) for k in ReadCounts.__dataclass_fields__))
+        counts=_add_counts(*(r.counts for r in results))
         r=ReadResult(r0.origin_sha,r0.oriented_sha,r0.orientation_sha,self.revision,r0.activation_zones,r0.activation_weights,
-                     zones,r0.active_roles,r0.threshold,r0.limit,hits,counts,complete,local_complete,certified,self._issuer)
+                     zones,r0.active_roles,r0.threshold,r0.limit,hits,counts,complete,local_complete,certified,self._issuer,r0.activation_pin)
         self._issued.add(r)
         return r
 
-    def qualify_result(self,result):
-        """Public consumer-boundary check for one issued local result."""
-        return self.qualify_results(result)[0]
+    def qualify_result(self,result,*,activation=None):
+        """Public consumer-boundary check, optionally pinning the actual plan."""
+        return self.qualify_results(result,activation=activation)[0]
 
-    def qualify_results(self,*results):
+    def qualify_results(self,*results,activation=None):
         """Atomically qualify same-session receipts from multiple typed reads.
 
         Exactly one *additional* authoritative `bank.pages` enumeration for
@@ -398,6 +526,13 @@ class LocalReadingSession:
         if not results or any(not isinstance(r,ReadResult) or r not in self._issued
                               or r.issuer is not self._issuer or r.bank_revision!=self.revision for r in results):
             raise ValueError('foreign or altered local read receipt batch')
+        if activation is not None:
+            if (not isinstance(activation,Activation) or activation.issuer is not self.bank._issuer
+                or activation.revision!=self.revision):
+                raise ValueError('foreign or stale consumer activation')
+            pin=_activation_pin(activation)
+            if any(r.origin_sha!=activation.source or r.activation_pin!=pin for r in results):
+                raise ValueError('consumer activation differs from issued read')
         live=self.bank.pages
         if len(live)!=len(self._pages) or any(a is not b for a,b in zip(live,self._pages)):
             raise ValueError('live HKB page census changed outside the session')

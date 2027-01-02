@@ -10,7 +10,7 @@ import weakref
 import numpy as np
 
 from .reading import (LocalReadingSession, LocalPhaseChart, LocalResonance,
-                      ReadCounts, ReadResult, _cos, _f64, _ordered)
+                      ReadCounts, ReadResult, _cos, _f64, _ordered, _activation_pin)
 from ziwago.memory.native_knowledge_core import ROLES, frozen, integer, number
 
 
@@ -214,6 +214,6 @@ class PreparedRoleSession(LocalReadingSession):
         covered=set(selection)==set(activation.zones)
         certified=covered or self._unseen_certificate(selection,tuple(activation.zones),tuple(activation.weights),hits,limit)
         r=ReadResult(code.fingerprint,oriented.fingerprint,shift_sha,self.revision,tuple(activation.zones),tuple(activation.weights),
-                     selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer)
+                     selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,_activation_pin(activation))
         self._issued.add(r)
         return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err))
