@@ -41,3 +41,10 @@ def test_scope_and_multiplicity_caps():
     with pytest.raises(ValueError):s.bind(x,a)
     s.observe(exact_phase([0.]),'b')
     with pytest.raises(ValueError):s.observe(exact_phase([0.]),'c')
+
+def test_read_only_scope_configuration():
+    s=PhaseBindingScope('a',1,max_atoms=1,max_expressions=2)
+    a=s.atom(s.observe(exact_phase([0.]),'a'))
+    for name,value in (('basis','b'),('planes',2),('max_atoms',2),('max_expressions',9)):
+        with pytest.raises(AttributeError):setattr(s,name,value)
+    with pytest.raises(ValueError):s.observe(exact_phase([0.]),'b')

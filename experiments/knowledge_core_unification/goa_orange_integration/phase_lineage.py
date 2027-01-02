@@ -20,7 +20,15 @@ class PhaseExpression:
 class PhaseBindingScope:
     def __init__(self,basis,planes,*,max_atoms=128,max_expressions=4096):
         if type(basis)is not str or not 1<=len(basis)<=128 or type(planes)is not int or not 1<=planes<=256 or type(max_atoms)is not int or not 1<=max_atoms<=256 or type(max_expressions)is not int or not 1<=max_expressions<=4096:raise ValueError('bounded local phase scope')
-        self.basis=basis;self.planes=planes;self.max_atoms=max_atoms;self.max_expressions=max_expressions;self._atoms=[];self._expressions={}
+        self._basis=basis;self._planes=planes;self._max_atoms=max_atoms;self._max_expressions=max_expressions;self._atoms=[];self._expressions={}
+    @property
+    def basis(self):return self._basis
+    @property
+    def planes(self):return self._planes
+    @property
+    def max_atoms(self):return self._max_atoms
+    @property
+    def max_expressions(self):return self._max_expressions
     def observe(self,arcs,label):
         if type(arcs)is not PhaseArcs or len(arcs.center)!=self.planes or type(label)is not str or not 1<=len(label)<=128 or len(self._atoms)>=self.max_atoms:raise ValueError('bounded observed phase atom')
         # Copy into immutable cell. Re-observing identical values creates
@@ -33,11 +41,11 @@ class PhaseBindingScope:
         if len(terms)>32 or sum(abs(k)for _,k in terms)>32 or any(abs(k)>16 for _,k in terms):raise ValueError('bounded phase expression multiplicity')
         e=PhaseExpression(tuple(terms),self.basis);self._expressions[id(e)]=e;return e
     def atom(self,a):
-        if type(a)is not PhaseAtom or not 0<=a.index<len(self._atoms)or self._atoms[a.index][0]is not a:raise ValueError('foreign or detached phase atom')
+        if type(a)is not PhaseAtom or a.basis!=self.basis or not 0<=a.index<len(self._atoms)or self._atoms[a.index][0]is not a:raise ValueError('foreign or detached phase atom')
         return self._issue(((a.index,1),))
     def identity(self):return self._issue(())
     def _check(self,e):
-        if type(e)is not PhaseExpression or self._expressions.get(id(e))is not e:raise ValueError('foreign or detached phase expression')
+        if type(e)is not PhaseExpression or e.basis!=self.basis or self._expressions.get(id(e))is not e:raise ValueError('foreign or detached phase expression')
         return e.terms
     def _combine(self,a,b,sign):
         values=dict(self._check(a))
