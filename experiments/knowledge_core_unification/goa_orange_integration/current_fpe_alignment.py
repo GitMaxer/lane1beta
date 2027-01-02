@@ -142,6 +142,12 @@ def project_current_fpe_alignment(body,*,proof,request,depths,missing='free',max
     if scope.status!='ready':return denied(scope.status)
     p,why,source=scope.current(request);calls+=scope.source_calls;bb+=scope.source_bytes
     epoch.guard()
+    result=_project_from_current(proof,scope,request,k,missing,p,why,source,calls,bb)
+    epoch.guard()
+    return result
+
+def _project_from_current(proof,scope,request,k,missing,p,why,source,calls,bb):
+    def denied(status):return FPEProjection(status,None,None,None,None,(),(),None,calls,bb)
     if why is not None:return denied('unqualified_query')
     known=np.isfinite(p).all(-1)
     if missing=='refuse' and ((k>0)&~known).any():return denied('missing_projected_facet')
@@ -154,5 +160,4 @@ def project_current_fpe_alignment(body,*,proof,request,depths,missing='free',max
     center=tuple(map(float,arc.center));radius=tuple(map(float,arc.radius))
     bind=sha256(encode(dict(version='goa.fpe-alignment-projection.v1',model=proof.model_sha,query=scope.ref_wire(request),frame=source.frame_sha,
         requested=tuple(map(int,k)),missing=missing,actual=cell.depths,wire=wire.hex(),aligned_basis=aligned.digest,center=center,radius=radius))).hexdigest()
-    epoch.guard()
     return FPEProjection('numeric_phase_candidate_only',proof.model_sha,source,wire,aligned.digest,center,radius,bind,calls,bb)
