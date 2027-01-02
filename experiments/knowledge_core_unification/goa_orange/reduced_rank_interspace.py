@@ -138,6 +138,11 @@ def fit_family(X,Y,groups,*,ranks=(2,4,6),fractions=FRACTIONS,kind="ridge"):
     does not create an observation in a source nullspace.
     """
     x,y,g=_arrays(X,Y,groups)
+    _check_rank_policy(x,y,ranks,fractions,kind)
+    return _fit_family_arrays(x,y,g,ranks,fractions,kind,RankMap)
+
+
+def _check_rank_policy(x,y,ranks,fractions,kind):
     maxrank=min(x.shape[1],y.shape[1])
     if (kind not in ("ridge","isometry")or type(ranks)is not tuple
         or not 0<len(ranks)<=16 or len(set(ranks))!=len(ranks)
@@ -148,15 +153,21 @@ def fit_family(X,Y,groups,*,ranks=(2,4,6),fractions=FRACTIONS,kind="ridge"):
         raise ValueError("bounded rank and ridge policy")
     if kind=="isometry"and fractions!=(0.,):
         raise ValueError("isometry does not use ridge lambda")
+
+
+def _fit_family_arrays(x,y,g,ranks,fractions,kind,factory,basis_guard=None):
+    """Single exact numerical path; factory chooses validated maps or CV factors."""
     w=_group_weights(g);xc=w@x;yc=w@y
     A=(x-xc)*np.sqrt(w)[:,None];B=(y-yc)*np.sqrt(w)[:,None]
     models={}
     if kind=="isometry":
         U,S,Vt=np.linalg.svd(A.T@B,full_matrices=False)
         effective=int(np.sum(S>1e-12*S[0]))if S[0]>1e-14 else 0
+        if basis_guard is not None:
+            r=min(max(ranks),effective);basis_guard(U[:,:r],Vt[:r])
         for k in ranks:
             r=min(k,effective);P=U[:,:r];Q=Vt[:r]
-            models[k,0.]=RankMap(P,Q,yc-(xc@P)@Q,kind,k,0.)
+            models[k,0.]=factory(P,Q,yc-(xc@P)@Q,kind,k,0.)
         return models
     u,s,vt=np.linalg.svd(A,full_matrices=False)
     threshold=np.finfo(np.float64).eps*max(A.shape)*(s[0]if len(s)else 0)
@@ -165,18 +176,22 @@ def fit_family(X,Y,groups,*,ranks=(2,4,6),fractions=FRACTIONS,kind="ridge"):
     scale=float(np.sum(s*s)/x.shape[1])
     for f in fractions:
         if len(s)==0 or scale<1e-14:
+            if basis_guard is not None:
+                basis_guard(None,np.zeros((0,y.shape[1])))
             for k in ranks:
-                models[k,f]=RankMap(np.zeros((x.shape[1],0)),np.zeros((0,y.shape[1])),
+                models[k,f]=factory(np.zeros((x.shape[1],0)),np.zeros((0,y.shape[1])),
                                    yc,kind,k,float(f))
             continue
         denom=np.sqrt(s*s+f*scale)
         Z=(s/denom)[:,None]*UB
         Uz,Sz,Vz=np.linalg.svd(Z,full_matrices=False)
         effective=int(np.sum(Sz>1e-12*Sz[0]))if Sz[0]>1e-14 else 0
+        if basis_guard is not None:
+            basis_guard(None,Vz[:min(max(ranks),effective)])
         for k in ranks:
             r=min(k,effective)
             P=(V/denom)@(Uz[:,:r]*Sz[:r]);Q=Vz[:r]
-            models[k,f]=RankMap(P,Q,yc-(xc@P)@Q,kind,k,float(f))
+            models[k,f]=factory(P,Q,yc-(xc@P)@Q,kind,k,float(f))
     return models
 
 
