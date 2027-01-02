@@ -75,3 +75,18 @@ def test_stable_truncation_and_declared_conditional_error_not_guarantee():
     wrong=fuse_overlap(b,a,m,h,max_residual=.02,max_condition=100.,rank_policy='truncate',overlap_errors=(.005,.005))
     assert all(np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@z)>x.conditional_error_bound for x,z in zip(wrong.points,y,strict=True))
     assert all(not x.execution_permitted for x in wrong.points)
+
+def test_prepared_fusion_same_owner_exact_current_sources():
+    import pickle,pytest
+    from .overlap_fusion import prepare_fusion,fuse_prepared_overlap
+    b,s,a,m,h,y=fusion_world(mode='near_parallel')
+    cfg=dict(max_residual=.02,max_condition=100.,rank_policy='truncate',overlap_errors=(.005,.005))
+    p=prepare_fusion(b,a,m);assert p.status=='prepared_numerical_only'
+    with pytest.raises(TypeError):pickle.dumps(p.prepared)
+    with pytest.raises(AttributeError):p.prepared._digests=()
+    assert fuse_prepared_overlap(KnowledgeBody.loads(b.dumps()),a,p.prepared,h,**cfg).status=='foreign_prepared_owner'
+    baseline=fuse_overlap(b,a,m,h,**cfg);assert fuse_prepared_overlap(b,a,p.prepared,h,**cfg)==baseline
+    b.revoke(a.region('a').point(h[0]).pins[0])
+    strict=fuse_overlap(b,a,m,h,**cfg);assert fuse_prepared_overlap(b,a,p.prepared,h,**cfg)==strict and strict.points[1:]==baseline.points[1:]
+    b.revoke(a.region('target').point(m[0].fit_anchors[0]).pins[0])
+    strict=fuse_overlap(b,a,m,h,**cfg);assert fuse_prepared_overlap(b,a,p.prepared,h,**cfg)==strict and strict.status=='unqualified_support'
