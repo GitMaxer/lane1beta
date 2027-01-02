@@ -1,0 +1,25 @@
+{
+  "locked_before_mhealth_descriptor_extraction": true,
+  "development_basis": "R10–R15 HAPT actor-held component results and synthetic controls; no MHEALTH observation used to choose policy",
+  "archive": {
+    "doi": "https://doi.org/10.24432/C5TW22",
+    "sha256": "16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0",
+    "columns_zero_based": {"ankle_acceleration": [5, 6, 7], "arm_acceleration": [14, 15, 16], "chest_acceleration": [0, 1, 2], "activity": 23},
+    "exclude": "ECG, gyroscope, magnetometer; activity used only for source stratification and detached correspondence reporting"
+  },
+  "splits": [
+    {"seed": 20270102, "fit": [10, 1, 2, 7, 9, 3], "cal": [8, 5], "held": [6, 4]},
+    {"seed": 20270103, "fit": [9, 7, 2, 5, 1, 10], "cal": [4, 6], "held": [8, 3]}
+  ],
+  "sampling": {"window_samples": 100, "stride": 100, "fit_max_per_actor_activity": 16, "cal_held_max_per_actor_activity": 6, "withhold_fit_activity": 12, "include_only_uniform_nonzero_activity": true, "source_order": "actor number, activity, sample start"},
+  "descriptor": {"per_sensor": ["axis mean xyz", "axis std xyz", "mean vector magnitude", "mean absolute magnitude difference"], "normalization": "FIT-only feature mean/std floor 1e-6", "C64": "24D ankle /24D arm /16D chest FPE phases, gaussian chart bandwidth sqrt(8), seed split+7; sensor roles only, not semantic interpretation", "zones": "8, round robin FIT source windows; query ZAP all or alternating half, never activity labels", "pair": "stock native CountSketch C256"},
+  "evaluation": {"limits": [2], "thresholds": [0.2, 0.6, 0.85, 0.96], "scopes": ["all", "alternating"], "cal_use": "report independently, no tuning after lock", "held_use": "never modify selection/threshold/descriptor after observing HELD"},
+  "explicit_policy_arms": {
+    "direct_R01": "reference, one-shot or no prepared arrays",
+    "hybrid_R10": "canonical-only FP32 slab, lower memory repeated/high-threshold",
+    "full_R11": "full native FP32 slab if full memory available; repeated ordinary queries",
+    "residual_R13": "medium-cap source-energy 32 coords, all exact, no query reuse/lazy",
+    "consolidated": "same residual energy32; R14 reuse only alternating fragmented scope; R15 lazy only explicit threshold >=0.96; otherwise same residual R13"
+  },
+  "claim_limit": "component exact source transport on independent observed acceleration descriptors, not semantic knowledge, health inference, native spikes or language learning; 10 total participants, CAL only two per split; two HELD sets are disjoint but FIT sets overlap; no broad default"
+}
