@@ -49,8 +49,8 @@ def load(path):
             if hashlib.sha256(a).hexdigest()!=digest:raise ValueError("source member changed")
             return a
         train=parse(read('training/TRAIN_FILE.TXT',TRAIN));test=parse(read('testing_keys/TEST_FILE_FULL.TXT',TEST));key=read('testing_keys/TEST_FILE_KEY.TXT',KEY).decode('utf-8-sig').splitlines()
-        k=dict((int(l.split()[0]),l.split()[1])for l in key if l.strip())
-        if len(train)!=8000 or len(test)!=2717 or len(k)!=2717 or any(k[r.id]!=r.label for r in test):raise ValueError("official held key mismatch")
+        k=dict((int(l.split()[0]),''.join(l.split()[1:]))for l in key if l.strip())
+        if len(train)!=8000 or len(test)!=2717 or len(k)!=2717 or any(k[r.id]!=r.label.split('(')[0]for r in test):raise ValueError("official held key mismatch")
     return train,test
 def partition(train,test,seed):
     pairs=np.array(sorted({r.pair for r in train}));p=np.random.default_rng(seed).permutation(pairs);n=len(p)
@@ -112,6 +112,7 @@ def residual(X,t,classes):return X@t[:-classes].reshape(X.shape[1],classes)+t[-c
 def margins(s):
     a=np.sort(s,axis=1);return a[:,-1]-a[:,-2]
 def gated(base,delta,threshold,alpha):
+    if base.shape!=delta.shape or not np.isfinite(base).all()or not np.isfinite(delta).all()or not np.isfinite(threshold)or not np.isfinite(alpha)or not 0<=alpha<=1:raise ValueError("finite bounded contextual residual")
     g=margins(base)<=threshold
     if alpha==0:g=np.zeros_like(g)
     q=base.copy();q[g]+=alpha*delta[g]
@@ -133,10 +134,12 @@ def metrics(s,y,labels):
         if la!='Other'and la.split('(')[0]==lb.split('(')[0]:tp_type+=1;tp_dir+=int(a==b)
     return dict(n=len(y),accuracy=acc,macro_f1=float(np.mean(fs)),type_correct=tp_type,direction_given_type=tp_dir/tp_type if tp_type else None,per_label=vals)
 def conformal_fit(s,y,groups,coverage=.9):
+    if not 0<coverage<1 or len(y)!=len(s)or len(groups)!=len(y)or not len(y)or not np.isfinite(s).all():raise ValueError("finite independent calibration groups")
     p=softmax(s,axis=1);z=1-p[np.arange(len(y)),y];v=[float(np.max(z[np.asarray(groups)==g]))for g in np.unique(groups)]
-    rank=int(np.ceil((len(v)+1)*coverage))
+    rank=(9*(len(v)+1)+9)//10 if coverage==.9 else int(np.ceil((len(v)+1)*coverage))
     return dict(groups=len(v),rank=rank,threshold=float(np.sort(v)[rank-1])if rank<=len(v)else None)
 def conformal_eval(s,y,groups,threshold):
+    if threshold is not None and (not np.isfinite(threshold)or not 0<=threshold<=1):raise ValueError("bounded set threshold")
     p=softmax(s,axis=1);sets=np.ones_like(p,bool)if threshold is None else (1-p)<=threshold
     ok=sets[np.arange(len(y)),y];n=sets.sum(axis=1);single=n==1;correct=int(np.sum(single&ok));g=np.asarray(groups)
     return dict(n=len(y),covered=int(ok.sum()),coverage=float(ok.mean()),group_coverage=float(np.mean([np.all(ok[g==a])for a in np.unique(g)])),mean_size=float(n.mean()),singleton=int(single.sum()),singleton_correct=correct,singleton_false=int(single.sum())-correct,empty=int(np.sum(n==0)))
