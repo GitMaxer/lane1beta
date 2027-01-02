@@ -41,13 +41,11 @@ class ObservedMixedResult:
     dual_calls:int
     execution_permitted:bool=field(default=False,init=False)
 
-def observed_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,weights=None,
-                               mode='separate',max_reads=4096,max_pair_checks=4096,max_dual_calls=256):
+def _prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads):
     if type(exclusions)is not tuple or len(exclusions)>8:raise ValueError('bounded explicit mixed groups')
     groups=(positive,*exclusions)
     if any(type(g)is not MixedGroup or type(g.comparisons)is not tuple or type(g.balls)is not tuple or not 1<=len(g.comparisons)<=15 or not 1<=len(g.balls)<=16 for g in groups):raise ValueError('typed nonempty mixed groups')
     if sum(2*len(g.comparisons)+len(g.balls)for g in groups)>32:raise ValueError('aggregate violation row cap')
-    if mode not in ('independent','separate','pair','dual')or type(max_pair_checks)is not int or not 0<=max_pair_checks<=65536 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=256:raise ValueError('bounded numerical proposal budget')
     def number(x,hi):return isinstance(x,(int,float)) and not isinstance(x,bool) and np.isfinite(x) and 0<=x<=hi
     refs=[]
     for group in groups:
@@ -65,15 +63,16 @@ def observed_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),can
     rawgroups=[dict(comparisons=[(scope.ref_wire(c.near),scope.ref_wire(c.far),float(c.slack))for c in g.comparisons],
                     balls=[(scope.ref_wire(ball.center),None if ball.radius2 is None else float(ball.radius2),None if ball.radius_from is None else scope.ref_wire(ball.radius_from),float(ball.slack))for ball in g.balls])for g in groups]
     recipe=sha256(encode(dict(version='goa.observed-mixed.v1',namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels,weights=tuple(map(float,w)),groups=rawgroups,candidates=[scope.ref_wire(r)for r in candidates]))).hexdigest()
-    anchors={};positions={};radii=[];rows=[];pair_used=dual_used=0
-    def finish(status,complete=False):
-        return ObservedMixedResult(namespace,recipe,status,complete,tuple(anchors.values()),tuple(radii),tuple(rows),scope.source_calls,scope.source_inspected,scope.source_bytes,pair_used,dual_used)
-    if scope.status!='ready':return finish(scope.status)
+    return scope,w,refs,groups,recipe
+
+def _current_mixed_models(scope,refs,groups,w,spec):
+    anchors={};positions={};radii=[]
+    if scope.status!='ready':return scope.status,(),(),()
     for r in refs:
         packet=scope.packets[r]
         if packet not in anchors:
             x,reason,proof=scope.current(r);anchors[packet]=proof
-            if reason is not None or not np.isfinite(x).all():return finish('unqualified_mixed_anchor')
+            if reason is not None or not np.isfinite(x).all():return 'unqualified_mixed_anchor',tuple(anchors.values()),(),()
             positions[packet]=x
     models=[]
     for group in groups:
@@ -90,6 +89,17 @@ def observed_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),can
             R=float(ball.radius2)if ball.radius2 is not None else float(np.sum(np.sum((x-positions[scope.packets[ball.radius_from]])**2,axis=-1)*w))
             R+=float(ball.slack);centers.append(x);rs.append(R)
         models.append((Region(spec.key,np.asarray(A),np.asarray(lo),np.asarray(hi),tuple(pins)),np.stack(centers),np.asarray(rs)));radii.append(tuple(rs))
+    return 'ready',tuple(anchors.values()),tuple(radii),tuple(models)
+
+def observed_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,weights=None,
+                               mode='separate',max_reads=4096,max_pair_checks=4096,max_dual_calls=256):
+    if mode not in ('independent','separate','pair','dual')or type(max_pair_checks)is not int or not 0<=max_pair_checks<=65536 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=256:raise ValueError('bounded numerical proposal budget')
+    scope,w,refs,groups,recipe=_prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads)
+    status,anchors,radii,models=_current_mixed_models(scope,refs,groups,w,spec)
+    rows=[];pair_used=dual_used=0
+    def finish(status,complete=False):
+        return ObservedMixedResult(namespace,recipe,status,complete,anchors,radii,tuple(rows),scope.source_calls,scope.source_inspected,scope.source_bytes,pair_used,dual_used)
+    if status!='ready':return finish(status)
     for r in candidates:
         v,why,p=scope.current(r)
         if why is not None:rows.append(MixedCandidate(r.anchor,r.identity,None,why,(),p));continue
