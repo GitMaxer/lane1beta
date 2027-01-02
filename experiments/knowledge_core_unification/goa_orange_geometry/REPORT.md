@@ -708,3 +708,33 @@ Full machine-readable GEO18_PREDICTIVE_GEOMETRY_RESULTS.json, six tests incl exa
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_predictive_geometry_uncertainty
 
 Extractor stdout version may differ in int/string participant serialization from cached canonical descriptor snapshot; exact pinned hash required (do not accept a differently formatted or provenance-unknown inventory without explicit qualification).
+
+## GEO19 — compact low-rank predictive uncertainty geometry (material compression, strict promotion gate not met)
+
+GEO18 global full covariance was informative but 78 coefficients at12D. Test compact positive Σ=diag(D)+UUᵀ (GEO19_PROTOCOL.md): use exact same pinned WISDM device/activity-average source format, new independent actor permutations B/C/F/H/L/Q omitted from both FIT+CAL, six seeds×both device directions. 19 FIT/20 CAL/12 HELD disjoint groups per panel, repeated same corpus actors;4,002 CAL,2,530 actual HELD pair-direction rows including136 omitted. No cross-device timestamp alignment, prediction of synchronized motion or future windows, native/HKB truth, graph traversal or causal control. Same FIT actor-balanced affine point, chosen FIT leave-one-actor-out ridge, all arms identical selected cross-fitted residuals transformed to final FIT scale. Actual held point RMSE .81648 vs FIT target mean1.00799 (~19% lower), known .80641, omitted .84459; this is cross-device estimated descriptor not observed target.
+
+Each arm sees actor-balanced residual covariance C with same 10% isotropic shrink +1e−6 floor. Diagonal + low-rank factor analysis EM fits expected Gaussian objective .5(logdetΣ+trace(Σ⁻¹C)) on FIT only, positive diagonal floor max(1e−6,1e−5 mean C), initial spectral decomposition, monotone objective guard, max2000 iterations fixed. EM not global-optimum guarantee; spectral-only same-rank explicit controls, no selected rank tuning from HELD. Rank1 D12+U12 has24 coefficients (192B) exactly global 4×3x3 block covariance budget. Ranks2/3 fixed 36/48 coefficients separate larger audits; full78 and sphere/diagonal. CAL only exact participant maximum order statistic rank19 of20 fixed; same known-support conditional-on-FIT whole-group exchangeability caveat as GEO18, no OOD guarantee.
+
+For score, z=diag(D)^−1/2 r, V=diag(D)^−1/2 U, m=(I+VᵀV)^−1Vᵀz. Identity rᵀΣ⁻¹r=min_m(||z−Vm||²+||m||²); compute nonnegative sum, not unstable subtraction of two large Woodbury terms. Determinant lemma logdetΣ=ΣlogD+logdet(I+VᵀV); region envelope radius√(D+row squared U), volume source-only, refuse infinite/nonpositive radius. No dense covariance stored; packed immutable arrays, optional prepared rank-space state. FIT may temporarily expand C/Σ, not compressed training memory claim. Controlled extreme low uniqueness and aligned large factor score stays positive; finite overflow explicitly refuses.
+
+| Residual geometry | Numeric bytes | Known groups covered /144 | All groups covered /144 | Known rows | Omitted rows | Mean log volume |
+|---|---:|---:|---:|---:|---:|---:|
+| Sphere |8|133|123|99.415%|93.06%|25.617|
+| Diagonal |96|133|124|99.415%|93.75%|26.157|
+| Fixed block3 |192|130|117|99.290%|90.97%|19.925|
+| Spectral rank1 |192|128|117|99.290%|92.36%|17.968|
+| **Factor EM rank1** |192|131|120|99.415%|92.36%|17.850|
+| Spectral rank2 |288|131|122|99.457%|93.75%|17.776|
+| Factor EM rank2 |288|133|123|99.498%|93.06%|16.225|
+| Spectral rank3 |384|129|119|99.289%|93.06%|17.602|
+| Factor EM rank3 |384|129|120|99.331%|93.75%|15.794|
+| Full |624|130|121|99.373%|93.75%|15.322|
+
+Same-budget factor1 geometric mean volume ratio to block3 .12556 (~8× smaller), aggregate known coverage +1 group, row +.125pp; but per-panel gate **9/12**, below prescribed10/12. Two panels worse volume, one coverage−3 actors /−2.02pp even though tighter. Do not waive preregistration. Rank1 still12.53× volume of full624B. Rank2 attractive compression candidate (53.8% fewer coefficients than full,2.47× wider mean volume,133 vs130 known groups; omitted one percentage point lower). Rank3 closer full volume1.60× but convergence only8/12 (4 hit max2000); not selected or retuned. All rank1 and rank2 EM12/12 converged (max124/1092 iter); fit objective monotone accepted increments, spectral baseline better than block but less compact than converged factor2. Rank1/2/3 mean excess .00283/.00178/.00170 vs block .00230/full .00211; omitted excess .03338/.01909/.01410 vs block .02572/full .01872. No adaptive or compact default; rank2 merits independent prospective study only if memory constraints justify broader region.
+
+Across all six spectral/EM arms, all15,180/15,180 actual HELD ellipsoid memberships exactly equal dense Cholesky oracle using independently recalibrated dense CAL radii, all24,012 CAL score comparisons within1e−11, max score discrepancy4.44e−15; determinant/coordinate envelope parity included. Actual CPU per ~211 rows rank1/2 uncached .11/.12ms, prepared .063/.067ms, direct prepared dense .051/.051ms (rough, local), no speed advantage over strong cached dense. Retained shape192/288/384B, prepared factor state304/424/560B *additional if original retained*, dense prepared Cholesky1152B. Fixed block3 and full direct Cholesky costs separately instrumented; compact factor cost advantage is storage, not general execution speed. Factor EM FIT ~26/47/207ms vs sub-ms spectral and covariance direct. Query temporary named arrays z, residual, posterior and Gram, no peak RSS, energy, HKB count or native inference measurements. Prediction radius8B extra for all arms, source pins/scale/point metadata not counted in shape bytes.
+
+Full GEO19_LOWRANK_UNCERTAINTY_RESULTS.json, four tests: compact score/logdet/region equal dense; extreme cancellation guard and positive finite floor; controlled known factor covariance converges and improves same-rank spectral; actor repetition balanced. **100/100 combined geometry tests**. No production activation; no more tuning on these held panels.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_lowrank_uncertainty --descriptors /path/to/verified/atlas-descriptors.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_lowrank_predictive_covariance
