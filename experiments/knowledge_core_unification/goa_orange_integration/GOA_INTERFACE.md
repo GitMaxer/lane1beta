@@ -21,6 +21,31 @@ current-source cache, and reissues when source or context changes.
   direct current source proof table, model/decision hashes, uncertainty
   and possible-set/score summaries. Reissue entire explicit plan
   against current owner to verify. No detached source authority.
+- prepared_geometry_advisory and prepared_geometry_batch: opt-in
+  same-owner bounded detached numeric memo. Every actual current frame
+  dependency is reread and checked; unchanged numeric results may
+  be reused. Canonical advisory wire and proof table unchanged.
+  No skipped source verification or persisted source/native lease.
+- current_fpe_alignment / batch_fpe_alignment /
+  calibrated_fpe_alignment: paired explicit local circle orientation,
+  separate actual source-current post-selection residual calibration;
+  no fractional winding without an explicit lift. Insufficient
+  independent-group count returns full circle; exchangeability is
+  not verified by provenance.
+- current_contrastive_atlas / batch_current_contrastive: task-trained
+  typed local directed score, independent observed paired groups and
+  current-source exact requalification. Positive diagonal is a metric;
+  full directed cross score is not a symmetric metric or verified
+  relationship. Fully observed fields required for numeric score;
+  missing candidates remain unresolved. Union preflight is opt-in.
+- current_contrastive_set / batch_current_contrastive_set: independent
+  third-group finite candidate uncertainty, exact explicit current
+  target inventory only, full set if insufficient calibration groups.
+  No verified exchangeability or autonomous semantic access.
+- contrastive_geometry_advisory: separate version-tagged readout-neutral
+  G105 current task candidate summary with exact FIT/selection/residual
+  and held source proofs, external HKB cue, group and projection digest.
+  Does not itself qualify the stock native observer.
 - observed_compact_mixed_atlas: explicit local mixed affine/ball
   intersection with boxes or oriented nested simplex triangles.
   Positive/exclusion memberships are tri-state (inside/outside/unknown).
@@ -58,9 +83,12 @@ revalidation, sparse prefix metadata. Optional numerical joint dual,
 subdivision and active precision only on meaningful unresolved cases;
 held CPU/quality often favors simple controls. Packed FPE screening
 saves local source transfer but loses CPU to direct dense at tested
-inventory. Strong learned curvature/rotor/precision controls generally
-won or tied on held data; no default adaptive learned metric from
-these experiments. Review per-stage REPORT files for actual criteria.
+inventory. Strong simple raw/direct controls generally win or tie broad held
+curvature/rotor experiments. Task-trained directed contrastive retrieval
+(G100/G101) improves predictive observed cross-view matching over equal-
+parameter raw affine on WISDM and MHEALTH, modestly on PAMAP2; the model
+is a directed score, not general learned curvature or semantic proof.
+Use independent CAL selection; no default global adaptive metric. Review per-stage REPORT files for actual criteria.
 
 ## Native boundary (RACR / synaptic readout)
 The external HKB cue64 is not the native HarmonicCode or native ZAP
