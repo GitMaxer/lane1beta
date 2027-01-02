@@ -60,6 +60,41 @@ class ScreenRead:
     stats: ScreenStats
 
 
+@dataclass(frozen=True,eq=False)
+class _RoleReadContext:
+    origin_sha: str
+    oriented: object
+    oriented_sha: str
+    orientation_sha: str|None
+    activation_pin: str
+    activation_zones: tuple[int,...]
+    activation_weights: tuple[float,...]
+    selection: tuple[int,...]
+    weights: dict
+
+
+@dataclass(frozen=True)
+class BatchRoleStats:
+    roles: tuple[int,...]
+    prepared_bytes: int
+    activation_validations: int
+    phase_orientations: int
+    unique_source_hashes: int
+    source_digest_bytes: int
+    matrix_bytes_read: int
+    promotion_bytes_total: int
+    rows_exact: int
+
+
+@dataclass(frozen=True,eq=False)
+class BatchRoleRead:
+    results: tuple[ScreenRead,...]
+    stats: BatchRoleStats
+
+    @property
+    def receipts(self):return tuple(x.receipt for x in self.results)
+
+
 def _gamma(n, unit):
     g=n*unit
     if not 0<=g<1:raise ValueError('unsupported accumulation length')
@@ -206,6 +241,22 @@ class PreparedRoleSession(LocalReadingSession):
         if not isinstance(screen,PreparedRole) or screen not in self._screens or screen.issuer is not self._issuer or screen.revision!=self.revision:
             raise ValueError('foreign or stale prepared role')
 
+    def _read_context(self,code,activation,chart,delta,phase_roles,zones):
+        weights=self._check(code,activation)
+        selection=tuple(activation.zones) if zones is None else tuple(zones)
+        if len(set(selection))!=len(selection) or any(type(z) is not int or z not in weights for z in selection):
+            raise ValueError('local zones must be an authoritative ZAP subset')
+        selection=tuple(z for z in activation.zones if z in selection)
+        phase_roles=tuple(phase_roles)
+        if chart is None:
+            if delta is not None:raise ValueError('missing phase chart')
+            oriented=code;shift_sha=None
+        else:
+            if not isinstance(chart,LocalPhaseChart) or delta is None:raise ValueError('phase chart and shift required')
+            oriented=chart.orient(code,delta,phase_roles);shift_sha=chart.shift_fingerprint(delta,phase_roles)
+        return _RoleReadContext(code.fingerprint,oriented,oriented.fingerprint,shift_sha,_activation_pin(activation),
+                                tuple(activation.zones),tuple(activation.weights),selection,weights)
+
     def read_screened(self,screen,code,activation,*,chart=None,delta=None,
                       phase_roles=ROLES,limit=2,threshold=.2,zones=None):
         """Exact role-only top-k with vectorized interval screening.
@@ -215,23 +266,43 @@ class PreparedRoleSession(LocalReadingSession):
         opt-in path refuses; callers can use ordinary `read` explicitly.
         `qualify_result(result.receipt)` remains required at consumer boundary.
         """
-        self._screen_guard(screen);weights=self._check(code,activation)
+        self._screen_guard(screen)
         threshold=number(threshold,-1,1)
         if limit is not None:integer(limit,1)
-        selection=tuple(activation.zones) if zones is None else tuple(zones)
-        if len(set(selection))!=len(selection) or any(type(z) is not int or z not in weights for z in selection):
-            raise ValueError('local zones must be an authoritative ZAP subset')
-        selection=tuple(z for z in activation.zones if z in selection)
-        if not set(selection)<=set(screen.zones):
-            raise ValueError('prepared role does not cover the current selected zones')
-        phase_roles=tuple(phase_roles)
-        if chart is None:
-            if delta is not None:raise ValueError('missing phase chart')
-            oriented=code;shift_sha=None
-        else:
-            if not isinstance(chart,LocalPhaseChart) or delta is None:raise ValueError('phase chart and shift required')
-            oriented=chart.orient(code,delta,phase_roles);shift_sha=chart.shift_fingerprint(delta,phase_roles)
-        role=screen.role;q=oriented.fields[role];qn=np.linalg.norm(q)
+        ctx=self._read_context(code,activation,chart,delta,phase_roles,zones)
+        if not set(ctx.selection)<=set(screen.zones):raise ValueError('prepared role does not cover the current selected zones')
+        return self._score_role(screen,ctx,threshold,limit,{})
+
+    def read_screened_roles(self,screens,code,activation,*,thresholds=None,limits=None,
+                            chart=None,delta=None,phase_roles=ROLES,zones=None):
+        """One actual cue/ZAP plan, independent prepared role top-k receipts.
+
+        Share only source validation, phase orientation, zone selection and
+        a local winner-hash memo within this call. No role scores or ranks are
+        bundled, no activation is minted, no query cache survives the batch.
+        Qualify every emitted receipt together against the current owner via
+        `qualify_results(*batch.receipts, activation=activation)`.
+        """
+        screens=tuple(screens)
+        if not 1<=len(screens)<=3:raise ValueError('one to three distinct prepared roles required')
+        for p in screens:self._screen_guard(p)
+        if len({p.role for p in screens})!=len(screens):raise ValueError('duplicate prepared role in batch')
+        thresholds=(.2,)*len(screens) if thresholds is None else tuple(thresholds)
+        limits=(2,)*len(screens) if limits is None else tuple(limits)
+        if len(thresholds)!=len(screens) or len(limits)!=len(screens):raise ValueError('one threshold/limit per role')
+        thresholds=tuple(number(t,-1,1) for t in thresholds)
+        for k in limits:
+            if k is not None:integer(k,1)
+        ctx=self._read_context(code,activation,chart,delta,phase_roles,zones)
+        if any(not set(ctx.selection)<=set(p.zones) for p in screens):raise ValueError('prepared roles do not cover the current selected zones')
+        hashes={};out=tuple(self._score_role(p,ctx,t,k,hashes) for p,t,k in zip(screens,thresholds,limits));self._guard()
+        stats=BatchRoleStats(tuple(p.role for p in screens),sum(p.logical_bytes for p in screens),1,int(chart is not None),len(hashes),
+                             sum(r.receipt.counts.source_fingerprint_bytes for r in out),sum(r.stats.matrix_bytes_read for r in out),
+                             sum(r.stats.promotion_bytes_total for r in out),sum(r.stats.rows_exact for r in out))
+        return BatchRoleRead(out,stats)
+
+    def _score_role(self,screen,ctx,threshold,limit,hashes):
+        role=screen.role;q=ctx.oriented.fields[role];qn=np.linalg.norm(q);selection=ctx.selection;weights=ctx.weights
         select_pages=[];rank_arrays=[];weight_arrays=[];local_bytes=0;max_err=0.;rows=pth=promotion=promotion_peak=0
         for block in screen.blocks:
             if block.zone not in selection:continue
@@ -265,14 +336,23 @@ class PreparedRoleSession(LocalReadingSession):
                 if len(admitted)>limit:
                     admitted.pop();truncated=True
         if limit is None:admitted.sort(key=_ordered)
-        hits=tuple(LocalResonance(p,p.fingerprint,fs,ps,score,w) for score,w,p,fs,ps in admitted)
+        # Within this read or explicitly shared role batch, hash a current
+        # winner once. No hot-cache reuse across consumer qualifications.
+        output=[];receipt_bytes=0
+        for score,w,p,fs,ps in admitted:
+            if p.key not in hashes:
+                hashes[p.key]=(p,p.fingerprint);receipt_bytes+=p.payload.nbytes
+            else:
+                if hashes[p.key][0] is not p:raise RuntimeError('source page changed within role batch')
+            output.append(LocalResonance(p,hashes[p.key][1],fs,ps,score,w))
+        hits=tuple(output)
         self._guard();first=self._reads==0
         counts=ReadCounts(rows,len(self._pages) if first else 0,rows,rread,0,bytes_read,0,0,pth,prank,
-                          int(first),sum(h.page.payload.nbytes for h in hits))
+                          int(first),receipt_bytes)
         self._reads+=1
-        covered=set(selection)==set(activation.zones)
-        certified=covered or self._unseen_certificate(selection,tuple(activation.zones),tuple(activation.weights),hits,limit)
-        r=ReadResult(code.fingerprint,oriented.fingerprint,shift_sha,self.revision,tuple(activation.zones),tuple(activation.weights),
-                     selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,_activation_pin(activation))
+        covered=set(selection)==set(ctx.activation_zones)
+        certified=covered or self._unseen_certificate(selection,ctx.activation_zones,ctx.activation_weights,hits,limit)
+        r=ReadResult(ctx.origin_sha,ctx.oriented_sha,ctx.orientation_sha,self.revision,ctx.activation_zones,ctx.activation_weights,
+                     selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,ctx.activation_pin)
         self._issued.add(r)
         return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err,screen.storage,promotion,promotion_peak))
