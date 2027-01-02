@@ -342,6 +342,13 @@ def _project_ranked_current(body,atlas,map_,anchors,*,prepared=None):
     not widened to new observations automatically. Combined HKB reads
     amortized; no held target query needed.
     """
+    req=_projection_request(atlas,map_,anchors)
+    if type(req)is RankedProjectionBatch:return req
+    current=extract(body,req[-1])
+    return _project_ranked_reads(body,atlas,map_,anchors,req,current,prepared=prepared)
+
+
+def _projection_request(atlas,map_,anchors):
     require(type(atlas)is Atlas and type(map_)is RankedAtlasMap
             and type(anchors)is tuple and 0<len(anchors)<=128
             and len(anchors)==len(set(anchors)), "bounded typed partial map")
@@ -364,8 +371,13 @@ def _project_ranked_current(body,atlas,map_,anchors,*,prepared=None):
         packets.update(r.packet for r in point.evidence)
     # Exact current read scope: support + requested source points. Not all
     # atlas queries, nor any target-held coordinates.
-    current=extract(body,(replace(a.spec,packets=tuple(sorted(packets))),
-                          prior_b.spec))
+    specs=(replace(a.spec,packets=tuple(sorted(packets))),prior_b.spec)
+    return a,b,prior_a,prior_b,requested,specs
+
+
+def _project_ranked_reads(body,atlas,map_,anchors,req,current,*,prepared=None):
+    """Private exact receipt processing; callers read within this same call."""
+    a,b,prior_a,prior_b,requested,_=req
     ca=current.region(a.spec.key);cb=current.region(b.spec.key)
     ca_support=_read_subset(ca,prior_a.spec.packets)
     cb_support=_read_subset(cb,prior_b.spec.packets)
@@ -412,3 +424,46 @@ def _project_ranked_current(body,atlas,map_,anchors,*,prepared=None):
     admitted=sum(p.status in ("partial_overlap_candidate","full_overlap_candidate")for p in points)
     status="candidate_only"if admitted==len(points)else "partially_admitted"if admitted else "no_admitted_anchors"
     return RankedProjectionBatch(status,tuple(points),current.hkb_calls,current.hkb_inspected)
+
+@dataclass(frozen=True)
+class MultiRankedProjectionBatch:
+    results:tuple[RankedProjectionBatch,...]
+    hkb_calls:int
+    hkb_inspected:int
+    serial_equivalent_calls:int
+    execution_permitted:bool=field(default=False,init=False)
+
+
+def project_ranked_many_current(body,atlas,requests):
+    """One bounded union read for explicit map/anchor requests on SAME atlas.
+
+    Reconstruct each request's exact separate read region and model using the
+    same strict processor as the serial call. Only within-call canonical
+    packet reads deduplicate; no persistent source cache, no independent
+    witness claim. Per-result counters zero (actual counters at batch level);
+    serial_equivalent_calls records original repeated source requests.
+    """
+    require(type(atlas)is Atlas and type(requests)is tuple and 1<=len(requests)<=16 and
+            all(type(v)is tuple and len(v)==2 for v in requests),"bounded explicit ranked map requests")
+    plans=[];specs={}
+    for m,anchors in requests:
+        r=_projection_request(atlas,m,anchors);plans.append(r)
+        if type(r)is RankedProjectionBatch:continue
+        for spec in r[-1]:
+            if spec.key in specs:
+                old=specs[spec.key]
+                require(replace(old,packets=spec.packets)==spec,"same chart spec for current source batch")
+                specs[spec.key]=replace(old,packets=tuple(sorted(set(old.packets)|set(spec.packets))))
+            else:specs[spec.key]=spec
+    if not specs:return MultiRankedProjectionBatch(tuple(plans),0,0,0)
+    current=extract(body,tuple(specs.values()))
+    out=[];serial=0
+    for (m,anchors),req in zip(requests,plans,strict=True):
+        if type(req)is RankedProjectionBatch:out.append(req);continue
+        regions=tuple(_read_subset(current.region(s.key),s.packets)for s in req[-1])
+        unique={r.packet:r for x in regions for r in x.receipts}
+        local=Atlas(current.namespace,tuple(sorted(regions,key=lambda r:r.spec.key)),len(unique),sum(r.frame.inspected for r in unique.values()))
+        result=_project_ranked_reads(body,atlas,m,anchors,req,local)
+        serial+=result.hkb_calls
+        out.append(replace(result,hkb_calls=0,hkb_inspected=0))
+    return MultiRankedProjectionBatch(tuple(out),current.hkb_calls,current.hkb_inspected,serial)
