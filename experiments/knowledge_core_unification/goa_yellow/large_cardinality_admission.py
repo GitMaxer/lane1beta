@@ -15,13 +15,17 @@ PURPOSE='large_compatibility_cardinality_witness'
 COST_SCOPE='pooled_current_large_cardinality_topology_independent_audit'
 MAX_SEEDS=8
 MAX_ROLES=16
+DIGEST_MODES=('legacy','streaming')
 
 @dataclass(frozen=True)
 class LargeCardinalityIntent:
     request:GraphRequest
     max_local_rows:int
     compatibility_contract:str=CONTRACT
+    digest_mode:str='legacy'
     def __post_init__(self):
+        if type(self.digest_mode) is not str or self.digest_mode not in DIGEST_MODES:
+            raise ValueError('explicit legacy or streaming digest mode required')
         q=self.request
         if (type(q) is not GraphRequest or type(self.max_local_rows) is not int or
                 not 1<=self.max_local_rows<=MAX_LOCAL_ROWS or
@@ -59,6 +63,8 @@ def read_large_cardinality(world,intent,*,budget:int,cap:int,binding,navigation=
     """Called only by explicit public dispatch after resource cap calculation."""
     if type(intent) is not LargeCardinalityIntent or type(budget) is not int or type(cap) is not int or not 0<=cap<=budget:
         raise ValueError('explicit intent and resource-adjusted budget required')
+    if type(intent.digest_mode) is not str or intent.digest_mode not in DIGEST_MODES:
+        raise ValueError('explicit legacy or streaming digest mode required')
     q=intent.request;owner=q.owner;generation=q.generation;context=q.context;scope=q.expected_scope_version
     work=GraphWork();view=None;verified=None;audit=None
     def finish(status,reason,result=None,cert=False):
@@ -70,8 +76,24 @@ def read_large_cardinality(world,intent,*,budget:int,cap:int,binding,navigation=
         # Never publish a producer view if admission/verification/optimization
         # failed. A valid foreign view can be current but not the requested one.
         published=view if cert else None
+        digest=None
+        if published is not None:
+            if intent.digest_mode=='streaming':
+                # Explicit memory-priority serializer, same canonical digest.
+                # Shared GraphView property and existing logical work remain
+                # unchanged; this is not a byte/time cap or a native action.
+                try:
+                    from .view_digest_stream import stream_view_digest
+                    digest=stream_view_digest(published,'lazy_fields')
+                    if type(digest) is not str or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+                        raise ValueError('invalid canonical digest shape')
+                except (ImportError,ValueError,TypeError):
+                    # No fallback to whole-view allocation on streaming fault.
+                    status,reason,result,cert='refused','streaming_digest_unavailable',None,False
+                    published=publish_verified=publish_audit=None;digest=None
+            else:digest=published.view_digest
         return CognitiveResult(PURPOSE,owner,generation,context,budget,cap,status,reason,result,
-            published.view_digest if published is not None else None,work,independently_certified=cert,
+            digest,work,independently_certified=cert,
             query_view=published,pair_evidence=None,view_verification=publish_verified,audit_receipt=publish_audit,cost_scope=COST_SCOPE)
     if not _actual_binding(binding,world):return finish('refused','large_cardinality_requires_actual_binding')
     if world.version!=generation or world.scope_versions.get(context)!=scope:return finish('refused','stale_requested_scope')

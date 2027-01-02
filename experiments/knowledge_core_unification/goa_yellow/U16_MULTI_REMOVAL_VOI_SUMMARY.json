@@ -1,0 +1,1023 @@
+{
+  "source_sha256": "4df89f82666c994ac09a85d50ebb5ec81ad825991f69a8bbb3d1e7469008cecf",
+  "protocol_sha256": "2d641287d8647381b5d3191fba7c2ffafeb42d2550d5f9b15e19858d3f0d4d52",
+  "author_pin": "8cfbb195f8884e46a73074b7478d3adc4c03ca13",
+  "source_files": 62,
+  "champion": {
+    "1": "completion",
+    "2": "completion"
+  },
+  "try_model": false,
+  "trained_candidates": 0,
+  "model": null,
+  "gate_pass": false,
+  "research_work": {
+    "fit": {
+      "queries": 513,
+      "work": 320958,
+      "revisions": 155,
+      "revision_wall_ns": 2973196617
+    },
+    "cal": {
+      "queries": 501,
+      "work": 315980,
+      "revisions": 151,
+      "revision_wall_ns": 2520071255
+    },
+    "gate": {
+      "queries": 507,
+      "work": 318173,
+      "revisions": 153,
+      "revision_wall_ns": 2388655340
+    },
+    "held": {
+      "queries": 513,
+      "work": 321293,
+      "revisions": 155,
+      "revision_wall_ns": 6537556095
+    }
+  },
+  "summary": {
+    "fit": {
+      "1": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 9,
+            "gain": 9,
+            "work": 58100,
+            "steps": 16
+          },
+          "completion": {
+            "n": 16,
+            "quality": 10,
+            "gain": 10,
+            "work": 57979,
+            "steps": 16
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 7,
+            "gain": 7,
+            "work": 58277,
+            "steps": 16
+          },
+          "pair": {
+            "n": 16,
+            "quality": 10,
+            "gain": 10,
+            "work": 57979,
+            "steps": 16
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 7,
+            "gain": 7,
+            "work": 58172,
+            "steps": 16
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 13,
+            "gain": 13,
+            "work": 58092,
+            "steps": 16
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 13,
+            "gain": 13,
+            "work": 58092,
+            "steps": 16
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -1,
+            "matched_cost_saving": -34,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                3
+              ],
+              "mixed": [
+                1,
+                0
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -3,
+            "matched_cost_saving": -105,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                0
+              ],
+              "mixed": [
+                1,
+                0
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -3,
+            "matched_cost_saving": -102,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                2
+              ],
+              "mixed": [
+                1,
+                0
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 3,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "oracle": {
+            "gain": 3,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      },
+      "2": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 25,
+            "gain": 25,
+            "work": 88560,
+            "steps": 32
+          },
+          "completion": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88284,
+            "steps": 32
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 17,
+            "gain": 17,
+            "work": 88860,
+            "steps": 32
+          },
+          "pair": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88318,
+            "steps": 32
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 23,
+            "gain": 23,
+            "work": 88641,
+            "steps": 32
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 24,
+            "gain": 24,
+            "work": 88417,
+            "steps": 32
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 88285,
+            "steps": 32
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -2,
+            "matched_cost_saving": -190,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                6
+              ],
+              "mixed": [
+                4,
+                3
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -10,
+            "matched_cost_saving": -190,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                4
+              ],
+              "guarded_shared": [
+                8,
+                5
+              ],
+              "mixed": [
+                4,
+                0
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": -34,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -4,
+            "matched_cost_saving": -241,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                6
+              ],
+              "mixed": [
+                4,
+                1
+              ]
+            }
+          },
+          "greedy": {
+            "gain": -3,
+            "matched_cost_saving": 0,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                4
+              ]
+            }
+          },
+          "oracle": {
+            "gain": 1,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      }
+    },
+    "cal": {
+      "1": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 10,
+            "gain": 10,
+            "work": 58629,
+            "steps": 16
+          },
+          "completion": {
+            "n": 16,
+            "quality": 11,
+            "gain": 11,
+            "work": 58511,
+            "steps": 16
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 6,
+            "gain": 6,
+            "work": 58779,
+            "steps": 16
+          },
+          "pair": {
+            "n": 16,
+            "quality": 11,
+            "gain": 11,
+            "work": 58511,
+            "steps": 16
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 8,
+            "gain": 8,
+            "work": 58639,
+            "steps": 16
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 16,
+            "gain": 16,
+            "work": 58561,
+            "steps": 16
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 16,
+            "gain": 16,
+            "work": 58561,
+            "steps": 16
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -1,
+            "matched_cost_saving": 0,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                3
+              ],
+              "mixed": [
+                3,
+                2
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -5,
+            "matched_cost_saving": -68,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                0
+              ],
+              "mixed": [
+                3,
+                0
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -3,
+            "matched_cost_saving": -68,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                2
+              ],
+              "mixed": [
+                3,
+                2
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 5,
+            "matched_cost_saving": 62,
+            "group_loss": {}
+          },
+          "oracle": {
+            "gain": 5,
+            "matched_cost_saving": 62,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      },
+      "2": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 89220,
+            "steps": 32
+          },
+          "completion": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 89037,
+            "steps": 32
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 18,
+            "gain": 18,
+            "work": 89598,
+            "steps": 32
+          },
+          "pair": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 89009,
+            "steps": 32
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 22,
+            "gain": 22,
+            "work": 89262,
+            "steps": 32
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 25,
+            "gain": 25,
+            "work": 89032,
+            "steps": 32
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 29,
+            "gain": 29,
+            "work": 88900,
+            "steps": 32
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -1,
+            "matched_cost_saving": -116,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                7
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -10,
+            "matched_cost_saving": -136,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                5
+              ],
+              "guarded_shared": [
+                8,
+                4
+              ],
+              "mixed": [
+                4,
+                1
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 28,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -6,
+            "matched_cost_saving": -125,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                6
+              ],
+              "guarded_shared": [
+                8,
+                5
+              ],
+              "mixed": [
+                4,
+                3
+              ]
+            }
+          },
+          "greedy": {
+            "gain": -3,
+            "matched_cost_saving": 93,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                4
+              ]
+            }
+          },
+          "oracle": {
+            "gain": 1,
+            "matched_cost_saving": 93,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      }
+    },
+    "gate": {
+      "1": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 7,
+            "gain": 7,
+            "work": 58243,
+            "steps": 16
+          },
+          "completion": {
+            "n": 16,
+            "quality": 10,
+            "gain": 10,
+            "work": 58214,
+            "steps": 16
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 6,
+            "gain": 6,
+            "work": 58463,
+            "steps": 16
+          },
+          "pair": {
+            "n": 16,
+            "quality": 10,
+            "gain": 10,
+            "work": 58214,
+            "steps": 16
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 8,
+            "gain": 8,
+            "work": 58357,
+            "steps": 16
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 14,
+            "gain": 14,
+            "work": 58342,
+            "steps": 16
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 14,
+            "gain": 14,
+            "work": 58342,
+            "steps": 16
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -3,
+            "matched_cost_saving": -3,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                2
+              ],
+              "mixed": [
+                2,
+                1
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -4,
+            "matched_cost_saving": -71,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                0
+              ],
+              "mixed": [
+                2,
+                0
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -2,
+            "matched_cost_saving": -71,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                2
+              ],
+              "mixed": [
+                2,
+                1
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 4,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "oracle": {
+            "gain": 4,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      },
+      "2": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88755,
+            "steps": 32
+          },
+          "completion": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 88622,
+            "steps": 32
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 20,
+            "gain": 20,
+            "work": 89123,
+            "steps": 32
+          },
+          "pair": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88675,
+            "steps": 32
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 22,
+            "gain": 22,
+            "work": 88960,
+            "steps": 32
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 24,
+            "gain": 24,
+            "work": 88754,
+            "steps": 32
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 88588,
+            "steps": 32
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -1,
+            "matched_cost_saving": -114,
+            "group_loss": {
+              "guarded_shared": [
+                8,
+                7
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -8,
+            "matched_cost_saving": -196,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                5
+              ],
+              "guarded_shared": [
+                8,
+                5
+              ],
+              "mixed": [
+                4,
+                2
+              ]
+            }
+          },
+          "pair": {
+            "gain": -1,
+            "matched_cost_saving": -34,
+            "group_loss": {
+              "guarded_shared": [
+                8,
+                7
+              ]
+            }
+          },
+          "uniform": {
+            "gain": -6,
+            "matched_cost_saving": -170,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                6
+              ],
+              "guarded_shared": [
+                8,
+                6
+              ],
+              "mixed": [
+                4,
+                2
+              ]
+            }
+          },
+          "greedy": {
+            "gain": -4,
+            "matched_cost_saving": 0,
+            "group_loss": {
+              "reciprocal": [
+                8,
+                4
+              ]
+            }
+          },
+          "oracle": {
+            "gain": 0,
+            "matched_cost_saving": 34,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      }
+    },
+    "held": {
+      "1": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 6,
+            "gain": 6,
+            "work": 58194,
+            "steps": 16
+          },
+          "completion": {
+            "n": 16,
+            "quality": 9,
+            "gain": 9,
+            "work": 58066,
+            "steps": 16
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 8,
+            "gain": 8,
+            "work": 58366,
+            "steps": 16
+          },
+          "pair": {
+            "n": 16,
+            "quality": 9,
+            "gain": 9,
+            "work": 58066,
+            "steps": 16
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 9,
+            "gain": 9,
+            "work": 58242,
+            "steps": 16
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 13,
+            "gain": 13,
+            "work": 58194,
+            "steps": 16
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 13,
+            "gain": 13,
+            "work": 58194,
+            "steps": 16
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -3,
+            "matched_cost_saving": -71,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                1
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -1,
+            "matched_cost_saving": -145,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                1
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": 0,
+            "matched_cost_saving": -74,
+            "group_loss": {
+              "guarded_shared": [
+                4,
+                2
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 4,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "oracle": {
+            "gain": 4,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      },
+      "2": {
+        "metrics": {
+          "reach": {
+            "n": 16,
+            "quality": 25,
+            "gain": 25,
+            "work": 88654,
+            "steps": 32
+          },
+          "completion": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88383,
+            "steps": 32
+          },
+          "cheapest": {
+            "n": 16,
+            "quality": 17,
+            "gain": 17,
+            "work": 88951,
+            "steps": 32
+          },
+          "pair": {
+            "n": 16,
+            "quality": 27,
+            "gain": 27,
+            "work": 88383,
+            "steps": 32
+          },
+          "uniform": {
+            "n": 16,
+            "quality": 20,
+            "gain": 20,
+            "work": 88783,
+            "steps": 32
+          },
+          "greedy": {
+            "n": 16,
+            "quality": 24,
+            "gain": 24,
+            "work": 88519,
+            "steps": 32
+          },
+          "oracle": {
+            "n": 16,
+            "quality": 28,
+            "gain": 28,
+            "work": 88353,
+            "steps": 32
+          }
+        },
+        "delta_champion": {
+          "reach": {
+            "gain": -2,
+            "matched_cost_saving": -227,
+            "group_loss": {
+              "mixed": [
+                4,
+                2
+              ]
+            }
+          },
+          "completion": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "cheapest": {
+            "gain": -10,
+            "matched_cost_saving": -136,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                5
+              ],
+              "guarded_shared": [
+                8,
+                4
+              ],
+              "mixed": [
+                4,
+                0
+              ]
+            }
+          },
+          "pair": {
+            "gain": 0,
+            "matched_cost_saving": 0,
+            "group_loss": {}
+          },
+          "uniform": {
+            "gain": -7,
+            "matched_cost_saving": -105,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                5
+              ],
+              "guarded_shared": [
+                8,
+                6
+              ],
+              "mixed": [
+                4,
+                1
+              ]
+            }
+          },
+          "greedy": {
+            "gain": -3,
+            "matched_cost_saving": -3,
+            "group_loss": {
+              "reciprocal": [
+                7,
+                4
+              ]
+            }
+          },
+          "oracle": {
+            "gain": 1,
+            "matched_cost_saving": 31,
+            "group_loss": {}
+          }
+        },
+        "eligible": 16
+      }
+    }
+  }
+}

@@ -1,0 +1,838 @@
+{
+  "source_sha256": "6454291719e5307cb29479bb12e7fadb2bb9932be63607fe0e11dcc4ea6f898f",
+  "protocol_sha256": "9b795639ac07f7e11431fad6a09c05c8fc2ea7e3c465ddc75204d68a96d41c3a",
+  "author_pin": "8cfbb195f8884e46a73074b7478d3adc4c03ca13",
+  "source_files": 62,
+  "champion": "terminal",
+  "headroom_gate": true,
+  "learned_table": [
+    [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0
+      ],
+      {
+        "mean": 0.625,
+        "n": 8,
+        "lower": 0,
+        "upper": 1.923113786951714
+      }
+    ],
+    [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1.0
+      ],
+      {
+        "mean": 0.5416666666666667,
+        "n": 20,
+        "lower": 0,
+        "upper": 1.3626659124334628
+      }
+    ],
+    [
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1.0
+      ],
+      {
+        "mean": 1.0,
+        "n": 6,
+        "lower": 0,
+        "upper": 2.4989326886706733
+      }
+    ],
+    [
+      [
+        1,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1.0
+      ],
+      {
+        "mean": 0.0,
+        "n": 15,
+        "lower": 0,
+        "upper": 0.9480082710958788
+      }
+    ],
+    [
+      [
+        1,
+        1,
+        1,
+        0,
+        2,
+        2,
+        0,
+        1.0
+      ],
+      {
+        "mean": 1.0,
+        "n": 12,
+        "lower": 0,
+        "upper": 2.059905468701217
+      }
+    ]
+  ],
+  "cal_threshold": null,
+  "gate_pass": false,
+  "research_work": {
+    "fit": {
+      "queries": 381,
+      "work": 235900,
+      "revisions": 95,
+      "revision_wall_ns": 2304772359
+    },
+    "cal": {
+      "queries": 384,
+      "work": 238088,
+      "revisions": 96,
+      "revision_wall_ns": 2159538440
+    },
+    "gate": {
+      "queries": 384,
+      "work": 238289,
+      "revisions": 96,
+      "revision_wall_ns": 2408429251
+    },
+    "held": {
+      "queries": 384,
+      "work": 237280,
+      "revisions": 96,
+      "revision_wall_ns": 3743613054
+    }
+  },
+  "summary": {
+    "fit": {
+      "eligible": 32,
+      "metrics": {
+        "reach": {
+          "n": 32,
+          "quality": 17,
+          "gain": 17,
+          "work": 117066,
+          "switches": 0
+        },
+        "completion": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 116672,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 32,
+          "quality": 16,
+          "gain": 16,
+          "work": 117363,
+          "switches": 0
+        },
+        "pair": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 116672,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 32,
+          "quality": 15,
+          "gain": 15,
+          "work": 116968,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 32,
+          "quality": 22,
+          "gain": 22,
+          "work": 120216,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 32,
+          "quality": 22,
+          "gain": 22,
+          "work": 120092,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 32,
+          "quality": 28,
+          "gain": 28,
+          "work": 115884,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 32,
+          "quality": 28,
+          "gain": 28,
+          "work": 120119,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -5,
+          "matched_old": 101321,
+          "matched_new": 98983,
+          "matched_work_increase": -0.023075176912979542,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              2
+            ],
+            "guarded_shared": [
+              6,
+              5
+            ],
+            "mixed": [
+              3,
+              2
+            ]
+          }
+        },
+        "completion": {
+          "gain": -2,
+          "matched_old": 97498,
+          "matched_new": 94898,
+          "matched_work_increase": -0.026667213686434592,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -6,
+          "matched_old": 97560,
+          "matched_new": 95379,
+          "matched_work_increase": -0.022355473554735546,
+          "group_loss": {
+            "guarded_shared": [
+              6,
+              3
+            ],
+            "mixed": [
+              3,
+              0
+            ]
+          }
+        },
+        "pair": {
+          "gain": -2,
+          "matched_old": 97498,
+          "matched_new": 94898,
+          "matched_work_increase": -0.026667213686434592,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -7,
+          "matched_old": 86304,
+          "matched_new": 84213,
+          "matched_work_increase": -0.024228309232480535,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ],
+            "guarded_shared": [
+              6,
+              5
+            ],
+            "mixed": [
+              3,
+              1
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 0,
+          "matched_old": 120092,
+          "matched_new": 120216,
+          "matched_work_increase": 0.0010325417180161876,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": 0,
+          "matched_old": 120092,
+          "matched_new": 120092,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "oracle_free": {
+          "gain": 6,
+          "matched_old": 97626,
+          "matched_new": 94038,
+          "matched_work_increase": -0.036752504455780224,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 6,
+          "matched_old": 97626,
+          "matched_new": 97580,
+          "matched_work_increase": -0.0004711859545612849,
+          "group_loss": {}
+        }
+      }
+    },
+    "cal": {
+      "eligible": 32,
+      "metrics": {
+        "reach": {
+          "n": 32,
+          "quality": 19,
+          "gain": 19,
+          "work": 117200,
+          "switches": 0
+        },
+        "completion": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 116875,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 32,
+          "quality": 16,
+          "gain": 16,
+          "work": 117597,
+          "switches": 0
+        },
+        "pair": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 116875,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 32,
+          "quality": 18,
+          "gain": 18,
+          "work": 117219,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 32,
+          "quality": 24,
+          "gain": 24,
+          "work": 120324,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 32,
+          "quality": 23,
+          "gain": 23,
+          "work": 120182,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 32,
+          "quality": 28,
+          "gain": 28,
+          "work": 116045,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 32,
+          "quality": 28,
+          "gain": 28,
+          "work": 120267,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -4,
+          "matched_old": 97613,
+          "matched_new": 95410,
+          "matched_work_increase": -0.022568715232602215,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              2
+            ],
+            "mixed": [
+              4,
+              3
+            ]
+          }
+        },
+        "completion": {
+          "gain": -3,
+          "matched_old": 93827,
+          "matched_new": 91415,
+          "matched_work_increase": -0.02570688607756829,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ],
+            "mixed": [
+              4,
+              3
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -7,
+          "matched_old": 93801,
+          "matched_new": 91780,
+          "matched_work_increase": -0.02154561252012239,
+          "group_loss": {
+            "guarded_shared": [
+              6,
+              3
+            ],
+            "mixed": [
+              4,
+              0
+            ]
+          }
+        },
+        "pair": {
+          "gain": -3,
+          "matched_old": 93827,
+          "matched_new": 91415,
+          "matched_work_increase": -0.02570688607756829,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ],
+            "mixed": [
+              4,
+              3
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -5,
+          "matched_old": 86358,
+          "matched_new": 84316,
+          "matched_work_increase": -0.023645753722874547,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              2
+            ],
+            "mixed": [
+              4,
+              1
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 1,
+          "matched_old": 116431,
+          "matched_new": 116592,
+          "matched_work_increase": 0.001382793242349546,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": 0,
+          "matched_old": 120182,
+          "matched_new": 120182,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "oracle_free": {
+          "gain": 5,
+          "matched_old": 101424,
+          "matched_new": 97806,
+          "matched_work_increase": -0.035672030288689066,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 5,
+          "matched_old": 101424,
+          "matched_new": 101457,
+          "matched_work_increase": 0.0003253667770941789,
+          "group_loss": {}
+        }
+      }
+    },
+    "gate": {
+      "eligible": 32,
+      "metrics": {
+        "reach": {
+          "n": 32,
+          "quality": 19,
+          "gain": 19,
+          "work": 117302,
+          "switches": 0
+        },
+        "completion": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 117011,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 32,
+          "quality": 18,
+          "gain": 18,
+          "work": 117667,
+          "switches": 0
+        },
+        "pair": {
+          "n": 32,
+          "quality": 20,
+          "gain": 20,
+          "work": 117011,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 32,
+          "quality": 19,
+          "gain": 19,
+          "work": 117299,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 32,
+          "quality": 26,
+          "gain": 26,
+          "work": 120361,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 32,
+          "quality": 24,
+          "gain": 24,
+          "work": 120337,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 32,
+          "quality": 29,
+          "gain": 29,
+          "work": 116165,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 32,
+          "quality": 29,
+          "gain": 29,
+          "work": 120354,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -5,
+          "matched_old": 86353,
+          "matched_new": 84272,
+          "matched_work_increase": -0.02409875742591456,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              2
+            ],
+            "mixed": [
+              5,
+              1
+            ]
+          }
+        },
+        "completion": {
+          "gain": -4,
+          "matched_old": 90102,
+          "matched_new": 87735,
+          "matched_work_increase": -0.026270227075980555,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ],
+            "mixed": [
+              5,
+              3
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -6,
+          "matched_old": 97652,
+          "matched_new": 95406,
+          "matched_work_increase": -0.023000040961782656,
+          "group_loss": {
+            "guarded_shared": [
+              6,
+              4
+            ],
+            "mixed": [
+              5,
+              1
+            ]
+          }
+        },
+        "pair": {
+          "gain": -4,
+          "matched_old": 90102,
+          "matched_new": 87735,
+          "matched_work_increase": -0.026270227075980555,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              1
+            ],
+            "mixed": [
+              5,
+              3
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -5,
+          "matched_old": 79005,
+          "matched_new": 77201,
+          "matched_work_increase": -0.022833997848237454,
+          "group_loss": {
+            "reciprocal": [
+              5,
+              3
+            ],
+            "mixed": [
+              5,
+              2
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 2,
+          "matched_old": 112835,
+          "matched_new": 112897,
+          "matched_work_increase": 0.0005494748969734568,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": 0,
+          "matched_old": 120337,
+          "matched_new": 120337,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "oracle_free": {
+          "gain": 5,
+          "matched_old": 101579,
+          "matched_new": 97926,
+          "matched_work_increase": -0.035962157532560865,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 5,
+          "matched_old": 101579,
+          "matched_new": 101544,
+          "matched_work_increase": -0.00034455940696403786,
+          "group_loss": {}
+        }
+      }
+    },
+    "held": {
+      "eligible": 32,
+      "metrics": {
+        "reach": {
+          "n": 32,
+          "quality": 19,
+          "gain": 19,
+          "work": 116745,
+          "switches": 0
+        },
+        "completion": {
+          "n": 32,
+          "quality": 22,
+          "gain": 22,
+          "work": 116444,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 32,
+          "quality": 17,
+          "gain": 17,
+          "work": 116996,
+          "switches": 0
+        },
+        "pair": {
+          "n": 32,
+          "quality": 22,
+          "gain": 22,
+          "work": 116444,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 32,
+          "quality": 14,
+          "gain": 14,
+          "work": 116676,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 32,
+          "quality": 25,
+          "gain": 25,
+          "work": 119936,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 32,
+          "quality": 23,
+          "gain": 23,
+          "work": 119881,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 32,
+          "quality": 29,
+          "gain": 29,
+          "work": 115599,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 32,
+          "quality": 29,
+          "gain": 29,
+          "work": 119941,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -4,
+          "matched_old": 89890,
+          "matched_new": 87695,
+          "matched_work_increase": -0.024418734008232284,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              4
+            ],
+            "mixed": [
+              2,
+              1
+            ]
+          }
+        },
+        "completion": {
+          "gain": -1,
+          "matched_old": 86157,
+          "matched_new": 83774,
+          "matched_work_increase": -0.027658808918602087,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              3
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -6,
+          "matched_old": 97413,
+          "matched_new": 95097,
+          "matched_work_increase": -0.02377506082350405,
+          "group_loss": {
+            "guarded_shared": [
+              6,
+              2
+            ],
+            "mixed": [
+              2,
+              0
+            ]
+          }
+        },
+        "pair": {
+          "gain": -1,
+          "matched_old": 86157,
+          "matched_new": 83774,
+          "matched_work_increase": -0.027658808918602087,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              3
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -9,
+          "matched_old": 71045,
+          "matched_new": 69240,
+          "matched_work_increase": -0.02540643254275459,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              2
+            ],
+            "guarded_shared": [
+              6,
+              4
+            ],
+            "mixed": [
+              2,
+              0
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 2,
+          "matched_old": 112422,
+          "matched_new": 112484,
+          "matched_work_increase": 0.0005514934799238584,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": 0,
+          "matched_old": 119881,
+          "matched_new": 119881,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "oracle_free": {
+          "gain": 6,
+          "matched_old": 97550,
+          "matched_new": 93957,
+          "matched_work_increase": -0.036832393644284984,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 6,
+          "matched_old": 97550,
+          "matched_new": 97543,
+          "matched_work_increase": -7.175807278318811e-05,
+          "group_loss": {}
+        }
+      }
+    }
+  }
+}
