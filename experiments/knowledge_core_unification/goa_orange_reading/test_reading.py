@@ -105,6 +105,22 @@ class ReadingTests(unittest.TestCase):
         self.assertTrue(j.complete_threshold_set);self.assertEqual(len(j.hits),len(b.pages))
         self.assertEqual(records(j),records(s.read(c,a,threshold=-1,limit=None)))
 
+    def test_public_result_qualification_checks_live_authority(self):
+        from dataclasses import replace
+        b,_=make_bank(n=12);c=b.pages[0].code;s=LocalReadingSession(b);a=activation(b,c)
+        r=s.read(c,a,limit=1,threshold=-1);before=b.fingerprint()
+        self.assertIs(s.qualify_result(r),r);self.assertEqual(before,b.fingerprint())
+        with self.assertRaises(ValueError):s.qualify_result(replace(r))
+        with self.assertRaises(ValueError):LocalReadingSession(b).qualify_result(r)
+        # Deliberate out-of-contract private substitution to model corrupted
+        # authority state without a revision increment; never a production write.
+        not_hit=next(p for p in b.pages if p.key!=r.hits[0].page.key)
+        b._pages[not_hit.key]=replace(not_hit)
+        with self.assertRaises(ValueError):s.qualify_result(r)
+        b._pages[not_hit.key]=not_hit
+        z=a.zones[0];self.assertTrue(b.learn(a,Event(c.fingerprint,100,z,1,1,.95,True)))
+        with self.assertRaises(ValueError):s.qualify_result(r)
+
     def test_empty_admission_and_invalid_input(self):
         b,_=make_bank(n=8);c=b.pages[0].code;s=LocalReadingSession(b)
         a=b.plan(c,[0.]*b.zones,[0.]*b.zones,[.5]*4,1)
