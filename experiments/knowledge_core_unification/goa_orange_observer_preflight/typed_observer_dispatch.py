@@ -29,6 +29,8 @@ from .directed_cell_observer import inspect_current_directed_cell_observer,Direc
 from .progressive_directed_observer import inspect_current_progressive_observer,ProgressiveObserverPreflight
 from ..goa_orange.current_report_relation_atlas import ReportEndpointRequest
 from ..goa_orange.current_report_trajectory import _paths
+from .contextual_progressive_observer import (ContextualProgressiveObserverRequest,ContextualProgressiveObserverPreflight,
+    inspect_current_contextual_progressive_observer,_parts as _context_parts,VERSION as CONTEXTUAL_PROGRESSIVE_VERSION)
 from .compact_trajectory_observer import inspect_current_compact_trajectory_observer,CompactTrajectoryObserverPreflight,VERSION as COMPACT_TRAJECTORY_VERSION
 from .reported_trajectory_observer import (inspect_current_reported_trajectory_observer,ReportedTrajectoryObserverPreflight,VERSION as TRAJECTORY_VERSION,
     inspect_current_captured_trajectory_observer,CapturedReportedTrajectoryObserverPreflight,CAPTURED_VERSION as CAPTURED_TRAJECTORY_VERSION)
@@ -176,7 +178,7 @@ class TypedObserverInspection:
     external_source_calls:int
     external_source_bytes:int
     native:IncomingReceiver|None
-    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|CalibratedIntervalObserverPreflight|ReportedTrajectoryObserverPreflight|CapturedReportedTrajectoryObserverPreflight|CompactTrajectoryObserverPreflight|None
+    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|CalibratedIntervalObserverPreflight|ReportedTrajectoryObserverPreflight|CapturedReportedTrajectoryObserverPreflight|CompactTrajectoryObserverPreflight|ContextualProgressiveObserverPreflight|None
     prepared_reuse:AdvisoryReuseStats|None
     missing:tuple
     diagnostic_binding_sha:str
@@ -219,6 +221,9 @@ def _request_kind(r):
     if t is CalibratedProgressiveObserverRequest:
         require(type(r.proof)is CurrentSetProof and type(r.query_group)is int,'exact calibrated progressive request')
         return 'calibrated_progressive','pooled:round',CALIBRATED_PROGRESSIVE_VERSION
+    if t is ContextualProgressiveObserverRequest:
+        require(type(r.engine)is str and r.engine in ('single','multi'),'explicit contextual progressive engine')
+        return 'contextual_progressive',r.engine,CONTEXTUAL_PROGRESSIVE_VERSION
     if t is ReportedTrajectoryObserverRequest:
         require(type(r.mode)is str and r.mode in ('integer_cached','integer','direct'),'exact explicit trajectory numerical mode')
         return 'reported_metric_trajectory',r.mode,TRAJECTORY_VERSION
@@ -273,6 +278,8 @@ def commit_typed_observer_request(request):
     if t in (GeometryObserverRequest,PreparedGeometryObserverRequest):
         require(type(r.plans)is tuple and 1<=len(r.plans)<=8 and sum(_raw_plan_bytes(p)for p in r.plans)<=16<<20,'bounded raw geometry request')
         parts=tuple(_bounded_fingerprint(r.namespace,r.max_reads,p)for p in r.plans)
+    elif t is ContextualProgressiveObserverRequest:
+        parts=_context_parts(r)
     elif t in (ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest):
         require(type(r.requests)is tuple and 1<=len(r.requests)<=64 and all(type(v)is ReportEndpointRequest and type(v.packet)is bytes for v in r.requests)and
             sum(len(v.packet)for v in r.requests)<=16<<20 and type(r.min_groups)is int and 2<=r.min_groups<=64 and r.max_reads<=(64 if t in (CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest)else 192),
@@ -314,7 +321,7 @@ def commit_typed_observer_request(request):
         return v is not None
     # Raw contrastive setup intentionally has no residual block; other
     # fingerprint slots cannot silently fall back to an ambiguous token.
-    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest,ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest):require(qualified(parts),'unencodable exact geometry/trajectory request')
+    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest,ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest,ContextualProgressiveObserverRequest):require(qualified(parts),'unencodable exact geometry/trajectory request')
     else:
         require(all(qualified(parts[i])for i in (0,1,2,3,4,5,6,8,9,10))and (parts[7]is None or qualified(parts[7])),
             'unencodable exact directed/contrastive request')
@@ -381,6 +388,8 @@ def inspect_typed_current_observer(body,*,request,commitment,receiver):
         n=inspect_current_calibrated_progressive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,query_group=r.query_group,
             budget_bits=r.budget_bits,wire=r.wire,receiver=receiver,policy=r.policy,round_width=r.round_width,max_depth=r.max_depth,
             stop_when_converged=r.stop_when_converged,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    elif t is ContextualProgressiveObserverRequest:
+        n=inspect_current_contextual_progressive_observer(body,contexts=r.contexts,wire=r.wire,receiver=receiver,engine=r.engine,max_reads=r.max_reads);bytes_=n.external_source_bytes
     elif t is ReportedTrajectoryObserverRequest:
         n=inspect_current_reported_trajectory_observer(body,namespace=r.namespace,requests=r.requests,paths=r.paths,wire=r.wire,receiver=receiver,
             min_groups=r.min_groups,mode=r.mode,max_reads=r.max_reads);bytes_=n.external_source_bytes
@@ -391,7 +400,7 @@ def inspect_typed_current_observer(body,*,request,commitment,receiver):
         n=inspect_current_compact_trajectory_observer(body,namespace=r.namespace,requests=r.requests,paths=r.paths,wire=r.wire,receiver=receiver,
             replay_mode=r.replay_mode,shared_inventory=r.shared_inventory,min_groups=r.min_groups,mode=r.mode,max_reads=r.max_reads);bytes_=n.external_source_bytes
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during typed observer dispatch')
-    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight,CalibratedIntervalObserverPreflight,ReportedTrajectoryObserverPreflight,CapturedReportedTrajectoryObserverPreflight,CompactTrajectoryObserverPreflight),
+    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight,CalibratedIntervalObserverPreflight,ReportedTrajectoryObserverPreflight,CapturedReportedTrajectoryObserverPreflight,CompactTrajectoryObserverPreflight,ContextualProgressiveObserverPreflight),
         'unexpected observer result type')
     require(not n.source_authenticated and not n.source_association_verified and not n.actual_native_admission and not n.old_skill_current_positive and
         not n.execution_permitted and n.native_role_lease is None and not getattr(n,'factual_match_verified',False) and
