@@ -1394,3 +1394,83 @@ group geometry, or claim semantic/physical benefit.
 Raw locked protocol/results/summary/runner:
 R26_FUSED_SIGNED_BUILD_{PROTOCOL,RESULTS,SUMMARY}.json,
 benchmark_fused_signed_build.py.
+
+## R27 — combined local source-cell and shared packed-model uncertainty
+
+Independent detached numeric combination of G109–G114 triangular
+target-cell directed-score bounds and GEO41 nested model precision.
+For fixed actual query x and current explicit source cells, bound
+shared coefficient error on target pair differences
+|y_j−y_i| and |y_j²−y_i²| over outward normalized cell boxes, not
+just independent score radius. Strict combined lower score gap
+>0 against every actual available competitor certifies numeric
+winner. Independent combined interval remains a safe weaker
+fallback. Missing facets stay full simplex, wholly unavailable
+candidate prevents certificate, no fact/readout/source authority,
+no change native C/ZAP. See JOINT_SOURCE_MODEL_CERTIFICATE.md.
+
+Nonanticipating policy chooses current model plane (up to3 columns)
+or source round (up to8 facets) by estimated ambiguous-bound
+reduction per command+payload byte. All round decisions before
+actual child disclosure, exact source/model replay; full resident
+425B nested model always charged, unique and repeated plane reads
+separate. Same cell bit quota as fixed16/8 progressive and
+one-shot fixed16 bulk; direct full FP64 reference. This is a
+detached producer experiment, not actual HKB I/O.
+
+13,824 ordered-pair numerical test bounds including arbitrary
+coefficient-box corners, 144 rational center oracle audits, exact
+near ties, missing/unavailable, wire replay and nonanticipation;
+full105/105 suite with pinned G109/GEO41 dependencies. Existing
+fast-bound kernel may warn about intermediate stationary divide
+overflow for tiny coefficients; clipped finite supports and
+outward margins verified by those tests. No unsupported result.
+
+Actual controlled WISDM G113 source shards (12 reused panels,
+FIT/SEL model selection, independent CAL/HELD actors; not fresh
+independent model evidence). 1,920 numeric outcomes plus24
+whole-unavailable controls (24/24 refused), 298,896 source/pair
+bound checks +25,272 model radius checks, zero false strict numeric
+wins. 8/12 selected FIT models converged (remaining finite fitted
+coefficients retained as numeric reference). Actual observed pair
+matches are separate from exact score-winner parity: HELD
+full original reference33/72 paired matches.
+
+HELD full observed:
+
+| Arm | Cap4 cert/72 | Cap8 cert/72 | Cap8 model read B | Cap8 cell bits | Cap8 transport B (no duplicate final archive) | Cap8 CPU ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed16 bulk | 6 | 57 | 425 |1144 |627.6 |15.8 |
+| Fixed16 source adaptive |42|72|425|553.3|1047.5|161.1 |
+| Fixed8 source adaptive |35|59|269|626.5|974.3|185.4 |
+| Joint model/source |40|72|276.8|596.4|949.5|188.3 |
+
+Shared uncertainty matters: fixed8 cap8 cert59/72 vs independent
+combined intervals24/72; joint72/72 vs independent24/72.
+Joint cap8 compared fixed16-adaptive gives same strict coverage
+and reference pair33/72 with model read−34.9%, transport−9.4%,
+cell bits+7.8%; 54/72 queries remain all8, no all16, mean0.43
+model rounds. But bulk16 sends fewer actual bytes and far lower
+CPU despite lower coverage (57/72). Direct normalized FP64
+score median .057ms, full model1248B + normalized target payload
+(average1144B); compressed staged source/model transfers trade
+bytes for substantial local compute, not a latency victory.
+Total proxy including final cell archive separate (cap8 bulk628B,
+fixed16-adaptive1229B, joint1136B). Repeated model decode charged
+joint398B at cap8; cap4 joint343B unique/1784B repeated due
+additional refinements, still only40/72 vs fixed16 42/72.
+
+All CAL/HELD missing-one-facet-per-candidate cases uncertified
+(0/48,0/72 each cap/arm). Joint wastes all425B model and
+~3494B repeated decode plus source quota when missing geometry
+remains ambiguous. Explicit unknown candidate also prevents
+certificate. No fake completion or semantic/natural-language
+claim. Policy is an optional numeric research result, not a
+runtime default. R28 hybrid coarse bulk initialization can address
+stepwise command overhead without relaxing strict numeric proof.
+
+Dependencies pinned at publisher c8249789256481878f2c84ef1d188cbebb213d10
+with file hashes in R27_JOINT_SOURCE_MODEL_PROTOCOL.json. Raw
+results/summary and runner:
+R27_JOINT_SOURCE_MODEL_{PROTOCOL,RESULTS,SUMMARY}.json,
+benchmark_joint_source_model.py.

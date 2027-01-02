@@ -216,3 +216,15 @@ default; use R26 instead of its old reference builder only when
 explicitly experimenting with R25. No automatic dispatch or source
 authority change. See FUSED_SIGNED_BUILD_CERTIFICATE.md and R26
 locked results.
+
+## R27 detached source-cell + model precision certificate
+
+This is **not** a native 64D reader or source receipt. It combines
+explicit G109 local triangle cells and actual GEO41 nested model
+coefficient error in a strict pairwise numeric gap for supplied
+candidate inventory. Shared error at low model precision improves
+certification vs independent intervals; joint cap8 recovered
+72/72 full numeric winners with lower model bytes than fixed16
+but more source bits, and bulk/direct controls often beat staged
+transport/CPU. Missing geometry unresolved/refused. Use as
+research-only advisory, no source authority or native default.
