@@ -34,10 +34,11 @@ def interval(delta):
     return [float(a.mean()), *np.quantile(means, [.025, .975]).tolist()]
 
 
-def research(lab, *, book=None, parents=(), policy="scratch", budget=48, rng=None):
+def research(lab, *, book=None, parents=(), policy="scratch", budget=48, rng=None,
+             repair=False):
     book = book or TheoryHabitat()
     trial = book.research(lab.calibration(), lab.menu, lab.measure, parents=parents,
-                          policy=policy, budget=budget, rng=rng)
+                          policy=policy, budget=budget, rng=rng, repair=repair)
     log = dict(state=trial.reason, request=trial.request, resolved=trial.resolved,
                inventions=trial.inventions, questions=len(trial.history),
                actions=dict(Counter(t.purpose for t in trial.history)))

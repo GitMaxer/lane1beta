@@ -127,10 +127,11 @@ class _Task:
                      point, prediction, measured, matched)
 
 
-def investigate(calibration, menu, measure, *, budget=48, donors=(), policy="modules", rng=None):
+def investigate(calibration, menu, measure, *, budget=48, donors=(), policy="modules", rng=None,
+                repair=False):
     """The learner has only a reset survey, a finite menu and an intervention callback."""
     menu = tuple(menu)
-    if (type(budget) is not int or budget < 0 or len(set(menu)) != len(menu)
+    if (type(repair) is not bool or type(budget) is not int or budget < 0 or len(set(menu)) != len(menu)
             or set(menu).intersection(OPENING) or np.shape(menu) != (len(menu), 2)
             or not np.isfinite(menu).all() or np.max(np.abs(menu)) > 1):
         raise ValueError("invalid bounded research menu or budget")
@@ -174,7 +175,14 @@ def investigate(calibration, menu, measure, *, budget=48, donors=(), policy="mod
             if not pending:
                 break
             for t in pending:
-                t.propose(policy == "linear")
+                try:
+                    t.propose(policy == "linear")
+                except Gap as gap:
+                    # A near-degenerate fit may become identifiable with more
+                    # excitation. Never deploy it pending additional evidence.
+                    if (not repair or len(t.y) >= 24 or str(gap) not in
+                            ("unresolved_terms", "uncertified_feedback", "unsafe_denominator")):
+                        raise
             if len(history) >= budget:
                 raise Gap("budget_exhausted", "challenge" if all(t.fit for t in pending)
                           else "independent_clamp")

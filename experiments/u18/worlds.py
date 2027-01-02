@@ -14,7 +14,8 @@ SYSTEMS = {
 
 
 class Circuit:
-    def __init__(self, seed, kind="coupled", domain=0):
+    def __init__(self, seed, kind="coupled", domain=0, *, noise=.000003):
+        self.noise = noise
         self.seed, self.kind, self.domain = seed, kind, domain
         rng = np.random.default_rng([seed, domain, 78])
         self.setup = LivingSetup("circuit."+str(domain), GROUPS, SWITCHES, "readout")
@@ -115,7 +116,7 @@ class Circuit:
         views = []
         for j, mixing in enumerate(self.mix):
             m = np.column_stack((z, noise[:, j]))@mixing
-            m += .000003*noise[:, 3+4*j:7+4*j]
+            m += self.noise*noise[:, 3+4*j:7+4*j]
             if j == 1 and (self.kind == "sensors" and stage == "opening"
                            or self.kind == "bypass" and stage == "B"):
                 m *= -1.
