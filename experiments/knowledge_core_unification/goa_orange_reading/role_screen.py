@@ -7,6 +7,7 @@ any candidate that could survive is rescored with the stock FP32 cosine.
 from __future__ import annotations
 from dataclasses import dataclass
 import weakref
+from .slab import authorized_runs,run_weights,offsets_for
 import numpy as np
 
 from .reading import (LocalReadingSession, LocalPhaseChart, LocalResonance,
@@ -39,6 +40,9 @@ class PreparedRole:
     logical_bytes: int
     build_source_bytes: int
     issuer: object
+    slab: RoleBlock|None = None
+    offsets: tuple = ()
+    packing: str = "zones"
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,7 @@ class ScreenStats:
     storage: str = "fp64"
     promotion_bytes_total: int = 0
     promotion_peak_bytes: int = 0
+    matrix_calls: int = 0
 
 
 @dataclass(frozen=True,eq=False)
@@ -84,6 +89,7 @@ class BatchRoleStats:
     matrix_bytes_read: int
     promotion_bytes_total: int
     rows_exact: int
+    matrix_calls: int = 0
 
 
 @dataclass(frozen=True,eq=False)
@@ -184,6 +190,17 @@ def role_bounds(block: RoleBlock,q):
     return np.clip(approximate,-1.,1.),np.clip(approximate-err,-1.,1.),np.clip(approximate+err,-1.,1.),err
 
 
+def slice_role(b,a,e,zone=-1,pages=None):
+    return RoleBlock(zone,b.pages[a:e] if pages is None else pages,b.matrix[a:e],b.native_norms[a:e],b.storage,b.scale,b.quant_l2_bound)
+
+def role_runs(screen,selection,weights):
+    if screen.slab is None:
+        for b in screen.blocks:
+            if b.zone in selection:yield b,np.full(len(b.pages),weights[b.zone])
+    else:
+        for run in authorized_runs(screen.offsets,selection):
+            yield slice_role(screen.slab,run[0][1],run[-1][2]),run_weights(run,weights)
+
 class PreparedRoleSession(LocalReadingSession):
     """Opt-in role scan with explicit live array byte budget.
 
@@ -201,9 +218,10 @@ class PreparedRoleSession(LocalReadingSession):
     @property
     def prepared_bytes(self):return sum(x.logical_bytes for x in self._screens)
 
-    def prepare_role(self,role,code,activation,*,zones=None,storage="fp64"):
+    def prepare_role(self,role,code,activation,*,zones=None,storage="fp64",packing="zones"):
         """Prepare only a currently authorized ZAP zone set, never dormant C."""
         weights=self._check(code,activation)
+        if packing not in ("zones","slab"):raise ValueError("invalid packing")
         if type(role) is not int or role not in (0,1,2):raise ValueError('typed role index')
         if storage not in STORAGES:raise ValueError('unknown prepared role storage')
         selection=tuple(activation.zones) if zones is None else tuple(zones)
@@ -211,7 +229,7 @@ class PreparedRoleSession(LocalReadingSession):
             raise ValueError('prepared zones must be an authoritative ZAP subset')
         selection=tuple(sorted(selection))
         for p in self._screens:
-            if p.role==role and p.zones==selection and p.storage==storage:return p
+            if p.role==role and p.zones==selection and p.storage==storage and p.packing==packing:return p
         d=self.bank.layout.roles[role];needed=sum(len(self._buckets.get(z,())) for z in selection)*(d*STORAGES[storage].itemsize+4)
         if self.prepared_bytes+needed>self.max_prepared_bytes:
             raise MemoryError('prepared role exceeds live array byte budget')
@@ -231,7 +249,14 @@ class PreparedRoleSession(LocalReadingSession):
                 raise ValueError('unsupported canonical norms')
             packed,scale,error=_pack_role(mat,storage)
             blocks.append(RoleBlock(z,ps,packed,frozen(nrm),storage,scale,error))
-        prepared=PreparedRole(role,self.revision,code.fingerprint,selection,storage,tuple(blocks),sum(b.logical_bytes for b in blocks),source_bytes,self._issuer)
+        slab=None;offsets=()
+        if packing=='slab' and blocks:
+            offsets=offsets_for(blocks);first=blocks[0]
+            slab=RoleBlock(-1,tuple(p for b in blocks for p in b.pages),
+                           _frozen_typed(np.concatenate([b.matrix for b in blocks]),first.matrix.dtype),
+                           frozen(np.concatenate([b.native_norms for b in blocks])),storage,first.scale,first.quant_l2_bound)
+            blocks=[slice_role(slab,a,e,z,b.pages) for b,(z,a,e) in zip(blocks,offsets)]
+        prepared=PreparedRole(role,self.revision,code.fingerprint,selection,storage,tuple(blocks),sum(b.logical_bytes for b in blocks),source_bytes,self._issuer,slab,offsets,packing)
         assert prepared.logical_bytes==needed
         self._guard();self._screens.add(prepared)
         return prepared
@@ -298,25 +323,24 @@ class PreparedRoleSession(LocalReadingSession):
         hashes={};out=tuple(self._score_role(p,ctx,t,k,hashes) for p,t,k in zip(screens,thresholds,limits));self._guard()
         stats=BatchRoleStats(tuple(p.role for p in screens),sum(p.logical_bytes for p in screens),1,int(chart is not None),len(hashes),
                              sum(r.receipt.counts.source_fingerprint_bytes for r in out),sum(r.stats.matrix_bytes_read for r in out),
-                             sum(r.stats.promotion_bytes_total for r in out),sum(r.stats.rows_exact for r in out))
+                             sum(r.stats.promotion_bytes_total for r in out),sum(r.stats.rows_exact for r in out),sum(r.stats.matrix_calls for r in out))
         return BatchRoleRead(out,stats)
 
     def _score_role(self,screen,ctx,threshold,limit,hashes):
         role=screen.role;q=ctx.oriented.fields[role];qn=np.linalg.norm(q);selection=ctx.selection;weights=ctx.weights
-        select_pages=[];rank_arrays=[];weight_arrays=[];local_bytes=0;max_err=0.;rows=pth=promotion=promotion_peak=0
-        for block in screen.blocks:
-            if block.zone not in selection:continue
+        select_pages=[];rank_arrays=[];weight_arrays=[];local_bytes=0;max_err=0.;rows=pth=promotion=promotion_peak=matrix_calls=0
+        for block,w in role_runs(screen,selection,weights):
+            matrix_calls+=1
             _,_,up,err=role_bounds(block,q);local_bytes+=block.logical_bytes
             if block.storage in ('int8','int16'):
                 pb=block.matrix.size*4;promotion+=pb;promotion_peak=max(promotion_peak,pb)
             max_err=max(max_err,float(err.max(initial=0.)));rows+=len(block.pages)
-            w=weights[block.zone]
             # Threshold filtering is vectorized; every rejected upper bound
             # is strictly below threshold. No exact page slices are read.
             keep=np.flatnonzero(up>=threshold);pth+=len(block.pages)-len(keep)
             select_pages.extend(block.pages[int(i)] for i in keep)
-            rank_arrays.append(np.nextafter(up[keep]*w,np.inf))
-            weight_arrays.append(np.full(len(keep),w,dtype=np.float64))
+            rank_arrays.append(np.nextafter(up[keep]*w[keep],np.inf))
+            weight_arrays.append(w[keep])
         ranks=np.concatenate(rank_arrays) if rank_arrays else np.empty(0,dtype=np.float64)
         ws=np.concatenate(weight_arrays) if weight_arrays else np.empty(0,dtype=np.float64)
         # Interval order need not match exact tie order. Exact rescoring does.
@@ -355,4 +379,4 @@ class PreparedRoleSession(LocalReadingSession):
         r=ReadResult(ctx.origin_sha,ctx.oriented_sha,ctx.orientation_sha,self.revision,ctx.activation_zones,ctx.activation_weights,
                      selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,ctx.activation_pin)
         self._issued.add(r)
-        return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err,screen.storage,promotion,promotion_peak))
+        return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err,screen.storage,promotion,promotion_peak,matrix_calls))

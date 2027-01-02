@@ -8,6 +8,7 @@ cosines in native role/pair sum order always decide emitted top-k/thresholds.
 from __future__ import annotations
 from dataclasses import dataclass
 import weakref
+from .slab import authorized_runs,run_weights,offsets_for
 import numpy as np
 from .reading import (LocalReadingSession, LocalPhaseChart, LocalResonance,ReadCounts,ReadResult,
                       _activation_pin,_cos,_ordered,_f64)
@@ -49,6 +50,9 @@ class PreparedCView:
     logical_bytes: int
     build_source_bytes: int
     issuer: object
+    slab: ZoneMatrices|None = None
+    offsets: tuple = ()
+    packing: str = "zones"
 
 
 @dataclass(frozen=True)
@@ -63,6 +67,7 @@ class MultiScreenStats:
     exact_blocks_read: int
     zero_cosine_rows: int
     max_block_cos_error_bound: float
+    matrix_calls: int = 0
 
 
 @dataclass(frozen=True,eq=False)
@@ -160,6 +165,18 @@ def block_bounds(block:BlockMatrix,q):
     return np.clip(approximate,-1.,1.),np.clip(approximate-err,-1.,1.),np.clip(approximate+err,-1.,1.),err,zero,block.logical_bytes,promoted
 
 
+def slice_group(g,a,e,zone=-1,pages=None):
+    def sl(x):return None if x is None else x[a:e]
+    return ZoneMatrices(zone,g.pages[a:e] if pages is None else pages,tuple(BlockMatrix(b.index,b.storage,sl(b.matrix),sl(b.native_norms),sl(b.norm64_upper),sl(b.scales),sl(b.errors)) for b in g.blocks))
+
+def group_runs(prepared,selection,weights):
+    if prepared.slab is None:
+        for g in prepared.groups:
+            if g.zone in selection:yield g,np.full(len(g.pages),weights[g.zone])
+    else:
+        for run in authorized_runs(prepared.offsets,selection):
+            yield slice_group(prepared.slab,run[0][1],run[-1][2]),run_weights(run,weights)
+
 class MultiScreenSession(LocalReadingSession):
     """Explicit retained-byte cap for prepared C role/pair matrices.
 
@@ -172,7 +189,8 @@ class MultiScreenSession(LocalReadingSession):
     @property
     def prepared_bytes(self):return sum(x.logical_bytes for x in self._prepared)
 
-    def prepare_C(self,code,activation,*,active=(0,1,2),zones=None,storage='fp32'):
+    def prepare_C(self,code,activation,*,active=(0,1,2),zones=None,storage='fp32',packing='zones'):
+        if packing not in ("zones","slab"):raise ValueError("invalid packing")
         weights=self._check(code,activation);active=tuple(active)
         if not active or len(set(active))!=len(active) or any(type(i) is not int or i not in (0,1,2) for i in active):raise ValueError('typed active mask')
         if storage not in STORAGES:raise ValueError('unsupported prepared storage')
@@ -180,7 +198,7 @@ class MultiScreenSession(LocalReadingSession):
         if len(set(sel))!=len(sel) or any(type(z) is not int or z not in weights for z in sel):raise ValueError('prepared zones must be an authoritative ZAP subset')
         sel=tuple(sorted(sel));ids=_blocks(active);slices=self.bank.layout.slices
         for x in self._prepared:
-            if x.active==active and x.zones==sel and x.storage==storage:return x
+            if x.active==active and x.zones==sel and x.storage==storage and x.packing==packing:return x
         meta=28 if storage.startswith('int') else 12
         row_bytes=sum((slices[i].stop-slices[i].start)*STORAGES[storage].itemsize+meta for i in ids)
         count=sum(len(self._buckets.get(z,())) for z in sel);needed=count*row_bytes
@@ -198,9 +216,20 @@ class MultiScreenSession(LocalReadingSession):
                     mat[j]=v;norms[j]=np.linalg.norm(v);source+=v.nbytes
                 blocks.append(_pack(i,mat,norms,storage))
             groups.append(ZoneMatrices(z,pages,tuple(blocks)))
+        slab=None;offsets=()
+        if packing=='slab' and groups:
+            offsets=offsets_for(groups);bs=[]
+            for column in zip(*(g.blocks for g in groups)):
+                b=column[0]
+                def concat(attr):
+                    v=getattr(b,attr)
+                    return None if v is None else _frozen_typed(np.concatenate([getattr(x,attr) for x in column]),v.dtype)
+                bs.append(BlockMatrix(b.index,storage,concat('matrix'),concat('native_norms'),concat('norm64_upper'),concat('scales'),concat('errors')))
+            slab=ZoneMatrices(-1,tuple(p for g in groups for p in g.pages),tuple(bs))
+            groups=[slice_group(slab,a,e,z,g.pages) for g,(z,a,e) in zip(groups,offsets)]
         actual=sum(b.logical_bytes for g in groups for b in g.blocks)
         if actual!=needed:raise RuntimeError('prepared C byte budget accounting mismatch')
-        p=PreparedCView(active,ids,storage,sel,code.fingerprint,self.revision,tuple(groups),actual,source,self._issuer)
+        p=PreparedCView(active,ids,storage,sel,code.fingerprint,self.revision,tuple(groups),actual,source,self._issuer,slab,offsets,packing)
         self._guard();self._prepared.add(p);return p
 
     def read_screened_C(self,prepared,code,activation,*,chart=None,delta=None,phase_roles=ROLES,zones=None,threshold=.2,limit=2):
@@ -229,17 +258,16 @@ class MultiScreenSession(LocalReadingSession):
                 if i>=3:
                     a,b=PAIRS[i-3];query[i]=self.bank.operator.pair(oriented.fields[a],oriented.fields[b],i-3);calls+=1
         qnorm={i:np.linalg.norm(q) for i,q in query.items()}
-        pages=[];ranks=[];ws=[];rows=pth=local=promote=promotion_peak=zero=0;maxerr=0.
-        for g in prepared.groups:
-            if g.zone not in sel:continue
+        pages=[];ranks=[];ws=[];rows=pth=local=promote=promotion_peak=zero=matrix_calls=0;maxerr=0.
+        for g,w in group_runs(prepared,sel,weights):
             rows+=len(g.pages);upper=np.zeros(len(g.pages),dtype=np.float64)
             if tuple(b.index for b in g.blocks)!=ids:raise RuntimeError('prepared C block order changed')
             for block in g.blocks:
-                _,_,u,err,z,lb,pb=block_bounds(block,query[block.index]);upper+=u;zero+=z;local+=lb;promote+=pb;promotion_peak=max(promotion_peak,pb);maxerr=max(maxerr,float(err.max(initial=0.)))
+                _,_,u,err,z,lb,pb=block_bounds(block,query[block.index]);upper+=u;zero+=z;local+=lb;promote+=pb;promotion_peak=max(promotion_peak,pb);maxerr=max(maxerr,float(err.max(initial=0.)));matrix_calls+=int(z<len(g.pages))
             # Same native role then interaction sum order, conservative
             # positive FP64 tolerance for summing the interval endpoints.
-            upper=np.minimum(1.,upper/len(ids)+8e-15);keep=np.flatnonzero(upper>=threshold);pth+=len(g.pages)-len(keep);w=weights[g.zone]
-            pages.extend(g.pages[int(i)] for i in keep);ranks.append(np.nextafter(upper[keep]*w,np.inf));ws.append(np.full(len(keep),w,dtype=np.float64))
+            upper=np.minimum(1.,upper/len(ids)+8e-15);keep=np.flatnonzero(upper>=threshold);pth+=len(g.pages)-len(keep)
+            pages.extend(g.pages[int(i)] for i in keep);ranks.append(np.nextafter(upper[keep]*w[keep],np.inf));ws.append(w[keep])
         upper_rank=np.concatenate(ranks) if ranks else np.empty(0,dtype=np.float64);wvals=np.concatenate(ws) if ws else np.empty(0,dtype=np.float64)
         order=np.argsort(-upper_rank,kind='stable') if limit is not None else np.arange(len(upper_rank));admitted=[];rank_pruned=exact=roles_read=pairs_read=payload=0;truncated=False
         for pos,ix in enumerate(order):
@@ -263,4 +291,4 @@ class MultiScreenSession(LocalReadingSession):
         self._reads+=1;covered=set(sel)==set(activation.zones);cert=covered or self._unseen_certificate(sel,tuple(activation.zones),tuple(activation.weights),hits,limit)
         r=ReadResult(code.fingerprint,oriented.fingerprint,shift,self.revision,tuple(activation.zones),tuple(activation.weights),sel,active,threshold,limit,hits,counts,covered and not truncated,not truncated,cert,self._issuer,_activation_pin(activation))
         self._issued.add(r)
-        return MultiScreenRead(r,MultiScreenStats(prepared.logical_bytes,prepared.build_source_bytes,local,promote,promotion_peak,rows,exact,roles_read+pairs_read,zero,maxerr))
+        return MultiScreenRead(r,MultiScreenStats(prepared.logical_bytes,prepared.build_source_bytes,local,promote,promotion_peak,rows,exact,roles_read+pairs_read,zero,maxerr,matrix_calls))

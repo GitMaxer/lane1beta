@@ -7,7 +7,8 @@ are rescored in original FP32 role/pair sum order using the native operator.
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from .role_screen import PreparedRoleSession,role_bounds
+from .role_screen import PreparedRoleSession,role_bounds,slice_role
+from .slab import authorized_runs,run_weights
 from .reading import LocalResonance,ReadCounts,ReadResult,_cos,_ordered
 from ziwago.memory.native_knowledge_core import ROLES,PAIRS,integer,number
 
@@ -23,6 +24,7 @@ class HybridStats:
     pages_exact_roles: int
     pages_fully_scored: int
     max_role_cos_error_bound: float
+    matrix_calls: int = 0
 
 
 @dataclass(frozen=True,eq=False)
@@ -54,20 +56,29 @@ class HybridScreenSession(PreparedRoleSession):
         pairs=tuple(k for k,(i,j) in enumerate(PAIRS) if i in active and j in active);total=len(active)+len(pairs);slices=self.bank.layout.slices
         q={i:ctx.oriented.fields[i] for i in active};qn={i:np.linalg.norm(q[i]) for i in active};maps=[{b.zone:b for b in p.blocks} for p in screens]
         pages=[];ranks=[];ws=[];rows=pth=local=promotion=promotion_peak=0;maxerr=0.
-        for z in sel:
-            ps=self._buckets.get(z,())
-            if not ps:continue
+        if all(p.slab is not None and p.offsets==screens[0].offsets for p in screens):
+            runs=((screens[0].slab.pages[run[0][1]:run[-1][2]],tuple(slice_role(p.slab,run[0][1],run[-1][2]) for p in screens),run_weights(run,weights)) for run in authorized_runs(screens[0].offsets,sel))
+        else:
+            def per_zone():
+                for z in sel:
+                    ps=self._buckets.get(z,())
+                    if not ps:continue
+                    blocks=tuple(mp.get(z) for mp in maps)
+                    if any(b is None or b.pages is not ps for b in blocks):raise RuntimeError('prepared role source census changed')
+                    yield ps,blocks,np.full(len(ps),weights[z])
+            runs=per_zone()
+        matrix_calls=0
+        for ps,blocks,w in runs:
             rows+=len(ps);upper=np.zeros(len(ps),dtype=np.float64)
-            for i,mp in zip(active,maps):
-                b=mp.get(z)
-                if b is None or b.pages is not ps:raise RuntimeError('prepared role source census changed')
+            for i,b in zip(active,blocks):
+                matrix_calls+=1
                 _,_,u,err=role_bounds(b,q[i]);upper+=u;local+=b.logical_bytes;maxerr=max(maxerr,float(err.max(initial=0.)))
                 if b.storage in ('int16','int8'):
                     pb=b.matrix.size*4;promotion+=pb;promotion_peak=max(promotion_peak,pb)
             # Missing pair cosines can contribute at most one each. Strict
             # rounding margin preserves native ties at the source boundary.
-            upper=np.minimum(1.,(upper+len(pairs))/total+8e-15);keep=np.flatnonzero(upper>=threshold);pth+=len(ps)-len(keep);w=weights[z]
-            pages.extend(ps[int(i)] for i in keep);ranks.append(np.nextafter(upper[keep]*w,np.inf));ws.append(np.full(len(keep),w,dtype=np.float64))
+            upper=np.minimum(1.,(upper+len(pairs))/total+8e-15);keep=np.flatnonzero(upper>=threshold);pth+=len(ps)-len(keep)
+            pages.extend(ps[int(i)] for i in keep);ranks.append(np.nextafter(upper[keep]*w[keep],np.inf));ws.append(w[keep])
         rank=np.concatenate(ranks) if ranks else np.empty(0,dtype=np.float64);wvals=np.concatenate(ws) if ws else np.empty(0,dtype=np.float64)
         order=np.argsort(-rank,kind='stable') if limit is not None else np.arange(len(rank));admitted=[];rank_pruned=role_rows=rread=iread=payload=refined=fully=0;truncated=False;qpair={};pair_norm={}
         def prunable(u,w):
@@ -109,4 +120,4 @@ class HybridScreenSession(PreparedRoleSession):
         self._reads+=1;covered=set(sel)==set(ctx.activation_zones);certificate=covered or self._unseen_certificate(sel,ctx.activation_zones,ctx.activation_weights,hits,limit)
         r=ReadResult(ctx.origin_sha,ctx.oriented_sha,ctx.orientation_sha,self.revision,ctx.activation_zones,ctx.activation_weights,sel,active,threshold,limit,hits,counts,covered and not truncated,not truncated,certificate,self._issuer,ctx.activation_pin)
         self._issued.add(r)
-        return HybridRead(r,HybridStats(sum(p.logical_bytes for p in screens),sum(p.build_source_bytes for p in screens),local,promotion,promotion_peak,rows,role_rows,fully,maxerr))
+        return HybridRead(r,HybridStats(sum(p.logical_bytes for p in screens),sum(p.build_source_bytes for p in screens),local,promotion,promotion_peak,rows,role_rows,fully,maxerr,matrix_calls))
