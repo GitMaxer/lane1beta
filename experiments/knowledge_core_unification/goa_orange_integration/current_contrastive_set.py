@@ -5,6 +5,7 @@ from ..hkb.contract import encode
 from .current_fpe_alignment import FPEAnchorPair
 from .current_contrastive_atlas import ContrastiveAtlasProof
 from .batch_current_contrastive import ContrastiveRankRequest,batch_rank_current_contrastive
+from .union_current_contrastive import union_rank_current_contrastive
 from .candidate_set_calibration import CandidateSetCalibration,RankedObservation,fit_candidate_set,apply_candidate_set
 
 @dataclass(frozen=True)
@@ -76,22 +77,27 @@ def _derive(model,residual,rankings,mode,risk):
     proof=CurrentSetProof(model,residual,calibrated,tuple(bindings),tuple(sources),tuple(evidence),tuple(evidence_refs),digest)
     return ('insufficient_groups_full_set'if calibrated.threshold is None else'candidate_set_calibration_only'),proof
 
-def calibrate_current_contrastive_set(body,*,orientation,residual,mode='rank',risk=(1,10),max_reads=4096):
+def _run_batch(body,proof,requests,max_reads,engine):
+    if engine=='legacy':return batch_rank_current_contrastive(body,proof=proof,requests=requests,max_reads=max_reads)
+    if engine=='union':return union_rank_current_contrastive(body,proof=proof,requests=requests,max_reads=max_reads).batch
+    raise ValueError('explicit current contrastive batch engine')
+
+def calibrate_current_contrastive_set(body,*,orientation,residual,mode='rank',risk=(1,10),max_reads=4096,engine='legacy'):
     req=_requests(orientation,residual)
     if mode not in ('rank','gap','normalized_gap')or type(risk)is not tuple or len(risk)!=2 or any(type(x)is not int for x in risk)or not 0<risk[0]<risk[1]<=10000:raise ValueError('bounded candidate set calibration policy')
-    actual=batch_rank_current_contrastive(body,proof=orientation,requests=req,max_reads=max_reads)
+    actual=_run_batch(body,orientation,req,max_reads,engine)
     if actual.status!='complete':return CurrentSetFit(actual.status,None,actual.source_calls,actual.source_bytes)
     status,cal=_derive(orientation,residual,actual.rankings,mode,risk)
     return CurrentSetFit(status,cal,actual.source_calls,actual.source_bytes)
 
-def project_current_contrastive_set(body,*,proof,query,candidates,query_group,max_reads=4096):
+def project_current_contrastive_set(body,*,proof,query,candidates,query_group,max_reads=4096,engine='legacy'):
     if type(proof)is not CurrentSetProof or type(query_group)is not int or not 0<=query_group<2**31:raise ValueError('typed current finite-set query')
     req=_requests(proof.orientation,proof.residual)
     if query_group in {p.group for p in (*proof.orientation.fit,*proof.orientation.select,*proof.residual)}:raise ValueError('query calibration group overlap')
     residual_anchors={p.left.anchor for p in proof.residual};residual_ids={p.left.identity for p in proof.residual}
     if type(candidates)is not tuple or any(r.anchor in residual_anchors or r.identity in residual_ids for r in (query,*candidates)):
         raise ValueError('query/calibration endpoint overlap')
-    actual=batch_rank_current_contrastive(body,proof=proof.orientation,requests=(*req,ContrastiveRankRequest(query,candidates)),max_reads=max_reads)
+    actual=_run_batch(body,proof.orientation,(*req,ContrastiveRankRequest(query,candidates)),max_reads,engine)
     def denied(status,ranking=None):return CurrentSetProjection(status,(),ranking,None,None,actual.source_calls,actual.source_bytes)
     if actual.status!='complete':return denied(actual.status)
     status,now=_derive(proof.orientation,proof.residual,actual.rankings[:-1],proof.calibration.mode,proof.calibration.risk)

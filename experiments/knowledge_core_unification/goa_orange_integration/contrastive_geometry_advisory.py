@@ -33,9 +33,9 @@ def _declared(model,residual,query,candidates):
     fit=pairs(model.fit);select=pairs(model.select);cal=pairs(residual);held=(ref(model.specs[0],query),tuple(ref(model.specs[1],p)for p in candidates))
     return tuple(rows),dict(fit=fit,selection=select,residual=cal,held=held)
 
-def issue_contrastive_advisory(body,*,proof,query,candidates,query_group=None,max_reads=4096):
+def issue_contrastive_advisory(body,*,proof,query,candidates,query_group=None,max_reads=4096,engine='legacy'):
     if type(proof)is ContrastiveAtlasProof:
-        if query_group is not None:raise ValueError('raw rank advisory does not assert residual group')
+        if query_group is not None or engine!='legacy':raise ValueError('raw rank advisory does not assert residual group or calibrated engine')
         model=proof;residual=()
         result=rank_current_contrastive(body,proof=model,query=query,candidates=candidates,max_reads=max_reads)
         ranked=result
@@ -44,7 +44,7 @@ def issue_contrastive_advisory(body,*,proof,query,candidates,query_group=None,ma
         cal_valid=False;selected=None
     elif type(proof)is CurrentSetProof:
         model=proof.orientation;residual=proof.residual
-        result=project_current_contrastive_set(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads)
+        result=project_current_contrastive_set(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads,engine=engine)
         ranked=result.ranking
         # Only a successfully reissued calibration may be represented as current.
         valid=result.proof_sha==proof.binding_sha and result.status in ('candidate_set_only','insufficient_groups_full_set')
@@ -80,7 +80,7 @@ def issue_contrastive_advisory(body,*,proof,query,candidates,query_group=None,ma
     if len(wire)>8<<20:raise ValueError('bounded contrastive geometry advisory wire')
     return ContrastiveGeometryAdvisory(result.status,wire)
 
-def verify_contrastive_advisory(body,*,proof,query,candidates,wire,query_group=None,max_reads=4096):
+def verify_contrastive_advisory(body,*,proof,query,candidates,wire,query_group=None,max_reads=4096,engine='legacy'):
     if type(wire)is not bytes or not 1<=len(wire)<=8<<20:raise ValueError('bounded contrastive advisory wire')
-    now=issue_contrastive_advisory(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads)
+    now=issue_contrastive_advisory(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads,engine=engine)
     return now if now.wire==wire else None

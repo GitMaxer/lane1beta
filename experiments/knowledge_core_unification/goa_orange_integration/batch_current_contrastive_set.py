@@ -2,8 +2,8 @@
 from dataclasses import dataclass,field
 from hashlib import sha256
 from ..hkb.contract import encode
-from .current_contrastive_set import CurrentSetProof,_requests,_derive
-from .batch_current_contrastive import ContrastiveRankRequest,batch_rank_current_contrastive
+from .current_contrastive_set import CurrentSetProof,_requests,_derive,_run_batch
+from .batch_current_contrastive import ContrastiveRankRequest
 from .candidate_set_calibration import apply_candidate_set
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class CalibratedSetBatch:
     source_bytes:int
     execution_permitted:bool=field(default=False,init=False)
 
-def batch_project_current_contrastive_set(body,*,proof,requests,max_reads=4096):
+def batch_project_current_contrastive_set(body,*,proof,requests,max_reads=4096,engine='legacy'):
     if type(proof)is not CurrentSetProof or type(requests)is not tuple or not 1<=len(requests)<=64 or any(type(r)is not CalibratedSetRequest or type(r.query_group)is not int or not 0<=r.query_group<2**31 for r in requests):
         raise ValueError('bounded typed calibrated ranking batch')
     residual=_requests(proof.orientation,proof.residual)
@@ -43,7 +43,7 @@ def batch_project_current_contrastive_set(body,*,proof,requests,max_reads=4096):
         if any(p.anchor in anchors or p.identity in ids for p in (r.query,*r.candidates)):raise ValueError('held query/calibration endpoint overlap')
     packed=(*residual,*(ContrastiveRankRequest(r.query,r.candidates)for r in requests))
     epoch=(body._owner,len(body._journal))
-    actual=batch_rank_current_contrastive(body,proof=proof.orientation,requests=packed,max_reads=max_reads)
+    actual=_run_batch(body,proof.orientation,packed,max_reads,engine)
     def out(status,rows=()):return CalibratedSetBatch(status,rows,actual.source_calls,actual.source_bytes)
     if body._owner is not epoch[0] or len(body._journal)!=epoch[1]:raise ValueError('current source changed during calibrated batch')
     if actual.status!='complete':return out(actual.status)
