@@ -13,6 +13,7 @@ from .fast_correlated_interval_set import lift_fast_correlated_candidate_set
 from .correlated_interval_set import lift_correlated_candidate_set
 from .missing_calibrated_witness import MissingSetWitness,missing_set_witness
 from .missing_witness_memo import MissingWitnessMemo
+from .counterfactual_set_priority import choose_counterfactual_set_priority
 
 @dataclass(frozen=True)
 class ProgressiveIntervalSet:
@@ -35,14 +36,18 @@ class ProgressiveIntervalSet:
     ambiguity_checks:int=0
     ambiguity_bounds_cached:int=0
     ambiguity_extrema_cached:int=0
+    lookahead_evaluations:int=0
     factual_match_verified:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
-def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_bits,policy='adaptive',round_width=8,max_depth=16,stop_when_converged=True,set_engine='independent',ambiguity_check_interval=0,ambiguity_cache=False):
+def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_bits,policy='adaptive',round_width=8,max_depth=16,stop_when_converged=True,set_engine='independent',ambiguity_check_interval=0,ambiguity_cache=False,lookahead_candidates=0,lookahead_every=1):
     if set_engine not in ('independent','correlated_fast','correlated_exact')or type(prepared)is not PreparedDirectedScore or type(calibration)is not CandidateSetCalibration or policy not in ('adaptive','fixed_uniform','fixed_query')or type(round_width)is not int or not 1<=round_width<=64 or type(max_depth)is not int or not 1<=max_depth<=16 or type(stop_when_converged)is not bool:
         raise ValueError('explicit bounded calibrated round policy')
     if type(ambiguity_cache)is not bool or type(ambiguity_check_interval)is not int or not 0<=ambiguity_check_interval<=64:
         raise ValueError('explicit bounded ambiguity check cadence')
+    if (type(lookahead_candidates)is not int or not 0<=lookahead_candidates<=64 or type(lookahead_every)is not int or not 1<=lookahead_every<=64 or
+        (lookahead_candidates and (lookahead_candidates<round_width or policy!='adaptive'or set_engine=='correlated_exact'))):
+        raise ValueError('bounded optional adaptive set lookahead')
     p=np.asarray(points,dtype=np.float64)
     if p.ndim!=3 or not 1<=len(p)<=256 or p.shape[1:]!=(prepared.D//2,3)or type(candidates)is not tuple or len(candidates)!=len(p)or type(budget_bits)is not int or not 0<=budget_bits<=len(p)*(prepared.D//2)*2*max_depth:
         raise ValueError('bounded explicit progressive observation inventory and quota')
@@ -54,7 +59,7 @@ def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_
     cells=[TriangleEnvelope((0,)*d,(0,)*d,engine='vectorized')for _ in range(n)]
     init=fast_bounds(prepared,tuple(cells));lo=np.array(init.lower);hi=np.array(init.upper);width=np.asarray(init.facet_width).copy();priority=width.copy()
     records=bytearray();count=n;bits=0;rounds=0
-    witness=None;checks=0
+    witness=None;checks=0;lookahead_evals=0
     use_guard=bool(ambiguity_check_interval and stop_when_converged and n<=32 and not known.all())
     mask=tuple(tuple(map(bool,row))for row in known)if use_guard else ()
     memo=MissingWitnessMemo(prepared)if use_guard and ambiguity_cache else None
@@ -87,7 +92,13 @@ def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_
         else:scores=-depths+priority/(2*max(float(np.max(priority)),1.))
         ids=np.flatnonzero(eligible.ravel())
         if not len(ids):break
-        choice=ids[np.argsort(-scores.ravel()[ids],kind='stable')[:min(round_width,remaining,len(ids))]]
+        ordered=ids[np.argsort(-scores.ravel()[ids],kind='stable')]
+        quota=min(round_width,remaining,len(ids))
+        if lookahead_candidates and rounds%lookahead_every==0 and len(ids)>quota:
+            pick,evaluated=choose_counterfactual_set_priority(prepared,calibration,candidates=candidates,cells=tuple(cells),lower=lo,upper=hi,
+                shortlist=tuple(map(int,ordered[:lookahead_candidates])),round_width=quota,lift=lift)
+            choice=np.asarray(pick,dtype=int);lookahead_evals+=evaluated
+        else:choice=ordered[:quota]
         ci,fi=np.unravel_index(choice,depths.shape);next_depth=depths[ci,fi]+1
         revealed=triangular_envelope(p[ci,fi],next_depth,engine='vectorized')
         words=[]
@@ -102,4 +113,4 @@ def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_
     result=lift(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
     return ProgressiveIntervalSet("irreducible_numeric_set_ambiguity"if witness else result.status,result.possible,result.guaranteed_numeric_inclusion,result.exact_numeric_set,
            tuple(tuple(map(int,v))for v in depths),tuple(tuple(map(int,v))for v in codes),tuple(map(float,lo)),tuple(map(float,hi)),
-           bits,sum(len(encode_triangle_wire(c))for c in cells),bytes(records),rounds,count,policy,set_engine,witness,checks,memo.bound_calls if memo else 0,memo.extrema_calls if memo else 0)
+           bits,sum(len(encode_triangle_wire(c))for c in cells),bytes(records),rounds,count,policy,set_engine,witness,checks,memo.bound_calls if memo else 0,memo.extrema_calls if memo else 0,lookahead_evals)
