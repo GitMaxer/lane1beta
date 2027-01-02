@@ -423,3 +423,58 @@ class TestQualifiedCatalog(unittest.TestCase):
         self.assertTrue(x.result.final_current_pin_verified)
         self.assertLessEqual(x.result.observation_count,8)
         self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted or x.result.write_permitted)
+
+    def test_perspective_invariance_conditioned_not_unrestricted(self):
+        from .benchmark_repair_reasoning import named,S
+        from .repair_perspective import PerspectiveHypothesis,SourceRequirement,SlotRef
+        from .cognitive_menu import PerspectiveIntent
+        _,w,q,laws=next(x for x in named(self.h) if x[0]=='alternatives_different_endpoints')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        hypothesis=PerspectiveHypothesis(pin,sources=(SourceRequirement('s1',(SlotRef('a','p'),)),))
+        x=dispatch(w,PerspectiveIntent(pin,laws,q,hypothesis),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.complete and x.result.admissible)
+        self.assertEqual(x.result.result.analysis.invariant,('d',))
+        self.assertFalse(x.result.result.unconditioned_evaluated)
+        self.assertFalse(x.result.source_authority or x.execution_permitted)
+        low=dispatch(w,PerspectiveIntent(pin,laws,q,hypothesis),budget=x.charged-1,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete)
+        self.assertIsNone(low.result.result)
+
+    def test_screened_navigation_actual_candidate_replay(self):
+        from .test_navigation_screen import fixture
+        from .cognitive_menu import ScreenedNavigationIntent
+        w,intent,nav=fixture(self.h,77441,n=16,kind='equal')
+        x=dispatch(w,ScreenedNavigationIntent(intent),budget=100000,hkb_binding=self.binding,navigation=nav)
+        y=dispatch(w,intent,budget=100000,navigation=nav)
+        self.assertTrue(x.result.verified_candidate_set)
+        self.assertEqual(x.status,y.status)
+        self.assertEqual(x.result.read.alternatives,y.result.alternatives)
+        self.assertFalse(x.result.read.identity_verified or x.execution_permitted)
+        self.assertLessEqual(x.charged,x.effective_budget)
+
+    def test_logical_orchestration_full_observed_and_derived_union(self):
+        from .logical_orchestration import LogicalTask
+        h=self.h
+        w=h.Map({'a':'T','b':'T','c':'T'},tuple(h.Role(r,'T','T',False) for r in ('x','head')),
+          (h.Fact('x','C','a','x','b','body'),h.Fact('o','C','a','head','c','direct')))
+        laws=(h.Law('inner',('x',),'head'),)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='C')
+        x=dispatch(w,LogicalTask(pin,laws,Query('a','head')),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.primary_qualified)
+        self.assertEqual(set(v[0] for v in x.result.values),{'b','c'})
+        self.assertFalse(x.execution_permitted or x.result.write_permitted)
+
+    def test_repair_question_planner_only_conditional(self):
+        from .benchmark_repair_reasoning import named,S
+        from .cognitive_menu import RepairQuestionIntent
+        _,w,q,laws=next(x for x in named(self.h) if x[0]=='alternatives_different_endpoints')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        intent=RepairQuestionIntent(pin,laws,q,max_questions=1)
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'conditional_question_plan')
+        self.assertTrue(x.result.qualified_plan.plan_complete)
+        self.assertEqual(x.result.qualified_plan.worst_residual,1)
+        self.assertTrue(x.result.verification.optimality_checked)
+        self.assertFalse(x.result.truth_probability or x.result.hkb_support or x.execution_permitted)
+        low=dispatch(w,intent,budget=x.charged-1,hkb_binding=self.binding)
+        self.assertIsNone(low.result.qualified_plan)

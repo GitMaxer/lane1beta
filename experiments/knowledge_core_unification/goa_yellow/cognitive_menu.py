@@ -26,6 +26,10 @@ from .qualified_right_continuation import read_right_staged
 from .nested_evidence_obligations import plan_nested_evidence
 from .nested_evidence_schedule import EvidenceTarget,schedule_nested_evidence
 from .repair_reasoning import certified_repair_analysis
+from .repair_perspective import PerspectiveHypothesis,certified_perspective
+from .qualified_repair_questions import read_repair_questions
+from .navigation_screen import read_screened_navigation
+from .logical_orchestration import LogicalTask,orchestrate
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
 from .nested_source_batch import SourceExclusionRequest,qualify_nested_source_batch
@@ -136,6 +140,50 @@ class NestedSourceIntent:
                 or self.qualification not in ('external_replay','fused_once')
                 or self.operator=='auto' and self.qualification!='fused_once'):
             raise ValueError('exact caller-catalog source diagnostic intent required')
+
+
+@dataclass(frozen=True)
+class ScreenedNavigationIntent:
+    """Optional independent complete candidate-set replay and exact fallback."""
+    navigation_intent:NavigationIntent
+    method:str='adaptive_spread'
+
+    def __post_init__(self):
+        if type(self.navigation_intent) is not NavigationIntent or self.method not in ('screened','adaptive','adaptive_spread','exact'):
+            raise ValueError('explicit screened navigation intent required')
+
+
+@dataclass(frozen=True)
+class PerspectiveIntent:
+    """Explicit hypothesis over current named slots/source requirements only."""
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    hypothesis: PerspectiveHypothesis
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+            or not isinstance(self.query,Query) or self.query.object is not None
+            or type(self.hypothesis) is not PerspectiveHypothesis or self.hypothesis.pin!=self.pin):
+            raise ValueError('exact explicit current perspective hypothesis required')
+
+
+@dataclass(frozen=True)
+class RepairQuestionIntent:
+    """Explicit local ambiguity-disambiguation plan, not an actual answer."""
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    max_questions:int=2
+    hypothesis:PerspectiveHypothesis|None=None
+    method:str='exact_capacity'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query)
+            or self.query.object is not None or type(self.max_questions) is not int or not 0<=self.max_questions<=4
+            or self.method not in ('exact','exact_capacity','greedy_minimax','greedy_information','slot_degree')
+            or self.hypothesis is not None and (type(self.hypothesis) is not PerspectiveHypothesis or self.hypothesis.pin!=self.pin)):
+            raise ValueError('bounded explicit current repair question intent required')
 
 
 @dataclass(frozen=True)
@@ -421,6 +469,18 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,LogicalTask):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='adaptive_logical_task'
+    elif isinstance(intent,RepairQuestionIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='local_repair_disambiguation_questions'
+    elif isinstance(intent,PerspectiveIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='conditioned_local_repair_hypotheses'
+    elif isinstance(intent,ScreenedNavigationIntent):
+        req=intent.navigation_intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='screened_navigation_alternatives'
     elif isinstance(intent,LocalRepairIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='local_repair_hypotheses'
@@ -483,6 +543,32 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                               total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if isinstance(intent,LogicalTask):
+        if navigation is not None:raise ValueError('logical task requires explicit current identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=orchestrate(hkb_binding,world,intent,budget=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if isinstance(intent,RepairQuestionIntent):
+        if navigation is not None:raise ValueError('question planning requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=read_repair_questions(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,
+                              max_questions=intent.max_questions,method=intent.method,hypothesis=intent.hypothesis)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
+    if isinstance(intent,PerspectiveIntent):
+        if navigation is not None:raise ValueError('perspective requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if isinstance(intent,ScreenedNavigationIntent):
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        r=read_screened_navigation(hkb_binding,world,intent.navigation_intent,navigation,budget=cap,method=intent.method)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.read.status,r.read.reason,r,
+                               view_digest=r.read.view_digest,relation_work=r.work_units,
+                               cost_scope='pooled_explicit_coordinate_and_independent_candidate_scan')
     if isinstance(intent,LocalRepairIntent):
         if navigation is not None:raise ValueError('repair query requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):

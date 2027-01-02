@@ -96,6 +96,8 @@ class RepairAnalysis:
     complete:bool
     shared:bool
     indexed:bool
+    fixed_choices:tuple[Choice,...]=()
+    explicit_slots:tuple[tuple[str,str],...]=()
     hkb_support:bool=False
     execution_permitted:bool=False
     write_permitted:bool=False
@@ -283,7 +285,7 @@ class _SetSub:
     missing:tuple[tuple[str,str],...]
     conflict:tuple[str,str,tuple[str,...]]|None=None
 
-def _partition_certificate(e,slots,cases,by,query):
+def _partition_certificate(e,slots,cases,by,query,*,fixed=(),explicit=()):
     """Independent exact case partition + current set-only acyclic closure.
 
     Case cylinders are checked structurally as a complete decision tree,
@@ -311,11 +313,11 @@ def _partition_certificate(e,slots,cases,by,query):
         for i in indices:
             e.state();groups[assignments[i][key]].append(i)
         for ids in groups.values():e.charge(len(used)+1);cover(ids,used|{key})
-    e.charge(len(cases));cover(list(range(len(cases))),set())
+    e.charge(len(cases)+len(fixed));cover(list(range(len(cases))),{(c.subject,c.predicate) for c in fixed})
     byhead=defaultdict(list)
     for l in by.values():byhead[l.head].append(l)
     for ls in byhead.values():e.charge(len(ls)*(1+len(ls).bit_length()));ls.sort(key=lambda l:l.key)
-    used_slots=set();cache=defaultdict(dict);entries=items=0
+    used_slots=set(explicit);cache=defaultdict(dict);entries=items=0
     def evaluate(key,assignment,local,depth=0):
         nonlocal entries,items
         e.state()
@@ -377,11 +379,11 @@ def _partition_certificate(e,slots,cases,by,query):
         conf=None if c.conflict is None else (*c.conflict[:2],tuple(v for v,_ in c.conflict[2]))
         expected='derived_conflict' if r.conflict is not None else 'conditional' if r.values else 'unknown'
         e.charge(len(r.dependencies)+len(r.missing)+len(r.values))
-        if c.status!=expected or conf!=r.conflict or c.missing!=r.missing or c.choices!=r.dependencies or (r.conflict is None and tuple(v for v,_ in c.values)!=r.values):raise _Refuse('complete_leaf_closure_mismatch')
+        if c.status!=expected or conf!=r.conflict or c.missing!=r.missing or set(c.choices)!=(set(r.dependencies)|set(fixed)) or (r.conflict is None and tuple(v for v,_ in c.values)!=r.values):raise _Refuse('complete_leaf_closure_mismatch')
     e.charge(len(slots))
     if used_slots!=slots.keys():raise _Refuse('extraneous_or_omitted_demanded_slot')
 
-def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBudget(),catalog_budget=CatalogBudget(),completeness=True,completeness_mode='replay'):
+def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBudget(),catalog_budget=CatalogBudget(),completeness=True,completeness_mode='replay',_expected_fixed=None,_expected_explicit=None):
     """Independent current catalog/row/witness checks and optional full replay.
 
     Witness checks alone cannot prove all repair cylinders/alternatives;
@@ -391,6 +393,9 @@ def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBu
     e=_Repair(binding,world,pin,query,laws,budget,catalog_budget,False)
     try:
         if type(result) is not RepairAnalysis or type(query) is not Query or query.object is not None or not result.complete or result.pin!=pin or result.query!=query or type(result.shared) is not bool or type(result.indexed) is not bool or result.indexed and not result.shared or result.hkb_support or result.execution_permitted or result.write_permitted:raise _Refuse('invalid_result')
+        fixed=() if _expected_fixed is None else _expected_fixed;explicit=() if _expected_explicit is None else _expected_explicit
+        if result.fixed_choices!=fixed or result.explicit_slots!=explicit:raise _Refuse('conditioned_analysis_requires_exact_hypothesis')
+        if (fixed or explicit) and completeness_mode!='partition':raise _Refuse('conditioned_requires_partition_certificate')
         if len(result.slots)>budget.max_slots or len(result.nodes)>budget.max_proof_nodes or len(result.cases)>budget.max_repairs:raise _Stop('result_shape_limit')
         v=verify_selection_scan(binding,world,laws,pin,result.selection,expected_predicate=query.predicate,budget=replace(catalog_budget,max_work_units=min(catalog_budget.max_work_units,budget.max_work_units),max_selected_laws=min(catalog_budget.max_selected_laws,budget.max_laws),max_dependency_depth=min(catalog_budget.max_dependency_depth,budget.max_law_depth)))
         e.charge(v.work_units)
@@ -437,7 +442,12 @@ def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBu
                         deps[key]=obj
             else:raise _Refuse('node_kind')
             e.state(len(deps));node_deps.append(deps)
-        total=prod(len(s.groups) for s in slots.values() if s.conflict);covered=0;union=set();inter=None;any_bad=False;case_keys=set();case_values=0
+        fixed_map={(c.subject,c.predicate):c.object for c in fixed};e.charge(len(fixed)+len(explicit))
+        if len(fixed_map)!=len(fixed) or any(k not in slots for k in explicit):raise _Refuse('explicit_hypothesis_slot_missing')
+        for k,v in fixed_map.items():
+            if k not in slots or not slots[k].conflict or v not in dict(slots[k].groups):raise _Refuse('fixed_choice_not_current')
+            e.charge(len(slots[k].groups))
+        total=prod(len(s.groups) for k,s in slots.items() if s.conflict and k not in fixed_map);covered=0;union=set();inter=None;any_bad=False;case_keys=set();case_values=0
         for c in result.cases:
             if type(c) is not RepairCase or len(c.choices)>budget.max_conflict_slots:raise _Refuse('case_shape')
             e.state(1+len(c.choices)+len(c.values)+len(c.missing));nv=len(c.values)+(len(c.conflict[2]) if c.conflict else 0)
@@ -447,6 +457,8 @@ def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBu
                 key=(ch.subject,ch.predicate);s=slots.get(key)
                 if type(ch) is not Choice or (previous is not None and ch<=previous) or key in chosen or s is None or not s.conflict or ch.object not in dict(s.groups):raise _Refuse('invalid_case_choice')
                 e.charge(len(s.groups));chosen[key]=ch.object;previous=ch
+            e.charge(len(fixed_map))
+            if any(chosen.get(k)!=v for k,v in fixed_map.items()):raise _Refuse('fixed_choice_omitted_or_changed')
             if c.choices in case_keys:raise _Refuse('duplicate_case')
             case_keys.add(c.choices);e.charge(len(slots));mult=prod(len(s.groups) for k,s in slots.items() if s.conflict and k not in chosen)
             if type(c.multiplicity) is not int or c.multiplicity!=mult:raise _Refuse('case_multiplicity')
@@ -482,7 +494,7 @@ def verify_repair_analysis(binding,world,laws,result,*,pin,query,budget=RepairBu
         expected='repair_conflict_hypothesis' if any_bad else 'invariant_conditional' if inv else 'alternatives' if alt else 'unknown'
         if result.status!=expected:raise _Refuse('analysis_status')
         if completeness and completeness_mode=='partition':
-            _partition_certificate(e,slots,result.cases,by,query)
+            _partition_certificate(e,slots,result.cases,by,query,fixed=fixed,explicit=explicit)
         elif completeness:
             replay=analyze_repairs(binding,world,pin,query,laws,budget=replace(budget,max_work_units=budget.max_work_units-e.work),catalog_budget=catalog_budget,shared=False);e.charge(replay.work)
             if not replay.complete:raise _Stop('independent_repair_replay_incomplete')

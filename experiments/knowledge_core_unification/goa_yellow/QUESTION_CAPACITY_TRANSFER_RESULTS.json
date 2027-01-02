@@ -1,0 +1,1738 @@
+{
+  "fresh_cases": 34,
+  "equal_pooled_plan_caps": {
+    "4096": {
+      "exact": 20,
+      "exact_capacity": 20,
+      "greedy_minimax": 22,
+      "greedy_information": 21
+    },
+    "16384": {
+      "exact": 32,
+      "exact_capacity": 32,
+      "greedy_minimax": 32,
+      "greedy_information": 32
+    },
+    "65536": {
+      "exact": 34,
+      "exact_capacity": 34,
+      "greedy_minimax": 34,
+      "greedy_information": 34
+    },
+    "262144": {
+      "exact": 34,
+      "exact_capacity": 34,
+      "greedy_minimax": 34,
+      "greedy_information": 34
+    },
+    "1000000": {
+      "exact": 34,
+      "exact_capacity": 34,
+      "greedy_minimax": 34,
+      "greedy_information": 34
+    }
+  },
+  "rows": [
+    {
+      "case": "arity-0",
+      "depth": 3,
+      "expected_score": [
+        1,
+        8,
+        24
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 2207,
+        "score": [
+          1,
+          8,
+          24
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1979,
+        "score": [
+          1,
+          8,
+          24
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1975,
+        "score": [
+          1,
+          8,
+          24
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 2067,
+        "score": [
+          1,
+          8,
+          24
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-1",
+      "depth": 2,
+      "expected_score": [
+        4,
+        64,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 4676,
+        "score": [
+          4,
+          64,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 4241,
+        "score": [
+          4,
+          64,
+          32
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 4236,
+        "score": [
+          4,
+          64,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 4388,
+        "score": [
+          4,
+          64,
+          32
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-2",
+      "depth": 3,
+      "expected_score": [
+        4,
+        128,
+        96
+      ],
+      "repairs": 32,
+      "exact": {
+        "complete": true,
+        "work": 14062,
+        "score": [
+          4,
+          128,
+          96
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 10572,
+        "score": [
+          4,
+          128,
+          96
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 10566,
+        "score": [
+          4,
+          128,
+          96
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 11050,
+        "score": [
+          4,
+          128,
+          96
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-3",
+      "depth": 2,
+      "expected_score": [
+        1,
+        9,
+        18
+      ],
+      "repairs": 9,
+      "exact": {
+        "complete": true,
+        "work": 1581,
+        "score": [
+          1,
+          9,
+          18
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1545,
+        "score": [
+          1,
+          9,
+          18
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1542,
+        "score": [
+          1,
+          9,
+          18
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1599,
+        "score": [
+          1,
+          9,
+          18
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-4",
+      "depth": 3,
+      "expected_score": [
+        1,
+        27,
+        81
+      ],
+      "repairs": 27,
+      "exact": {
+        "complete": true,
+        "work": 6444,
+        "score": [
+          1,
+          27,
+          81
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 5851,
+        "score": [
+          1,
+          27,
+          81
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 5847,
+        "score": [
+          1,
+          27,
+          81
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 6117,
+        "score": [
+          1,
+          27,
+          81
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-5",
+      "depth": 2,
+      "expected_score": [
+        9,
+        729,
+        162
+      ],
+      "repairs": 81,
+      "exact": {
+        "complete": true,
+        "work": 23699,
+        "score": [
+          9,
+          729,
+          162
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 21712,
+        "score": [
+          9,
+          729,
+          162
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 21707,
+        "score": [
+          9,
+          729,
+          162
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 22352,
+        "score": [
+          9,
+          729,
+          162
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-6",
+      "depth": 3,
+      "expected_score": [
+        1,
+        18,
+        54
+      ],
+      "repairs": 18,
+      "exact": {
+        "complete": true,
+        "work": 4462,
+        "score": [
+          1,
+          18,
+          54
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 4466,
+        "score": [
+          1,
+          18,
+          54
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 4057,
+        "score": [
+          1,
+          18,
+          54
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 4247,
+        "score": [
+          1,
+          18,
+          54
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-7",
+      "depth": 2,
+      "expected_score": [
+        4,
+        144,
+        72
+      ],
+      "repairs": 36,
+      "exact": {
+        "complete": true,
+        "work": 9751,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 8987,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 8982,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 9296,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-8",
+      "depth": 3,
+      "expected_score": [
+        4,
+        288,
+        216
+      ],
+      "repairs": 72,
+      "exact": {
+        "complete": true,
+        "work": 33812,
+        "score": [
+          4,
+          288,
+          216
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 33818,
+        "score": [
+          4,
+          288,
+          216
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 25749,
+        "score": [
+          4,
+          288,
+          216
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 26799,
+        "score": [
+          4,
+          288,
+          216
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-9",
+      "depth": 2,
+      "expected_score": [
+        4,
+        144,
+        72
+      ],
+      "repairs": 36,
+      "exact": {
+        "complete": true,
+        "work": 9685,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 8999,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "capacity_bound"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 8994,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 9308,
+        "score": [
+          4,
+          144,
+          72
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-10",
+      "depth": 3,
+      "expected_score": [
+        2,
+        72,
+        108
+      ],
+      "repairs": 36,
+      "exact": {
+        "complete": true,
+        "work": 11623,
+        "score": [
+          2,
+          72,
+          108
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 11628,
+        "score": [
+          2,
+          72,
+          108
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 9867,
+        "score": [
+          2,
+          72,
+          108
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 10325,
+        "score": [
+          2,
+          72,
+          108
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "arity-11",
+      "depth": 2,
+      "expected_score": [
+        8,
+        384,
+        96
+      ],
+      "repairs": 48,
+      "exact": {
+        "complete": true,
+        "work": 16023,
+        "score": [
+          8,
+          384,
+          96
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 16029,
+        "score": [
+          8,
+          384,
+          96
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 14397,
+        "score": [
+          8,
+          384,
+          96
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 14899,
+        "score": [
+          8,
+          384,
+          96
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-0",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1091,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1095,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1018,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1107,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-1",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1074,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1078,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1001,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1039,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-2",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1072,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1076,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 999,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1088,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-3",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1091,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1095,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1018,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1107,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-4",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1074,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1078,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1001,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1039,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-5",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1072,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1076,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 999,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1088,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-6",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1091,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1095,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1018,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1107,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-7",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1074,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1078,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1001,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1039,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "mux-8",
+      "depth": 2,
+      "expected_score": [
+        1,
+        8,
+        16
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1072,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 1076,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 999,
+        "score": [
+          1,
+          8,
+          16
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1088,
+        "score": [
+          2,
+          12,
+          16
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "xorplus-0",
+      "depth": 2,
+      "expected_score": [
+        2,
+        16,
+        8
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1932,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 2038,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1792,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1856,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "xorplus-1",
+      "depth": 2,
+      "expected_score": [
+        2,
+        16,
+        8
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1934,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 2040,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1794,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1858,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "xorplus-2",
+      "depth": 2,
+      "expected_score": [
+        2,
+        16,
+        8
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1932,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 2038,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1792,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1856,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "xorplus-3",
+      "depth": 2,
+      "expected_score": [
+        2,
+        16,
+        8
+      ],
+      "repairs": 8,
+      "exact": {
+        "complete": true,
+        "work": 1934,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 2040,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1794,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1858,
+        "score": [
+          2,
+          16,
+          8
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-0",
+      "depth": 2,
+      "expected_score": [
+        2,
+        24,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 2999,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 3004,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 2667,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 2758,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-1",
+      "depth": 2,
+      "expected_score": [
+        4,
+        176,
+        128
+      ],
+      "repairs": 64,
+      "exact": {
+        "complete": true,
+        "work": 11354,
+        "score": [
+          4,
+          176,
+          128
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 11361,
+        "score": [
+          4,
+          176,
+          128
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 9358,
+        "score": [
+          4,
+          176,
+          128
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 9569,
+        "score": [
+          4,
+          176,
+          128
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-2",
+      "depth": 2,
+      "expected_score": [
+        2,
+        24,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 2897,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 3027,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 2589,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 2663,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-3",
+      "depth": 2,
+      "expected_score": [
+        2,
+        128,
+        128
+      ],
+      "repairs": 64,
+      "exact": {
+        "complete": true,
+        "work": 6832,
+        "score": [
+          2,
+          128,
+          128
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 6839,
+        "score": [
+          2,
+          128,
+          128
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 5343,
+        "score": [
+          2,
+          128,
+          128
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 5493,
+        "score": [
+          2,
+          128,
+          128
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-4",
+      "depth": 2,
+      "expected_score": [
+        2,
+        20,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 2060,
+        "score": [
+          2,
+          20,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 2185,
+        "score": [
+          2,
+          20,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 1711,
+        "score": [
+          2,
+          20,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 1772,
+        "score": [
+          2,
+          20,
+          32
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-5",
+      "depth": 2,
+      "expected_score": [
+        3,
+        64,
+        64
+      ],
+      "repairs": 32,
+      "exact": {
+        "complete": true,
+        "work": 7626,
+        "score": [
+          3,
+          64,
+          64
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 7632,
+        "score": [
+          3,
+          64,
+          64
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 6695,
+        "score": [
+          3,
+          64,
+          64
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 6828,
+        "score": [
+          3,
+          64,
+          64
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-6",
+      "depth": 2,
+      "expected_score": [
+        2,
+        28,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 3396,
+        "score": [
+          2,
+          28,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 3401,
+        "score": [
+          2,
+          28,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 2978,
+        "score": [
+          2,
+          28,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 3068,
+        "score": [
+          2,
+          28,
+          32
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-7",
+      "depth": 2,
+      "expected_score": [
+        3,
+        80,
+        64
+      ],
+      "repairs": 32,
+      "exact": {
+        "complete": true,
+        "work": 4428,
+        "score": [
+          3,
+          80,
+          64
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 4434,
+        "score": [
+          3,
+          80,
+          64
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 3667,
+        "score": [
+          3,
+          80,
+          64
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 3811,
+        "score": [
+          3,
+          80,
+          64
+        ],
+        "basis": "none"
+      }
+    },
+    {
+      "case": "decision-8",
+      "depth": 2,
+      "expected_score": [
+        2,
+        24,
+        32
+      ],
+      "repairs": 16,
+      "exact": {
+        "complete": true,
+        "work": 3409,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "exact_capacity": {
+        "complete": true,
+        "work": 3414,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "exhaustive_dp"
+      },
+      "greedy_minimax": {
+        "complete": true,
+        "work": 3000,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      },
+      "greedy_information": {
+        "complete": true,
+        "work": 3098,
+        "score": [
+          2,
+          24,
+          32
+        ],
+        "basis": "none"
+      }
+    }
+  ],
+  "errors": []
+}
