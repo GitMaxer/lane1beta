@@ -27,3 +27,13 @@ def test_advisory_current_residual_source_proofs_dedup():
     assert len(doc['calibration']['residual_source_refs'])==8 and sum(map(len,doc['calibration']['residual_source_refs']))==40
     assert doc['calibration']['selected']==[r.anchor for r in y[:4]]
     assert not v.source_authenticated and not doc['calibration']['exchangeability_verified']
+
+def test_calibrated_query_group_is_bound_not_substitutable():
+    b,s,F,C,x,y,p=fixture(groups=13)
+    a=fit_current_contrastive(b,namespace=b._owner.namespace,specs=s,fit=F,select=C[:12],mode='cross_diagonal',regs=(.01,))
+    proof=calibrate_current_contrastive_set(b,orientation=a.proof,residual=C[12:],mode='rank').proof
+    left=issue_contrastive_advisory(b,proof=proof,query=x[0],candidates=y[:4],query_group=11)
+    right=issue_contrastive_advisory(b,proof=proof,query=x[0],candidates=y[:4],query_group=12)
+    l=decode(left.wire,8<<20);r=decode(right.wire,8<<20)
+    assert l['query_group']==11 and r['query_group']==12 and l['projection_binding']!=r['projection_binding']
+    assert verify_contrastive_advisory(b,proof=proof,query=x[0],candidates=y[:4],query_group=12,wire=left.wire)is None

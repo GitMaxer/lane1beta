@@ -69,7 +69,7 @@ def issue_contrastive_advisory(body,*,proof,query,candidates,query_group=None,ma
     if ranked is not None and (valid or type(proof)is ContrastiveAtlasProof):
         summary=dict(status=ranked.status,query_source=source_ref(ranked.query),rows=tuple(dict(anchor=r.anchor,identity=r.identity,status=r.status,distance=r.distance,source=source_ref(r.source))for r in ranked.rows),
                  numeric_order=ranked.numeric_order,identity_matches=ranked.identity_matches,binding=ranked.binding_sha,factual_match_verified=False)
-    doc=dict(version='goa.contrastive-advisory.v1',namespace=model.namespace,status=result.status,declared_queries=declared,declared_plan_refs=refs,
+    doc=dict(version='goa.contrastive-advisory.v1',namespace=model.namespace,status=result.status,query_group=query_group,projection_binding=result.binding_sha,declared_queries=declared,declared_plan_refs=refs,
             model=dict(binding=model.binding_sha,mode=model.mode,bytes=model.model.model_bytes,selected_reg=model.model.regularization,
                 selection_mrr=model.selection_mrr,converged=model.model.converged,support_refs=support)if valid else None,
             source_proofs=tuple(x[1]for x in table.values()),ranking=summary,calibration=cal,actual_source_calls=result.source_calls,actual_source_bytes=result.source_bytes,
