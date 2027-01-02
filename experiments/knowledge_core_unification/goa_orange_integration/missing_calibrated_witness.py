@@ -47,20 +47,24 @@ def triangle_extremizers(vertices,a,l):
 
 def _wire_bary(v):return tuple((z.numerator,z.denominator)for z in v)
 
-def missing_set_witness(prepared,calibration,*,candidates,cells,known,set_engine='independent'):
+def missing_set_witness(prepared,calibration,*,candidates,cells,known,set_engine='independent',memo=None):
     if type(prepared)is not PreparedDirectedScore or type(calibration)is not CandidateSetCalibration or type(candidates)is not tuple or type(cells)is not tuple or type(known)is not tuple or not 1<=len(candidates)==len(cells)==len(known)<=32 or set_engine not in ('independent','correlated_fast'):
         raise ValueError('bounded missing witness inventory')
     if calibration.threshold is None:return None
+    if memo is not None:
+        from .missing_witness_memo import MissingWitnessMemo
+        if type(memo)is not MissingWitnessMemo:raise ValueError('explicit call-local witness memo')
+        memo.begin(prepared,cells)
     d=prepared.D//2;missing=[];bounds=[]
     for c,mask in zip(cells,known):
         if type(c)is not TriangleEnvelope or type(mask)is not tuple or len(mask)!=d or len(c.depths)!=d or any(type(v)is not bool for v in mask)or any(not v and k!=0 for v,k in zip(mask,c.depths)):
             raise ValueError('missing facet must be actual full simplex')
-        v=prepared.facet_vertices(c);rep=[]
+        v=prepared.facet_vertices(c)if memo is None else None;rep=[]
         for i,k in enumerate(mask):
             if k:continue
-            lo,hi,b0,b1=triangle_extremizers(v[i],prepared.a[2*i:2*i+2],prepared.l[2*i:2*i+2])
+            lo,hi,b0,b1=triangle_extremizers(v[i],prepared.a[2*i:2*i+2],prepared.l[2*i:2*i+2])if memo is None else memo.extrema(i)
             rep.append((i,(hi-lo)/prepared.D,b0,b1))
-        missing.append(tuple(rep));bounds.append(prepared.bounds(c))
+        missing.append(tuple(rep));bounds.append(prepared.bounds(c)if memo is None else memo.bounds(c))
     if not any(w>0 for row in missing for _,w,_,_ in row):return None
     width=tuple(sum((w for _,w,_,_ in row),F(0))for row in missing)
     def scenario(i,low):
