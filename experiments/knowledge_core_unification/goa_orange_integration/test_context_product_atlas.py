@@ -47,3 +47,13 @@ def test_product_equivalent_to_explicit_scaled_concat_and_context_source_localit
     after=rank_context_product(b,f,h,q[:3],shares)
     assert not after.results[0].candidates and not after.results[2].candidates and after.results[1]==r.results[1]
     assert rank_context_product(b,f,h,q[1:2],shares[1:2]).factor_calls[0][1]==0
+
+def test_scoped_product_never_widens_explicit_candidate_inventory():
+    import pytest
+    b,f,h,q=product_world(nh=18);s=np.array([[1.,0.],[0.,1.],[.3,.7]])
+    sets=(h[:8],h[5:13],h[10:]);union=tuple(dict.fromkeys(k for p in sets for k in p))
+    r=rank_context_product(b,f,union,q[:3],s,candidate_sets=sets)
+    for i,local in enumerate(sets):
+        ref=rank_context_product(b,f,local,q[i:i+1],s[i:i+1])
+        assert r.results[i]==ref.results[0] and {x.anchor for x in r.results[i].candidates}==set(local)
+    with pytest.raises(ValueError):rank_context_product(b,f,h,q[:3],s,candidate_sets=(h[:2],h[2:4],h[4:6]))
