@@ -23,9 +23,11 @@ class LargeCardinalityIntent:
     max_local_rows:int
     compatibility_contract:str=CONTRACT
     digest_mode:str='legacy'
+    max_serialized_view_bytes:int|None=None
     def __post_init__(self):
         if type(self.digest_mode) is not str or self.digest_mode not in DIGEST_MODES:
             raise ValueError('explicit legacy or streaming digest mode required')
+        _validate_optional_byte_limit(self)
         q=self.request
         if (type(q) is not GraphRequest or type(self.max_local_rows) is not int or
                 not 1<=self.max_local_rows<=MAX_LOCAL_ROWS or
@@ -33,6 +35,14 @@ class LargeCardinalityIntent:
                 type(q.expected_scope_version) is not str or not q.expected_scope_version.strip() or
                 not q.subjects or q.cue or len(q.subjects)>MAX_SEEDS or len(q.roles)>MAX_ROLES):
             raise ValueError('explicit pinned bounded direct typed request required')
+
+
+def _validate_optional_byte_limit(intent):
+    if intent.max_serialized_view_bytes is not None:
+        if intent.digest_mode!='streaming':
+            raise ValueError('canonical view byte limit requires explicit streaming mode')
+        from .view_digest_byte_limit import validate_serialized_view_byte_limit
+        validate_serialized_view_byte_limit(intent.max_serialized_view_bytes)
 
 
 def _shape(cap,rows):
@@ -65,6 +75,7 @@ def read_large_cardinality(world,intent,*,budget:int,cap:int,binding,navigation=
         raise ValueError('explicit intent and resource-adjusted budget required')
     if type(intent.digest_mode) is not str or intent.digest_mode not in DIGEST_MODES:
         raise ValueError('explicit legacy or streaming digest mode required')
+    _validate_optional_byte_limit(intent)
     q=intent.request;owner=q.owner;generation=q.generation;context=q.context;scope=q.expected_scope_version
     work=GraphWork();view=None;verified=None;audit=None
     def finish(status,reason,result=None,cert=False):
@@ -81,11 +92,30 @@ def read_large_cardinality(world,intent,*,budget:int,cap:int,binding,navigation=
             if intent.digest_mode=='streaming':
                 # Explicit memory-priority serializer, same canonical digest.
                 # Shared GraphView property and existing logical work remain
-                # unchanged; this is not a byte/time cap or a native action.
+                # unchanged. Optional canonical view byte acceptance is not
+                # a query memory/time cap or a native action.
                 try:
-                    from .view_digest_stream import stream_view_digest
-                    digest=stream_view_digest(published,'lazy_fields')
-                    if type(digest) is not str or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+                    if intent.max_serialized_view_bytes is None:
+                        from .view_digest_stream import stream_view_digest
+                        digest=stream_view_digest(published,'lazy_fields')
+                    else:
+                        from .view_digest_byte_limit import (bounded_view_digest,
+                            DigestByteReceipt,SerializedViewByteLimitExceeded)
+                        try:
+                            receipt=bounded_view_digest(published,max_serialized_bytes=intent.max_serialized_view_bytes)
+                        except SerializedViewByteLimitExceeded:
+                            # Exact view UTF-8 acceptance bound only. No
+                            # partial digest/result/current-view receipt.
+                            status,reason,result,cert='refused','serialized_view_byte_limit',None,False
+                            published=publish_verified=publish_audit=None;digest=None
+                        else:
+                            if (type(receipt) is not DigestByteReceipt or type(receipt.max_serialized_bytes) is not int
+                                    or receipt.max_serialized_bytes!=intent.max_serialized_view_bytes
+                                    or type(receipt.serialized_bytes) is not int
+                                    or not 1<=receipt.serialized_bytes<=intent.max_serialized_view_bytes):
+                                raise ValueError('invalid canonical byte receipt')
+                            digest=receipt.digest
+                    if cert and (type(digest) is not str or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest)):
                         raise ValueError('invalid canonical digest shape')
                 except (ImportError,ValueError,TypeError):
                     # No fallback to whole-view allocation on streaming fault.

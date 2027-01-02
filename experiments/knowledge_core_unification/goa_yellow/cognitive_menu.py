@@ -31,6 +31,7 @@ from .repair_perspective import PerspectiveHypothesis,certified_perspective
 from .qualified_repair_questions import read_repair_questions
 from .navigation_screen import read_screened_navigation
 from .observed_conjunctive import PatternIntent,PatternBudget,read_observed_patterns
+from .observed_factorized import FactorizedIntent,FactorizedBudget,read_factorized_patterns
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
@@ -129,6 +130,34 @@ class RecursiveWhyNotIntent:
                 or self.target is not None and type(self.target) is not str
                 or type(self.mode) is not str or self.mode not in ('empty_census','attributed','attributed_shared')):
             raise ValueError('explicit bounded current right-regular why-not request required')
+
+
+@dataclass(frozen=True)
+class RecursiveHypotheticalIntent:
+    """Explicit finite typed proposal completion, never existing HKB fact.
+
+    Caller chooses a known typed target and a finite proposal universe,
+    explicitly acknowledges that universe, and chooses an exact method.
+    No proposal, source group, default policy or native transport is inferred.
+    """
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    target: str
+    proposals: tuple
+    declared_universe: bool
+    method: str
+
+    def __post_init__(self):
+        from .regular_hypothetical import Proposal
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.query) is not Query or self.query.object is not None
+                or type(self.target) is not str or not self.target.strip() or len(self.target)>256
+                or type(self.proposals) is not tuple or len(self.proposals)>64
+                or not all(type(p) is Proposal for p in self.proposals)
+                or type(self.declared_universe) is not bool
+                or type(self.method) is not str or self.method not in ('symbolic','exhaustive','branch')):
+            raise ValueError('explicit bounded finite hypothetical proposal query required')
 
 
 @dataclass(frozen=True)
@@ -379,6 +408,22 @@ class ScreenedNavigationIntent:
     def __post_init__(self):
         if type(self.navigation_intent) is not NavigationIntent or self.method not in ('screened','adaptive','adaptive_spread','exact','exact_sparse'):
             raise ValueError('explicit screened navigation intent required')
+
+
+@dataclass(frozen=True)
+class ObservedFactorizedIntent:
+    """Explicit finite observed count/blocks, not a ranked/proof result."""
+    task:FactorizedIntent
+    method:str='separator'
+    qualification:str='full_cartesian'
+    limits:FactorizedBudget=FactorizedBudget()
+
+    def __post_init__(self):
+        if (type(self.task) is not FactorizedIntent or type(self.limits) is not FactorizedBudget
+                or type(self.method) is not str or self.method not in ('separator','separator_adaptive','enumerate','enumerate_independent')
+                or type(self.qualification) is not str or self.qualification not in ('full_cartesian','support_keys')
+                or self.method=='enumerate_independent' and (self.task.include_blocks or self.qualification!='full_cartesian')):
+            raise ValueError('explicit finite observed count/factor blocks and exact qualification required')
 
 
 @dataclass(frozen=True)
@@ -709,6 +754,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,PerspectiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='conditioned_local_repair_hypotheses'
+    elif type(intent) is ObservedFactorizedIntent:
+        p=intent.task.pattern;owner,generation,context=p.owner,p.generation,p.context
+        purpose='finite_observed_factorized_count'
     elif type(intent) is ObservedConjunctiveIntent:
         p=intent.task;owner,generation,context=p.owner,p.generation,p.context
         purpose='finite_observed_conjunctive_patterns'
@@ -739,6 +787,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,ObservationIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='observation_only'
+    elif type(intent) is RecursiveHypotheticalIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='recursive_finite_hypothetical_completion'
     elif type(intent) is RecursiveWhyNotIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_current_why_not'
@@ -887,6 +938,17 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if type(intent) is ObservedFactorizedIntent:
+        if navigation is not None:raise ValueError('observed count requires explicit named finite domains')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .law_catalog import MAX_WORK
+        if cap>MAX_WORK:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_count_cap_required')
+        r=read_factorized_patterns(hkb_binding,world,intent.task,budget=cap,method=intent.method,
+                                   qualification=intent.qualification,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_scoped_slots_and_independent_finite_observed_count_blocks')
     if type(intent) is ObservedConjunctiveIntent:
         if navigation is not None:raise ValueError('observed conjunctive queries require explicit named domains')
         if type(hkb_binding) is not HKBReadBinding:
@@ -961,6 +1023,16 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                   mode=intent.operator,qualification=intent.qualification)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if type(intent) is RecursiveHypotheticalIntent:
+        if navigation is not None:raise ValueError('hypothetical completion requires explicit finite typed proposals')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .regular_hypothetical import minimal_hypothetical_completion
+        r=minimal_hypothetical_completion(hkb_binding,world,intent.pin,intent.query,intent.laws,
+                    target=intent.target,proposals=intent.proposals,total_work_units=cap,
+                    declared_universe=intent.declared_universe,method=intent.method)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
     if type(intent) is RecursiveWhyNotIntent:
         if navigation is not None:raise ValueError('recursive why-not requires explicit current query')
         if not isinstance(hkb_binding,HKBReadBinding):
