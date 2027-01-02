@@ -26,3 +26,20 @@ def test_overlap_product_scopes_match_serial():
     shares=np.array([[1.,0.],[0.,1.],[.3,.7]]);scopes=(h[:5],h[3:9],h[7:]);union=tuple(dict.fromkeys(k for p in scopes for k in p))
     r=rank_overlap_product(b,f,union,q,shares,candidate_sets=scopes)
     for i,p in enumerate(scopes):assert r.results[i]==rank_overlap_product(b,f,p,q[i:i+1],shares[i:i+1]).results[0]
+
+def test_shared_current_reads_exact_no_factor_authority_or_scope_widening():
+    from ..goa_orange.cross_space_ranked import align_ranked
+    b,s,a,m,h,y=fusion_world(mode='parallel')
+    m2=align_ranked(a,'b','target',fit_anchors=m[0].fit_anchors,validation_anchors=m[0].validation_anchors,ranks=(2,),kind='isometry',fractions=(0.,),tolerance=.03,min_cal_coverage=.2).candidate
+    f=(OverlapFactor('a',a,m[0],1.),OverlapFactor('b',a,m2,1.));q=m[0].validation_anchors[:3]
+    shares=np.array([[1.,0.],[0.,1.],[.3,.7]]);scopes=(h[:5],h[3:9],h[7:]);union=tuple(dict.fromkeys(k for p in scopes for k in p))
+    cfg=dict(candidate_sets=scopes)
+    slow=rank_overlap_product(b,f,union,q,shares,**cfg);fast=rank_overlap_product(b,f,union,q,shares,share_current_reads=True,**cfg)
+    assert fast.results==slow.results and fast.hkb_calls<slow.hkb_calls
+    assert fast.hkb_calls==sum(v[1]for v in fast.factor_calls)+sum(v[2]for v in fast.shared_calls)
+    assert fast.hkb_inspected==sum(v[2]for v in fast.factor_calls)+sum(v[3]for v in fast.shared_calls)
+    b.revoke(a.region('a').point(h[0]).pins[0])
+    after=rank_overlap_product(b,f,union,q,shares,share_current_reads=True,**cfg)
+    assert after.results==rank_overlap_product(b,f,union,q,shares,**cfg).results and after.results[1]==fast.results[1]
+    b.revoke(a.region('target').point(m[0].fit_anchors[0]).pins[0])
+    assert rank_overlap_product(b,f,union,q,shares,share_current_reads=True,**cfg).results==rank_overlap_product(b,f,union,q,shares,**cfg).results
