@@ -57,6 +57,9 @@ def run_panel(root,meta,lock,engine=None):
                         if engine is not None:
                             exact=('status','winner','independent_winner','possible','lower','upper','shared_gap_lower','center_lower','center_upper','tiers','depths','codes','model_wire','cell_round_wire','actions','cell_bits','cell_final_wire_bytes','cell_rounds','model_rounds','unique_model_read_bytes','initial_cell_packets','transport_bytes','irreducible_missing_witness','witness_pairs','witness_best_vertices','witness_worst_vertices','witness_checks','witness_partial_max','witness_center_evaluations','witness_hypothetical_packet_bytes')
                             checks['exact_result_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in exact)).encode()).hexdigest()
+                            ordinary=tuple(k for k in exact if k not in ('witness_pairs','witness_partial_max'))
+                            checks['ordinary_result_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in ordinary)).encode()).hexdigest()
+                            checks.update(witness_negative_gates=r.witness_negative_gates,witness_positive_gates=r.witness_positive_gates,witness_fallback_gates=r.witness_fallback_gates)
                         records.append(dict(actor=int(actor),query_index=int(qi),candidates=n,observed_pair=pair,variant=variant,cap=cap,arm=arm,
                             certified=r.winner is not None,reference_correct_pair=a['exact_numeric_winner']==pair,robust_oracle_winner=oracle.winner,
                             possible=len(r.possible),irreducible=r.irreducible_missing_witness,witness_checks=r.witness_checks,witness_partial_max=r.witness_partial_max,

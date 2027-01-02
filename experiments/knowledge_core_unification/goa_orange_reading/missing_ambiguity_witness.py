@@ -20,6 +20,7 @@ class IrreducibleWitness:
     pair_evaluations:int
     hypothetical_packet_bytes:int
     local_numeric_bytes:int
+    gate:str='none'
     execution_permitted:bool=field(default=False,init=False)
 
 def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square'):
@@ -30,7 +31,7 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     current known cells and shared model radius. It is not a statement
     about the actual missing point or the actual numerical winner.
     """
-    if engine not in ('square','cross'):raise ValueError('explicit witness engine')
+    if engine not in ('square','cross','gated'):raise ValueError('explicit witness engine')
     if type(prepared)is not PreparedDirectedScore or type(cells)is not tuple:raise ValueError('explicit bounded witness geometry')
     n=len(cells);known=np.asarray(known);avail=np.asarray(available)
     if known.shape!=(n,FACES)or known.dtype!=np.bool_ or avail.shape!=(n,)or avail.dtype!=np.bool_:raise ValueError('typed witness availability')
@@ -54,7 +55,30 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
         for j in np.flatnonzero(~known[i]):
             j=int(j);d[j]=16;lc[j]=vertex_codes[best[j]];hc[j]=vertex_codes[worst[j]]
         low.append(TriangleEnvelope(tuple(d),tuple(lc),engine='vectorized'));high.append(TriangleEnvelope(tuple(d),tuple(hc),engine='vectorized'))
-    aug=tuple(high+low);b=fast_bounds(prepared,aug);lo,hi=coordinate_box(prepared,aug)
+    aug=tuple(high+low);b=fast_bounds(prepared,aug)
+    # Explicit logical local witness metadata, no producer wire/traffic.
+    # Encode hypothetical cells for inspectable size, not actual source.
+    wb=sum(len(encode_triangle_wire(c))for c in aug)
+    basebytes=wb+2*n*(16+FACES*8)+2*FACES*8
+    gate='none'
+    if engine=='gated':
+        xx=np.asarray(x);tt=np.asarray(theta);rr=np.asarray(rad)
+        supported=(xx.shape==(D,)and tt.shape==(D*D+D,)and rr.shape==(D+1,)and
+            np.isfinite(np.r_[xx,tt,rr,max_ref]).all()and np.all((rr>=0.)&(rr<=1e6))and
+            max(np.max(abs(xx)),np.max(abs(tt)),float(max_ref))<=1e6 and 0<=max_ref)
+        if not supported:engine='square'
+    if engine=='gated':
+        from .independent_witness_gate import center_gate,independent_witness_pairs
+        if not center_gate(b.lower,b.upper):
+            # No complete cross proof possible at this refinement.
+            # No partial pair claims because none evaluated.
+            return IrreducibleWitness(False,(),tuple(best),tuple(worst),2*n,0,wb,basebytes+2*n*8,'negative')
+        gate='fallback'
+    lo,hi=coordinate_box(prepared,aug);boxbytes=lo.nbytes+hi.nbytes
+    if gate=='fallback':
+        independent=independent_witness_pairs(x,theta,rad,max_ref,b.lower,b.upper,lo,hi)
+        if len(independent)==n:
+            return IrreducibleWitness(True,independent,tuple(best),tuple(worst),2*n,0,wb,basebytes+boxbytes+2*n*8+3*n*8,'positive')
     if engine=='square' or np.any(np.asarray(rad)>1e6):
         z=combined_bounds(x,theta,rad,max_ref,b.lower,b.upper,b.facet_width,lo,hi,np.ones(2*n,bool))
         allgap=np.asarray(z.shared_gap_lower);gap=allgap[:n,n:];npairs=(2*n)**2;gapbytes=allgap.nbytes
@@ -67,11 +91,11 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
         choices=[j for j in range(n)if j!=i and gap[i,j]>0.]
         if choices:
             j=max(choices,key=lambda j:(gap[i,j],-j));pairs.append((i,j,float(gap[i,j])))
-    # Explicit logical local witness metadata, no producer wire/traffic.
-    # Encode hypothetical cells for inspectable size, not actual source.
-    wb=sum(len(encode_triangle_wire(c))for c in aug)
-    logical=wb+lo.nbytes+hi.nbytes+gapbytes+2*n*(16+FACES*8)+2*FACES*8
-    return IrreducibleWitness(len(pairs)==n,tuple(pairs),tuple(best),tuple(worst),2*n,npairs,wb,logical)
+    # For fallback charge independent gate's local per-row contributions,
+    # even though its pair decisions are discarded.
+    extra=5*n*8 if gate=='fallback'else 0
+    logical=basebytes+boxbytes+gapbytes+extra
+    return IrreducibleWitness(len(pairs)==n,tuple(pairs),tuple(best),tuple(worst),2*n,npairs,wb,logical,gate)
 
 @dataclass(frozen=True)
 class DirectRobustOracle:
