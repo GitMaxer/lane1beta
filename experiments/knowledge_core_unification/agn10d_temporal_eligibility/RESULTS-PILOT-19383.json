@@ -1,0 +1,208 @@
+{
+  "version": "AGN10D-schedule-lock-pilot-v1",
+  "seed": 19383,
+  "device": "cpu",
+  "torch_version": "2.5.1+cpu",
+  "actual_ticks": 950,
+  "rollback": true,
+  "native_weight_writes": 0,
+  "admitted_updates": 0,
+  "max_realized_margin_error": 1.33514404296875e-05,
+  "reach_fit": {
+    "scale": 0.0,
+    "proposed": 0.031063706349647436,
+    "accepted": false,
+    "train_cells": 3,
+    "validation_cells": 1,
+    "validation_fraction": 0.0,
+    "phase_counts": {
+      "1": 1,
+      "2": 2,
+      "7": 0,
+      "22": 1
+    },
+    "training_phases": [
+      1,
+      2
+    ],
+    "validation_phases": [
+      7,
+      22
+    ]
+  },
+  "result": {
+    "positive_pairs": 5,
+    "exact_total_atom": 5,
+    "exact_step_atom": 5,
+    "positive_scheduled_events": 11,
+    "exact_positive_events": 11,
+    "unmatched_positive_events": 0,
+    "complete_matched_active_groups": 3,
+    "release_records": 64,
+    "matched_subset_difference": 0.0,
+    "gates": {
+      "temporal": {
+        "gain": 3.067652384440104e-05,
+        "positive_phases": 1,
+        "context_sign_retained": 246,
+        "context_sign_available": 248,
+        "load_before": 3.097691502226043,
+        "load_after": 3.096612479016136,
+        "load_limit": 3.190623247292825,
+        "atp_debt_before": 0.0006489994665626985,
+        "atp_debt_after": 0.000648842585550243,
+        "atp_debt_limit": 0.0006884694505595795,
+        "metabolic_ok": true,
+        "calibrated": false
+      },
+      "no_trace_locked": {
+        "gain": 3.067652384440104e-05,
+        "positive_phases": 1,
+        "context_sign_retained": 246,
+        "context_sign_available": 248,
+        "load_before": 3.097691502226043,
+        "load_after": 3.096612479016136,
+        "load_limit": 3.190623247292825,
+        "atp_debt_before": 0.0006489994665626985,
+        "atp_debt_after": 0.000648842585550243,
+        "atp_debt_limit": 0.0006884694505595795,
+        "metabolic_ok": true,
+        "calibrated": false
+      }
+    },
+    "costs": {
+      "base": {
+        "spent": 0.0,
+        "cap": 0.0,
+        "active": 0,
+        "one_tick_reachable": 0,
+        "temporal_reachable": 0,
+        "trace_active": 0,
+        "pullback": 0,
+        "metric": 0,
+        "peak_factor": 1.0,
+        "max_constraint_error": 0.0,
+        "unconsumed": 0.0,
+        "reasons": {}
+      },
+      "temporal": {
+        "spent": 2.4781081115351924,
+        "cap": 38.39999999999999,
+        "active": 11,
+        "one_tick_reachable": 0,
+        "temporal_reachable": 0,
+        "trace_active": 26,
+        "pullback": 14,
+        "metric": 1,
+        "peak_factor": 1.0,
+        "max_constraint_error": 5.814990685400782e-20,
+        "unconsumed": 35.92189188846481,
+        "reasons": {
+          "zero_rank": 24,
+          "zero_response": 62,
+          "aligned_or_closed": 27,
+          "release": 64,
+          "trajectory_risk": 4,
+          "active": 11
+        }
+      },
+      "no_trace_locked": {
+        "spent": 2.478108037030144,
+        "cap": 38.39999999999999,
+        "active": 11,
+        "one_tick_reachable": 0,
+        "temporal_reachable": 0,
+        "trace_active": 0,
+        "pullback": 10,
+        "metric": 1,
+        "peak_factor": 1.0,
+        "max_constraint_error": 0.0,
+        "unconsumed": 35.92189196296986,
+        "reasons": {
+          "schedule_off": 117,
+          "release": 64,
+          "active": 11
+        }
+      }
+    },
+    "metrics": {
+      "base": {
+        "role_pairs": 48,
+        "distinct": 17,
+        "equal_count_distinct": 1,
+        "unconditional_spike_cosine": 0.16976423537605237,
+        "conditional_spike_cosine": 0.5820488070036082,
+        "conditional_denominator": 7,
+        "context_groups": 24,
+        "unconditional_mesh_cosine": 0.23766253673952922,
+        "score": 0.005055427551269531,
+        "context_sign_retained": 248,
+        "context_sign_available": 248,
+        "context_bits": 248,
+        "physical_ns": 10556466098,
+        "math_ns": 643599078,
+        "mean_load": 3.097691502226043,
+        "mean_atp_drop": 0.0006489994665626985
+      },
+      "temporal": {
+        "role_pairs": 48,
+        "distinct": 16,
+        "equal_count_distinct": 1,
+        "unconditional_spike_cosine": 0.16976423537605237,
+        "conditional_spike_cosine": 0.5820488070036082,
+        "conditional_denominator": 7,
+        "context_groups": 24,
+        "unconditional_mesh_cosine": 0.26794566163959305,
+        "score": 0.005086104075113933,
+        "context_sign_retained": 246,
+        "context_sign_available": 248,
+        "context_bits": 247,
+        "physical_ns": 10485260936,
+        "math_ns": 794372547,
+        "mean_load": 3.096612479016136,
+        "mean_atp_drop": 0.000648842585550243
+      },
+      "no_trace_locked": {
+        "role_pairs": 48,
+        "distinct": 16,
+        "equal_count_distinct": 1,
+        "unconditional_spike_cosine": 0.16976423537605237,
+        "conditional_spike_cosine": 0.5820488070036082,
+        "conditional_denominator": 7,
+        "context_groups": 24,
+        "unconditional_mesh_cosine": 0.26794566163959305,
+        "score": 0.005086104075113933,
+        "context_sign_retained": 246,
+        "context_sign_available": 248,
+        "context_bits": 247,
+        "physical_ns": 10333476836,
+        "math_ns": 695069416,
+        "mean_load": 3.096612479016136,
+        "mean_atp_drop": 0.000648842585550243
+      }
+    },
+    "role_lost": {
+      "temporal": 2,
+      "no_trace_locked": 2
+    }
+  },
+  "elapsed_seconds": 141.7330332750007,
+  "verified": {
+    "valid": true,
+    "seed": 19383,
+    "ticks": 950,
+    "positive_pairs": 5,
+    "exact_total_atom": 5,
+    "exact_step_atom": 5,
+    "positive_scheduled_events": 11,
+    "exact_positive_events": 11,
+    "unmatched_positive_events": 0,
+    "complete_matched_active_groups": 3,
+    "release_records": 64,
+    "matched_subset_difference": 0.0,
+    "admitted_updates": 0,
+    "rollback": true,
+    "native_weight_writes": 0
+  },
+  "receipt_sha256": "ea6a9aaa792170d22dec9acec95e248f017ed6ddb6b3c536c7b841c2301942ad"
+}

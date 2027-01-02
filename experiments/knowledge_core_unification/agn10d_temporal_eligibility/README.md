@@ -62,3 +62,19 @@ Optional AGN10D_DEPS is a local dependency directory, not an alternate physiolog
 Raw native receipts/checkpoints are private; publish code, tests, aggregate
 metrics only with authorization. Human language generation/EOS, G3 and
 persistent skill benefit are not qualified by these tests.
+
+## Optional schedule-lock comparator pilot (not the main campaign)
+
+`schedule_lock.py` reconstructs an immutable physical per-event dose
+schedule from a candidate receipt and searches an exact FP32 chord within
+the same nonlinear geometry/risk constraints. The schedule-locked arm
+does not receive continuation credit. `schedule_pilot_native.py` is a
+separate non-learning pilot on seed 19383/CAL-A, not an admission path.
+
+```bash
+bash experiments/knowledge_core_unification/agn10d_temporal_eligibility/REPRODUCE_PILOT.sh private-pilot.json
+```
+
+The raw output stays private. See REPORT_RU.md for full negative results,
+the verified matching and a limitation of ledger updates on zero-dose
+scheduled events. No claim is made for native skill acquisition.

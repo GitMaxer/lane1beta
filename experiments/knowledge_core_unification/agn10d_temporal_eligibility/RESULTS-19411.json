@@ -1,0 +1,1171 @@
+{
+  "schema": "AGN10D-aggregates-v1",
+  "results": [
+    {
+      "valid": true,
+      "seed": 19411,
+      "ticks": 4290,
+      "proposals": 3,
+      "anchor_proposals": 3,
+      "cal_pass": 0,
+      "temporal_actions": 43,
+      "temporal_dose": 8.717699224554432,
+      "temporal_trace_cells": 58,
+      "gap_trace_cells": 44,
+      "actual_matched_positive": 33,
+      "actual_positive_pairs": 111,
+      "risk_debit": 0.3067159125357093,
+      "risk_veto": 31,
+      "release_records": 1536,
+      "accepted": 0,
+      "held_pass": 0,
+      "continual_exact_nonempty": false,
+      "reasons": [
+        "cal_rejected",
+        "cal_rejected",
+        "cal_rejected"
+      ],
+      "columns": 4,
+      "neurons": 64,
+      "device": "cpu",
+      "torch_version": "2.8.0+cpu",
+      "numpy_version": "2.3.5",
+      "max_realized_margin_error": 1.52587890625e-05,
+      "realized_margin_slots": 7488,
+      "elapsed_seconds": 390.69979234500005,
+      "native_weight_writes": 0,
+      "rollback": true,
+      "event_stats": {
+        "base": {
+          "records": 0,
+          "active_actions": 0,
+          "trace_eligible_cells": 0,
+          "trace_on_active_actions": 0,
+          "gap_trace_cells": 0,
+          "action_window_trace_cells": 0,
+          "release_trace_cells": 0,
+          "role_cosine_abstentions": 0,
+          "expired": 0,
+          "risk_debit": 0.0,
+          "trace_reasons": {},
+          "action_reasons": {}
+        },
+        "temporal": {
+          "records": 576,
+          "active_actions": 43,
+          "trace_eligible_cells": 58,
+          "trace_on_active_actions": 14,
+          "gap_trace_cells": 44,
+          "action_window_trace_cells": 22,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.3067159125357093,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "zero_response": 151,
+            "aligned_or_closed": 123,
+            "trajectory_risk": 31,
+            "release": 192,
+            "active": 43,
+            "zero_rank": 36
+          }
+        },
+        "spread": {
+          "records": 576,
+          "active_actions": 43,
+          "trace_eligible_cells": 58,
+          "trace_on_active_actions": 14,
+          "gap_trace_cells": 44,
+          "action_window_trace_cells": 22,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.18360625226639524,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "budget": 290,
+            "release": 192,
+            "active": 43,
+            "aligned_or_closed": 15,
+            "zero_rank": 36
+          }
+        },
+        "pulse": {
+          "records": 576,
+          "active_actions": 29,
+          "trace_eligible_cells": 58,
+          "trace_on_active_actions": 0,
+          "gap_trace_cells": 44,
+          "action_window_trace_cells": 22,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.3366265015176252,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "budget": 290,
+            "release": 192,
+            "active": 29,
+            "scheduled_off": 28,
+            "aligned_or_closed": 1,
+            "zero_rank": 36
+          }
+        },
+        "late": {
+          "records": 576,
+          "active_actions": 6,
+          "trace_eligible_cells": 58,
+          "trace_on_active_actions": 6,
+          "gap_trace_cells": 44,
+          "action_window_trace_cells": 22,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.0676346700339917,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "scheduled_off": 288,
+            "budget": 72,
+            "release": 192,
+            "aligned_or_closed": 14,
+            "active": 6,
+            "zero_rank": 4
+          }
+        },
+        "pullback": {
+          "records": 576,
+          "active_actions": 43,
+          "trace_eligible_cells": 58,
+          "trace_on_active_actions": 14,
+          "gap_trace_cells": 44,
+          "action_window_trace_cells": 22,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.11633726257169269,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "budget": 290,
+            "release": 192,
+            "active": 43,
+            "aligned_or_closed": 15,
+            "zero_rank": 36
+          }
+        },
+        "shuffled": {
+          "records": 576,
+          "active_actions": 45,
+          "trace_eligible_cells": 68,
+          "trace_on_active_actions": 14,
+          "gap_trace_cells": 48,
+          "action_window_trace_cells": 32,
+          "release_trace_cells": 36,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.13517982460780603,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "closed_or_uncertified": 34,
+            "no_unmet_predecessor": 75,
+            "continued": 55,
+            "expired": 3
+          },
+          "action_reasons": {
+            "budget": 290,
+            "release": 192,
+            "aligned_or_closed": 12,
+            "active": 45,
+            "trajectory_risk": 1,
+            "zero_rank": 36
+          }
+        },
+        "no_trace": {
+          "records": 576,
+          "active_actions": 43,
+          "trace_eligible_cells": 0,
+          "trace_on_active_actions": 0,
+          "gap_trace_cells": 0,
+          "action_window_trace_cells": 0,
+          "release_trace_cells": 0,
+          "role_cosine_abstentions": 0,
+          "expired": 3,
+          "risk_debit": 0.1181884014959954,
+          "trace_reasons": {
+            "no_predecessor": 190,
+            "zero_response": 219,
+            "no_unmet_predecessor": 89,
+            "closed_or_uncertified": 28,
+            "continued": 47,
+            "expired": 3
+          },
+          "action_reasons": {
+            "budget": 290,
+            "release": 192,
+            "active": 43,
+            "aligned_or_closed": 15,
+            "zero_rank": 36
+          }
+        }
+      },
+      "no_trace_schedule_match": {
+        "positive_pairs": 21,
+        "exact_total_atom": 4,
+        "exact_step_atom": 4
+      },
+      "stages": [
+        {
+          "stage": "A",
+          "proposal": true,
+          "accepted": false,
+          "reason": "cal_rejected",
+          "reach_fit": {
+            "scale": 0.0,
+            "proposed": 0.0,
+            "accepted": false,
+            "train_cells": 0,
+            "validation_cells": 7,
+            "validation_fraction": 1.0,
+            "phase_counts": {
+              "1": 0,
+              "2": 0,
+              "7": 0,
+              "22": 7
+            },
+            "training_phases": [
+              1,
+              2
+            ],
+            "validation_phases": [
+              7,
+              22
+            ]
+          },
+          "cal": {
+            "passed": false,
+            "matched": {
+              "arms": {
+                "spread": {
+                  "pairs": 16,
+                  "positive": 9,
+                  "exact_positive": 2,
+                  "exact_all": 9,
+                  "max_atom_error": 0.10000020312921504,
+                  "max_total_error": 0.1777775644816502
+                },
+                "pulse": {
+                  "pairs": 16,
+                  "positive": 9,
+                  "exact_positive": 5,
+                  "exact_all": 12,
+                  "max_atom_error": 0.273013212793597,
+                  "max_total_error": 0.273013212793597
+                },
+                "late": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 0,
+                  "exact_all": 7,
+                  "max_atom_error": 0.27191523259001504,
+                  "max_total_error": 0.27191523259001504
+                },
+                "pullback": {
+                  "pairs": 16,
+                  "positive": 9,
+                  "exact_positive": 2,
+                  "exact_all": 9,
+                  "max_atom_error": 0.15000011191173115,
+                  "max_total_error": 0.22222231532367503
+                },
+                "shuffled": {
+                  "pairs": 16,
+                  "positive": 9,
+                  "exact_positive": 2,
+                  "exact_all": 9,
+                  "max_atom_error": 0.17499998672934225,
+                  "max_total_error": 0.17499998672934225
+                },
+                "no_trace": {
+                  "pairs": 16,
+                  "positive": 9,
+                  "exact_positive": 2,
+                  "exact_all": 9,
+                  "max_atom_error": 0.15000011191173115,
+                  "max_total_error": 0.22222231532367503
+                }
+              },
+              "active_groups": 3,
+              "matched_groups": 0,
+              "phases": 0,
+              "matched_subset_gain": {},
+              "all_critical_pairs_matched": false
+            },
+            "arms": {
+              "temporal": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.9696130644627776,
+                "mean_atp_drop": 0.0006485509544952144,
+                "physical_ns": 6542702427,
+                "tangent_math_ns": 444731558,
+                "spent": 4.5999742682733595,
+                "active": 21,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 34,
+                "metric": 0,
+                "reasons": {
+                  "zero_response": 44,
+                  "aligned_or_closed": 50,
+                  "trajectory_risk": 13,
+                  "release": 64,
+                  "active": 21
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "spread": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.969613056566642,
+                "mean_atp_drop": 0.0006485509535397426,
+                "physical_ns": 6247095733,
+                "tangent_math_ns": 357258827,
+                "spent": 3.7666413226362003,
+                "active": 21,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 21,
+                "reasons": {
+                  "budget": 100,
+                  "release": 64,
+                  "active": 21,
+                  "aligned_or_closed": 7
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pulse": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.9696130617319656,
+                "mean_atp_drop": 0.0006485509541722456,
+                "physical_ns": 6214969305,
+                "tangent_math_ns": 339096109,
+                "spent": 4.030656917736847,
+                "active": 13,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 13,
+                "reasons": {
+                  "budget": 100,
+                  "release": 64,
+                  "active": 13,
+                  "scheduled_off": 14,
+                  "aligned_or_closed": 1
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "late": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.9696130665497287,
+                "mean_atp_drop": 0.0006485509555922371,
+                "physical_ns": 6647756332,
+                "tangent_math_ns": 336477688,
+                "spent": 2.6306752422557733,
+                "active": 4,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 4,
+                "reasons": {
+                  "scheduled_off": 96,
+                  "budget": 22,
+                  "release": 64,
+                  "aligned_or_closed": 6,
+                  "active": 4
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pullback": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.9696130574105557,
+                "mean_atp_drop": 0.0006485509537401029,
+                "physical_ns": 6202563898,
+                "tangent_math_ns": 351184564,
+                "spent": 3.4833073654115205,
+                "active": 21,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 21,
+                "metric": 0,
+                "reasons": {
+                  "budget": 100,
+                  "release": 64,
+                  "active": 21,
+                  "aligned_or_closed": 7
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "shuffled": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.969613083784435,
+                "mean_atp_drop": 0.0006485509583535458,
+                "physical_ns": 6392032618,
+                "tangent_math_ns": 356263728,
+                "spent": 3.6805299565980882,
+                "active": 21,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 22,
+                "metric": 0,
+                "reasons": {
+                  "budget": 100,
+                  "release": 64,
+                  "aligned_or_closed": 6,
+                  "active": 21,
+                  "trajectory_risk": 1
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "no_trace": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 68,
+                "context_retained": 68,
+                "metabolic_ok": true,
+                "mean_load": 2.9696130574105557,
+                "mean_atp_drop": 0.0006485509537400867,
+                "physical_ns": 6224915623,
+                "tangent_math_ns": 352104768,
+                "spent": 3.483306636668282,
+                "active": 21,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 21,
+                "metric": 0,
+                "reasons": {
+                  "budget": 100,
+                  "release": 64,
+                  "active": 21,
+                  "aligned_or_closed": 7
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              }
+            }
+          }
+        },
+        {
+          "stage": "B",
+          "proposal": true,
+          "accepted": false,
+          "reason": "cal_rejected",
+          "reach_fit": {
+            "scale": 0.0,
+            "proposed": 0.0,
+            "accepted": false,
+            "train_cells": 0,
+            "validation_cells": 1,
+            "validation_fraction": 1.0,
+            "phase_counts": {
+              "1": 0,
+              "2": 0,
+              "7": 0,
+              "22": 1
+            },
+            "training_phases": [
+              1,
+              2
+            ],
+            "validation_phases": [
+              7,
+              22
+            ]
+          },
+          "cal": {
+            "passed": false,
+            "matched": {
+              "arms": {
+                "spread": {
+                  "pairs": 16,
+                  "positive": 8,
+                  "exact_positive": 0,
+                  "exact_all": 8,
+                  "max_atom_error": 0.10000068399215262,
+                  "max_total_error": 0.18888946872875761
+                },
+                "pulse": {
+                  "pairs": 16,
+                  "positive": 8,
+                  "exact_positive": 8,
+                  "exact_all": 16,
+                  "max_atom_error": 2.9854784405758394e-07,
+                  "max_total_error": 2.9854784405758394e-07
+                },
+                "late": {
+                  "pairs": 16,
+                  "positive": 0,
+                  "exact_positive": 0,
+                  "exact_all": 8,
+                  "max_atom_error": 0.29999667958478504,
+                  "max_total_error": 0.43332777218593377
+                },
+                "pullback": {
+                  "pairs": 16,
+                  "positive": 8,
+                  "exact_positive": 0,
+                  "exact_all": 8,
+                  "max_atom_error": 0.18750055751883068,
+                  "max_total_error": 0.2986116454894343
+                },
+                "shuffled": {
+                  "pairs": 16,
+                  "positive": 8,
+                  "exact_positive": 0,
+                  "exact_all": 8,
+                  "max_atom_error": 0.18750063301649547,
+                  "max_total_error": 0.2986112684737571
+                },
+                "no_trace": {
+                  "pairs": 16,
+                  "positive": 8,
+                  "exact_positive": 0,
+                  "exact_all": 8,
+                  "max_atom_error": 0.18750093215473068,
+                  "max_total_error": 0.29861154193547595
+                }
+              },
+              "active_groups": 2,
+              "matched_groups": 0,
+              "phases": 0,
+              "matched_subset_gain": {},
+              "all_critical_pairs_matched": false
+            },
+            "arms": {
+              "temporal": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.978962068575798,
+                "mean_atp_drop": 0.0006531872180648487,
+                "physical_ns": 5895560709,
+                "tangent_math_ns": 382414776,
+                "spent": 2.2510671239648015,
+                "active": 16,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 28,
+                "metric": 2,
+                "reasons": {
+                  "zero_rank": 36,
+                  "zero_response": 28,
+                  "aligned_or_closed": 34,
+                  "trajectory_risk": 14,
+                  "release": 64,
+                  "active": 16
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "spread": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.978962065597712,
+                "mean_atp_drop": 0.0006531872175965349,
+                "physical_ns": 5795525564,
+                "tangent_math_ns": 314060516,
+                "spent": 1.150333529645649,
+                "active": 16,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 16,
+                "reasons": {
+                  "zero_rank": 36,
+                  "budget": 70,
+                  "release": 64,
+                  "active": 16,
+                  "aligned_or_closed": 6
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pulse": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.9789620684279505,
+                "mean_atp_drop": 0.0006531872180504696,
+                "physical_ns": 5727796997,
+                "tangent_math_ns": 298391897,
+                "spent": 2.2510672075272344,
+                "active": 12,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 12,
+                "reasons": {
+                  "zero_rank": 36,
+                  "budget": 70,
+                  "release": 64,
+                  "active": 12,
+                  "scheduled_off": 10
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "late": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.978962062915721,
+                "mean_atp_drop": 0.0006531872172310099,
+                "physical_ns": 5771068805,
+                "tangent_math_ns": 292528668,
+                "spent": 0.0,
+                "active": 0,
+                "gain_per_dose": null,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 0,
+                "reasons": {
+                  "scheduled_off": 96,
+                  "budget": 22,
+                  "release": 64,
+                  "aligned_or_closed": 6,
+                  "zero_rank": 4
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pullback": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.9789620649520914,
+                "mean_atp_drop": 0.0006531872175582777,
+                "physical_ns": 5802381018,
+                "tangent_math_ns": 312055008,
+                "spent": 0.6251515656698794,
+                "active": 16,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 16,
+                "metric": 0,
+                "reasons": {
+                  "zero_rank": 36,
+                  "budget": 70,
+                  "release": 64,
+                  "active": 16,
+                  "aligned_or_closed": 6
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "shuffled": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.9789620498026506,
+                "mean_atp_drop": 0.000653187214212521,
+                "physical_ns": 6191259805,
+                "tangent_math_ns": 314907348,
+                "spent": 0.8473723436609607,
+                "active": 18,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 18,
+                "metric": 0,
+                "reasons": {
+                  "zero_rank": 36,
+                  "budget": 70,
+                  "release": 64,
+                  "active": 18,
+                  "aligned_or_closed": 4
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "no_trace": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 53,
+                "context_retained": 53,
+                "metabolic_ok": true,
+                "mean_load": 2.9789620652997857,
+                "mean_atp_drop": 0.0006531872176251601,
+                "physical_ns": 6098114202,
+                "tangent_math_ns": 309162097,
+                "spent": 0.6251513953925237,
+                "active": 16,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 16,
+                "metric": 0,
+                "reasons": {
+                  "zero_rank": 36,
+                  "budget": 70,
+                  "release": 64,
+                  "active": 16,
+                  "aligned_or_closed": 6
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              }
+            }
+          }
+        },
+        {
+          "stage": "C",
+          "proposal": true,
+          "accepted": false,
+          "reason": "cal_rejected",
+          "reach_fit": {
+            "scale": 0.0,
+            "proposed": 0.0,
+            "accepted": false,
+            "train_cells": 0,
+            "validation_cells": 2,
+            "validation_fraction": 1.0,
+            "phase_counts": {
+              "1": 0,
+              "2": 0,
+              "7": 0,
+              "22": 2
+            },
+            "training_phases": [
+              1,
+              2
+            ],
+            "validation_phases": [
+              7,
+              22
+            ]
+          },
+          "cal": {
+            "passed": false,
+            "matched": {
+              "arms": {
+                "spread": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 2,
+                  "exact_all": 14,
+                  "max_atom_error": 0.08888885368473419,
+                  "max_total_error": 0.08888885368473419
+                },
+                "pulse": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 2,
+                  "exact_all": 14,
+                  "max_atom_error": 0.027116648363330387,
+                  "max_total_error": 0.027116648363330387
+                },
+                "late": {
+                  "pairs": 16,
+                  "positive": 2,
+                  "exact_positive": 0,
+                  "exact_all": 12,
+                  "max_atom_error": 0.13333106922163368,
+                  "max_total_error": 0.13333106922163368
+                },
+                "pullback": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 2,
+                  "exact_all": 14,
+                  "max_atom_error": 0.11111115690267351,
+                  "max_total_error": 0.11111115690267351
+                },
+                "shuffled": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 4,
+                  "exact_all": 16,
+                  "max_atom_error": 4.821844873381664e-07,
+                  "max_total_error": 4.821844873381664e-07
+                },
+                "no_trace": {
+                  "pairs": 16,
+                  "positive": 4,
+                  "exact_positive": 2,
+                  "exact_all": 14,
+                  "max_atom_error": 0.11111115690267351,
+                  "max_total_error": 0.11111115690267351
+                }
+              },
+              "active_groups": 2,
+              "matched_groups": 0,
+              "phases": 0,
+              "matched_subset_gain": {},
+              "all_critical_pairs_matched": false
+            },
+            "arms": {
+              "temporal": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.0862526133894526,
+                "mean_atp_drop": 0.0006618934588104088,
+                "physical_ns": 5914293634,
+                "tangent_math_ns": 340838254,
+                "spent": 1.8666578323162701,
+                "active": 6,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 10,
+                "metric": 0,
+                "reasons": {
+                  "zero_response": 79,
+                  "aligned_or_closed": 39,
+                  "trajectory_risk": 4,
+                  "release": 64,
+                  "active": 6
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "spread": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.086252602654989,
+                "mean_atp_drop": 0.0006618934560712293,
+                "physical_ns": 5864450806,
+                "tangent_math_ns": 299718220,
+                "spent": 1.688880445151451,
+                "active": 6,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 6,
+                "reasons": {
+                  "budget": 120,
+                  "release": 64,
+                  "active": 6,
+                  "aligned_or_closed": 2
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pulse": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.086252588554183,
+                "mean_atp_drop": 0.000661893455783031,
+                "physical_ns": 5726024915,
+                "tangent_math_ns": 296591769,
+                "spent": 1.8231373280399792,
+                "active": 4,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 4,
+                "reasons": {
+                  "budget": 120,
+                  "release": 64,
+                  "active": 4,
+                  "scheduled_off": 4
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "late": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.0862526404044033,
+                "mean_atp_drop": 0.000661893465885953,
+                "physical_ns": 5773284604,
+                "tangent_math_ns": 297481145,
+                "spent": 1.5572801052612615,
+                "active": 2,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 0,
+                "metric": 2,
+                "reasons": {
+                  "scheduled_off": 96,
+                  "budget": 28,
+                  "release": 64,
+                  "aligned_or_closed": 2,
+                  "active": 2
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "pullback": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.086252617257933,
+                "mean_atp_drop": 0.0006618934597072152,
+                "physical_ns": 5749137159,
+                "tangent_math_ns": 296652829,
+                "spent": 1.6444357284616653,
+                "active": 6,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 6,
+                "metric": 0,
+                "reasons": {
+                  "budget": 120,
+                  "release": 64,
+                  "active": 6,
+                  "aligned_or_closed": 2
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "shuffled": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.0862525186110816,
+                "mean_atp_drop": 0.0006618934374490653,
+                "physical_ns": 5882238993,
+                "tangent_math_ns": 295097543,
+                "spent": 1.8666578893022576,
+                "active": 6,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 6,
+                "metric": 0,
+                "reasons": {
+                  "budget": 120,
+                  "release": 64,
+                  "aligned_or_closed": 2,
+                  "active": 6
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              },
+              "no_trace": {
+                "gain": 0.0,
+                "positive_phases": 0,
+                "calibrated": false,
+                "context_available": 76,
+                "context_retained": 76,
+                "metabolic_ok": true,
+                "mean_load": 3.086252617257933,
+                "mean_atp_drop": 0.0006618934597072152,
+                "physical_ns": 6115637814,
+                "tangent_math_ns": 435231239,
+                "spent": 1.6444357284616653,
+                "active": 6,
+                "gain_per_dose": 0.0,
+                "one_tick_reachable": 0,
+                "temporal_reachable": 0,
+                "pullback": 6,
+                "metric": 0,
+                "reasons": {
+                  "budget": 120,
+                  "release": 64,
+                  "active": 6,
+                  "aligned_or_closed": 2
+                },
+                "spike_changed": 0,
+                "mesh_changed": 0,
+                "release_spike_changed": 0,
+                "release_mesh_changed": 0,
+                "role_lost": 0
+              }
+            }
+          }
+        }
+      ],
+      "receipt_sha256": "96d50fa10b83b59ebc54223b03b9fb41ab46ef4924e6843bf2f3c5218727b27d"
+    }
+  ]
+}
