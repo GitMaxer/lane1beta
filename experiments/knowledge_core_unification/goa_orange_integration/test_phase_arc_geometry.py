@@ -35,3 +35,8 @@ def test_missing_full_circle_and_caps():
     with pytest.raises(ValueError):phase_cell([np.nan],[1])
     with pytest.raises(ValueError):phase_cell(np.zeros(257),np.ones(257,dtype=int))
     with pytest.raises(ValueError):phase_cell([0.],[17])
+
+def test_ordered_canonical_strict_rank_refuses_invalid_intervals():
+    from .phase_arc_geometry import ResonanceInterval
+    for a,b in ((1.,-1.),(float('nan'),0.),(-2.,0.),(0.,2.)):
+        with pytest.raises(ValueError):ResonanceInterval(a,b)

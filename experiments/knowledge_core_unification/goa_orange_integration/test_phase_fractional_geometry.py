@@ -39,3 +39,11 @@ def test_near_dyadic_boundary_uniform_cell_equivalence():
     for k in (4,8):
         a=lifted_phase_cell(p,k,4);b=uniform_lifted_cell(p,k,4)
         assert np.array_equal(a.lo,b.lo)and np.array_equal(a.hi,b.hi)
+
+def test_branch_constructor_refuses_noncanonical_unbounded_phase_and_freezes():
+    from .phase_fractional_geometry import PhaseBranches
+    with pytest.raises(ValueError):PhaseBranches(np.array([[1e16]]),np.zeros((1,1)),0,1)
+    with pytest.raises(ValueError):PhaseBranches(np.array([[1.]]),np.zeros((1,1)),0,1)
+    with pytest.raises(ValueError):PhaseBranches(np.array([[.2]]),np.zeros((1,1)),0,True)
+    p=np.array([[.2]]);r=np.zeros((1,1));b=PhaseBranches(p,r,0,1);p[0,0]=.8
+    assert b.centers[0,0]==.2 and not b.centers.flags.writeable and not b.radii.flags.writeable

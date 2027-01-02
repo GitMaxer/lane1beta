@@ -21,7 +21,8 @@ class PhaseArcs:
         c=np.asarray(c,dtype=np.float64);r=np.asarray(r,dtype=np.float64)
         if not np.isfinite(c).all()or not np.isfinite(r).all()or(np.abs(c)>1e6).any()or(r<0).any()or(r>.5).any():raise ValueError('bounded circular domains')
         if type(self.logical_bits)is not int or not 0<=self.logical_bits<=8192:raise ValueError('bounded phase bit count')
-        object.__setattr__(self,'center',_frozen(np.remainder(c,1.)))
+        center=np.remainder(c,1.);center=np.where(center>=1.,0.,center)
+        object.__setattr__(self,'center',_frozen(center))
         object.__setattr__(self,'radius',_frozen(r.copy()))
 
 def phase_cell(turns,bits):
@@ -59,6 +60,9 @@ class ResonanceInterval:
     lower:float
     upper:float
     execution_permitted:bool=field(default=False,init=False)
+    def __post_init__(self):
+        if any(isinstance(v,(bool,np.bool_))or not isinstance(v,(int,float,np.floating,np.integer))or not np.isfinite(v)for v in (self.lower,self.upper))or not -1<=self.lower<=self.upper<=1:raise ValueError('bounded ordered resonance interval')
+        object.__setattr__(self,'lower',float(self.lower));object.__setattr__(self,'upper',float(self.upper))
 
 def resonance_bounds(a,b,*,weights=None):
     if type(a)is not PhaseArcs or type(b)is not PhaseArcs or a.center.shape!=b.center.shape:raise ValueError('compatible explicit phase domains')

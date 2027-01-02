@@ -15,6 +15,12 @@ class PhaseBranches:
     logical_bits:int
     branches:int
     execution_permitted:bool=field(default=False,init=False)
+    def __post_init__(self):
+        c=np.asarray(self.centers);r=np.asarray(self.radii)
+        if type(self.branches)is not int or not 1<=self.branches<=16 or c.ndim!=2 or c.shape!=r.shape or c.shape[1]!=self.branches or not 1<=len(c)<=256:raise ValueError('bounded explicit phase branch inventory')
+        c=np.asarray(c,dtype=np.float64);r=np.asarray(r,dtype=np.float64)
+        if not np.isfinite(c).all()or not np.isfinite(r).all()or(c<0).any()or(c>=1).any()or(r<0).any()or(r>.5).any()or type(self.logical_bits)is not int or not 0<=self.logical_bits<=8192:raise ValueError('canonical bounded phase branches')
+        object.__setattr__(self,'centers',_frozen(c.copy()));object.__setattr__(self,'radii',_frozen(r.copy()))
 
 def fractional_wrapped_branches(arcs,num,den):
     if type(arcs)is not PhaseArcs:raise ValueError('explicit circular domain')
@@ -22,7 +28,7 @@ def fractional_wrapped_branches(arcs,num,den):
     if m==0:return PhaseBranches(_frozen(np.zeros((len(arcs.center),1))),_frozen(np.zeros((len(arcs.center),1))),arcs.logical_bits,1)
     # Any integer turn removed by wrapping could be one of n residue
     # classes under rational scaling. Keep all; do not choose a branch.
-    centers=np.remainder(ratio*arcs.center[:,None]+np.arange(n)[None,:]/n,1.)
+    centers=np.remainder(ratio*arcs.center[:,None]+np.arange(n)[None,:]/n,1.);centers=np.where(centers>=1.,0.,centers)
     radii=np.broadcast_to(np.minimum(.5,abs(ratio)*arcs.radius+TURN_PAD)[:,None],centers.shape).copy()
     return PhaseBranches(_frozen(centers),_frozen(radii),arcs.logical_bits,n)
 
