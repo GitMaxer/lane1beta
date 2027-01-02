@@ -21,7 +21,7 @@ def _effect_witness(context,left,right,group,value,high=None,revision=0):
     return encode(dict(version=EVENT,origin='external',source=f'effect:{left}:{group}',revision=revision,group=group,event=f'effect:{left}',scope='scope',context=context,time=1,predicate='effect',left=left,right=right,present=True,before={},after={},intervals={'outcome2':{'unit':'unit2','low':float(value),'high':float(value if high is None else high)}}))
 
 
-def effect_world(seed=42,counts=(12,6,6,0,0),*,nonpoint=False,repeat_group=False,unrelated=False):
+def effect_world(seed=42,counts=(12,6,6,0,0),*,nonpoint=False,repeat_group=False,unrelated=False,effect_law="orientation",interval_regime=None):
     rng=np.random.default_rng(seed); splits=('fit','cal','held','growfit','growcal','growheld'); width=4; map_count=10
     # Growth rows only task-a. All effect pairs have disjoint endpoints and groups.
     plan=[(s,c,i)for s,n in zip(splits,counts)for c in (CONTEXTS if s not in ('growfit','growcal','growheld') else CONTEXTS[:1])for i in range(n)]
@@ -39,10 +39,20 @@ def effect_world(seed=42,counts=(12,6,6,0,0),*,nonpoint=False,repeat_group=False
     for j,(s,c,i)in enumerate(plan):
         ix=map_count+j*2; a,b=entities[ix:ix+2]; differ=y[ix]-y[ix+1]; p=float(differ@direction); z=float(differ@novel); length=float(differ@differ)
         target=.2*length+(4.5 if c=='task-a' else 2.8)*p*p
+        if effect_law=='diagonal':target=float((differ*differ)@([4.,1.,.6,2.] if c=='task-a' else [1.,3.,2.,.4]))
+        elif effect_law!='orientation':raise ValueError('unknown fixture law')
         if s in ('growfit','growcal','growheld'):target+=3.5*z*z
+        lo=target;hi=target+.01 if nonpoint and j==0 else target
+        if interval_regime=='asymmetric' and s=='fit':lo=max(0.,target-.002);hi=target+.08
+        elif interval_regime=='mixed' and s=='fit':
+            if i%2:lo=max(0.,target-.08);hi=target+.002
+            else:lo=max(0.,target-.002);hi=target+.08
+        elif interval_regime=='symmetric' and s=='fit':lo=max(0.,target-.02);hi=target+.02
+        elif interval_regime in ('asymmetric','symmetric','mixed') and s=='cal':lo=max(0.,target-.001);hi=target+.001
+        elif interval_regime=='broad' and s in ('fit','cal'):lo=0.;hi=1.
         for k in range(2):
             group=f'outcome:{j}:{k}' if not repeat_group or j!=1 else f'outcome:0:{k}'
-            raw[s,c,i,k]=_effect_witness(c,a,b,group,target,high=target+.01 if nonpoint and j==0 else None)
+            raw[s,c,i,k]=_effect_witness(c,a,b,group,lo,high=hi)
             body.write(raw[s,c,i,k])
         records[s].append((a,b,_effect_packet(c,a),c));values[s].append(target)
     atlas=extract(body,tuple(spec));lookup={p.identity:p.anchor for p in atlas.region('right').points}

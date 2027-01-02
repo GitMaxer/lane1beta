@@ -18,6 +18,7 @@ from ..goa_orange_geometry.geometry import EffectBatch,ContextMetric,ProductChar
 from ..goa_orange_geometry.learned_orientation import OrientedMetric,fit_basis
 from ..goa_orange_geometry.reserved_orientation import ReservedOrientation,GrowthDecision
 from .atlas_query import AtlasQueryBatch,AtlasQueryResult,rank_atlas_batch
+from .interval_metric import IntervalOutcomeBatch
 
 
 @dataclass(frozen=True)
@@ -41,7 +42,7 @@ class EffectReceipt:
 
 @dataclass(frozen=True,eq=False)
 class ObservationSet:
-    batch:EffectBatch
+    batch:EffectBatch|IntervalOutcomeBatch
     receipts:tuple[EffectReceipt,...]
     calls:int
     inspected:int
@@ -61,7 +62,7 @@ def _qualify_map(body,atlas,map_):
     return q.hkb_calls,q.hkb_inspected
 
 
-def _observations(body,atlas,map_,contexts,requests,*,predicate,axis,unit):
+def _observations(body,atlas,map_,contexts,requests,*,predicate,axis,unit,interval_bounds=False):
     """Current observation reads. Caller already qualified map in this transaction."""
     req=tuple(requests)
     if not 1<=len(req)<=512 or any(type(r)is not EffectPair for r in req):raise ValueError('bounded explicit effect requests required')
@@ -70,7 +71,7 @@ def _observations(body,atlas,map_,contexts,requests,*,predicate,axis,unit):
     region=atlas.region(map_.target)
     geometry_groups={p[2] for key in (map_.source,map_.target) for p in atlas.region(key).pins}
     group_seen=set();keys=set();pair_contexts=set();pairs=set();anchors=set();roles=[]
-    left=[];right=[];shares=[];outcomes=[];eids=[];groups=[];receipts=[];inspected=0
+    left=[];right=[];shares=[];outcomes=[];highs=[];eids=[];groups=[];receipts=[];inspected=0
     for r in req:
         if r.left_anchor==r.right_anchor:raise ValueError('distinct effect endpoints required')
         try:p=region.point(r.left_anchor);q=region.point(r.right_anchor)
@@ -88,15 +89,17 @@ def _observations(body,atlas,map_,contexts,requests,*,predicate,axis,unit):
         cells=[c for c in f.intervals if c[0]==axis]
         if len(cells)!=1:raise ValueError('effect measurement unavailable')
         _,status,got_unit,dtype,interval,support=cells[0]
-        if status!='observed' or got_unit!=unit or dtype!='float64' or interval is None or interval[0]!=interval[1] or not np.isfinite(interval[0]) or interval[0]<0:raise ValueError('exact nonnegative outcome squared required')
+        if status!='observed' or got_unit!=unit or dtype!='float64' or interval is None or not np.isfinite(interval).all() or interval[0]<0 or interval[1]<interval[0] or (not interval_bounds and interval[0]!=interval[1]):raise ValueError('exact nonnegative outcome squared required' if not interval_bounds else 'observed nonnegative outcome interval required')
         g=set(f.groups)
         if len(g)<2 or set(support)!=g or g&geometry_groups or g&group_seen:raise ValueError('nonindependent, partial or reused effect source groups')
         group_seen.update(g)
         pin=_sha(f.wire());eid=_sha(encode([key,pin,map_.digest]));gid=_sha(encode(sorted(g)))
         role=(packet.scope,packet.context,packet.time,o.predicate,o.from_role,o.identity,o.to_role)
         receipts.append(EffectReceipt(EffectPair(r.left_anchor,r.right_anchor,canonical),pin,f.pins,role,tuple(sorted(g)),tuple(sorted(set(p.pins)|set(q.pins))),tuple(sorted(set(p.roles)|set(q.roles))),eid))
-        left.append(p.coordinate);right.append(q.coordinate);shares.append(np.eye(len(contexts))[contexts.index(packet.context)]);outcomes.append(float(interval[0]));eids.append(eid);groups.append(gid)
-    batch=EffectBatch(np.asarray(left),np.asarray(right),np.asarray(shares),np.asarray(outcomes),tuple(eids),tuple(groups),map_.digest)
+        left.append(p.coordinate);right.append(q.coordinate);shares.append(np.eye(len(contexts))[contexts.index(packet.context)]);outcomes.append(float(interval[0]));highs.append(float(interval[1]));eids.append(eid);groups.append(gid)
+    args=(np.asarray(left),np.asarray(right),np.asarray(shares),np.asarray(outcomes))
+    rest=(tuple(eids),tuple(groups),map_.digest)
+    batch=IntervalOutcomeBatch(*args,np.asarray(highs),*rest) if interval_bounds else EffectBatch(*args,*rest)
     return ObservationSet(batch,tuple(receipts),len(req),inspected,frozenset(anchors),frozenset(pairs),frozenset(group_seen))
 
 
