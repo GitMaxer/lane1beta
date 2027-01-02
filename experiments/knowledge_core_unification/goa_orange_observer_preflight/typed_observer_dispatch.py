@@ -29,6 +29,7 @@ from .directed_cell_observer import inspect_current_directed_cell_observer,Direc
 from .progressive_directed_observer import inspect_current_progressive_observer,ProgressiveObserverPreflight
 from ..goa_orange.current_report_relation_atlas import ReportEndpointRequest
 from ..goa_orange.current_report_trajectory import _paths
+from .compact_trajectory_observer import inspect_current_compact_trajectory_observer,CompactTrajectoryObserverPreflight,VERSION as COMPACT_TRAJECTORY_VERSION
 from .reported_trajectory_observer import (inspect_current_reported_trajectory_observer,ReportedTrajectoryObserverPreflight,VERSION as TRAJECTORY_VERSION,
     inspect_current_captured_trajectory_observer,CapturedReportedTrajectoryObserverPreflight,CAPTURED_VERSION as CAPTURED_TRAJECTORY_VERSION)
 from .calibrated_interval_observer import (inspect_current_calibrated_interval_observer,inspect_current_calibrated_progressive_observer,
@@ -141,6 +142,18 @@ class CapturedTrajectoryObserverRequest:
     max_reads:int=64
 
 @dataclass(frozen=True)
+class CompactCapturedTrajectoryObserverRequest:
+    namespace:str
+    requests:tuple
+    paths:tuple
+    wire:bytes
+    replay_mode:str
+    shared_inventory:bytes|None=None
+    min_groups:int=2
+    mode:str='integer_cached'
+    max_reads:int=64
+
+@dataclass(frozen=True)
 class TypedObserverRequestCommitment:
     """Detached explicit request identity, not proof or source authorization.
 
@@ -163,7 +176,7 @@ class TypedObserverInspection:
     external_source_calls:int
     external_source_bytes:int
     native:IncomingReceiver|None
-    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|CalibratedIntervalObserverPreflight|ReportedTrajectoryObserverPreflight|CapturedReportedTrajectoryObserverPreflight|None
+    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|CalibratedIntervalObserverPreflight|ReportedTrajectoryObserverPreflight|CapturedReportedTrajectoryObserverPreflight|CompactTrajectoryObserverPreflight|None
     prepared_reuse:AdvisoryReuseStats|None
     missing:tuple
     diagnostic_binding_sha:str
@@ -212,6 +225,12 @@ def _request_kind(r):
     if t is CapturedTrajectoryObserverRequest:
         require(type(r.mode)is str and r.mode in ('integer_cached','integer','direct'),'exact explicit captured trajectory numerical mode')
         return 'captured_reported_metric_trajectory',r.mode,CAPTURED_TRAJECTORY_VERSION
+    if t is CompactCapturedTrajectoryObserverRequest:
+        require(type(r.mode)is str and r.mode in ('integer_cached','integer','direct')and type(r.replay_mode)is str and
+            r.replay_mode in ('supplied_inventory','local_replay')and (r.shared_inventory is not None)==(r.replay_mode=='supplied_inventory'),
+            'explicit compact trajectory replay and numerical mode')
+        if r.shared_inventory is not None:require(type(r.shared_inventory)is bytes and 1<=len(r.shared_inventory)<=8<<20,'bounded paid shared Frame input')
+        return 'compact_captured_trajectory',r.mode+':'+r.replay_mode,COMPACT_TRAJECTORY_VERSION
     raise ValueError('explicit exact typed observer request required')
 
 def _bounded_fingerprint(namespace,max_reads,value):
@@ -254,13 +273,16 @@ def commit_typed_observer_request(request):
     if t in (GeometryObserverRequest,PreparedGeometryObserverRequest):
         require(type(r.plans)is tuple and 1<=len(r.plans)<=8 and sum(_raw_plan_bytes(p)for p in r.plans)<=16<<20,'bounded raw geometry request')
         parts=tuple(_bounded_fingerprint(r.namespace,r.max_reads,p)for p in r.plans)
-    elif t in (ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest):
+    elif t in (ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest):
         require(type(r.requests)is tuple and 1<=len(r.requests)<=64 and all(type(v)is ReportEndpointRequest and type(v.packet)is bytes for v in r.requests)and
-            sum(len(v.packet)for v in r.requests)<=16<<20 and type(r.min_groups)is int and 2<=r.min_groups<=64 and r.max_reads<=(64 if t is CapturedTrajectoryObserverRequest else 192),
+            sum(len(v.packet)for v in r.requests)<=16<<20 and type(r.min_groups)is int and 2<=r.min_groups<=64 and r.max_reads<=(64 if t in (CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest)else 192),
             'bounded raw trajectory request inventory')
         keys=_paths(r.paths,{v.context:v for v in r.requests})
         parts=(r.min_groups,_bounded_fingerprint(r.namespace,r.max_reads,r.paths),
             tuple(_bounded_fingerprint(r.namespace,r.max_reads,(v.context,v.packet,v.event,v.target_identity,v.labels))for v in r.requests))
+        if t is CompactCapturedTrajectoryObserverRequest:
+            parts+=((r.replay_mode,0 if r.shared_inventory is None else len(r.shared_inventory),
+                'no_supplied_inventory'if r.shared_inventory is None else sha256(r.shared_inventory).hexdigest()),)
     else:
         cp=r.proof if type(r.proof)is CurrentSetProof else None
         p=r.proof if cp is None else cp.orientation
@@ -292,7 +314,7 @@ def commit_typed_observer_request(request):
         return v is not None
     # Raw contrastive setup intentionally has no residual block; other
     # fingerprint slots cannot silently fall back to an ambiguous token.
-    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest,ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest):require(qualified(parts),'unencodable exact geometry/trajectory request')
+    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest,ReportedTrajectoryObserverRequest,CapturedTrajectoryObserverRequest,CompactCapturedTrajectoryObserverRequest):require(qualified(parts),'unencodable exact geometry/trajectory request')
     else:
         require(all(qualified(parts[i])for i in (0,1,2,3,4,5,6,8,9,10))and (parts[7]is None or qualified(parts[7])),
             'unencodable exact directed/contrastive request')
@@ -362,11 +384,14 @@ def inspect_typed_current_observer(body,*,request,commitment,receiver):
     elif t is ReportedTrajectoryObserverRequest:
         n=inspect_current_reported_trajectory_observer(body,namespace=r.namespace,requests=r.requests,paths=r.paths,wire=r.wire,receiver=receiver,
             min_groups=r.min_groups,mode=r.mode,max_reads=r.max_reads);bytes_=n.external_source_bytes
-    else:
+    elif t is CapturedTrajectoryObserverRequest:
         n=inspect_current_captured_trajectory_observer(body,namespace=r.namespace,requests=r.requests,paths=r.paths,wire=r.wire,receiver=receiver,
             min_groups=r.min_groups,mode=r.mode,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    else:
+        n=inspect_current_compact_trajectory_observer(body,namespace=r.namespace,requests=r.requests,paths=r.paths,wire=r.wire,receiver=receiver,
+            replay_mode=r.replay_mode,shared_inventory=r.shared_inventory,min_groups=r.min_groups,mode=r.mode,max_reads=r.max_reads);bytes_=n.external_source_bytes
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during typed observer dispatch')
-    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight,CalibratedIntervalObserverPreflight,ReportedTrajectoryObserverPreflight,CapturedReportedTrajectoryObserverPreflight),
+    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight,CalibratedIntervalObserverPreflight,ReportedTrajectoryObserverPreflight,CapturedReportedTrajectoryObserverPreflight,CompactTrajectoryObserverPreflight),
         'unexpected observer result type')
     require(not n.source_authenticated and not n.source_association_verified and not n.actual_native_admission and not n.old_skill_current_positive and
         not n.execution_permitted and n.native_role_lease is None and not getattr(n,'factual_match_verified',False) and

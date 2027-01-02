@@ -66,6 +66,10 @@ def _inspect(body,*,namespace,requests,paths,wire,receiver,min_groups,mode,max_r
     owner=body._owner;epoch=len(body._journal)
     issuer=issue_captured_reported_trajectory_advisory if captured else issue_reported_trajectory_advisory
     current=issuer(body,namespace=namespace,requests=requests,paths=paths,min_groups=min_groups,mode=mode,max_reads=max_reads)
+    return _finish_current_trajectory_observer(body,namespace=namespace,requests=requests,paths=paths,wire=wire,receiver=receiver,
+        min_groups=min_groups,mode=mode,max_reads=max_reads,captured=captured,current=current,owner=owner,epoch=epoch)
+
+def _finish_current_trajectory_observer(body,*,namespace,requests,paths,wire,receiver,min_groups,mode,max_reads,captured,current,owner,epoch):
     typ=CapturedReportedTrajectoryObserverPreflight if captured else ReportedTrajectoryObserverPreflight
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during reported trajectory reissue')
     calls=current.actual_source_calls;bytes_=current.actual_source_bytes
