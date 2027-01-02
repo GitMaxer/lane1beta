@@ -21,6 +21,9 @@ from .recursive_reasoning import certified_recursive_read
 from .linear_recursive import certified_linear_read
 from .regular_recursive import certified_regular_read
 from .left_regular import certified_left_regular_read
+from .recursive_portfolio import recursive_portfolio_read
+from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
+from .maximal_topology import maximal_compatibility_witnesses
 from .nested_source_batch import SourceExclusionRequest,qualify_nested_source_batch
 from .qualified_hybrid_interval import read_hybrid_interval
 from .qualified_source_read import read_qualified_sources
@@ -104,7 +107,7 @@ class RecursiveIntent:
     operator:str='delta'
 
     def __post_init__(self):
-        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_left','regular_left_global'):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_left','regular_left_global','static_portfolio'):
             raise ValueError('exact full caller declaration pin and open query required')
 
 
@@ -205,6 +208,21 @@ class CardinalityIntent:
     def __post_init__(self):
         if not isinstance(self.request,GraphRequest) or self.compatibility_contract!=PROPOSITION_CONTRACT:
             raise ValueError('exact current classifier contract required')
+
+
+@dataclass(frozen=True)
+class MaximalTopologyIntent:
+    """Standalone bounded exact maximal enumeration; graph-sunk BK retained."""
+    request: GraphRequest
+    output_limit:int=16
+    guarded:bool=True
+    compatibility_contract:str=PROPOSITION_CONTRACT
+
+    def __post_init__(self):
+        if (not isinstance(self.request,GraphRequest) or type(self.output_limit) is not int
+            or not 1<=self.output_limit<=32 or type(self.guarded) is not bool
+            or self.compatibility_contract!=PROPOSITION_CONTRACT):
+            raise ValueError('bounded maximal output and exact current classifier required')
 
 
 @dataclass(frozen=True)
@@ -334,6 +352,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,NavigationIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='navigation_alternatives'
+    elif isinstance(intent,MaximalTopologyIntent):
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='maximal_topology_witnesses'
     elif isinstance(intent,CardinalityIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='compatibility_cardinality_witness'
@@ -388,7 +409,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         if intent.operator in ('regular_left','regular_left_global'):
             r=certified_left_regular_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,global_suffix=intent.operator=='regular_left_global')
         else:
-            op={'linear_specialized':certified_linear_read,'regular_right':certified_regular_read,'delta':certified_recursive_read}[intent.operator]
+            op={'linear_specialized':certified_linear_read,'regular_right':certified_regular_read,'delta':certified_recursive_read,'static_portfolio':recursive_portfolio_read}[intent.operator]
             r=op(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work)
@@ -442,7 +463,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                view.view_digest if view is not None else None,work,
                                independently_certified=cert,query_view=view,
                                pair_evidence=f,view_verification=verified,
-                               cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_current_cardinality_topology_independent_audit' if isinstance(intent,CardinalityIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
+                               cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_current_cardinality_topology_independent_audit' if isinstance(intent,CardinalityIntent) else 'pooled_current_maximal_topology_independent_audit' if isinstance(intent,MaximalTopologyIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
                                audit_receipt=audit_receipt,group_audit_receipt=group_audit)
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if purpose=='compatibility_interval' and intent.solver in ('incremental_partition','hybrid_three') and (not isinstance(hkb_binding,HKBReadBinding) or build_mode not in ('exact','selected') or audit_mode!='metered'):
@@ -450,7 +471,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent)) or build_mode in ('grouped','view_selected') else 128
+    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -468,6 +489,22 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                      search=out.solver_work,witness_audit_work=out.audit_work)
         audit_receipt=out.final.audit if out.final is not None else None
         return finish(out.status,out.reason,out,cert=out.independently_optimal)
+    if isinstance(intent,MaximalTopologyIntent):
+        if audit_mode!='metered':return finish('unresolved','maximal_requires_current_independent_audit')
+        op=guarded_maximal_compatibility_witnesses if intent.guarded else maximal_compatibility_witnesses
+        out=op(world,view,vb,owner=owner,total_budget=cap-work.total,output_limit=intent.output_limit,
+               compatibility_contract=intent.compatibility_contract)
+        enum=out.enumeration if intent.guarded else out;verified=enum.verification
+        charges=dict(enum.charges)
+        prep=sum(charges.get(k,0) for k in ('entry','preparation','selector'))
+        search=sum(charges.get(k,0) for k in ('production','output'))
+        audit=sum(charges.get(k,0) for k in ('audit_preparation','local_audit','audit_traversal','final_pin'))
+        if prep+search+audit!=sum(charges.values()):raise AssertionError('maximal topology ledger mismatch')
+        work=replace(work,verification=enum.verification_work,grouping_work=prep,search=search,witness_audit_work=audit)
+        if not enum.locally_verified or (not enum.complete and not enum.witnesses):
+            return finish('unresolved','maximal_topology:'+enum.reason)
+        return finish('maximal_topology_complete' if enum.complete else 'bounded_maximal_witnesses',
+                      enum.reason,out,cert=enum.complete)
     if isinstance(intent,CardinalityIntent):
         if audit_mode!='metered':return finish('unresolved','cardinality_requires_independent_current_audit')
         out=cardinality_compatibility_witness(world,view,vb,owner=owner,total_budget=cap-work.total,

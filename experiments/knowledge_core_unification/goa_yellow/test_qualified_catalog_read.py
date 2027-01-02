@@ -311,3 +311,36 @@ class TestQualifiedCatalog(unittest.TestCase):
         self.assertEqual(x.status,'compatibility_interval')
         self.assertTrue(x.independently_certified)
         self.assertIsNone(x.pair_evidence)
+
+    def test_static_portfolio_eligibility_not_truth(self):
+        from .benchmark_recursive_reasoning import fixture,S
+        from .cognitive_menu import RecursiveIntent
+        w,q,laws=fixture(self.h,8,[(i,i+1) for i in range(7)],direction='right')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        x=dispatch(w,RecursiveIntent(pin,laws,q,'static_portfolio'),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.complete)
+        self.assertIn(x.result.operator,x.result.admission.eligible)
+        self.assertFalse(x.result.admission.semantic_result or x.execution_permitted)
+        stale=w.revise(retract=('f1',))
+        self.assertEqual(dispatch(stale,RecursiveIntent(pin,laws,q,'static_portfolio'),budget=100000,hkb_binding=self.binding).status,'refused')
+
+    def test_maximal_topology_complete_and_partial_not_fact(self):
+        from .cognitive_menu import MaximalTopologyIntent
+        h=self.h
+        entities={a:'T' for a in ('a','b','c','d','e')}
+        facts=tuple(h.Fact(f'f{i}','C',a,'r',b,'one') for i,(a,b) in enumerate(
+            [('a','b'),('b','c'),('c','d'),('d','e'),('e','a')]))
+        w=h.Map(entities,(h.Role('r','T','T',False),),facts)
+        req=GraphRequest('owner',w.version,'C',('r',),subjects=tuple(entities),expected_scope_version=w.scope_versions['C'])
+        for cap in (0,32,128,512,1024,32768):
+            x=dispatch(w,MaximalTopologyIntent(req,8),budget=cap)
+            self.assertLessEqual(x.charged,cap)
+            self.assertFalse(x.execution_permitted)
+            if x.status=='bounded_maximal_witnesses':
+                self.assertTrue(x.result.locally_verified)
+                self.assertFalse(x.independently_certified)
+        self.assertEqual(x.status,'maximal_topology_complete')
+        self.assertTrue(x.independently_certified)
+        self.assertEqual(len(x.result.witnesses),5)
+        reference=dispatch(w,GraphIntent(req,'maximal_compatibility','pivot'),budget=32768)
+        self.assertEqual(set(reference.result.witnesses),set(x.result.witnesses))

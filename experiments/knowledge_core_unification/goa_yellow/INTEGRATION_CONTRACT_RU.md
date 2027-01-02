@@ -1,0 +1,52 @@
+# GOA-YELLOW · контракт интеграции с HKB Ultimate, Orange и RACR
+
+Это согласовательный интерфейс исследовательской ветки, **не разрешение на включение нативного readout**. HKB Ultimate остаётся единственной системой хранения фактов. GOA не имеет собственной глобальной геометрии, долговременной памяти фактов или нейронной пластичности.
+
+## 1. Вход: актуальный срез и явная задача
+
+| Поле | Источник истины | Правило |
+|---|---|---|
+| Map / owner / generation / scope version | HKB | Точный текущий immutable Map; digest сам по себе не epoch и не источник физического события. |
+| Полный caller-authorized каталог Laws | Внешний владелец деклараций | Все актуальные релевантные конкуренты и fit pins. Hash связывает содержимое, не доказывает глобальную полноту или эмпирическую валидность. |
+| 64D cue / active zones / bounded candidates | Orange / существующий owner | Не изменять глобальную геометрию, не выводить identity по близости. Допускаются неоднозначность и отказ. |
+| Явный эпистемический intent | Вызывающий механизм | Наблюдаемый факт/условная композиция/рекурсия/совместимость/гипотеза/вопрос о недостающем свидетельстве различны. |
+| Work cap / resource hint | Owner / caller | Logical work отдельно от ATP/ADO и тиков. ResourceHint не является измеренной физиологией. |
+
+Пример публичного входа: cognitive_menu.dispatch с подходящим intent. См. integration_demo_v2.py. Не используйте закрытые helper-функции как внешние токены полномочий.
+
+## 2. Выход GOA
+
+- **ObservationIntent** — полный current typed slot и inventory competing laws, но не логическая уникальность.
+- **RelationIntent / NestedIntent** — фактическое наблюдение или условный вывод по явно заданным правилам. Независимая полнота каталога и текущие proof leaves обязательны при квалификации; вывод не записывается в HKB.
+- **RecursiveIntent** — строго положительный least fixed point или узко квалифицированная typed regular grammar. Все ground witnesses имеют основание (rank), цикл без ground факта не доказывает себя. Static portfolio выбирает допустимую грамматику; обучаемый метаконтроллер пока не доказал прирост.
+- **NestedSourceIntent / SourceBatchIntent** — условные диагностики исключения fit/head source groups, включая отрицательные статусы. Не эквивалент empirical independent support HKB.
+- **NavigationIntent** — alternatives, conflict, incomplete, invariant_over_selected; ни один не доказывает реальную identity без независимого источника.
+- **GraphIntent / CardinalityIntent / MaximalTopologyIntent / SourceDiverseIntent / PropositionDiverseIntent** — совместимость по текущему локальному classifier, не истинность. Structural interval optimum только равные независимо проверенные границы. Maximal locally verified list не равен complete, пока независимая traversal не закрыта. k-plex/QC — только hypotheses.
+- **Evidence obligations** — запрос необходимого внешнего наблюдения, не созданное знание. Только внешний процесс может подтвердить наблюдение и записать его в HKB.
+
+Во всех режимах CognitiveResult.execution_permitted=false. Если бюджет исчерпан, данных нет, обнаружена коллизия или устарело состояние, не подменять отсутствие ответа уверенным фактом.
+
+## 3. Логический результат → геометрический handoff
+
+Существуют отдельные типизированные DAGEnvelope и RecursiveEnvelope, с собственными проверками current proof/catalog. Не приводить типы друг к другу. Передать неизменённый 64D cue, точный current snapshot, явный выбранный объект, остальные альтернативы, порядок law children и отдельно actual observed guards, distinct source receipts, occurrence references, role names и rank. Logical witness order не равен времени физического события. Repeated leaf occurrence может ссылаться на один actual distinct receipt, но не имитирует второе независимое наблюдение.
+
+## 4. Обязательные внешние producer контракты
+
+1. **HKB Fact/Observation/Frame → exact acquired native Page/Event**: внешний независимый producer на момент приобретения источника. Привязка actual HKB fact/group/context/version, typed stock RoleAddress, Page key/revision/source/event, HKB↔physical identity receipt. Сам literal teaching key/h64 match не даёт такой привязки. Без producer GOA не может самостоятельно её изготовить.
+2. **Live monotonic owner cut**: точные current Map object, native owner/bank/clock incarnation objects, generation, scope, bank ревизии, chemistry/cortex tick, epoch. Content hash Map не защищает ABA. Exclusive paused capture и однократное потребление; повтор или подмена отказ.
+3. **Actual local observation**: физическая роль, zone, actual delivery/dose, spike, own Mesh, ATP/ADO and Event identity. Простой delivery не равен Event. Legacy stock recovery утерял 216/384 Event/frame rows в проверенном fixture, supported full-window flag даёт полное покрытие, но меняет computation; нельзя использовать его как прозрачную диагностику. Read-only sidecar наблюдает all384 actual delivery rows и подтверждает ровно168 genuine existing Event objects,216 missing остаются missing. Production association должна требовать actual Event, а не реконструкцию.
+4. **Law authority**: внешняя эмпирическая квалификация применяемой декларации и источников остаётся отдельно от математической условной корректности GOA.
+5. **Blue/RACR controlled execution**: только после независимой собственной проверки текущего source/cut/law/role contract, физический budget и реальные event prerequisites, без обхода штатного gate.
+
+Scoped stock fixture подтверждает preflight read-only noninterference и exact actual Page/Event/role transport; синтетическая ассоциация с HKB label не является production binding. На текущих реальных stock fixture неправильный источник и matched читались в разных zones; **0 dose-comparable wrong-source causal comparisons**. Longer stock read emits tokens even zero observe, no natural EOS. Семантический эффект не квалифицирован.
+
+## 5. Gate для интегратора
+
+1. Скопировать только необходимый detached оператор/контракт и его тесты; не blanket merge всех экспериментов.
+2. Сверить exact current HKB source pin, pinned classifier contract, existing Orange 64D interface и stock runtime.
+3. Run focused actual HKB regression, adversarial stale/tamper/complete-closure tests; no false positives, all refused denominators retained.
+4. Выбрать режим с доказанной областью преимущества: graph-absent topology, narrow/regular exact grammar, fused source tables, explicit long same-call batches. Для graph-sunk or small workloads keep strongest existing static controls. Learnable route stays opt-in research until strict held gain.
+5. Запустить actual stock read-only tests under CPU runtime, ensure full raw and separate diagnostic differences reported. Ни одно изменение causal physiology не квалифицируется только ростом activity.
+6. Независимо реализовать обязательный production source/event/cut/law join. Затем require actual, dose-matched, source-qualified native A/B with sham, eventful delivery, full native response and natural EOS before proposing execution. Until all pass, keep default-off.
+
+Reference current API: [manifest](INTEGRATION_MANIFEST.json), [demo](integration_demo_v2.py), [all reports](README.md).
