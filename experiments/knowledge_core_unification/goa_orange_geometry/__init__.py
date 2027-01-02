@@ -11,3 +11,6 @@ __all__ += ["ReservedOrientation", "GrowthDecision"]
 
 from .conditional_curvature import ConditionalCurvatureMetric, GlobalHybridMetric, SplitEuclideanMetric
 __all__ += ["ConditionalCurvatureMetric", "GlobalHybridMetric", "SplitEuclideanMetric"]
+
+from .conditional_read_cache import ConditionalReadPin, ConditionalPreparedBank, pinned_direct_strong, ephemeral_score
+__all__ += ["ConditionalReadPin", "ConditionalPreparedBank", "pinned_direct_strong", "ephemeral_score"]
