@@ -63,3 +63,26 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 Machine-readable rows, seeds, all arm metrics, timing and controls in `GEO01_RESULTS.json` and `GEO02_HAPT_RESULTS.json`. Unit checks include direct ambient-law oracle, geodesic interpolation, triangle/symmetry, small-curvature limit, learned rotation/order/inverse, invalid chart refusal, rank deficiency, immutable arrays, source version refusal, independent split guard, and exact local update protection. 11/11 pass.
 
 **Integration recommendation:** keep mixed geometry an offline candidate until source-qualified CAL establishes benefit over all-flat. Expose read-only chart geometry and evidence-bound weights to the unified GOA adapter; do not make them HKB truths, and do not install this orientation into RACR or claim physiological/semantic improvement without independent native counterfactual validation.
+
+## GEO03 — exact prepared chart, bounded numerical domain
+
+Follow-up strengthens direct and prepared kernels: only exact zero curvature or `1e-12 ≤ |κ| ≤ 1e12` is admitted; nonzero curved-coordinate radii below `1e-140`, nonfinite distances and distinct-coordinate collapse below float64 squared-distance resolution refuse rather than alias. Positive hemisphere and hyperbolic radius checks remain. Canonical row-major reductions make results independent of broadcast and Fortran/C memory layout. `ChartRotation.fit` by itself is **not source-authorized**; a source-pinned adapter must qualify its matched witnesses.
+
+`PreparedGeometry` stores original coordinates and two radial float64 scalars per curved factor, with immutable source-version identity. A current-source match is mandatory at use. Raw coordinates remain available for the same distinct-coordinate collapse check as the direct kernel; direct reads were also optimized to avoid materializing redundant query radii. The cache is optional and is not an authoritative HKB store. If it replaces the raw coordinate payload, extra bytes are just the radii; if callers retain both, they pay both payloads.
+
+Four independent seeds × two widths (64D, 256D) × flat/mixed, 8,192 candidates and 16 distinct queries each (query preparation included in prepared read latency): **2,097,152/2,097,152** bitwise identical distances, **256/256** exact ordered top-32 sets, max absolute difference zero. All 16 panels faster in this CPU sample; median speedups and average per-panel median latency:
+
+| Chart | Direct → prepared (ms / 8,192) | Median speedup | Prepared bank bytes vs raw | Bank prep median break-even reads |
+|---|---:|---:|---:|---:|
+| 64D flat | 3.876 → 3.018 | 1.27× | 4,194,304 = raw | 1.40 |
+| 64D mixed | 7.113 → 3.649 | 1.87× | 4,456,448 (+6.25%) | .95 |
+| 256D flat | 13.965 → 8.163 | 1.83× | 16,777,216 = raw | 1.85 |
+| 256D mixed | 27.128 → 9.861 | 2.77× | 17,039,360 (+1.56%) | 1.17 |
+
+Timing is shared CPU, no HKB/native/hardware-energy claim. Exact top-32 is a ranking parity check for this measured bank, not answer correctness. All 15 geometry unit tests pass including extreme supported/unsupported curvatures, subprecision refusal, source mismatch, broadcast/layout parity and revised-anchor reads. To reproduce:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_prepared
+```
+
+Full raw rows in `GEO03_PREPARED_RESULTS.json`.
