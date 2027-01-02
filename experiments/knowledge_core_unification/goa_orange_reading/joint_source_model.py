@@ -96,6 +96,10 @@ class JointSourceModelResult:
     witness_geometry_setup_cpu_ms:float
     witness_geometry_review_bytes:int
     witness_geometry_array_bytes:int
+    witness_current_pairs:tuple
+    witness_excluded_rows:int
+    witness_context_bytes:int
+    witness_context_cpu_ms:float
     factual_match_verified:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
@@ -285,7 +289,7 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
         raise ValueError('bounded joint precision policy')
     if policy=='bulk16'and (type(bulk_depth)is not int or not 0<=bulk_depth<=max_depth or 2*bulk_depth*int(producer.known.sum())>budget_bits):raise ValueError('bulk cell quota')
     if type(coarse_depth)is not int or not 0<=coarse_depth<=max_depth or (policy=='bulk16'and coarse_depth)or 2*coarse_depth*int(producer.known.sum())>budget_bits:raise ValueError('coarse initial cell quota')
-    if witness_engine not in ('square','cross','gated','gated_reuse'):raise ValueError('explicit witness engine')
+    if witness_engine not in ('square','cross','gated','gated_reuse','gated_exclusion'):raise ValueError('explicit witness engine')
     if witness_policy not in ('none','initial','periodic4')or (policy=='bulk16'and witness_policy!='none'):raise ValueError('explicit optional missing witness policy')
     start=time.process_time_ns();n=len(producer.known);initial=16 if policy in ('bulk16','fixed16')else 8
     modelwire=bytearray();cellwire=bytearray();actions=[];bits=cellrounds=modelrounds=0;producer_cpu=decision_cpu=0.;initial_cells=None;packets=()
@@ -297,15 +301,22 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
         producer_cpu+=initial_encode+initial_decode
     st=_State(x,mean,scale,planes,source_view,target_view,initial,n,producer.available,initial_cells)
     bits=initial_bits=int(2*st.depths.sum())
-    witness=None;wchecks=wpartial=wcenter=wpairs=wpack=wlocal=0;wcpu=0.;wneg=wpos=wfall=0;wsetup=0.;wreview=wgeom=0
+    witness=None;wchecks=wpartial=wcenter=wpairs=wpack=wlocal=0;wcpu=0.;wneg=wpos=wfall=0;wsetup=0.;wreview=wgeom=wexcluded=wctxbytes=0;wctxcpu=0.
     enabled=witness_policy!='none'and producer.available.all()and not producer.known.all()
     def check_witness():
-        nonlocal witness,wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu,wneg,wpos,wfall,wsetup,wreview,wgeom
+        nonlocal witness,wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu,wneg,wpos,wfall,wsetup,wreview,wgeom,wexcluded,wctxbytes,wctxcpu
         from .missing_ambiguity_witness import prove_irreducible
         startw=time.process_time_ns()
-        z=prove_irreducible(st.prepared,st.x,st.theta,st.rad,planes.max_ref,tuple(st.cells),producer.known,producer.available,engine=witness_engine,current_prefix=(st.depths,st.codes))
+        ctx=None
+        if witness_engine=='gated_exclusion' and 2<=len(st.cells)<=128 and not np.any(st.rad>1e6):
+            from .current_exclusion_witness import make_current_exclusions
+            ct=time.process_time_ns()
+            c=make_current_exclusions(st.bounds,st.prepared,st.x,st.theta,st.rad,planes.max_ref,(st.depths,st.codes),producer.known,producer.available,st.source,st.target)
+            ctx=(c,st.source,st.target);wctxcpu+=(time.process_time_ns()-ct)/1e6
+        z=prove_irreducible(st.prepared,st.x,st.theta,st.rad,planes.max_ref,tuple(st.cells),producer.known,producer.available,engine=witness_engine,current_prefix=(st.depths,st.codes),current_context=ctx)
         wcpu+=(time.process_time_ns()-startw)/1e6;wchecks+=1;wpartial=max(wpartial,len(z.pairs))
         wcenter+=z.center_evaluations;wpairs+=z.pair_evaluations;wpack+=z.hypothetical_packet_bytes;wlocal+=z.local_numeric_bytes
+        wexcluded+=z.excluded_rows;wctxbytes+=z.context_bytes;wctxcpu+=z.context_verify_cpu_ms
         wsetup+=z.geometry_setup_cpu_ms;wreview+=z.geometry_review_bytes;wgeom+=z.geometry_array_bytes
         wneg+=int(z.gate=='negative');wpos+=int(z.gate=='positive');wfall+=int(z.gate=='fallback')
         if z.certified:witness=z
@@ -348,4 +359,4 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
     return JointSourceModelResult(status,b.winner,b.independent_winner,b.possible,b.lower,b.upper,b.shared_gap_lower,tuple(map(float,st.L)),tuple(map(float,st.H)),tuple(map(int,st.tiers)),
       tuple(tuple(map(int,v))for v in st.depths),tuple(tuple(map(int,v))for v in st.codes),bytes(modelwire),bytes(cellwire),tuple(actions),bits,finalwire,cellrounds,modelrounds,
       planes.read_bytes(st.tiers),st.model_decode_bytes,planes.bytes,st.center_evaluations,st.pair_evaluations,total,st.model_decode_cpu,st.bounds_cpu,producer_cpu,decision_cpu,packets,initial_bits,initial_wire,transport,with_archive,online,initial_encode,initial_decode,round_encode,round_decode,model_cmd_cpu,witness is not None,
-      witness.pairs if witness else(),witness.best_vertices if witness else(),witness.worst_vertices if witness else(),wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu,wneg,wpos,wfall,wsetup,wreview,wgeom)
+      witness.pairs if witness else(),witness.best_vertices if witness else(),witness.worst_vertices if witness else(),wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu,wneg,wpos,wfall,wsetup,wreview,wgeom,witness.current_pairs if witness else(),wexcluded,wctxbytes,wctxcpu)

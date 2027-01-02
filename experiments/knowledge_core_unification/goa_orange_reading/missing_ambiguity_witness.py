@@ -25,9 +25,13 @@ class IrreducibleWitness:
     geometry_setup_cpu_ms:float=0.
     geometry_review_bytes:int=0
     geometry_array_bytes:int=0
+    current_pairs:tuple=()
+    excluded_rows:int=0
+    context_bytes:int=0
+    context_verify_cpu_ms:float=0.
     execution_permitted:bool=field(default=False,init=False)
 
-def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square',current_prefix=None):
+def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square',current_prefix=None,current_context=None):
     """For every candidate i, exhibit competitor j in one allowed world.
 
     A certified pair means i's hypothetical worst missing completion
@@ -35,7 +39,7 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     current known cells and shared model radius. It is not a statement
     about the actual missing point or the actual numerical winner.
     """
-    if engine not in ('square','cross','gated','gated_reuse'):raise ValueError('explicit witness engine')
+    if engine not in ('square','cross','gated','gated_reuse','gated_exclusion'):raise ValueError('explicit witness engine')
     if type(prepared)is not PreparedDirectedScore or type(cells)is not tuple:raise ValueError('explicit bounded witness geometry')
     n=len(cells);known=np.asarray(known);avail=np.asarray(available)
     if known.shape!=(n,FACES)or known.dtype!=np.bool_ or avail.shape!=(n,)or avail.dtype!=np.bool_:raise ValueError('typed witness availability')
@@ -43,6 +47,13 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     if not 2<=n<=128 or avail.size==0 or not avail.all()or known.all():return empty
     if any(type(c)is not TriangleEnvelope or len(c.depths)!=FACES for c in cells):raise ValueError('compatible explicit witness cells')
     if any(not known[i,j]and cells[i].depths[j]!=0 for i in range(n)for j in range(FACES)):raise ValueError('missing facet cannot carry an observed prefix')
+    if engine=='gated_exclusion':
+        rr=np.asarray(rad)
+        if rr.shape!=(D+1,)or np.any(rr>1e6):engine='gated_reuse'
+        else:
+            if type(current_context)is not tuple or len(current_context)!=3:raise ValueError('explicit current strict exclusion context')
+            from .current_exclusion_witness import prove_current_exclusion
+            return prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context)
     setup=time.process_time_ns()
     full=TriangleEnvelope((0,)*FACES,(0,)*FACES,engine='vectorized');verts=prepared.facet_vertices(full)
     best=[];worst=[]

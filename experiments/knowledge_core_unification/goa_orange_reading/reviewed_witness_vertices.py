@@ -47,7 +47,7 @@ def _digest(d,c,v,w):
 def _check_batch(batch):
     if type(batch)is not _ReviewedSynthetic or type(batch.vertices)is not np.ndarray or batch.vertices.dtype!=np.float64 or batch.vertices.shape!=(len(batch.depths),FACES,3,3)or batch.vertices.flags.writeable or _digest(batch.depths,batch.codes,batch.vertices,batch.packets)!=batch.digest:raise ValueError('reviewed synthetic integrity mismatch')
 
-def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes):
+def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes,*,worst_ids=None):
     """Only stock typed immutable geometry + exact explicit current pins.
 
     Reconstruct and compare the entire current prefix in one batch;
@@ -56,7 +56,9 @@ def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes):
     is synthetic local numeric geometry, not an accepted source record.
     """
     if type(cells)is not tuple or not 2<=len(cells)<=128:raise ValueError('bounded reviewed current prefix')
-    n=len(cells);k=np.asarray(known);cd=np.asarray(current_depths);cc=np.asarray(current_codes)
+    n=len(cells);worst_ids=tuple(range(n))if worst_ids is None else worst_ids
+    if type(worst_ids)is not tuple or not 1<=len(worst_ids)<=n or any(type(i)is not int or not 0<=i<n for i in worst_ids)or tuple(sorted(set(worst_ids)))!=worst_ids:raise ValueError('explicit distinct ordered worst candidate IDs')
+    k=np.asarray(known);cd=np.asarray(current_depths);cc=np.asarray(current_codes)
     if k.shape!=(n,FACES)or k.dtype!=np.bool_ or cd.shape!=(n,FACES)or cc.shape!=(n,FACES)or cd.dtype.kind not in 'iu'or cc.dtype.kind not in 'iu':raise ValueError('exact typed current prefix')
     if not all(type(v)is tuple and len(v)==FACES and all(type(i)is int and 0<=i<=2 for i in v)for v in (best,worst)):raise ValueError('canonical hypothetical vertices')
     d=[];c=[];v=[];o=[];sc=[]
@@ -75,19 +77,20 @@ def reviewed_synthetic(cells,known,best,worst,current_depths,current_codes):
     # Analytic exact repeated-corner depth-16 templates. Every value is dyadic.
     eye=np.eye(3);template=(1.-2**-16)*eye[:,None,:]+2**-16*eye[None,:,:]
     vertexcodes=tuple(i*((1<<32)-1)//3 for i in range(3))
-    aug=np.concatenate((vv,vv),axis=0);ad=[];ac=[]
-    for side,choice in enumerate((worst,best)):
-        for i in range(n):
+    worst_v=vv if len(worst_ids)==n else vv[list(worst_ids)];gatherbytes=0 if len(worst_ids)==n else worst_v.nbytes
+    aug=np.concatenate((worst_v,vv),axis=0);ad=[];ac=[];row=0
+    for choice,ids in ((worst,worst_ids),(best,tuple(range(n)))):
+        for i in ids:
             di=list(d[i]);ci=list(c[i])
             for j in np.flatnonzero(~k[i]):
-                j=int(j);di[j]=16;ci[j]=vertexcodes[choice[j]];aug[side*n+i,j]=template[choice[j]]
-            ad.append(tuple(di));ac.append(tuple(ci))
+                j=int(j);di[j]=16;ci[j]=vertexcodes[choice[j]];aug[row,j]=template[choice[j]]
+            ad.append(tuple(di));ac.append(tuple(ci));row+=1
     packets=tuple(_wire(x,y)for x,y in zip(ad,ac,strict=True))
     frozen=_frozen(aug)
     # Logical explicit geometry allocations (not process peak): audit
     # stacks/decoded arrays, current pin bytes, template, transient and
     # retained synthetic vertex arrays. Source packets are hypothetical.
-    arraybytes=reviewbytes+template.nbytes+aug.nbytes+frozen.nbytes
+    arraybytes=reviewbytes+template.nbytes+aug.nbytes+frozen.nbytes+gatherbytes
     return _ReviewedSynthetic(tuple(ad),tuple(ac),frozen,packets,reviewbytes,arraybytes,_digest(tuple(ad),tuple(ac),frozen,packets))
 
 def reviewed_fast_bounds(prepared,batch):

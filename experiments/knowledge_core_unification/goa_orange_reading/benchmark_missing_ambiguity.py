@@ -61,6 +61,13 @@ def run_panel(root,meta,lock,engine=None):
                             checks['ordinary_result_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in ordinary)).encode()).hexdigest()
                             checks.update(witness_negative_gates=r.witness_negative_gates,witness_positive_gates=r.witness_positive_gates,witness_fallback_gates=r.witness_fallback_gates)
                             checks.update(witness_geometry_setup_cpu_ms=r.witness_geometry_setup_cpu_ms,witness_geometry_review_bytes=r.witness_geometry_review_bytes,witness_geometry_array_bytes=r.witness_geometry_array_bytes)
+                            checks.update(witness_current_pairs=r.witness_current_pairs,witness_excluded_rows=r.witness_excluded_rows,witness_context_bytes=r.witness_context_bytes,witness_context_cpu_ms=r.witness_context_cpu_ms)
+                            if r.witness_current_pairs:
+                                assert all(i not in r.possible and i!=j and r.shared_gap_lower[i][j]==g>0. for i,j,g in r.witness_current_pairs)
+                            if engine in ('gated_reuse','gated_exclusion'):
+                                ordinary_only=tuple(k for k in exact if not k.startswith('witness_') and k!='irreducible_missing_witness')
+                                checks['ordinary_only_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in ordinary_only)).encode()).hexdigest()
+                                checks.update(actions=r.actions,model_wire_hex=r.model_wire.hex(),cell_round_hex=r.cell_round_wire.hex(),initial_packets_hex=tuple(v.hex()for v in r.initial_cell_packets))
                         records.append(dict(actor=int(actor),query_index=int(qi),candidates=n,observed_pair=pair,variant=variant,cap=cap,arm=arm,
                             certified=r.winner is not None,reference_correct_pair=a['exact_numeric_winner']==pair,robust_oracle_winner=oracle.winner,
                             possible=len(r.possible),irreducible=r.irreducible_missing_witness,witness_checks=r.witness_checks,witness_partial_max=r.witness_partial_max,
