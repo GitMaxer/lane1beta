@@ -48,3 +48,4 @@ from .grouping import group_laws, assemble as assemble_laws
 from .autonomous import build_theory
 from .experimental import Setup as LivingSetup, setting
 from .living import LivingBook, discover as discover_system
+from .continuity import LiveMonitor

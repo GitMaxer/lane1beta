@@ -1,0 +1,134 @@
+"""Chronological, independent regime checks for U16 and U17 rulings."""
+from dataclasses import dataclass
+import numpy as np
+from .composition import ports
+from .core import digest
+from .decomposition import propagate
+from .experimental import setting
+from .formation import TOLERANCE, Verdict
+from .living import Ruling, features
+from .panels import Origin
+from .validity import Sample
+from .witness import Unresolved
+
+
+def hypotheses(ruling, points):
+    """Predictions of single changes, generated without test or control labels."""
+    if isinstance(ruling, Verdict):
+        z, base = ruling.model._infer(points)
+        reverse = np.polynomial.polynomial.polyval(-z, ruling.model.response)
+        return ("base", "reverse.0"), np.column_stack((base, reverse))
+    if not isinstance(ruling, Ruling):
+        raise ValueError("unrecognized hypothesis")
+    m = ruling.model
+    graph = m.graph
+    rows = tuple(setting(x, y) for x, y in points)
+    drives = m.forcing(rows)
+    edges = np.asarray(graph.edges)
+    values = {"base": graph.solve(drives, rows)}
+    for j in range(len(graph.names)):
+        modified = drives.copy()
+        modified[:, j] *= -1
+        values[f"reverse.{j}"] = graph.solve(modified, rows)
+    for i, j in zip(*np.nonzero(edges)):
+        cut = edges.copy()
+        cut[i, j] = 0.
+        values[f"cut.{i}.{j}"] = propagate(drives, graph.names, cut, rows)
+    return tuple(values), np.column_stack([features(v)@m.response for v in values.values()])
+
+
+def _identity(ruling, points):
+    if isinstance(ruling, Verdict):
+        return frozenset(digest([ruling.model.design.mode, ("1", "1"), [float(x), float(y)]])
+                         for x, y in points)
+    return ruling.model.setup.subjects(tuple(setting(x, y) for x, y in points))
+
+
+def _choose(table, count):
+    """Cover pairs of regimes repeatedly. One failed path must not decide."""
+    i, j = np.triu_indices(table.shape[1], 1)
+    diff = abs(table[:, i]-table[:, j])
+    separated = diff > 2*TOLERANCE
+    support = np.zeros(len(i), dtype=int)
+    chosen = []
+    for _ in range(count):
+        gain = (separated/(1+support)**2).sum(axis=1)
+        gain[chosen] = -1
+        margin = np.minimum(diff, 1.).sum(axis=1)
+        ix = int(np.lexsort((np.arange(len(table)), -margin.round(8), -gain.round(8)))[0])
+        support += separated[ix]
+        chosen.append(ix)
+    return chosen
+
+
+@dataclass(frozen=True)
+class Decision:
+    block: int
+    controls: tuple
+    readings: tuple
+    agreements: tuple
+    regimes: tuple
+    selected: str | None
+    rows: tuple
+    prediction: tuple
+    origin: Origin
+
+
+class LiveMonitor:
+    """Commit each decision before the next block. Never takes a test reader."""
+    def __init__(self, book, key, path):
+        self.book, self.key = book, key
+        self.path = tuple(map(tuple, ports(path).tolist()))
+        ruling = book.active(key)
+        self.mode = (ruling.model.design.mode if isinstance(ruling, Verdict)
+                     else ruling.model.setup.mode)
+        self._future = _identity(ruling, self.path)
+        if self._future & ruling.origin.subjects:
+            raise ValueError("forecast overlaps training")
+        self._origin = ruling.origin
+        self._history = ()
+        self._position = 0
+
+    @property
+    def history(self):
+        return self._history
+
+    def advance(self, block, size, menu, observe, *, count=3):
+        if (type(block) is not int or block != len(self.history) or type(size) is not int
+                or size < 1 or self._position+size > len(self.path)
+                or type(count) is not int or count < 3):
+            raise ValueError("out-of-order block, size or budget")
+        ruling = self.book.active(self.key)
+        choices = tuple(map(tuple, ports(menu).tolist()))
+        if (len(choices) < count or
+                _identity(ruling, choices) & (self._origin.subjects | self._future)):
+            raise ValueError("reserve enough fresh controls outside the entire test path")
+        names, table = hypotheses(ruling, choices)
+        indices = _choose(table, count)
+        points = tuple(choices[i] for i in indices)
+        origin = self._origin
+        readings = []
+        for j, p in enumerate(points):
+            sample = observe(block, j, p)
+            if (not isinstance(sample, Sample) or sample.mode != self.mode
+                    or sample.units != ("1", "1") or sample.inputs != (p,)):
+                raise ValueError("wrong control reading")
+            ids = _identity(ruling, (p,))
+            receipt = Origin(sample.origin.groups, ids, sample.origin.facts)
+            origin = origin.separate(receipt)
+            readings.append(sample.outputs[0])
+        matches = (abs(table[indices]-np.array(readings)[:, None]) <= TOLERANCE).sum(axis=0)
+        # Allow one outlier, but never let a tie become a decision.
+        allowed = np.flatnonzero(matches >= count-1)
+        rows = self.path[self._position:self._position+size]
+        selected, prediction = None, (0.,)*size
+        if len(allowed) == 1:
+            i = allowed[0]
+            selected = names[i]
+            prediction = tuple(hypotheses(ruling, rows)[1][:, i].tolist())
+        decision = Decision(block, points, tuple(readings), tuple(matches.tolist()), names,
+                            selected, rows, prediction, origin)
+        self._history += (decision,)
+        self._origin = origin
+        self._position += size
+        return decision
