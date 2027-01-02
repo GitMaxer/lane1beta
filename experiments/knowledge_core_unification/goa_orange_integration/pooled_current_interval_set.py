@@ -67,28 +67,35 @@ def _held_cells(r,query,candidates,depths,engine,exact_anchors,ss,ts,pool,fit):
     pool.guard()
     return out('numeric_cell_ranking_only'if all(z.lower is not None for z in rows)else'partial_numeric_cell_ranking_only',px,tuple(rows),winner,possible,bw,binding,logical,wb,len(exact_ids))
 
-def pooled_lift_current_interval_set(body,*,proof,query,candidates,query_group,depths,engine='fast',exact_anchors=(),max_reads=4096):
-    if type(proof)is not CurrentSetProof or type(query_group)is not int or not 0<=query_group<2**31 or engine not in ('fast','rational')or type(max_reads)is not int or not 1<=max_reads<=4096:raise ValueError('typed current finite-set query and read quota')
+def _prepare_calibrated_union(body,proof,query,candidates,query_group,max_reads):
+    if type(proof)is not CurrentSetProof or type(query_group)is not int or not 0<=query_group<2**31or type(max_reads)is not int or not 1<=max_reads<=4096:raise ValueError('typed current finite-set query and read quota')
     r=proof.orientation;req=_requests(r,proof.residual)
     if query_group in {p.group for p in (*r.fit,*r.select,*proof.residual)}:raise ValueError('query calibration group overlap')
     if type(candidates)is not tuple or not 1<=len(candidates)<=256 or any(type(p)is not FacetRequest or type(p.packet)is not bytes for p in (query,*candidates))or len({p.anchor for p in candidates})!=len(candidates):raise ValueError('explicit bounded held inventory')
-    _depths(r,candidates,depths)
-    if type(exact_anchors)is not tuple or len(set(exact_anchors))!=len(exact_anchors)or any(z not in {p.anchor for p in candidates}for z in exact_anchors):raise ValueError('explicit exact readback policy')
     residual_anchors={p.left.anchor for p in proof.residual};residual_ids={p.left.identity for p in proof.residual}
     if any(p.anchor in residual_anchors or p.identity in residual_ids for p in (query,*candidates)):raise ValueError('query/calibration endpoint overlap')
     raw=tuple(p for z in req for p in (z.query,*z.candidates))+(query,*candidates)
     if len(raw)>4096 or sum(len(p.packet)for p in raw)+sum(len(q.packet)for p in (*r.fit,*r.select)for q in (p.left,p.right))+sum(len(pk)for s in r.specs for pk in s.packets)>16<<20:raise ValueError('aggregate current interval request cap')
     queries=tuple(dict.fromkeys((*tuple(z.query for z in req),query)));targets=tuple(dict.fromkeys((*tuple(p for z in req for p in z.candidates),*candidates)))
     if any(len(v)>256 or len({p.anchor for p in v})!=len(v)for v in (queries,targets)):
-        return PooledIntervalResult(lift_current_interval_set(body,proof=proof,query=query,candidates=candidates,query_group=query_group,depths=depths,engine=engine,exact_anchors=exact_anchors,max_reads=max_reads),'exact_baseline_fallback')
+        return None
     paired,_,declared=_preflight(body,r.namespace,r.specs,r.fit,r.select,r.mode,r.regs,r.maxiter,max_reads)
     anchors={p.left.anchor for p in paired};ids={p.left.identity for p in paired}
     if any(p.anchor in anchors or p.identity in ids for p in (*queries,*targets)):raise ValueError('ranking overlaps model support endpoints')
     scopes=(_CurrentFacetScope(body,r.namespace,r.specs[0],(),queries,max_reads),_CurrentFacetScope(body,r.namespace,r.specs[1],(),targets,max_reads))
     if _role(queries[0])!=_role(r.fit[0].left)or _role(targets[0])!=_role(r.fit[0].right):raise ValueError('query or target role changed')
     if any(s.status!='ready'for s in scopes):
-        return PooledIntervalResult(lift_current_interval_set(body,proof=proof,query=query,candidates=candidates,query_group=query_group,depths=depths,engine=engine,exact_anchors=exact_anchors,max_reads=max_reads),'exact_baseline_fallback')
+        return None
     declared|={pk for s in scopes for pk in s.packets.values()}
+    return req,queries,targets,declared
+
+def pooled_lift_current_interval_set(body,*,proof,query,candidates,query_group,depths,engine='fast',exact_anchors=(),max_reads=4096):
+    if engine not in ('fast','rational')or type(proof)is not CurrentSetProof:raise ValueError('explicit typed current cell policy')
+    r=proof.orientation;_depths(r,candidates,depths)
+    if type(exact_anchors)is not tuple or len(set(exact_anchors))!=len(exact_anchors)or any(z not in {p.anchor for p in candidates}for z in exact_anchors):raise ValueError('explicit exact readback policy')
+    prepared=_prepare_calibrated_union(body,proof,query,candidates,query_group,max_reads)
+    if prepared is None:return PooledIntervalResult(lift_current_interval_set(body,proof=proof,query=query,candidates=candidates,query_group=query_group,depths=depths,engine=engine,exact_anchors=exact_anchors,max_reads=max_reads),'exact_baseline_fallback')
+    req,queries,targets,declared=prepared
     if len(declared)>max_reads:return PooledIntervalResult(CurrentIntervalSet('insufficient_read_budget',(),(),False,None,None,None,0,0),'pooled')
     pool=_CurrentFramePool(body,r.namespace,declared)
     try:
