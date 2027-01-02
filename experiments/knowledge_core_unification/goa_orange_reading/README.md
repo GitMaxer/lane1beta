@@ -309,3 +309,36 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 Structural result on 8 equal populated zones: all-zone matrix calls 8→1 per requested block; alternating isolated four zones 4→4; changing subsets benefit only from actually contiguous runs. For HAPT full scope, total role/hybrid calls 4,248→531, full C 8,496→1,062; changing half-zone subsets 2,124→1,311 role/hybrid and 4,248→2,622 full. Retained/setup-source bytes identical; concatenation transient peak can rise toward twice retained bytes. No physical memory-bus or energy reduction is inferred from logical slice bytes. Absolute wall timing is noisy on the concurrent research host; first/second run reported separately. Both layouts tested one at a time under same cap. Slab is useful for repeated broad overlapping scopes, not a default for sparse changing scopes or one-shot windows. No HKB write, geometry change, new physical decoder, or graph search.
 
 Both runs passed 3,618/3,618 exact comparisons independently; current run also removes an initial benchmark-only page count accessor from the instrumentation (it was outside measured score/qualifier). HAPT all-zone observed median speed over zone packing spans FP32 role **2.30–6.13×**, full **2.02–4.81×**, hybrid **1.40–2.21×**; INT16 role 3.60–6.24×, full 5.05–5.73×, hybrid 1.73–2.02×. Full C 4096 synthetic repeated all-zone 2.79–3.28× FP32, 2.17–3.0× INT16. But alternating or changing scopes can slow considerably (as low as 0.22× noisy wall clock), and setup + one-off is inconsistent/slower on many panels. Query wall times are sequential per packing; reproducible operation-count result, not a paired latency guarantee. Setup traced allocation peak 1.06–1.99× zone packing. Both runs' raw aggregates (including retained/build/one-off/local/promotion/authority hashes) are preserved in `SLAB_RESULTS.json`; report exact structural savings over unstable timing.
+
+## R12 · compact native interaction residual-norm upper bounds
+
+`ResidualScreenSession.prepare_residual(...,active=...,coordinates=8|16|32|64,zones=...)` builds a bounded, temporary source-qualified pair view in addition to the R11 canonical slabs. For each native CountSketch source pair (p), retain an exact FP32 coordinate subset (S) of width at most (m), stock FP32 full norm, and upward FP64 full/residual norms. The fixed stride subset is deterministic and independent of held queries. Compute the stock query pair (q) once; a conservative upper dot bound is
+
+```
+native_dot(p,q) <= dot32(p[S],q[S])
+                 + upper_norm(p[~S]) * upper_norm(q[~S])
+                 + gamma_(2D+4) * upper_norm(p) * upper_norm(q)
+                 + gamma_(2m+4) * upper_norm(p) * upper_norm(q)
+                 + explicit roundoff/underflow allowance
+```
+
+Reproduce the native FP32 full norm product and zero cutoff; bound native division and clipping; reject unsupported nonfinite/overflow domains. Cauchy–Schwarz residual is an **upper bound**, never an approximate final score. The initial interval filter combines exact-source canonical role intervals and each compact interaction bound. For remaining possible candidates, exact original FP32 role scores replace their intervals, then each original exact pair score replaces its own residual upper bound. Only impossible threshold/rank candidates are pruned. Final source key, role/pair sum order, native scores and tie order are unchanged. Same live owner/current source/revision, exact role masks and matching canonical slab source order, no dormant row access, actual ZAP weights and final `qualify_result(...,activation=...)` remain mandatory. No HKB change or receiver activation. Requires at least two active roles; a singleton uses R02/R04 instead.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_residual_screen
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_residual_screen --hapt /path/to/HAPT.zip --output experiments/knowledge_core_unification/goa_orange_reading/RESIDUAL_SCREEN_RESULTS.json
+```
+
+4/4 targeted tests (60 reading tests including 56 pre-existing): 46,080 conservative intervals on native FP32-compatible random vectors including large/small magnitude, exact cancellation, aligned/opposite query, omitted-coordinate energy and zeros; unsupported overflow refuses. 384 exact mixed C256/C512 role masks/phase/ZAP-subsets comparisons, then 48 near-tie cases at thresholds adjacent to the actual exact median, zero/empty current/prepared activation, cap and stale owner refusal. No simulated encoder quality or native generation claim.
+
+**2700/2700** exact component query results from 4 synthetic source banks and independently held HAPT actor windows (same exact source geometry as R10), two scopes/full and changing half, six prepared shapes. The R01 direct, R10 hybrid and R08 full controls are exact; all prepared models use R11 slab packing and FP32 canonical roles. Alternating paired direct/prepare timing, wall and process CPU measured, separately resident under same explicit array-budget ceiling. Every result incurs live authoritative hash/qualification, each session one source census; exact rescoring never substitutes a projected pair for original native source.
+
+| Same native geometry | Compact selection | Retained vs full | Median CPU direct → compact | Hybrid / full CPU | Compact exact source slices vs direct (hybrid) |
+|---|---:|---:|---:|---:|---:|
+| 512 / C256 | 32 | 364,544 vs 561,152 B | 16.87→4.59 ms | 16.18 / 1.85 ms | 18.7% (91.5%) |
+| 4096 / C256 | 32 | 2,916,352 vs 4,489,216 B | 136.93→12.06 ms | 121.08 / 2.99 ms | 8.9% (90.6%) |
+| 2048 / C512 | 64 | 2,244,608 vs 4,341,760 B | 56.12→20.11 ms | 58.92 / 2.78 ms | 29.5% (94.8%) |
+| 1024 / C512 mixed (1,0) | 32 | 356,352 vs 757,760 B | 17.58→2.74 ms | 7.40 / 1.23 ms | 13.7% (55.1%) |
+| HAPT 181 / C256 | 32 | 128,872 vs 198,376 B | 4.66→1.83 ms | 1.99 / 1.28 ms | 9.7% (49.8%) |
+
+Compact cuts retained array volume substantially between canonical-only hybrid and full R08 (e.g. C256 712 vs 1096 B/page, C512 residual64 1096 vs 2120 B/page). Fixed subset on C256 residual64 equals full pair retention and exact ranking, not compression. The side view must read the entire authorized original pair payload during setup to certify omitted energy; it does not save build source bandwidth. R12 32-coord C256 setup CPU ~22.8/181.5 ms synthetic512/4096, HAPT9.8 ms, paired CPU break-even ~2.1/1.6/3.7 queries. HAPT small/changing scope often favors cheaper canonical-only hybrid; residual32 changing CPU3.30 ms vs hybrid1.76. All one-shot setup remains substantial. Exact logical score-byte proxy including local matrix traffic is **not** a total traffic reduction: HAPT compact32 2.06× direct vs hybrid1.24× and full3.05×; 4096 compact32 1.37× direct vs hybrid1.39× and full1.98×. No memory-bus or energy inference. R11 full slab remains fastest where full memory is available; compact is an optional medium-cap repeated-ranking path. Neither fixed stride nor component route precision establishes semantic knowledge advantage. Details including source hashes, local/promotion bytes, CPU, setup and changing scope are preserved in `RESIDUAL_SCREEN_RESULTS.json`; no automatic/default selection.
