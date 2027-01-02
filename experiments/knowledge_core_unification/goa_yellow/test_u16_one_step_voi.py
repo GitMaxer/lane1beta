@@ -27,6 +27,28 @@ class OneStep(unittest.TestCase):
   for thr in (0,.1,.25):
    z=scores(self.d['parts']['cal'],'learn',self.d['champion'],t,thr)
    self.assertEqual(metric(z)['switches'],0);self.assertEqual(metric(z)['quality'],23)
+ def test_portable_fit_reduction_and_frozen_source(self):
+  # Verify archived source identity rather than pretending the live source
+  # generated the historical panel. The historical raw bytes remain unchanged.
+  from hashlib import sha256
+  with gzip.open(HERE/'frozen_benchmark_u16_one_step_voi.py.gz','rb') as f:
+   self.assertEqual(sha256(f.read()).hexdigest(),self.d['source_sha256'])
+  expected={tuple(k):v for k,v in self.d['learned_table']}
+  rows=self.d['parts']['fit'];key=(0,1,0,0,0,0,1,1.0)
+  self.assertEqual(expected[key]['mean'].hex(),'0x1.1555555555556p-1')
+  self.assertEqual(fit_table(rows),expected)
+  self.assertEqual(fit_table(list(reversed(rows))),expected)
+  # A noncompensated left fold is the pre-3.12 failure mechanism.
+  from collections import defaultdict
+  owners=defaultdict(list)
+  for r in rows:
+   for a in r['actions']:
+    f=a['features'];k=(f['guard'],f['reach'],f['guaranteed'],f['terminal'],f['guard_paths'],f['guard_total'],f['pair'],round(f['completion'],3))
+    if k==key:owners[r['seed']].append(a['gain'])
+  means=[sum(v)/len(v) for v in owners.values()];self.assertEqual(len(means),20)
+  total=0.0
+  for v in means:total+=v
+  self.assertEqual((total/len(means)).hex(),'0x1.1555555555555p-1')
  def test_preregistered_opportunity(self):
   for part,gain in [('fit',6),('cal',5),('gate',5),('held',6)]:
    self.assertEqual(self.d['summary'][part]['delta_champ']['oracle_free']['gain'],gain)

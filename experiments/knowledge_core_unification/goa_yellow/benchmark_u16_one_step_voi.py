@@ -150,7 +150,9 @@ def fit_table(rows):
  for k,owners in groups.items():
   values=[sum(v)/len(v) for v in owners.values()];n=len(values)
   if n<6:continue
-  mean=sum(values)/n;rad=3*math.sqrt(math.log(20)/(2*n))
+  # Owner means contain fractions. Explicit accurate summation avoids the
+  # Python 3.11/3.12 change in built-in float sum; preserve frozen FIT bytes.
+  mean=math.fsum(values)/n;rad=3*math.sqrt(math.log(20)/(2*n))
   table[k]=dict(mean=mean,n=n,lower=max(0,mean-rad),upper=min(3,mean+rad))
  return table
 def policy(r,champ,table,threshold):

@@ -35,6 +35,8 @@ from .observed_conjunctive import PatternIntent,PatternBudget,read_observed_patt
 from .observed_factorized import FactorizedIntent,FactorizedBudget,read_factorized_patterns
 from .observed_treewidth import TreewidthIntent,TreewidthBudget,read_treewidth_count
 from .observed_cutset import CutsetIntent,CutsetBudget,read_cutset_count
+from .observed_distinct_sources import DistinctSourceIntent,DistinctSourceResult,qualify_distinct_sources
+from .observed_source_capacity import SourceCapacityResult,qualify_source_capacity
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
@@ -191,6 +193,41 @@ class RecursiveHypotheticalConflictIntent:
                 or not ((self.mode=='conflicts' and self.method in ('symbolic','exhaustive','branch','projected','structural_branch'))
                         or (self.mode=='joint' and self.method in ('pruned','separate','separate_branch')))):
             raise ValueError('explicit bounded finite hypothetical conflict diagnostic required')
+
+
+@dataclass(frozen=True)
+class RecursiveGoalOverlayIntent:
+    """Explicit finite multi-goal singleton / named distinct-slot pair menu.
+
+    Membership is exact only under caller proposals, not observations. Witness
+    mode explicitly adds hypothetical paths; neither is actual HKB support,
+    proof of impossibility, full minimal family, or native execution.
+    """
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    targets: tuple[str,...]
+    proposals: tuple
+    pairs: tuple[tuple[str,str],...]
+    declared_universe: bool
+    method: str
+    evidence: str
+
+    def __post_init__(self):
+        from .regular_hypothetical import Proposal
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.query) is not Query or self.query.object is not None
+                or type(self.targets) is not tuple or not 1<=len(self.targets)<=32
+                or not all(type(t) is str and 0<len(t)<=256 and t.strip() and '\x00' not in t for t in self.targets)
+                or len(set(self.targets))!=len(self.targets)
+                or type(self.proposals) is not tuple or len(self.proposals)>64
+                or not all(type(p) is Proposal for p in self.proposals)
+                or type(self.pairs) is not tuple or len(self.pairs)>1984
+                or not all(type(p) is tuple and len(p)==2 and all(type(x) is str and 0<len(x)<=256 and x.strip() and '\x00' not in x for x in p) for p in self.pairs)
+                or type(self.declared_universe) is not bool
+                or type(self.method) is not str or self.method not in ('literal','packed','packed_reverse')
+                or type(self.evidence) is not str or self.evidence not in ('membership','witness')):
+            raise ValueError('explicit bounded finite multi-goal hypothetical overlay required')
 
 
 @dataclass(frozen=True)
@@ -441,6 +478,23 @@ class ScreenedNavigationIntent:
     def __post_init__(self):
         if type(self.navigation_intent) is not NavigationIntent or self.method not in ('screened','adaptive','adaptive_spread','exact','exact_sparse'):
             raise ValueError('explicit screened navigation intent required')
+
+
+@dataclass(frozen=True)
+class ObservedSourceAllocationIntent:
+    """Explicit selected observed tuple and distinct source-label objective."""
+    task:DistinctSourceIntent
+    objective:str
+    method:str
+    limits:PatternBudget=PatternBudget()
+
+    def __post_init__(self):
+        if (type(self.task) is not DistinctSourceIntent or type(self.limits) is not PatternBudget or
+                type(self.objective) is not str or type(self.method) is not str or
+                self.objective not in ('distinct','capacity') or
+                self.objective=='distinct' and self.method not in ('augment','augment_free_first') or
+                self.objective=='capacity' and self.method not in ('kuhn','kuhn_free_first')):
+            raise ValueError('explicit selected observed source-label objective/method required')
 
 
 @dataclass(frozen=True)
@@ -813,6 +867,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,PerspectiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='conditioned_local_repair_hypotheses'
+    elif type(intent) is ObservedSourceAllocationIntent:
+        p=intent.task.pattern;owner,generation,context=p.owner,p.generation,p.context
+        purpose='finite_observed_source_label_'+intent.objective
     elif type(intent) is ObservedCutsetCountIntent:
         p=intent.task.pattern;owner,generation,context=p.owner,p.generation,p.context
         purpose='finite_observed_cutset_count'
@@ -855,6 +912,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,ObservationIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='observation_only'
+    elif type(intent) is RecursiveGoalOverlayIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='recursive_finite_hypothetical_goal_overlays'
     elif type(intent) is RecursiveHypotheticalConflictIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose=('recursive_finite_hypothetical_conflicts' if intent.mode=='conflicts'
@@ -1013,6 +1073,37 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if type(intent) is ObservedSourceAllocationIntent:
+        if navigation is not None:raise ValueError('observed source-label allocation requires explicit selected named tuple')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .law_catalog import MAX_WORK
+        if cap>MAX_WORK:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_source_label_cap_required')
+        if intent.objective=='distinct':
+            r=qualify_distinct_sources(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+            if type(r) is not DistinctSourceResult:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_distinct_label_certificate_required',relation_work=cap)
+            if (r.request!=intent.task or r.qualified!=(r.status in ('distinct_labels','insufficient_distinct_labels','unqualified_observed_pattern')) or
+                    r.qualified and not r.current_pin_verified or
+                    r.status=='distinct_labels' and (len(r.choices)!=len(intent.task.pattern.atoms) or r.deficit is not None) or
+                    r.status=='insufficient_distinct_labels' and (r.choices or r.deficit is None) or
+                    r.status not in ('distinct_labels','insufficient_distinct_labels') and (r.choices or r.deficit is not None)):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_distinct_label_certificate_required',relation_work=r.work_units)
+        else:
+            r=qualify_source_capacity(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+            if type(r) is not SourceCapacityResult:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_equal_cover_certificate_required',relation_work=cap)
+            if (r.request!=intent.task or r.qualified!=(r.status in ('exact_source_label_capacity','unqualified_observed_pattern')) or
+                    r.qualified and not r.current_pin_verified or
+                    r.capacity_independently_verified!=(r.status=='exact_source_label_capacity') or
+                    r.capacity_independently_verified and (r.cover is None or type(r.capacity) is not int or type(r.shortage) is not int or
+                        r.capacity!=len(r.matched) or r.shortage!=len(r.unmatched_atoms) or
+                        r.capacity+r.shortage!=len(intent.task.pattern.atoms) or len(r.cover.atoms)+len(r.cover.source_groups)!=r.capacity) or
+                    not r.capacity_independently_verified and (r.capacity is not None or r.shortage is not None or r.matched or r.unmatched_atoms or r.cover is not None)):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_equal_cover_certificate_required',relation_work=r.work_units)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_selected_slots_and_independent_source_label_matching')
     if type(intent) is ObservedCutsetCountIntent:
         if navigation is not None:raise ValueError('observed cutset count requires explicit named finite domains')
         if type(hkb_binding) is not HKBReadBinding:
@@ -1122,6 +1213,28 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                   mode=intent.operator,qualification=intent.qualification)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if type(intent) is RecursiveGoalOverlayIntent:
+        if navigation is not None:raise ValueError('goal overlay requires explicit finite typed proposal menu')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .regular_goal_overlays import GoalOverlayResult,evaluate_hypothetical_goal_overlays
+        r=evaluate_hypothetical_goal_overlays(hkb_binding,world,intent.pin,intent.query,intent.laws,
+             targets=intent.targets,proposals=intent.proposals,pairs=intent.pairs,total_work_units=cap,
+             declared_universe=intent.declared_universe,method=intent.method,evidence=intent.evidence)
+        # No public hypothetical receipt may acquire actual/native authority.
+        if (type(r) is not GoalOverlayResult or type(r.work) is not int or not 0<=r.work<=cap
+            or r.pin!=intent.pin or r.query!=intent.query or r.targets!=intent.targets
+            or r.proposals!=intent.proposals or r.pairs!=intent.pairs
+            or r.method!=intent.method or r.evidence!=intent.evidence
+            or r.finite_declared_universe_only is not True
+            or any(x is not False for x in (r.possible_worlds_complete,r.full_minimal_family_claim,
+                       r.hkb_support_qualified,r.execution_permitted,r.write_permitted))
+            or type(r.complete) is not bool
+            or r.complete!=(r.status=='complete_finite_goal_overlays')
+            or not r.complete and (r.current_goals or r.outcomes or r.singleton_ranges)):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_finite_overlay_certificate_required',relation_work=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
     if type(intent) is RecursiveHypotheticalConflictIntent:
         if navigation is not None:raise ValueError('hypothetical conflict diagnostic requires explicit finite typed proposals')
         if not isinstance(hkb_binding,HKBReadBinding):
