@@ -81,3 +81,74 @@ a separately audited prerequisite. No proposed geometric score authorizes
 native delivery by itself. Existing Wave42 source qualification remains
 strict; ordinary Tests CI dependency installation adds SciPy to fix
 observed collection import failure without changing any source guard.
+
+## Later source-current, geometry, reading and native integration evidence
+
+- G33/G36 conditional overlap product keeps each factor's unresolved rank
+  explicit, shared same-atlas query/support reads only in one call; wrong
+  complementary source can distort held rank even with current receipt.
+  G34/G35 exact current union supports several explicit maps without
+  persistent source cache; numerical reconstruction reused only after
+  each exact current support check. Reading fewer packets does not imply
+  independent witness support or universal CPU speed.
+- G37 external HKB-U14 current pinned reference already tested
+  max/mixed/random/sequential. GOA's distinct spatial facility and
+  amplitude-stratified probe order consumed exactly four readings and let
+  original HKB decide; stratified nearly ties strongest random-local
+  baseline, no default, late indistinguishable regime changes remain
+  unknowable. G38 compact full/partial product wire is diagnostic only;
+  decoded current facts must be independently requalified.
+- G39/G40 explicit partial directed map path computes only output
+  directions insensitive to unknown intermediate complement. Known
+  output rank can shrink or vanish; near-null tolerance has explicit
+  conditional leakage term; declared per-map error and radius hypotheses
+  not guaranteed by CAL. G41 caller-requested direct current target
+  observation separate from conditional path, discrepancy diagnostic
+  not repair; stale path never overwrites/denies direct observation.
+  G42 optional shared support qualification preserves exact output,
+  fewer calls when support overlaps but no CPU gain and stale-first
+  can cause extra reads. Separate strict default.
+- G43 within-witness-group relative chart fit robust to origin changes,
+  modest positive CAL-selected WISDM transfer at equal rank. G44
+  independent MHEALTH external mostly no promotion; do not make group
+  centering a default for arbitrary contexts. CSA15/16/17 numerical
+  influence and stable subspace certificates preserve explicit unknown
+  rank; convex mixture proof closes 38/46 previous WISDM bound gaps,
+  but stable numerical support is not predictive truth.
+- GEO11 explicit observed GTDB hierarchy geometry demonstrates curved
+  rank approximation advantage on clean exact source coordinates only.
+  Just1% relative coordinate noise destroys primary advantage; exact
+  prefix fingerprint is stronger authority. GEO12 exact interval numeric
+  winner certification49,909/49,909 with zero false, but source chart
+  reconstruction much cheaper if observed source available. Never use
+  noisy C/ZAP as authority or assume interval conditions hold.
+- R16 independent MHEALTH locked read qualification18,432/18,432 exact
+  prepared source receipts, 9,216 HELD; source-only revision preserved
+  2,110 unrelated pages, stale/foreign refusal6/6. See
+  goa_orange_reading/READING_SELECTION.md for explicit workload/cap
+  guidance, no default. R17 actual typed GTDB C64 navigation: rank-slot
+  control generally beats hierarchical FPE, 0/6 promotion. Exact
+  56-byte typed source identity remains authoritative; actual cross-rank
+  aliases cannot bypass rank/source checks.
+- N11 proves actual external HKB proof and native acquired Page
+  authority can diverge despite identical carrier h (foreign namespace,
+  proof-only revision, revocation, cold restore). N12 introduces
+  isolated call-local **input transport provenance** only with actual
+  observed empty-bank acquisition, same supplied source pin, exact
+  event/role/frame receipt, revalidate before/after; no semantic witness
+  or execution permission. N13/N14 show why generic nonempty-bank
+  source binding fails: stock Event.source can label new supplied h
+  while actual selected frame observes older page. N15 prospective
+  source-lane filter is a detached counterfactual, can choose actual
+  source fallback with same stock ordering, refuses if no consistent
+  eligible event, does not substitute into existing stock commit.
+  All zero-dose, no external semantic authority. Native core untouched.
+- N16 actual pinned GOA-yellow explicit inventory schema read-only
+  audit: fact/path proof and exact HKB Observation/Frame five-field
+  source receipt still separate; no inferred typed packet/anchor
+  mapping. Future join must be explicit, independently verified source
+  identity and current scope/version, caller-supplied atlas/map/anchor
+  and role/time. No graph traversal in Orange, no execution grant.
+
+All branches remain research/diagnostic unless separately reviewed;
+the user-directed GOA-orange branch is the only published write target.
