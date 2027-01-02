@@ -324,3 +324,48 @@ Equal per-panel feature bank widths; mean 77,989 bytes at 14D or 178,261 bytes a
     OPENBLAS_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_centroid_extension --results experiments/knowledge_core_unification/goa_orange_geometry/GEO09_TRAJECTORY_RESULTS.json
 
 Results: `GEO09_TRAJECTORY_RESULTS.json`, `GEO09_WISDM_CENTROID_RESULTS.json`. No production default, no graph, no HKB/native changes.
+
+## GEO10 — real explicit WordNet hierarchy/part relations, source-category heldout
+
+Rather than tuning HAPT/WISDM, test whether task-conditioned curvature has inductive utility on real typed lexical relations. Use Princeton WordNet **3.0**, official database content via NLTK corpus archive because direct Princeton server returned 503. Archive SHA256 `cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59`, exact `data.noun` member SHA256 `489f145e0f68877c0be5bd0eb4117adaaac52f38f6204eb8d85dbe2158b614cc`. No corpus copy in repository, original license notice `WORDNET_SOURCE_LICENSE.txt`. Source: [Princeton WordNet](https://wordnet.princeton.edu/), [database pointer format](https://wordnet.princeton.edu/documentation/wndb5wn), [lexicographer categories](https://wordnet.princeton.edu/documentation/lexnames5wn), [pinned archive origin](https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip). WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved. Scientific motivations: [Nickel & Kiela, Poincaré embeddings, NeurIPS 2017](https://papers.nips.cc/paper/2017/hash/59dfa2df42d9e3d41f5b02bfc32229dd-Abstract.html), [Gu et al., mixed-curvature product spaces, ICLR 2019](https://openreview.net/pdf?id=HJxeWnCcF7), [Chami et al., low-dimensional hyperbolic KG embeddings, ACL 2020](https://aclanthology.org/2020.acl-main.617/). This experiment is NOT a reproduction of their graph or transitive-closure training.
+
+### Strict direct pair inventory and comparable geometry
+
+82,115 real noun synsets, 84,947 explicit semantic pointers `@` (hyponym→hypernym) / `%p` (whole→part), 53,305 eligible within same category from 11 categories, 49,126 stateless lexical feature rows. Three frozen seeds, five FIT/three CAL/three HELD lexicographer categories per split, no shared source/candidate entities or group between FIT/CAL/HELD. Within each relation and group select up to 240 distinct source pairs (one direct positive target per source). Exact source and candidate inventory hashes bind all numeric inputs, supplied positive positions, typed relation and source member. Shared lemma/definition words across groups are possible; one database is not independent truth witnesses. No graph traversal, transitive closure, entity embeddings/table or missing-fact claims. Direct positive and 31 supplied local target distractors (15 hash lexical similarity hard +16 random, excluding every other recorded same-type direct positive); distractors are unrecorded as direct pair here, not verified negative facts. Query/target role asymmetry via query-only affine bias. Source gloss may mention target, a lexical cue common to all arms, so not proof of pure geometry or language intelligence.
+
+Fixed 128D signed hash lemma/definition word and character features; shared trainable affine projection to 16D or64D, same tangent norm cap3 and query bias. Pure hyperbolic -1/-.25 or half hyperbolic/half Euclidean product versus learned full Euclidean low-rank map, learned normalized Euclidean chord and FIT-only PCA+positive diagonal. Same retained folded W,b and scalar slot: **16,520 / 66,056 logical numeric bytes** per model; no per-entity learned vectors; FIT-only PCA uses extra temporary preparation. Squared hyperbolic geodesic analytic normal-coordinate gradients, exact same-coordinate zero, explicit finite bounded inputs, immutable projections. All arms matched two learning rates, 20 epochs, batch128, two sampled negatives per positive, fixed schedule. CAL macro category MRR selects learning rate then each three-method family; promote geometry only if >.01 absolute CAL MRR advantage. HELD evaluated after freezing selection; 32-way ranks with pessimistic ties. Read strictly explicit supplied candidates, not graph search or open-world fact verification. See `GEO10_PROTOCOL.md`.
+
+### Real held category result (negative default)
+
+| Relation / width | CAL-selected geometry / control held macro MRR | Top1 geometry / control (count) | Top10 geometry / control | Geometric promotions / held wins |
+|---|---:|---:|---:|---:|
+| Direct hypernym 16D | .2075 / .2172 | 178 / 193 (2,160) | 1075 / 1112 | 0/3 / 0/3 |
+| Direct hypernym 64D | .2513 / .2559 | 266 / 265 (2,160) | 1178 / 1215 | 0/3 / 1/3 |
+| Part meronym 16D | .2277 / .2487 | 141 / 170 (1,402) | 650 / 690 | 0/3 / 0/3 |
+| Part meronym 64D | .2908 / .3026 | 232 / 245 (1,402) | 722 / 741 | 0/3 / 1/3 |
+
+Across 7,124 held 32-candidate rankings, geometry817 vs control873 top1, **0/12** geometry promotions, 2/12 held wins. At 64D fixed quarter-curvature hypernym arm .2561 macro MRR (277 top1) near but not above fixed Euclidean chord .2592 (269 top1) or Euclidean full .2574 (271 top1). More complex geometry did not beat strong flat control across independent source categories. Untrained original 128D hash cosine diagnostic .3221 hypernym and .3998 part, unequal width and no learned state; demonstrates limitations of learned compression, not fair geometry winner. Selected geometry/control query batch milliseconds averaged across held splits: hypernym16 24.82/35.46, hypernym64 77.53/118.98, part16 31.93/25.04, part64 65.40/70.55; CPU local times include score/gradient scratch and repeated panel contention, not energy, RSS, or native latency. Input lexical coordinates externally supplied, operator bytes only. No HKB calls, no native processing. No training on HELD or CAL, no runtime default.
+
+### Fixed-orientation intervention — mild relation specificity, not a promotion
+
+Frozen before full result inspection (`GEO10_ABLATION_PLAN.md`), reconstructed all 24 selected-curved and Euclidean-full trained states with exact source inventory and state SHA replays. Replace only metric at same W,b, no retraining and identical held lists; then test curved scorer on previously plain-fitted coordinates.
+
+| Relation / width | Curved-fitted W: curved minus flat scoring MRR | Flat-fitted W: curved minus flat scoring MRR |
+|---|---:|---:|
+| Hypernym16 | +.00155 (2/3 wins) | −.00188 (0/3) |
+| Hypernym64 | +.00514 (1/3) | −.01773 (0/3) |
+| Part16 | −.00334 (0/3) | −.00332 (0/3) |
+| Part64 | −.00327 (1/3) | −.00402 (0/3) |
+
+A small hierarchy-specific positive *average* curvature effect at a fitted orientation, heterogeneous panel outcomes, not stronger than flat selected family and not generalizable to arbitrary typed part relations. Curvature substituted onto Euclidean-trained coordinates hurts in **12/12** panels. Direction-specific query bias only weakly encodes positive pair orientation: curved-fitted scorer 3,630 recorded forward wins/3,494 reversed, Euclidean-fitted scorer 3,571/3,553, no ties; reverse is not asserted false, only scoring asymmetry. This is a fixed numeric scorer intervention, not organism causal cognition.
+
+### Equal-width fixed lexical projection diagnostic
+
+Post-primary diagnostic frozen in `GEO10_FIXED_CONTROL_PLAN.md` after observing higher 128D raw hash baseline: untrained orthogonal random or FIT-only PCA bases, exact same initialization as trained methods, full or chord flat score, zero bias, same 16,520 / 66,056 numeric payload and source receipts. CAL selects among four fixed arms, separate from main family gate. Held macro MRR fixed vs trained selected: hypernym16 .2035/.2172 (0/3 wins), hypernym64 .2818/.2559 (3/3), part16 .2267/.2487 (1/3), part64 .3380/.3026 (3/3). **At64D all six panels benefit from no supervised retuning.** Fixed group-selected top1 952 vs trained873 across 7,124. This suggests task/category overfit in the trained maps at this width and motivates validating fit-free or retentive orientation for unfamiliar contexts. At16D compression can still benefit from training. Not retroactive promotion; further independent taxonomy lineage geometry is appropriate. No raw WordNet gloss or graph copied into results.
+
+Machine-readable `GEO10_WORDNET_RESULTS.json`, `GEO10_CURVATURE_ABLATION_RESULTS.json`, `GEO10_FIXED_CONTROL_RESULTS.json`; 5 new numerical/source-disjoint deterministic tests, 54/54 combined geometry tests. Reproduce:
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_lexical_relation_geometry --wordnet /path/to/verified/wordnet.zip
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_lexical_curvature_ablation --wordnet /path/to/verified/wordnet.zip --results experiments/knowledge_core_unification/goa_orange_geometry/GEO10_WORDNET_RESULTS.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_lexical_fixed_controls --wordnet /path/to/verified/wordnet.zip --results experiments/knowledge_core_unification/goa_orange_geometry/GEO10_WORDNET_RESULTS.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_lexical_relation_geometry
