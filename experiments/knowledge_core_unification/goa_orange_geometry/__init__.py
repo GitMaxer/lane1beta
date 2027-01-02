@@ -5,3 +5,6 @@ __all__ = ['ProductChart','EffectBatch','ContextMetric','PreparedGeometry','Char
 
 from .learned_orientation import BasisFit, fit_basis, OrientedMetric
 __all__ += ["BasisFit", "fit_basis", "OrientedMetric"]
+
+from .reserved_orientation import ReservedOrientation, GrowthDecision
+__all__ += ["ReservedOrientation", "GrowthDecision"]

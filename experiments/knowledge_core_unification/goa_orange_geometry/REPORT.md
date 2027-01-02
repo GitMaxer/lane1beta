@@ -127,3 +127,41 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 ```
 
 6/6 new orientation tests, 21/21 including GEO03 geometry suite. Results in `GEO04_ORIENTATION_RESULTS.json` (24 panels including six actual HAPT splits, all arms and negative/conditioned evidence retained).
+
+## GEO05 — fixed-rank reserve grows new directions without rewriting old orientation
+
+To avoid GEO04's reorientation interference, reserve rank slots in advance. Original frame `U` remains immutable. An active residual frame `V` is orthonormal, orthogonal to U, and grows only into unused reserved slots. For fixed context:
+
+`D² = D²_base(U,W) + Σ_j γ_j(c)(δ·V_j)²`, with `γ_j(c)=(cΓ)_j`.
+
+A zero `γ` is a zero **correction**, not a zero metric eigenvalue: the direction retains its strictly positive base residual weight `ρ`. Actual weight on V is `ρ+γ_j>0`; remaining residual and all original projected directions also retain positive weights. Only the revised anchor's W and Γ rows can change; all other rows including the newly allocated column are exactly zero corrections. Execution skips zero gates and preserves existing correction order, so protected pure and mixed contexts excluding the revised anchor remain bit-identical even after successive growth. Mixtures involving that anchor intentionally change. Distinct-coordinate collapse, negative numerical cancellation, stale version, duplicate or previously consumed source groups, nonorthogonal growth and rank overflow refuse.
+
+For a target anchor, separately fit a fixed-weight candidate and one residual direction from new FIT evidence (dual quadratic regression of the remaining effect error in the protected orthogonal complement). Fit positive projected and residual weights, convert new direction weight to a signed correction, then require >2% improvement over both incumbent and fixed candidate on disjoint CAL. Record exact FIT/CAL content digests and evidence/source IDs even if a candidate is rejected. At a full reserve the expansion is explicitly refused; a CAL-qualified weight-only correction may still succeed. External source authentication remains a prerequisite.
+
+### Equal reserved budget
+
+Twelve controlled panels: six independent seeds in isotropic-input and nuisance worlds. Initially 64D/r6 learns known effects; two additional slots are reserved. Compare effect-derived residual growth and random residual growth against a paid-up r8 frame with fixed orientation and against paid-up r8 global refit. All arms reserve exactly **4,320 bytes of floating model payload** from the start (same 64×8 basis budget and 3×9 weights plus floor), including unused zero slots; all use identical new FIT/CAL/HELD measurements (600 each per revision). Global refit can additionally reuse the same prior FIT archive, and is not constrained to preserve the old frame. Metadata, source authority and fitting workspace are separate: in representative panels raw source-evidence and group identifier strings total ~189–211 KB, plus 575 UTF-8 bytes of growth receipts, excluding Python overhead. This ledger is not compressed in the prototype; production should reference the existing source owner instead of duplicating raw identifiers. Equal reserved budget is numerical model payload, not a claim that metadata allocation or fit RAM is equal.
+
+The first two changes introduce independent new hidden directions that were previously completely neutral (same residual weight). The third introduces another direction after both slots were used. All old contexts include pure and two-anchor mixed combinations excluding the revised anchor, with targets from the same independently generated world. Initial reserved held RMSE .62825 vs paid-up .63303 (isotropic-input); nuisance .70276 vs .71561. No predetermined latent axis labels are supplied.
+
+| World / change | Effect reserve | Random reserve | Fixed paid-up | Refit paid-up | Effect reserve status |
+|---|---:|---:|---:|---:|---|
+| Isotropic 1 | **1.5098** | 2.8091 | 2.8110 | 1.7094 | grown 6/6 |
+| Isotropic 2 | **1.3566** | 2.7928 | 2.7919 | 1.5037 | grown 6/6 |
+| Isotropic 3 | 2.6543 | 2.6490 | 2.6512 | 1.4613 | capacity full, weights only 6/6 |
+| Nuisance 1 | **1.7342** | 2.8246 | 2.8254 | 1.8814 | grown 6/6 |
+| Nuisance 2 | **1.6371** | 2.8218 | 2.8222 | 1.7380 | grown 6/6 |
+| Nuisance 3 | 2.6862 | 2.6776 | 2.6799 | 1.7058 | capacity full, weights only 6/6 |
+
+Held RMSE from the changed context. Effect reserve accepted 24/24 first-two growth opportunities; random reserve accepted **0/36** directions across all stages (weight-only revisions were allowed). Mean new-axis overlap in learned residual reserve was 86.6%, 88.7% in isotropic-input, 83.1%, 84.6% in nuisance; for the third axis <0.6% because no slot remained. Global refit attained ~87–89% overlap on the third axis, but changed every protected distance. Thus saturation is a genuine expressivity limit, not a silent overwrite or indefinite growth. In the full 12-panel campaign, all third-stage growth requests explicitly reported `weight_only_capacity_full`; a deterministic high-threshold unit test also verifies complete `capacity_saturated` refusal, exact unchanged geometry and consumed-receipt recording when weights cannot independently qualify.
+
+All **64,800/64,800** protected old distances are exact for both reserve models and fixed paid-up. Global refit retained **0/64,800** exactly (held error may improve or worsen; changed readings alone do not prove semantic loss). By change 3 the mean old retained error of effect reserve is 1.3858 isotropic / 1.6100 nuisance versus fixed paid-up 2.6791 / 2.6920: it preserved the successfully adapted prior contexts rather than just their weaker initial values. Source-qualified live/native retention remains untested. Growth fit time ~37–52 ms (first two controlled stages) vs fixed weights ~8–13 ms, global refit ~77–120 ms; effect reserve held 600-pair kernel ~.32–.56 ms vs fixed ~.26–.37 ms. Shared CPU measurements only, zero actual HKB calls.
+
+Reproduce:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_reserved_orientation
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_reserved
+```
+
+5/5 reserve tests; 26/26 total geometry/orientation/reserve tests. `GEO05_RESERVED_RESULTS.json` stores individual stage, gate, old/new, axis-overlap, byte and timing receipts. This is a fixed-budget adaptation candidate, **not** an active HKB writer or native RACR change. Reuse an existing reserve only if source versions and independent evidence qualification remain current; allocate other contexts through a new independently evaluated chart rather than violating the fixed limit.
