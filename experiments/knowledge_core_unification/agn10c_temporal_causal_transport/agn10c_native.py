@@ -111,8 +111,10 @@ def trajectory_scope(ep,arm):
 
 def fork(q,src,k,seed,anchor,w,field,arm,specs,collect=False):
     ep=Episode(specs[arm]);records=[]
+    # Snapshot admission itself installs read-only wrappers; compare the
+    # anchor at the same outer transaction depth, before entering.
+    if phase_digest(q)!=anchor:raise RuntimeError("fork start drift")
     with q.evaluation_context(strict_content=True):
-        if phase_digest(q)!=anchor:raise RuntimeError("fork start drift")
         a=ra.ReceiverAdapter(q,mode="typed",seed=seed+2000,arm=arm,specs={arm:specs[arm]},
                         contact_budget=CONTACT_BUDGET,fraction=DOSE_FRACTION)
         start=int(q.chemistry.tick)
