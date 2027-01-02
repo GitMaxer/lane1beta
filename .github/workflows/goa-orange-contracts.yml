@@ -1,0 +1,54 @@
+name: GOA Orange Research Contracts
+on:
+  push:
+    branches: [GOA-orange]
+    paths:
+      - 'experiments/knowledge_core_unification/goa_orange*/**'
+      - 'ziwago/**'
+      - 'experiments/knowledge_core_unification/hkb/**'
+      - '.github/workflows/goa-orange-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  detached-and-native-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tested CPU dependencies
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+          python -m pip install -e .
+      - name: Compile detached research
+        run: python -m compileall -q experiments/knowledge_core_unification/goa_orange{,_geometry,_reading,_native,_integration}
+      - name: GOA Atlas, metric, C read, native bridge and integration contracts
+        run: >-
+          python -m pytest -q --import-mode=importlib -o consider_namespace_packages=true --confcutdir=experiments/knowledge_core_unification
+          experiments/knowledge_core_unification/goa_orange
+          experiments/knowledge_core_unification/goa_orange_geometry
+          experiments/knowledge_core_unification/goa_orange_reading
+          experiments/knowledge_core_unification/goa_orange_native
+          experiments/knowledge_core_unification/goa_orange_integration
+      - name: Actual tiny Flat acquired-role selection (transport, not semantics)
+        run: |
+          python -m experiments.knowledge_core_unification.goa_orange_integration.benchmark_native_selection > goa-native-selection.json
+          python - <<'PY'
+          import json
+          s=json.load(open('goa-native-selection.json'))['summary']
+          assert s['completed']==2 and s['roles_selected']==6 and s['exact_traces']==4
+          assert s['exact_role_rows']==16 and s['effective_joins']==16
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: goa-native-selection-receipt
+          path: goa-native-selection.json
+          if-no-files-found: warn
