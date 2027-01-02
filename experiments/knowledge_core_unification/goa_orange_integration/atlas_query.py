@@ -8,6 +8,8 @@ from dataclasses import dataclass,field,replace
 import numpy as np
 from ..goa_orange.cross_space import Atlas,RigidMap,project_batch_current
 from ..goa_orange_geometry.geometry import ContextMetric
+from ..goa_orange_geometry.learned_orientation import OrientedMetric
+from ..goa_orange_geometry.reserved_orientation import ReservedOrientation
 from .region import QueryRegion
 
 @dataclass(frozen=True)
@@ -59,11 +61,21 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
     except KeyError:
         return AtlasQueryBatch(tuple(AtlasQueryResult('unverified_query_anchor')for _ in qs),0,0)
     if metric is not None:
-        if type(metric) is not ContextMetric or metric.source_version!=transform.digest or metric.chart.width!=target.width or shares is None:
+        # Explicit known numerical models only. This low-level operator still
+        # does not authenticate effect evidence; use WitnessedMetricSession
+        # for current HKB-backed outcomes.
+        if type(metric) is ContextMetric:
+            version,width,count,ids=metric.source_version,metric.chart.width,metric.anchor_count,metric.evidence_ids
+        elif type(metric) is OrientedMetric:
+            version,width,count,ids=metric.frame.source_version,metric.frame.basis.shape[0],len(metric.weights),metric.evidence_ids
+        elif type(metric) is ReservedOrientation:
+            version,width,count,ids=metric.frame.source_version,metric.frame.basis.shape[0],len(metric.base_weights),metric.seen_evidence_ids
+        else:raise ValueError('known advisory metric required')
+        if version!=transform.digest or width!=target.width or shares is None:
             raise ValueError('metric bound to current local map required')
         shares=np.asarray(shares,dtype=np.float64)
         if shares.ndim==1:shares=np.broadcast_to(shares,(len(qs),len(shares)))
-        if shares.shape!=(len(qs),metric.anchor_count):raise ValueError('one context simplex per target query')
+        if shares.shape!=(len(qs),count):raise ValueError('one context simplex per target query')
     elif shares is not None:raise ValueError('context shares without metric')
     if region_filter is not None:
         if type(region_filter) is not QueryRegion or region_filter.positive.chart!=target.spec.key or region_filter.positive.dim!=target.width:
@@ -95,7 +107,7 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
             if metric is None:
                 distances=np.sum((coords-q)**2,axis=-1); effect_ids=()
             else:
-                distances=metric.squared_distance(coords,q,shares[row],source_version=transform.digest); effect_ids=metric.evidence_ids
+                distances=metric.squared_distance(coords,q,shares[row],source_version=transform.digest); effect_ids=ids
             if distances.shape!=(len(admitted),) or not np.isfinite(distances).all() or (distances<0).any():raise ValueError('invalid metric distance')
             out=tuple(sorted((RankedCandidate(p.identity,p.anchor,p.coordinate,float(d),tuple(sorted(set(p.pins)|set(query.pins))),tuple(sorted(set(p.typed_roles)|set(query.roles))),effect_ids)for p,d in zip(admitted,distances)),key=lambda v:(v.squared_distance,v.anchor)))
         else:out=()
