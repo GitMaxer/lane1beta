@@ -29,3 +29,7 @@ from .language import Language, Challenge as LanguageChallenge
 from .role_law import RoleLaw, learn_residual
 from .stream import interrogate as interrogate_stream
 from .separation import investigate_series
+from .validity import Sample, Chart as ValidityChart, Restriction, intersection as joint_support
+from .refutation import explore as explore_validity
+from .typed import bind_roles, polynomial
+from .observer import Observer, Path as ObserverPath, from_stream
