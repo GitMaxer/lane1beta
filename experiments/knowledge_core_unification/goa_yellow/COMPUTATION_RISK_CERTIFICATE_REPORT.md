@@ -1,0 +1,41 @@
+# GOA-Yellow — detached computation-selection risk/coverage certificate
+
+**No model trained, no HKB/native execution permission, no GOA deployment.** New standalone arithmetic evaluator; frozen GY27 headroom replay is metadata-only/retrospective, not an independent calibration sample.
+
+## Statistical contract
+
+Sources: [Hoeffding 1963, original bounded-sum inequalities](https://doi.org/10.1080/01621459.1963.10500830); [Angelopoulos et al., Learn Then Test, 2022](https://arxiv.org/abs/2110.01052); [LEC, ICML 2026](https://proceedings.mlr.press/v306/wang26a.html); [Conformal Thinking, ICML 2026](https://proceedings.mlr.press/v306/wang26hd.html). Adaptation below is ours, not a quoted application theorem from these papers.
+
+A predeclared panel is an independent, representative group/owner sample from the target task-generating process, with case collection fixed independently of outcomes. Within an owner, arbitrary dependence between queries, scopes, interventions, revisions and caps is allowed. Equal weighting of owner-level means defines the target (random owner then its fixed within-owner panel distribution), not a globally query-weighted mixture. External group design needs actual independent owner/world provenance, not string labels. Candidate policies, thresholds, strongest fixed comparator, objective, cases/caps, and group sampling scheme are frozen before GATE. FIT/DEV not counted. The evidence evaluator must independently qualify exact answer, status, witnesses, all-in metered work and replay each paired trial at its actual cap. Rejected/abstained/censored rows remain in the denominator.
+
+For a case, A=accepted, E=unsafe accepted; O=verified attainable by exact frozen comparator; M=missed (candidate does not qualify despite O=1). Both risks are different: E[A E]/E[A] (unsafe among accepted; E indicator in code already implies A) versus E[M]/E[O] (missed among opportunities). Define the bounded constraints Z1=E−alpha*A, Z2=M−beta*O. For unresolved/refused comparator, opportunity is **censored**, not impossible; conservative Z2 completion adds 1−beta whenever candidate does not qualify, and zero otherwise. This pointwise bounds the unknown conditional opportunity constraint from above for the chosen comparator opportunity concept. A truly exact external certified absence is permitted only with independent witness; timeout is never that status. Require separate coverage floor E[A]≥c_min and minimum *verified* opportunity presence E[O_verified]≥o_min; both strictly nonzero to avoid vacuity. Sample unsafe acceptance is a hard rejection even if risk arithmetic otherwise passes. No statistical success can replace per-operation proof qualification.
+
+Charge all policy work including setup, features, selection, proof action and replay. Cost comparison D=(work_policy−work_comparator)/cap ∈ [−1,1] per case; test expectation upper bound ≤−min_saving (fixed allowed objective can set min_saving=0). Paired comparator comparison run costs are accounted separately for evidence collection, not fictitiously as action-policy cost. Do not mix physical energy or page-reference counts into logical work.
+
+For n independent group-level observations, K=5*number of frozen candidate policies, each one-sided bound by Hoeffding + Bonferroni:
+* r = sqrt(log(K/delta)/(2*n)).
+* Unsafe/miss upper bounds mean(Z)+r, coverage/opportunity lower bounds mean−r; range length 1.
+* Paired normalized cost upper bound mean(D)+2r; range length 2.
+* Confidence 1−delta is conditional on valid independent representative group design, predeclared grid and truthful external oracle/replay. It controls simultaneous population constraints, not every individual answer or arbitrary OOD group. No repeated-peeking/sequential testing claim. If more separate panels/calibration grids are tested, their error allocation must be frozen externally.
+
+Implementation uses Fraction and conservative exact integer arithmetic: k=ceil(log2(K/delta)), log(2)<7/10, r rounded UP at 1e-6 from sqrt(7k/(20n)). No float inward rounding. The certificate binds full plan and paired outcome panel SHA256, recomputation verifies arithmetic; not a signature, authority or a credential. External current evidence and genuinely prospective group-design checks are required for an admitted policy ID; absent either, only diagnostic arithmetic. No labels can establish their own independence; no proof that an arbitrary callback tells the truth. Hard safety boundary `execution_permitted=False`.
+
+## Frozen original GY27 audit (no rerun / no new claim)
+
+Input exact archived GY27 `U16_OPERATOR_HEADROOM_RESULTS.json.gz` SHA256 326ed849bb5518b2da955889d527970a31d193da8cf652e0f588fe92d56ca3d0, decoded e025c5379a3f18febbb1a844780371a3c6346336df69268e3173e7d227787b42. Original author U16 1000/1717 DEV and 1000/1741 HELD; prior report has exact independently verified original query outcomes; **this audit does not rerun their verifier**.
+
+* Actual original metadata: 900 held queries × 8 caps = 7,200 paired cases, 9 exact fixed arm/fee combinations plus frozen DEV static per cap = 72,000 diagnostic trial rows (baseline duplicates source observations; not new runs). No new learned selector.
+* **1 held independent-candidate world unit**, not 7,200 independent observations. Nine audit variants, two held scopes and repeated caps derive from the same world seed. Other seed was DEV and cannot augment held. Even independence/representativeness of a future author-world population is not established by this archive.
+* Example diagnostic thresholds, explicitly selected post-hoc for arithmetic illustration: delta .05, alpha .05, beta .10, coverage and verified opportunity floor .30, minimum savings 0. K=45, n=1 yields r=1.870829. All lower bounds 0, upper unsafe/miss constraints reach possible extrema .95/.9, cost upper reaches 1. **0/9 arithmetic gates and 0/9 admission**.
+* Static reuse fee0 qualified 2711/7200, unsafe 0, missed verified 0, 4489 censored comparator opportunities and 4489 abstentions, all-in work 3,445,076 exactly equal to frozen comparator. Cold nested fee13 qual 2590, missed verified 121, 4610 abstentions, work 3,767,051. Censoring not renamed as unsolvable. GY27 same-kind oracle already had zero verified coverage/completed-cost headroom across tested grid; no learning opportunity fabricated here.
+* Incorrect pseudo-replication of 7,200 cap-query cases as independent would shrink r to .022048 (invalid). For this conservative method, even an ideal policy with zero errors and full coverage would need **at least 1,400 genuine independent groups** for the *unsafe constraint alone* at these 45 simultaneous tests and alpha .05. This is a sufficient-bound sample requirement for this exact implementation, not a lower bound for all possible statistical methods; cost/coverage/miss may need additional evidence. No additional Map generation performs a meaningful correction to lack of independent externally representative design; thousands of generated copies would not supply actual calibration authority.
+
+## Artifacts and verification
+
+* `computation_risk_certificate.py`: dependency-free frozen panel, exact rational bounds and replay.
+* `test_computation_risk_certificate.py`: 5/5 passing unittest cases. Checks owner-level aggregation despite 100x duplication, wider simultaneous grid penalty, positive arithmetic-only 1000-group artificial fixture, no admitted policy without both external boundaries, two distinct losses and conservative censoring, cap/fee/inventory/foreign/duplicate rejection and tamper replay. These are mathematical unit fixtures, not a real calibration panel.
+* `benchmark_computation_risk_gy27.py`, `GY27_RISK_CERTIFICATE_DIAGNOSTIC.json`: exact frozen metadata audit, no native work or new HKB results.
+
+Run from script directory: `python -m unittest -v test_computation_risk_certificate`. Reproduce audit with `python benchmark_computation_risk_gy27.py --input PATH_TO_FROZEN_GY27_GZIP --output PATH`.
+
+**Recommendation:** retain strongest exact static for GY27. This module is a prospective gate for a genuinely different same-objective operator with positive oracle headroom, safe per-operation proof and a large, independently frozen owner-level panel; not a learned router or an immediately deployable confidence system. No branch or runtime changes.
