@@ -25,7 +25,7 @@ from .witness import Rig, Source, Packet
 from .causal import CausalMemory, investigate as investigate_mechanism
 from .timeline import Schedule, TemporalMemory, Trace as TemporalTrace, inquire as inquire_dynamics
 from .innovations import detect_innovation
-from .language import Language
+from .language import Language, Challenge as LanguageChallenge
 from .role_law import RoleLaw, learn_residual
 from .stream import interrogate as interrogate_stream
 from .separation import investigate_series

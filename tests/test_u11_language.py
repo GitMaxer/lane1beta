@@ -135,3 +135,52 @@ class GrammarTests(unittest.TestCase):
         row = dynamic(self.second, 11611)
         self.assertTrue(row["passed"] and row["blocked"])
         self.assertLess(row["rms"], .01*row["parent"])
+
+
+class DiscriminatingQuestions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from experiments.u11.challenge import observation
+        cls.lang = Language()
+        for cases in (range(8), range(8, 12)):
+            studies = [cls.lang.study(*observation(11800, k)[0], budget=200000, reuse=True)
+                       for k in cases]
+            cls.lang = cls.lang.induce(studies)
+        cls.args, cls.hidden, cls.menu = observation(11800, 12)
+
+    def test_select_before_read(self):
+        observations = []
+
+        def observe(x):
+            observations.append(x.copy())
+            return self.menu.read(x)
+
+        d = self.lang.study(*self.args, challenge=replace(self.menu, read=observe))
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(len(d.question), 12)
+        np.testing.assert_equal(self.menu.menu[list(d.question)], observations[0])
+        self.assertEqual(d.status, "conditional")
+        self.assertLess(rms(self.lang.predict(d, self.hidden[0])-self.hidden[1]), .003)
+        old = self.lang.study(*self.args)
+        self.assertEqual((old.status, old.tested), ("ambiguous", d.tested))
+        self.assertEqual(len(d.direct.facts), len(old.direct.facts)+1)
+        self.assertEqual(len(d.errors), 4)
+
+    def test_refute_instead_of_fitting_new_answer(self):
+        bad = replace(self.menu, read=lambda _: np.full(12, 100.))
+        d = self.lang.study(*self.args, challenge=bad)
+        self.assertEqual(d.status, "refuted")
+        self.assertFalse(d.expression)
+
+    def test_questions_must_be_fresh(self):
+        for bad in (replace(self.menu, menu=self.args[1][0]),
+                    replace(self.menu, menu=np.zeros((20, 2))),
+                    replace(self.menu, read=lambda _: np.zeros(13)),
+                    replace(self.menu, read=lambda _: np.full(12, np.nan))):
+            with self.assertRaises(ValueError):
+                self.lang.study(*self.args, challenge=bad)
+
+    def test_no_read_on_agreement(self):
+        args, _ = task(11200, 0, 0)
+        probe = replace(self.menu, read=lambda _: self.fail("unnecessary challenge"))
+        self.assertFalse(self.lang.study(*args, challenge=probe).question)
