@@ -72,6 +72,7 @@ class Decision:
     rows: tuple
     prediction: tuple
     origin: Origin
+    offset: float = 0.
 
 
 class LiveMonitor:
@@ -88,15 +89,19 @@ class LiveMonitor:
         self._origin = ruling.origin
         self._history = ()
         self._position = 0
+        self._reserve = 4
+        self._adaptive = None
 
     @property
     def history(self):
         return self._history
 
-    def advance(self, block, size, menu, observe, *, count=3):
+    def advance(self, block, size, menu, observe, *, count=3, adaptive=False):
         if (type(block) is not int or block != len(self.history) or type(size) is not int
                 or size < 1 or self._position+size > len(self.path)
-                or type(count) is not int or count < 3):
+                or type(count) is not int or count < 3 or type(adaptive) is not bool
+                or (adaptive and count != 3)
+                or self._adaptive not in (None, adaptive)):
             raise ValueError("out-of-order block, size or budget")
         ruling = self.book.active(self.key)
         choices = tuple(map(tuple, ports(menu).tolist()))
@@ -105,10 +110,11 @@ class LiveMonitor:
             raise ValueError("reserve enough fresh controls outside the entire test path")
         names, table = hypotheses(ruling, choices)
         indices = _choose(table, count)
-        points = tuple(choices[i] for i in indices)
         origin = self._origin
         readings = []
-        for j, p in enumerate(points):
+        def read(j):
+            nonlocal origin
+            p = choices[indices[j]]
             sample = observe(block, j, p)
             if (not isinstance(sample, Sample) or sample.mode != self.mode
                     or sample.units != ("1", "1") or sample.inputs != (p,)):
@@ -117,17 +123,49 @@ class LiveMonitor:
             receipt = Origin(sample.origin.groups, ids, sample.origin.facts)
             origin = origin.separate(receipt)
             readings.append(sample.outputs[0])
+
+        previous = self.history[-1] if self.history else None
+        prior = previous.selected if previous else "base"
+        offset = previous.offset if previous else 0.
+        read(0)
+        if adaptive:
+            prior_ix = names.index(prior) if prior in names else 0
+            surprise = prior is None or abs(readings[0]-table[indices[0], prior_ix]-offset) > TOLERANCE
+            if not surprise or self._reserve < 2:
+                indices = indices[:1]
+        for j in range(1, len(indices)):
+            read(j)
         matches = (abs(table[indices]-np.array(readings)[:, None]) <= TOLERANCE).sum(axis=0)
-        # Allow one outlier, but never let a tie become a decision.
-        allowed = np.flatnonzero(matches >= count-1)
         rows = self.path[self._position:self._position+size]
-        selected, prediction = None, (0.,)*size
-        if len(allowed) == 1:
-            i = allowed[0]
-            selected = names[i]
-            prediction = tuple(hypotheses(ruling, rows)[1][:, i].tolist())
-        decision = Decision(block, points, tuple(readings), tuple(matches.tolist()), names,
-                            selected, rows, prediction, origin)
+        selected = None
+        if adaptive and len(indices) == 1:
+            if not surprise:
+                selected = prior
+        else:
+            offset = 0.
+            # One outlier is tolerated, but ties never become decisions.
+            allowed = np.flatnonzero(matches >= count-1)
+            if len(allowed) == 1:
+                selected = names[allowed[0]]
+            if adaptive:
+                residuals = np.asarray(readings)-table[indices, 0]
+                # Only the first measurement can set the new parameter.
+                shift = residuals[0]
+                if abs(shift) > TOLERANCE and np.max(abs(residuals[1:]-shift)) <= TOLERANCE:
+                    if not len(allowed):
+                        selected, offset = "offset", float(shift)
+                    else:
+                        selected = None
+        prediction = (0.,)*size
+        if selected is not None:
+            i = names.index(selected) if selected != "offset" else 0
+            prediction = tuple((hypotheses(ruling, rows)[1][:, i]+offset).tolist())
+        controls = tuple(choices[i] for i in indices)
+        decision = Decision(block, controls, tuple(readings), tuple(matches.tolist()), names,
+                            selected, rows, prediction, origin, offset)
+        self._adaptive = adaptive
+        if adaptive:
+            self._reserve -= len(indices)-1
         self._history += (decision,)
         self._origin = origin
         self._position += size

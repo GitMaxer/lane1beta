@@ -3,7 +3,8 @@ from collections import Counter
 import json
 from pathlib import Path
 import numpy as np
-from hkb import LivingBook
+from hkb import LivingBook, setting
+from hkb.experimental import TargetReadings
 from hkb.temporal import rms
 from .worlds import Lab, KINDS
 
@@ -22,13 +23,23 @@ def interval(values):
     return [float(values.mean()), *np.quantile(means, [.025, .975]).tolist()]
 
 
-def research(lab, *, book=None, **options):
+def research(lab, *, book=None, select_targets=False, **options):
     book = book or LivingBook()
-    job = book.research(*lab.opening(), lab.menu, lab.measure, **options)
+    if select_targets:
+        def target(request):
+            return TargetReadings(lab.setup, request.rows, lab.source("chosen", 3),
+                                  tuple(lab.goal(request.rows).tolist()))
+        axis = tuple(setting(i, 0) for i in range(16 if lab.short else 64))
+        opening = lab.read(axis, "opening"), target
+    else:
+        opening = lab.opening()
+    job = book.research(*opening, lab.menu, lab.measure, **options)
     log = dict(rank=job.rank, state=job.reason, request=job.request,
                questions=[q.purpose for q in job.questions],
                probes=[q.rows[0][:2] for q in job.questions if q.purpose=="separate_laws"],
                extensions=job.extensions, alternatives=[len(g) for g in job.remaining])
+    if select_targets:
+        log["selected"] = [q.rows for q in job.questions if q.purpose == "target_calibration"]
     if job.graph is not None:
         graph = job.graph
         edges = np.asarray(graph.edges)

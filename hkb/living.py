@@ -4,7 +4,7 @@ import numpy as np
 from .composition import grammar, predict_all, _worst
 from .core import digest
 from .decomposition import Structure, identify, isolate
-from .experimental import Gap, Query, Setup, accept, setting, locations
+from .experimental import Gap, Query, Setup, TargetReadings, accept, setting, locations
 from .formation import TOLERANCE
 from .inheritance import choose
 from .panels import Origin
@@ -15,6 +15,22 @@ from .witness import Unresolved
 def features(z):
     products = [z[:, a]*z[:, b] for a in range(z.shape[1]) for b in range(a, z.shape[1])]
     return np.column_stack((np.ones(len(z)), z, *products))
+
+
+def calibration_points(graph, opening, clamps):
+    """Select targets from already observed states using only the covariates."""
+    states = np.vstack((graph.recover(opening.views), graph.recover(clamps.views)))
+    rows = opening.rows+clamps.rows
+    table = features(states)
+    indices = []
+    information = np.eye(table.shape[1])*1e-5
+    for _ in range(16):
+        gain = ((table@np.linalg.inv(information))*table).sum(axis=1)
+        gain[indices] = -1.
+        i = int(gain.round(7).argmax())
+        indices.append(i)
+        information += np.outer(table[i], table[i])
+    return tuple(rows[i] for i in indices), states[indices]
 
 
 def readout(z, y):
@@ -117,12 +133,13 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
     if (type(budget) is not int or budget < 1 or n < 16 or opening.target is not None
             or opening.rows != tuple(setting(x, 0) for x in range(n))):
         raise ValueError("complete unlabelled axis and positive question budget required")
-    if (calibration.mode != setup.mode or calibration.units != ("1", "1")
-            or len(calibration.inputs) < 12 or len(set(calibration.inputs)) != len(calibration.inputs)
-            or not set(calibration.inputs) <= set(locations(opening.rows))
-            or calibration.origin.groups & origin.groups):
-        raise ValueError("independent aligned target readings required")
-    origin = origin.merge(calibration.origin)
+    if not callable(calibration):
+        if (calibration.mode != setup.mode or calibration.units != ("1", "1")
+                or len(calibration.inputs) < 12 or len(set(calibration.inputs)) != len(calibration.inputs)
+                or not set(calibration.inputs) <= set(locations(opening.rows))
+                or calibration.origin.groups & origin.groups):
+            raise ValueError("independent aligned target readings required")
+        origin = origin.merge(calibration.origin)
     parents, library = [], []
     for ruling in donors:
         if not ruling.passed or ruling.model.setup.mode == setup.mode:
@@ -150,7 +167,8 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
     try:
         space = isolate(opening.views)
         rank = space.rank
-        graph = identify(space, ask(space.request(setup)))
+        clamps = ask(space.request(setup))
+        graph = identify(space, clamps)
         drives = graph.drives(opening.views)
         try:
             kernels = tuple(choose(v, library, policy) for v in drives.T)
@@ -177,8 +195,20 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
                 raise Gap("unexplained_drive", "new_operator")
         if not all(len(group) == 1 for group in options):
             raise Gap("indistinguishable", "joint_intervention")
-        selected = graph.recover(opening.views)[[int(x) for x, _ in calibration.inputs]]
-        response = readout(selected, np.array(calibration.outputs))
+        if callable(calibration):
+            rows, selected = calibration_points(graph, opening, clamps)
+            request = Query("target_calibration", rows)
+            readings = calibration(request)
+            if (not isinstance(readings, TargetReadings) or readings.setup != setup or
+                    readings.rows != rows or origin.groups & readings.source.groups):
+                raise ValueError("target selection changed or reused an instrument")
+            questions.append(request)
+            origin = origin.merge(readings.origin)
+            y = readings.values
+        else:
+            selected = graph.recover(opening.views)[[int(x) for x, _ in calibration.inputs]]
+            y = calibration.outputs
+        response = readout(selected, np.array(y))
         model = Theory(setup, graph, kernels, tuple(g[0] for g in options),
                        response, origin, tuple(parents))
         return result("ready", model=model)

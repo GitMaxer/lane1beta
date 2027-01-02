@@ -108,3 +108,23 @@ def accept(batch, setup, question, origin, *, target=False):
             (batch.target is not None) != target):
         raise ValueError("unmatched apparatus, order, clamps or target availability")
     return origin.separate(batch.origin)
+
+
+@dataclass(frozen=True)
+class TargetReadings:
+    setup: Setup
+    rows: tuple
+    source: Source
+    values: tuple
+
+    def __post_init__(self):
+        self.setup.subjects(self.rows)
+        if (not isinstance(self.source, Source) or type(self.values) is not tuple
+                or np.shape(self.values) != (len(self.rows),)
+                or not np.isfinite(self.values).all()):
+            raise ValueError("one finite target per requested point required")
+
+    @property
+    def origin(self):
+        return Origin(self.source.groups, self.setup.subjects(self.rows),
+                      frozenset([digest([self.rows, self.values])]))
