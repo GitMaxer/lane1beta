@@ -66,4 +66,5 @@ class CoupledWitnessTests(unittest.TestCase):
     p=self.p.copy();p[0,1]=[1.,0.,0.]
     with self.assertRaises(ValueError):self.source(p)
     object.__setattr__(receipt,'scope_sha','x')
+    with self.assertRaises(ValueError):owner.audit_known(receipt)
     with self.assertRaises(ValueError):prove_coupled(owner,receipt,cells,self.x,t,rad,1.,self.mean,self.scale)

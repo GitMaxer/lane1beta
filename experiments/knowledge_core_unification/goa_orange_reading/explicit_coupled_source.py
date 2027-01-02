@@ -82,7 +82,7 @@ class ExplicitSyntheticCoupledSource:
         if p.shape!=(len(candidate_ids),FACES,3):raise ValueError('explicit full synthetic source')
         k,_=_validate(p)
         if not k.all():raise ValueError('fixture full source must be observed')
-        self._points=_frozen(p);self._issuer=object();self._source_sha=self._verify_law()
+        self._points=_frozen(p);self._issuer=object();st=time.process_time_ns();self._source_sha=self._verify_law();self.initial_audit_cpu_ms=(time.process_time_ns()-st)/1e6;self.initial_audit_bytes=self._points.nbytes
     def _verify_law(self):
         p=self._points;_groups(self.groups)
         if type(p)is not np.ndarray or p.dtype!=np.float64 or p.flags.writeable or p.shape!=(len(self.candidate_ids),FACES,3):raise ValueError('synthetic source changed')
@@ -120,12 +120,15 @@ class ExplicitSyntheticCoupledSource:
         if self._scope(receipt.source_view,receipt.target_view,k,a,d,packets,s)!=receipt.scope_sha or packets!=receipt.packets:raise ValueError('controlled law mask/prefix tampered')
         if type(cells)is not tuple or len(cells)!=len(expected):raise ValueError('explicit current prefix inventory')
         for c,e,w in zip(cells,expected,packets,strict=True):
-            if type(c)is not TriangleEnvelope or encode_triangle_wire(c)!=w or c.vertices.flags.writeable or c.vertices.tobytes()!=e.vertices.tobytes()or c.offset.tobytes()!=e.offset.tobytes()or c.scales.tobytes()!=e.scales.tobytes()or c.logical_bits!=e.logical_bits:raise ValueError('current controlled prefix mismatch')
+            if type(c)is not TriangleEnvelope or encode_triangle_wire(c)!=w or any(v.flags.writeable for v in (c.vertices,c.offset,c.scales))or c.vertices.tobytes()!=e.vertices.tobytes()or c.offset.tobytes()!=e.offset.tobytes()or c.scales.tobytes()!=e.scales.tobytes()or c.logical_bits!=e.logical_bits:raise ValueError('current controlled prefix mismatch')
         return QualifiedSyntheticLaw(receipt,cells,receipt.known,receipt.available,self.groups,self._points.nbytes,kbytes,(time.process_time_ns()-start)/1e6)
     def audit_known(self,receipt):
         """Independent oracle input ONLY observed known values."""
-        if type(receipt)is not SyntheticLawReceipt or receipt.issuer is not self._issuer or receipt.source_sha!=self._verify_law()or receipt.revision!=self.revision:raise ValueError('stale controlled oracle scope')
-        k=np.asarray(receipt.known);p=np.full(self._points.shape,np.nan);p[k]=self._points[k]
+        if type(receipt)is not SyntheticLawReceipt:raise ValueError('typed controlled oracle receipt')
+        # Independent audit must not expose any point after mask/prefix
+        # tamper, even though the fixture is synthetic.
+        q=self.qualify(receipt,tuple(decode_triangle_wire(w,engine='vectorized')for w in receipt.packets))
+        k=np.asarray(q.known);p=np.full(self._points.shape,np.nan);p[k]=self._points[k]
         return p
     def audit_full(self):
         """Independent synthetic truth audit only, never witness scoring."""

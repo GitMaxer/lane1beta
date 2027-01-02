@@ -52,8 +52,8 @@ def product_world_legal(r,known_points,known,groups):
 
 def run(seed,n,name,depth,tier):
     p,k,g,x,t,mean,scale=scenario(seed,n,name);av=np.ones(n,bool);d=np.where(k,depth,0)
-    owner=ExplicitSyntheticCoupledSource(f'controlled-{seed}-{n}-{name}',1,tuple(f'c{i}'for i in range(n)),g,p)
-    receipt,cells=owner.issue(k,av,d,SV,TV);known=owner.audit_known(receipt)
+    owner_start=time.process_time_ns();owner=ExplicitSyntheticCoupledSource(f'controlled-{seed}-{n}-{name}',1,tuple(f'c{i}'for i in range(n)),g,p)
+    owner_build_ms=(time.process_time_ns()-owner_start)/1e6;receipt,cells=owner.issue(k,av,d,SV,TV);audit_start=time.process_time_ns();known=owner.audit_known(receipt);audit_known_ms=(time.process_time_ns()-audit_start)/1e6
     start=time.process_time_ns();coupled_oracle=direct_coupled_oracle(known,k,av,g,x,t,mean,scale,SV,TV);coupled_oracle_ms=(time.process_time_ns()-start)/1e6
     start=time.process_time_ns();product_oracle=direct_robust_oracle(x,t,known,mean,scale,av,SV,TV);product_oracle_ms=(time.process_time_ns()-start)/1e6
     planes=encode(t,'column');theta,rad=planes.decode(np.full(D+1,tier))
@@ -88,7 +88,7 @@ def run(seed,n,name,depth,tier):
         coupled_proof=r.certified,product_proof=product_proof,product_world_jointly_legal=legal,product_out_of_scope_false_refusal=outside,coupled_status=r.status,
         coupled_pair_checks=pair_checks,product_pair_checks=product_pairs,minimum_coupled_gap=min_gap,coupled_pairs=r.pairs,coupled_best_latents=r.best_latents,coupled_worst_latents=r.worst_latents,
         direct_interval_checks=4*n,coupled_direct_cpu_ms=coupled_oracle_ms,product_direct_cpu_ms=product_oracle_ms,product_witness_cpu_ms=product_cpu_ms,coupled_witness_cpu_ms=r.proof_cpu_ms,
-        law_issue_full_audit_bytes=receipt.issue_full_audit_bytes,law_issue_known_prefix_bytes=receipt.issue_known_prefix_bytes,law_issue_cpu_ms=receipt.issue_cpu_ms,
+        law_initial_audit_bytes=owner.initial_audit_bytes,law_initial_audit_cpu_ms=owner.initial_audit_cpu_ms,owner_build_cpu_ms=owner_build_ms,oracle_known_audit_bytes=owner.initial_audit_bytes+receipt.issue_known_prefix_bytes+int(k.sum())*3*8,oracle_known_audit_cpu_ms=audit_known_ms,law_issue_full_audit_bytes=receipt.issue_full_audit_bytes,law_issue_known_prefix_bytes=receipt.issue_known_prefix_bytes,law_issue_cpu_ms=receipt.issue_cpu_ms,
         law_requal_full_audit_bytes=r.law_full_audit_bytes,law_requal_known_prefix_bytes=r.law_known_prefix_bytes,law_requal_cpu_ms=r.qualification_cpu_ms,
         source_packet_bytes=sum(map(len,receipt.packets)),model_read_bytes=planes.read_bytes(np.full(D+1,tier)),coupled_hypothetical_packet_bytes=r.hypothetical_packet_bytes,
         coupled_local_numeric_bytes=r.local_numeric_bytes,product_hypothetical_packet_bytes=prod.hypothetical_packet_bytes if prod else 0,product_local_numeric_bytes=prod.local_numeric_bytes if prod else 0,
