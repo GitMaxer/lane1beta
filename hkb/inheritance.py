@@ -26,7 +26,7 @@ class Kernel:
     stride: int = 1
 
 
-def choose(profile, library, policy):
+def choose(profile, library, policy, *, alternatives=None):
     if policy not in ("local", "reuse", "evolve"):
         raise ValueError("invalid inheritance strategy")
     candidates = []
@@ -56,4 +56,22 @@ def choose(profile, library, policy):
             continue
         if rms(candidate.shift.values(63)-winner.shift.values(63)) > .03:
             raise Gap("ambiguous_continuation", "longer_axis")
+    if alternatives is not None:
+        alternatives.append(tuple(candidates))
     return winner
+
+
+def challenge_indices(alternatives, strategy, rng):
+    """Three disjoint long-axis probes, all independent of target observations."""
+    if strategy == "random":
+        if rng is None:
+            raise ValueError("provide a private control random stream")
+        return tuple(sorted(rng.choice(np.arange(64, 128), 3, replace=False).tolist()))
+    if strategy != "active":
+        raise ValueError("unknown continuation challenge")
+    spread = np.zeros(64)
+    for group in alternatives:
+        curves = np.array([k.shift.values(127)[64:] for k in group])
+        spread = np.maximum(spread, np.ptp(curves, axis=0))
+    ranked = np.lexsort((-np.arange(64), -spread.round(9)))
+    return tuple(sorted((64+ranked[:3]).tolist()))

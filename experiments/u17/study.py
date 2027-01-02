@@ -38,6 +38,9 @@ def research(lab, *, book=None, select_targets=False, **options):
                questions=[q.purpose for q in job.questions],
                probes=[q.rows[0][:2] for q in job.questions if q.purpose=="separate_laws"],
                extensions=job.extensions, alternatives=[len(g) for g in job.remaining])
+    for q in job.questions:
+        if q.purpose == "continuation_check":
+            log["horizon"] = [p[0] for p in q.rows]
     if select_targets:
         log["selected"] = [q.rows for q in job.questions if q.purpose == "target_calibration"]
     if job.graph is not None:

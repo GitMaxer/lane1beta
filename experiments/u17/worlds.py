@@ -36,6 +36,8 @@ class Lab:
             frequencies = np.random.default_rng([seed, key, int(fresh), 19])
             count = 1 if domain == "partial" and j == 0 else (3 if key == 0 else key)
             omega = np.array([.22, .58, .96])[:count]+frequencies.uniform(-.075, .075, count)
+            if domain == "near":
+                omega += .001
             if domain in ("double", "partial") and not fresh:
                 omega *= 2
             amplitude = rng.uniform(.42, .78, count)/np.sqrt(count)

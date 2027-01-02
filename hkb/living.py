@@ -6,7 +6,7 @@ from .core import digest
 from .decomposition import Structure, identify, isolate
 from .experimental import Gap, Query, Setup, TargetReadings, accept, setting, locations
 from .formation import TOLERANCE
-from .inheritance import choose
+from .inheritance import choose, challenge_indices
 from .panels import Origin
 from .temporal import rms
 from .witness import Unresolved
@@ -126,7 +126,7 @@ def _joint_index(predictions):
 
 
 def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=(),
-             policy="local", extend=False):
+             policy="local", extend=False, horizon=None, challenge_rng=None):
     """Only requests go to measure. Audits and tests are absent from this API."""
     setup, origin = opening.setup, opening.origin
     n = len(opening.rows)
@@ -170,8 +170,21 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
         clamps = ask(space.request(setup))
         graph = identify(space, clamps)
         drives = graph.drives(opening.views)
+        alternatives = []
+        check = None
         try:
-            kernels = tuple(choose(v, library, policy) for v in drives.T)
+            kernels = tuple(choose(v, library, policy, alternatives=alternatives) for v in drives.T)
+            if horizon and n < 64:
+                indices = challenge_indices(alternatives, horizon, challenge_rng)
+                check = ask(Query("continuation_check", tuple(setting(i, 0) for i in indices)))
+                observed = graph.drives(check.views)
+
+                def contradicts(models):
+                    expected = np.column_stack([k.shift.values(127)[list(indices)] for k in models])
+                    return np.max(abs(expected-observed)) > .012
+
+                if contradicts(kernels):
+                    raise Gap("continuation_error", "longer_axis")
         except Gap as gap:
             if not extend or gap.request != "longer_axis" or n >= 64:
                 raise
@@ -179,6 +192,8 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
             tail = ask(Query("longer_axis", tuple(setting(i, 0) for i in range(n, 64))))
             drives = np.vstack((drives, graph.drives(tail.views)))
             kernels = tuple(choose(v, library, policy) for v in drives.T)
+            if check is not None and contradicts(kernels):
+                raise Gap("unresolved_continuation", "new_operator")
         options = [grammar() for _ in kernels]
         for _ in range(budget):
             if all(len(group) == 1 for group in options) or not available:
