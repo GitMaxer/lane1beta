@@ -39,7 +39,7 @@ def _dispatch_current_explicit(world,intent,*,budget,cap,navigation,hkb_binding,
         from .path_read import read_path
         r=read_path(world,owner=owner,context=context,query=intent.query,laws=intent.laws,
                     budget=cap,audit_laws=intent.audit_laws,independent_plan=True)
-        status=r.result.status if r.result is not None else 'unresolved'
+        status=r.result.status if r.result is not None else ('refused' if any(x in r.stop for x in ('nonexact_HKB_','noncanonical_HKB_','malformed_current_row_type')) else 'unresolved')
         return CognitiveResult('fact',owner,generation,context,budget,cap,status,r.stop,r,
                                relation_work=r.work_units)
     if not isinstance(intent,RelationIntent) or intent.mode!='hkb_visible':
@@ -47,7 +47,7 @@ def _dispatch_current_explicit(world,intent,*,budget,cap,navigation,hkb_binding,
     owner,generation,context=intent.owner,intent.generation,intent.context
     purpose='relation' if intent.laws else 'fact'
     if navigation is not None:raise ValueError('relation identity must be explicit, not inferred from navigation')
-    if not isinstance(hkb_binding,HKBReadBinding) or any(l.head!=intent.query.predicate for l in intent.laws):
+    if type(hkb_binding) is not HKBReadBinding or type(intent.laws) is not tuple or any(type(l) is not hkb_binding.law_type or l.head!=intent.query.predicate for l in intent.laws):
         return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_or_mismatched_upstream_binding',cost_scope='visible_hkb_only')
     try:
         r=direct_hkb_read(hkb_binding,world,intent.laws,context,intent.query.subject,

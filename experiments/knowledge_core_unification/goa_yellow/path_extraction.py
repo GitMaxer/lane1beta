@@ -11,7 +11,8 @@ import json
 
 from .extraction import (ExtractionBudget, ExtractionCost, GraphView, SeedHit,
                          SlotEvidence, StaleSnapshot, _Meter, _edge, _name,
-                         _names, _slot_status)
+                         _names, _slot_status, _local_component_types,
+                         _require_role, NoncanonicalHKBComponent)
 
 MAX_PATHS = 64
 MAX_PATH_LENGTH = 16
@@ -170,19 +171,20 @@ def extract_path_view(world, plan: PathPlan, budget: ExtractionBudget, *,
         if (world.version != plan.generation or
                 world.scope_versions.get(plan.context, "") != scope_version):
             raise StaleSnapshot("scope or generation changed during path plan")
-        counters["accepted_edges"] = len(edges)
-        counters["accepted_nodes"] = len(nodes)
+        malformed=any(x.startswith(("nonexact_HKB_","noncanonical_HKB_")) for x in reasons)
+        counters["accepted_edges"] = 0 if malformed else len(edges)
+        counters["accepted_nodes"] = 0 if malformed else len(nodes)
         ec = ExtractionCost(**{k: counters[k] for k in extraction_keys})
         pc = PlanCost(**{k: counters[k] for k in plan_keys})
         complete = not reasons
         status = (decisive if decisive is not None else "plan_closed" if complete
                   else "+".join(sorted(reasons)))
         view = GraphView(owner, world.version, plan.context, scope_version,
-                         tuple(edges), tuple(slots.values()), False,
-                         "declared_path_view+"+status, seeds, roles, depth, ec,
+                         () if malformed else tuple(edges), () if malformed else tuple(slots.values()), False,
+                         "declared_path_view+"+status, () if malformed else seeds, roles, depth, ec,
                          domain_dispatch=False)
-        return PlannedExtraction(view, plan.digest, complete, status, tuple(active),
-                                 tuple(inactive), tuple(stale), tuple(sorted(conflicts)),
+        return PlannedExtraction(view, plan.digest, complete, status, () if malformed else tuple(active),
+                                 () if malformed else tuple(inactive), () if malformed else tuple(stale), () if malformed else tuple(sorted(conflicts)),
                                  pc, trie_nodes, cache_hits)
 
     def charge(key, n=1):
@@ -206,10 +208,16 @@ def extract_path_view(world, plan: PathPlan, budget: ExtractionBudget, *,
     if not meter.can(len(roles)):
         reasons.add("work_budget")
         return finish()
+    try:role_type,fact_type=_local_component_types(world)
+    except NoncanonicalHKBComponent as exc:
+        reasons.add(str(exc));return finish()
     schema = {}
     for predicate in roles:
         charge("schema_reads")
         role = world.schema.get(predicate)
+        try:_require_role(role,predicate,role_type)
+        except NoncanonicalHKBComponent as exc:
+            reasons.add(str(exc));return finish()
         if role is None or type(role.functional) is not bool:
             reasons.add("unknown_role")
             return finish()
@@ -271,6 +279,8 @@ def extract_path_view(world, plan: PathPlan, budget: ExtractionBudget, *,
         group = []
         for row in rows:
             charge("rows_inspected")
+            if fact_type is not None and type(row) is not fact_type:
+                return truncate("nonexact_HKB_Fact_type")
             edge = _edge(world, row, subject, predicate, plan.context,
                          scope_version, role)
             if group and group[-1].id >= edge.id:
@@ -319,6 +329,7 @@ def extract_path_view(world, plan: PathPlan, budget: ExtractionBudget, *,
                 reasons.add("invalid_guard")
                 continue
             guard, refs = read_slot(plan.subject, predicate)
+            if "nonexact_HKB_Fact_type" in reasons:return finish()
             if guard is None or guard.status == "truncated":
                 continue
             if guard.status == "conflict":
@@ -357,6 +368,7 @@ def extract_path_view(world, plan: PathPlan, budget: ExtractionBudget, *,
                     stop = True
                     break
                 slot, refs = read_slot(subject, predicate)
+                if "nonexact_HKB_Fact_type" in reasons:return finish()
                 if slot is None or slot.status != "observed":
                     continue
                 if not child:

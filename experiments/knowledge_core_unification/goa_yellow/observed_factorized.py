@@ -8,7 +8,7 @@ projection remain authoritative. No HKB truth, proof, identity or write.
 from dataclasses import dataclass
 from itertools import product
 from .observed_conjunctive import (PatternIntent,PatternBudget,PatternCost,ObservedPattern,
-    _current,_slots,_project,_independent_project,_semijoin,_index,_Meter,_Limit,_Invalid)
+    _current,_slots,_project,_independent_project,_ordered_intersection,_semijoin,_index,_Meter,_Limit,_Invalid)
 from .law_catalog import MAX_WORK
 
 def _shape(i,separator):
@@ -283,9 +283,9 @@ def _enumerate_stream(i,sep,free,rels,b,m,want_blocks,collect_assignments=False)
     No intermediate Cartesian table or complete tuple output for count-only.
     Optional canonical block aggregation from observed compatible assignments.
     """
-    domains,possible=_semijoin(i,rels,m)
+    domains,possible=_semijoin(i,rels,m,ordered=True)
     if not possible:return 0,(),want_blocks,() if collect_assignments else None
-    idx=_index(i,rels,domains,m,False);names=tuple(v.name for v in i.variables);inc={x:[] for x in names}
+    idx=_index(i,rels,domains,m,False,ordered=True);names=tuple(v.name for v in i.variables);inc={x:[] for x in names}
     m.pay('index',len(names)+len(i.atoms))
     for j,a in enumerate(i.atoms):
         inc[a.left].append((a.right,idx[j][1]));inc[a.right].append((a.left,idx[j][0]))
@@ -314,15 +314,16 @@ def _enumerate_stream(i,sep,free,rels,b,m,want_blocks,collect_assignments=False)
             parts=[domains[x]]
             for y,index in inc[x]:
                 m.pay('join')
-                if y in assignment:parts.append(index.get(assignment[y],frozenset()))
+                if y in assignment:parts.append(index.get(assignment[y],{}))
             m.pay('join',len(parts));current=parts[0]
             for p in parts[1:]:
-                m.pay('join',min(len(current),len(p)));current=current&p
+                m.pay('join',min(len(current),len(p)));current=_ordered_intersection(current,p)
                 if not current:break
             candidate=(len(current),-len(parts),x,current)
             if best is None or candidate[:3]<best[:3]:best=candidate
         _,_,x,values=best
-        # Order need not be sorted for count or canonical final aggregation.
+        # Canonical request/actual-row insertion order also stabilizes the
+        # last charged operation on a truncated traversal.
         for value in values:
             m.pay('join');assignment[x]=value;visit();del assignment[x]
     visit();out=[]
@@ -341,14 +342,15 @@ def _enumerate_stream(i,sep,free,rels,b,m,want_blocks,collect_assignments=False)
 
 def _independent_stream_count(i,rels,b,m):
     """Separate static indexed hash count; strongest same-count control on sparse data."""
-    names=tuple(v.name for v in i.variables);domains={v.name:set(v.subjects) for v in i.variables}
+    names=tuple(v.name for v in i.variables);domains={v.name:dict.fromkeys(v.subjects) for v in i.variables}
     m.pay('independent_index',sum(map(len,domains.values())));side={x:[] for x in names}
     for a,pairs in zip(i.atoms,rels):
         lr={};rl={};m.pay('independent_index',len(pairs))
         for x,y in pairs:
-            lr.setdefault(x,set()).add(y);rl.setdefault(y,set()).add(x)
+            lr.setdefault(x,{})[y]=None;rl.setdefault(y,{})[x]=None
         m.pay('independent_index',len(domains[a.left])+len(domains[a.right]))
-        domains[a.left].intersection_update(lr);domains[a.right].intersection_update(rl)
+        domains[a.left]={x:None for x in domains[a.left] if x in lr}
+        domains[a.right]={x:None for x in domains[a.right] if x in rl}
         side[a.left].append((a.right,rl));side[a.right].append((a.left,lr))
     m.pay('independent_index',len(names)*(1+len(names).bit_length()))
     order=tuple(sorted(names,key=lambda x:(len(domains[x]),-len(side[x]),x)));assignment={};total=0
@@ -359,7 +361,7 @@ def _independent_stream_count(i,rels,b,m):
         x=order[depth];parts=[domains[x]]
         for y,index in side[x]:
             m.pay('independent_join')
-            if y in assignment:parts.append(index.get(assignment[y],frozenset()))
+            if y in assignment:parts.append(index.get(assignment[y],{}))
         m.pay('independent_join',len(parts));small=min(parts,key=len);other=tuple(p for p in parts if p is not small)
         for v in small:
             m.pay('independent_join');ok=True

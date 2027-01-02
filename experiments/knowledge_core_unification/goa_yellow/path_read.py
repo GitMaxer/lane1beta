@@ -7,7 +7,8 @@ verification and bounded proof. A failed gate returns no executable result.
 """
 from dataclasses import dataclass
 from .routing_mode import Mode
-from .extraction import ExtractionBudget, verify_current_view
+from .extraction import (ExtractionBudget, verify_current_view,_local_component_types,
+                         _require_role,NoncanonicalHKBComponent)
 from .path_extraction import PathPlan, PathSpec, PlanLimits, extract_path_view
 from .proofs import Query, Rule, reason
 from .path_plan_verify import verify_path_plan
@@ -78,7 +79,10 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     required=2+int(query.object is not None)
     if budget<required:return finish('type_budget')
     type_work=required
-    role=world.schema.get(query.predicate)
+    try:
+        role_type,fact_type=_local_component_types(world)
+        role=_require_role(world.schema.get(query.predicate),query.predicate,role_type)
+    except NoncanonicalHKBComponent as exc:return finish(str(exc))
     if (role is None or world.entities.get(query.subject)!=role.domain or
             (query.object is not None and world.entities.get(query.object)!=role.target)):
         return finish('ill_typed_query')
@@ -88,6 +92,8 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
         chosen='direct'
         direct,_=pooled_stage(world,owner,context,query,(),Mode.FAST,dcap,False)
         direct_work=direct.measured
+        if any(x in direct.refusal for x in ("nonexact_HKB_","noncanonical_HKB_","malformed_current_row_type")):
+            return finish("direct_refused:"+direct.refusal)
         if direct.result and direct.result.status=='refused':
             result=direct.result;return finish('direct_refused')
         if direct.result and direct.result.status=='fact' and not(audit_laws and laws):
@@ -99,7 +105,10 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     # Reject stale/foreign laws before allowing guard-based pruning. Source
     # independence and empirical law validity remain HKB's responsibility.
     specs=[];rules=[];ids=set()
+    law_type=type(world).lookup.__globals__.get("Law") if role_type is not None else None
     for law in laws:
+        if law_type is not None and type(law) is not law_type:
+            direct=None;return finish("nonexact_HKB_Law_type")
         # Bounded by native Law path max4 and at most 32 supplied laws. Check
         # shape before counting content; stale pins cannot be skipped by guard.
         try:
@@ -113,6 +122,8 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
             if any(world.scope_versions.get(key)!=pin for key,pin in law.fit_versions):
                 return finish('stale_law')
             rules.append(Rule.from_hkb(world,law,query.subject));specs.append(PathSpec.from_hkb(law));ids.add(law.key)
+        except NoncanonicalHKBComponent as exc:
+            direct=None;return finish(str(exc))
         except (AttributeError,KeyError,TypeError,ValueError):
             return finish('invalid_law')
     if world.version!=generation:return finish('snapshot_changed')
@@ -135,13 +146,15 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     planned=fn(world,p,_budget(exp),owner=owner,limits=PlanLimits())
     path_work=planned.work_units
     if path_work>exp:raise AssertionError('extraction cap exceeded')
+    if any(x in planned.status for x in ('nonexact_HKB_','noncanonical_HKB_','malformed_current_row_type')):
+        stop=planned.status;planned=None;direct=None;return finish(stop)
     if independent_plan:
         verified=verify_path_plan(world,p,planned,_budget(remaining-path_work),owner=owner,
                                   expected_plan_digest=authorized_digest,expected_laws=laws)
     else:
         # Diagnostic only: this validates present slots, not the declaration
         # coverage. Do not transport a derived result as independently closed.
-        verified=verify_current_view(world,planned.view,_budget(remaining-path_work),owner=owner)
+        verified=verify_current_view(world,planned.view,_budget(remaining-path_work),owner=owner,expected_fact_type=fact_type,expected_role_type=role_type)
     verification_work=verified.work_units
     if not verified.ok:return finish('view_refused:'+verified.reason)
     proof_cap=remaining-path_work-verification_work

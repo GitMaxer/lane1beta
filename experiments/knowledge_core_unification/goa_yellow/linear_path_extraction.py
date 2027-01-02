@@ -10,7 +10,8 @@ Repeated roles, multiple paths, or overlapping guard/head use the general
 path trie instead.
 """
 from .extraction import (ExtractionBudget, ExtractionCost, GraphView, SeedHit,
-                         SlotEvidence, StaleSnapshot, _Meter, _edge, _slot_status)
+                         SlotEvidence, StaleSnapshot, _Meter, _edge, _slot_status,
+                         _local_component_types, _require_role, NoncanonicalHKBComponent)
 from .path_extraction import PathPlan, PlannedExtraction, PlanLimits, PlanCost
 
 
@@ -57,13 +58,14 @@ def extract_linear_view(world, plan: PathPlan, budget: ExtractionBudget, *,
     def finish(decisive=None):
         if world.version!=plan.generation or world.scope_versions.get(plan.context,"")!=scope:
             raise StaleSnapshot("generation/scope changed during linear extraction")
-        c["accepted_edges"]=len(edges); c["accepted_nodes"]=len(nodes)
+        malformed=any(x.startswith(("nonexact_HKB_","noncanonical_HKB_")) for x in reasons)
+        c["accepted_edges"]=0 if malformed else len(edges); c["accepted_nodes"]=0 if malformed else len(nodes)
         ec=ExtractionCost(**{k:c[k] for k in ek})
         pc=PlanCost(**{k:c[k] for k in pk})
         complete=not reasons
         status=decisive if decisive is not None else "plan_closed" if complete else "+".join(sorted(reasons))
-        view=GraphView(owner,world.version,plan.context,scope,tuple(edges),tuple(slots),
-                       False,"declared_path_view+"+status,seeds,roles,len(p.chain),ec,
+        view=GraphView(owner,world.version,plan.context,scope,() if malformed else tuple(edges),() if malformed else tuple(slots),
+                       False,"declared_path_view+"+status,() if malformed else seeds,roles,len(p.chain),ec,
                        domain_dispatch=False)
         return PlannedExtraction(view,plan.digest,complete,status,tuple(active),tuple(inactive),
                                  tuple(stale),tuple(sorted(conflicts)),pc,0,0)
@@ -81,10 +83,16 @@ def extract_linear_view(world, plan: PathPlan, budget: ExtractionBudget, *,
     if not m.can(len(roles)):
         reasons.add("work_budget")
         return finish()
+    try:role_type,fact_type=_local_component_types(world)
+    except NoncanonicalHKBComponent as exc:
+        reasons.add(str(exc));return finish()
     schema={}
     for predicate in roles:
         charge("schema_reads")
         role=world.schema.get(predicate)
+        try:_require_role(role,predicate,role_type)
+        except NoncanonicalHKBComponent as exc:
+            reasons.add(str(exc));return finish()
         if role is None or type(role.functional) is not bool:
             reasons.add("unknown_role")
             return finish()
@@ -134,6 +142,8 @@ def extract_linear_view(world, plan: PathPlan, budget: ExtractionBudget, *,
         group=[]
         for row in rows:
             charge("rows_inspected")
+            if fact_type is not None and type(row) is not fact_type:
+                return truncated("nonexact_HKB_Fact_type")
             e=_edge(world,row,subject,predicate,plan.context,scope,role)
             if group and group[-1].id>=e.id:
                 raise ValueError("noncanonical or duplicate observation identity")
@@ -186,6 +196,7 @@ def extract_linear_view(world, plan: PathPlan, budget: ExtractionBudget, *,
             if not charge("state_steps"):
                 return finish()
             sl,refs=read(subject,predicate)
+            if "nonexact_HKB_Fact_type" in reasons:return finish()
             if sl is None or sl.status!="observed" or phase==len(p.chain)-1:
                 continue
             if not charge("transition_edges",len(refs)):

@@ -238,8 +238,14 @@ def _independent_project(i,views,variables,roles,m):
         m.pay('independent_projection',len(pairs));relations.append({k:tuple(v) for k,v in pairs.items()})
     return tuple(relations),tuple(out)
 
-def _semijoin(i,rels,m):
-    domains={v.name:set(v.subjects) for v in i.variables};m.pay('semijoin',sum(map(len,domains.values())))
+def _ordered_intersection(a,b):
+    # Ordered set keys: scan the smaller side exactly as in the charged
+    # hash intersection model; input order is deterministic by construction.
+    if len(b)<len(a):a,b=b,a
+    return {x:None for x in a if x in b}
+
+def _semijoin(i,rels,m,*,ordered=False):
+    domains={v.name:(dict.fromkeys(v.subjects) if ordered else set(v.subjects)) for v in i.variables};m.pay('semijoin',sum(map(len,domains.values())))
     changed=True
     while changed:
         changed=False
@@ -249,20 +255,25 @@ def _semijoin(i,rels,m):
             for x,y in pairs:
                 if x in l and y in r:ls.add(x);rs.add(y)
             m.pay('semijoin',len(l)+len(r))
-            nl=l&ls;nr=r&rs
+            if ordered:
+                # Preserve request-domain order: ls/rs are unordered support
+                # membership only. The existing len(l)+len(r) fee covers it.
+                nl={x:None for x in l if x in ls};nr={x:None for x in r if x in rs}
+            else:nl=l&ls;nr=r&rs
             if len(nl)<len(l):domains[a.left]=nl;changed=True
             if len(nr)<len(r):domains[a.right]=nr;changed=True
             if not nl or not nr:return domains,False
     return domains,True
 
-def _index(i,rels,domains,m,sorted_lists):
+def _index(i,rels,domains,m,sorted_lists,*,ordered=False):
     by=[]
     for a,pairs in zip(i.atoms,rels):
         lr={};rl={}
         m.pay('index',len(pairs))
         for x,y in pairs:
             if x in domains[a.left] and y in domains[a.right]:
-                lr.setdefault(x,set()).add(y);rl.setdefault(y,set()).add(x)
+                if ordered:lr.setdefault(x,{})[y]=None;rl.setdefault(y,{})[x]=None
+                else:lr.setdefault(x,set()).add(y);rl.setdefault(y,set()).add(x)
         if sorted_lists:
             for d in (lr,rl):
                 for key,vals in d.items():

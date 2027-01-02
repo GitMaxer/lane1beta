@@ -4,7 +4,8 @@ Algorithm and logical accounting are unchanged from GY21 pipeline_pooled.
 """
 from dataclasses import dataclass
 from .extraction import (ExtractionBudget, ExtractionCost, Verification,
-                         GraphRequest, extract_view, verify_current_view)
+                         GraphRequest, extract_view, verify_current_view,
+                         _local_component_types,NoncanonicalHKBComponent)
 from .proofs import ReasonResult, reason
 from .routing_mode import Mode
 
@@ -58,11 +59,16 @@ def pooled_stage(world, owner, scope, query, rules, mode, cap, audit_rules=False
         return Stage(mode,cap,0,ExtractionCost(),Verification(False,'budget'),None,'insufficient_role_budget'),None
     req=GraphRequest(owner,world.version,scope,roles,depth,subjects=(query.subject,),
                      expected_scope_version=world.scope_versions.get(scope,''))
-    view=extract_view(world,req,eb,owner=owner)
+    try:role_type,fact_type=_local_component_types(world)
+    except NoncanonicalHKBComponent as exc:
+        return Stage(mode,cap,0,ExtractionCost(),Verification(False,str(exc)),None,str(exc)),None
+    view=extract_view(world,req,eb,owner=owner,expected_fact_type=fact_type,expected_role_type=role_type)
     work=view.cost.work_units
     if work>exp: raise AssertionError('pooled extraction exceeded allocation')
+    if any(x.startswith(('nonexact_HKB_','noncanonical_HKB_','malformed_current_row_type')) for x in view.reason.split('+')):
+        return Stage(mode,cap,work,view.cost,Verification(False,view.reason),None,view.reason),None
     vb=min(cap-work,cap//3+exp-work)
-    v=verify_current_view(world,view,_pooled(vb),owner=owner)
+    v=verify_current_view(world,view,_pooled(vb),owner=owner,expected_fact_type=fact_type,expected_role_type=role_type)
     if v.work_units>vb: raise AssertionError('pooled verification exceeded allocation')
     work+=v.work_units
     if not v.ok:

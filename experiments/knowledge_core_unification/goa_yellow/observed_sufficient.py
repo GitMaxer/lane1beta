@@ -15,7 +15,8 @@ from .law_catalog import (CatalogPin,CatalogBudget,MAX_WORK,_Meter,_Limit,_Inval
 from .hkb_direct import HKBReadBinding,_binding_current
 from .fact_dispatch import FactOnlyQuery,FactBudget,_observe
 from .extraction import (EdgeRef,SlotEvidence,GraphRequest,ExtractionBudget,
-                         extract_view,verify_current_view,matches_direct_view_request,_edge)
+                         extract_view,verify_current_view,matches_direct_view_request,_edge,
+                         _local_component_types,_require_role,NoncanonicalHKBComponent)
 
 from .cognitive_types import (ObservedSufficientTask, OBSERVED_SUFFICIENT_OBJECTIVE as OBJECTIVE,
                               CognitiveResult)
@@ -74,7 +75,7 @@ def _preflight(binding,world,task,m,mode):
     if (not _text(p.scope_version) or any(c not in '0123456789abcdef' for c in p.catalog_digest)
             or not _text(q.subject) or not _text(q.predicate) or type(task.laws) is not tuple
             or len(task.laws)!=p.law_count or len(task.laws)>CatalogBudget().max_catalog_laws):raise _Invalid('bounded_current_request_or_declaration_shape')
-    role=world.schema.get(q.predicate)
+    role_type,_=_local_component_types(world);role=_require_role(world.schema.get(q.predicate),q.predicate,role_type)
     if role is None or world.entities.get(q.subject)!=role.domain or role.functional is not True:raise _Invalid('single_answer_requires_current_functional_head')
     if mode!='catalog':
         # Bounded declaration shape/type/duplicate validation only. No raw
@@ -95,7 +96,7 @@ def _receipt(task,slot,group):
 
 def _verify_slot(binding,world,task,slot,group,m):
     p=task.pin;q=task.query;_pin_current(binding,world,p,m);m.charge(3)
-    role=world.schema.get(q.predicate)
+    role_type,fact_type=_local_component_types(world);role=_require_role(world.schema.get(q.predicate),q.predicate,role_type)
     if (role is None or role.functional is not True or world.entities.get(q.subject)!=role.domain
             or type(slot) is not SlotEvidence or type(group) is not tuple or len(group)>FactBudget().max_rows
             or slot.subject!=q.subject or slot.predicate!=q.predicate or slot.functional is not True
@@ -105,6 +106,7 @@ def _verify_slot(binding,world,task,slot,group,m):
     if type(rows) is not tuple or len(rows)!=len(group):raise _Invalid('current_slot_cardinality')
     m.charge(2*len(rows));values=set();previous=None;nodes={q.subject}
     for row,ref,key in zip(rows,group,slot.edge_ids):
+        if fact_type is not None and type(row) is not fact_type:raise NoncanonicalHKBComponent("nonexact_HKB_Fact_type")
         e=_edge(world,row,q.subject,q.predicate,p.context,p.scope_version,role)
         if type(ref) is not EdgeRef or ref!=e or key!=e.id or (previous is not None and previous>=key):raise _Invalid('current_observation_receipt_mismatch')
         previous=key;values.add(e.object);nodes.add(e.object)
@@ -152,8 +154,10 @@ def _view_probe(world,task,cap,legacy):
         work=stage.measured;verified=stage.verification
         if view is None or not verified.ok:return None,stage.refusal or verified.reason,work,0
         r,why,fee=_project_view(task,req,view,verified,cap-work);return r,why,work,fee
-    view=extract_view(world,req,_eb(cap),owner=p.owner);work=view.cost.work_units
-    verified=verify_current_view(world,view,_eb(cap-work),owner=p.owner);vwork=verified.work_units
+    role_type,fact_type=_local_component_types(world)
+    view=extract_view(world,req,_eb(cap),owner=p.owner,expected_fact_type=fact_type,expected_role_type=role_type);work=view.cost.work_units
+    if any(x in view.reason for x in ("nonexact_HKB_","noncanonical_HKB_","malformed_current_row_type")):return None,view.reason,work,0
+    verified=verify_current_view(world,view,_eb(cap-work),owner=p.owner,expected_fact_type=fact_type,expected_role_type=role_type);vwork=verified.work_units
     r,why,fee=_project_view(task,req,view,verified,cap-work-vwork);return r,why,work,vwork+fee
 
 

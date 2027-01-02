@@ -16,6 +16,7 @@ import json
 from types import MappingProxyType
 
 from .hkb_direct import HKBReadBinding, PINNED_CORE_SHA256, _binding_current
+from .extraction import _local_component_types,_require_role
 
 MAX_CATALOG = 4096
 MAX_SELECTED = 32
@@ -168,15 +169,16 @@ def _declare(law, law_type, m):
 
 def _validate_type(world,d,m):
     m.charge()
-    head=world.schema[d.head]
+    role_type,_=_local_component_types(world)
+    head=_require_role(world.schema[d.head],d.head,role_type)
     kind=head.domain
     if type(head.functional) is not bool: raise _Invalid("invalid_role")
     if d.guard:
-        m.charge(2);g=world.schema[d.guard[0]]
+        m.charge(2);g=_require_role(world.schema[d.guard[0]],d.guard[0],role_type)
         if not g.functional or g.domain!=kind or g.target!=world.entities.get(d.guard[1]):
             raise _Invalid("invalid_guard_type")
     for p in d.path:
-        m.charge();r=world.schema[p]
+        m.charge();r=_require_role(world.schema[p],p,role_type)
         if r.domain!=kind or type(r.functional) is not bool:raise _Invalid("invalid_path_type")
         kind=r.target
     if kind!=head.target:raise _Invalid("invalid_head_type")

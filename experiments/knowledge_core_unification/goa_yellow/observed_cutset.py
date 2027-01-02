@@ -6,7 +6,7 @@ sole observations authority; no inferred relation/negative/global truth.
 from dataclasses import dataclass,replace
 from itertools import product,zip_longest
 from .observed_conjunctive import (PatternIntent,PatternCost,_current,_slots,_project,
-    _independent_project,_search,_Meter,_Limit,_Invalid)
+    _independent_project,_ordered_intersection,_search,_Meter,_Limit,_Invalid)
 from .observed_treewidth import (TreewidthBudget,EliminationBag,_factor,_intersection,_mul,_add,_put)
 from .observed_factorized import (_enumerate_stream,_independent_stream_count,_selected,_independent_selected)
 from .law_catalog import MAX_WORK
@@ -97,15 +97,18 @@ class CutsetResult:
     def work_units(self):return self.cost.work_units
 
 def _derive_forest(i,cutset,order,m):
-    names=cutset+order;all_adj={x:set() for x in names};m.pay('identity',len(names)+len(i.atoms))
+    names=cutset+order;all_adj={x:{} for x in names};m.pay('identity',len(names)+len(i.atoms))
     for a in i.atoms:
-        if a.left!=a.right:all_adj[a.left].add(a.right);all_adj[a.right].add(a.left)
+        if a.left!=a.right:all_adj[a.left][a.right]=None;all_adj[a.right][a.left]=None
     seen={names[0]};front=[names[0]]
     while front:
         x=front.pop();m.pay('identity',1+len(all_adj[x]))
-        for y in all_adj[x]-seen:seen.add(y);front.append(y)
+        # Caller atom order fixes neighbors. The existing len(adjacency)
+        # charge covers each membership test; no hash-order cutoff drift.
+        for y in all_adj[x]:
+            if y not in seen:seen.add(y);front.append(y)
     if len(seen)!=len(names):raise _Invalid('disconnected_original_pattern_unsupported')
-    pos={x:j for j,x in enumerate(order)};adj={x:all_adj[x]-set(cutset) for x in order};bags=[]
+    pos={x:j for j,x in enumerate(order)};adj={x:set(all_adj[x])-set(cutset) for x in order};bags=[]
     m.pay('identity',sum(len(all_adj[x]) for x in order))
     for j,x in enumerate(order):
         m.pay('identity',1+len(adj[x]));sep=tuple(sorted(adj[x],key=pos.get))
@@ -120,7 +123,7 @@ def _derive_forest(i,cutset,order,m):
 def _verify_forest(i,cutset,order,bags,m):
     # Independent original/residual graph construction and exact fill.
     names=cutset+order;rset=set(order);pos={x:j for j,x in enumerate(order)};m.pay('verification',len(names)+len(i.atoms))
-    all_edges={frozenset((a.left,a.right)) for a in i.atoms if a.left!=a.right}
+    all_edges=dict.fromkeys(frozenset((a.left,a.right)) for a in i.atoms if a.left!=a.right)
     seen={names[0]};changed=True
     while changed:
         # Synchronous closure: a pass reads a frozen frontier, so the exact
@@ -131,7 +134,7 @@ def _verify_forest(i,cutset,order,bags,m):
             if edge&prior:seen.update(edge)
         changed=len(seen)!=old
     if len(seen)!=len(names) or type(bags)is not tuple or len(bags)!=len(order):return False
-    original={e for e in all_edges if e<=rset};edges=set(original);tree={j:set() for j in range(len(order))}
+    original={e:None for e in all_edges if e<=rset};edges=set(original);tree={j:{} for j in range(len(order))}
     for j,x in enumerate(order):
         neigh=set();m.pay('verification',1+len(edges))
         for edge in edges:
@@ -142,24 +145,26 @@ def _verify_forest(i,cutset,order,bags,m):
         if type(bags[j])is not EliminationBag or bags[j]!=EliminationBag(x,sep,parent):return False
         if parent is not None:
             if parent<=j:return False
-            tree[j].add(parent);tree[parent].add(j)
+            tree[j][parent]=None;tree[parent][j]=None
         m.pay('verification',len(edges));edges={e for e in edges if x not in e}
         if len(sep)==2:edges.add(frozenset(sep))
     if edges:return False
     # Forest components must exactly match residual interaction components.
-    graph={x:set() for x in order};m.pay('verification',len(original)+len(order))
+    graph={x:{} for x in order};m.pay('verification',len(original)+len(order))
     for edge in original:
-        x,y=tuple(edge);graph[x].add(y);graph[y].add(x)
+        x,y=tuple(edge);graph[x][y]=None;graph[y][x]=None
     left=set(order)
     while left:
         x=min(left);seen={x};front=[x]
         while front:
             v=front.pop();m.pay('verification',len(graph[v])+1)
-            for y in graph[v]-seen:seen.add(y);front.append(y)
+            for y in graph[v]:
+                if y not in seen:seen.add(y);front.append(y)
         left-=seen;nodes={pos[v] for v in seen};root=min(nodes);got={root};front=[root]
         while front:
             j=front.pop();m.pay('verification',len(tree[j])+1)
-            for k in tree[j]-got:got.add(k);front.append(k)
+            for k in tree[j]:
+                if k not in got:got.add(k);front.append(k)
         if got!=nodes or sum(len(tree[j]) for j in got)!=2*(len(nodes)-1):return False
     for a in i.atoms:
         if a.left in rset and a.right in rset:
@@ -170,8 +175,8 @@ def _verify_forest(i,cutset,order,bags,m):
         j=min(containing);seen={j};front=[j]
         while front:
             j=front.pop();m.pay('verification',len(tree[j])+1)
-            for k in (tree[j]&containing)-seen:
-                if k not in seen:seen.add(k);front.append(k)
+            for k in tree[j]:
+                if k in containing and k not in seen:seen.add(k);front.append(k)
         if seen!=containing:return False
     return True
 
@@ -295,16 +300,16 @@ def _condition_bag(order,bags,factors,domains,b,m):
     tables=[];roots=[];total_cells=0
     for j,bag in enumerate(bags):
         fs=local[j]+[(bags[c].separator,tables[c]) for c in children[j]]
-        names=bag.members;domain={x:set(domains[x]) for x in names};m.pay('independent_index',sum(map(len,domain.values()))+len(fs));constraints={x:[] for x in names}
+        names=bag.members;domain={x:dict.fromkeys(domains[x]) for x in names};m.pay('independent_index',sum(map(len,domain.values()))+len(fs));constraints={x:[] for x in names}
         for scope,table in fs:
             if not 1<=len(scope)<=2 or any(x not in domain for x in scope):raise _Invalid('independent_conditioned_bag_scope')
             m.pay('independent_index',len(table))
             if len(scope)==1:
-                x=scope[0];constraints[x].append((None,{k[0] for k in table},None))
+                x=scope[0];constraints[x].append((None,dict.fromkeys(k[0] for k in table),None))
             else:
                 x,y=scope;lr={};rl={}
-                for a,c in table:lr.setdefault(a,set()).add(c);rl.setdefault(c,set()).add(a)
-                m.pay('independent_index',len(lr)+len(rl));constraints[x].append((y,set(lr),rl));constraints[y].append((x,set(rl),lr))
+                for a,c in table:lr.setdefault(a,{})[c]=None;rl.setdefault(c,{})[a]=None
+                m.pay('independent_index',len(lr)+len(rl));constraints[x].append((y,dict.fromkeys(lr),rl));constraints[y].append((x,dict.fromkeys(rl),lr))
         assignment={};out={}
         def visit():
             if len(assignment)==len(names):
@@ -321,10 +326,10 @@ def _condition_bag(order,bags,factors,domains,b,m):
                 if x in assignment:continue
                 parts=[domain[x]]
                 for y,support,index in constraints[x]:
-                    m.pay('independent_join');parts.append(index.get(assignment[y],frozenset()) if y is not None and y in assignment else support)
+                    m.pay('independent_join');parts.append(index.get(assignment[y],{}) if y is not None and y in assignment else support)
                 m.pay('independent_join',len(parts));current=parts[0]
                 for part in parts[1:]:
-                    m.pay('independent_join',min(len(current),len(part)));current=current&part
+                    m.pay('independent_join',min(len(current),len(part)));current=_ordered_intersection(current,part)
                     if not current:break
                 key=(len(current),-len(parts),x)
                 if best is None or key<best[0]:best=(key,current)
@@ -339,14 +344,14 @@ def _condition_bag(order,bags,factors,domains,b,m):
 
 def _residual_stream(order,factors,domains,m,max_count):
     """Strong exact MRV residual enumeration, count only."""
-    dom={x:set(domains[x]) for x in order};constraints={x:[] for x in order};m.pay('index',sum(map(len,dom.values()))+len(factors))
+    dom={x:dict.fromkeys(domains[x]) for x in order};constraints={x:[] for x in order};m.pay('index',sum(map(len,dom.values()))+len(factors))
     for scope,table in factors:
         m.pay('index',len(table))
-        if len(scope)==1:constraints[scope[0]].append((None,{k[0] for k in table},None))
+        if len(scope)==1:constraints[scope[0]].append((None,dict.fromkeys(k[0] for k in table),None))
         else:
             x,y=scope;lr={};rl={}
-            for a,b in table:lr.setdefault(a,set()).add(b);rl.setdefault(b,set()).add(a)
-            m.pay('index',len(lr)+len(rl));constraints[x].append((y,set(lr),rl));constraints[y].append((x,set(rl),lr))
+            for a,b in table:lr.setdefault(a,{})[b]=None;rl.setdefault(b,{})[a]=None
+            m.pay('index',len(lr)+len(rl));constraints[x].append((y,dict.fromkeys(lr),rl));constraints[y].append((x,dict.fromkeys(rl),lr))
     v={};total=0
     def visit():
         nonlocal total
@@ -360,10 +365,10 @@ def _residual_stream(order,factors,domains,m,max_count):
             if x in v:continue
             parts=[dom[x]]
             for y,support,index in constraints[x]:
-                m.pay('join');parts.append(index.get(v[y],frozenset()) if y is not None and y in v else support)
+                m.pay('join');parts.append(index.get(v[y],{}) if y is not None and y in v else support)
             m.pay('join',len(parts));current=parts[0]
             for p in parts[1:]:
-                m.pay('join',min(len(current),len(p)));current=current&p
+                m.pay('join',min(len(current),len(p)));current=_ordered_intersection(current,p)
                 if not current:break
             key=(len(current),-len(parts),x)
             if best is None or key<best[0]:best=(key,current)

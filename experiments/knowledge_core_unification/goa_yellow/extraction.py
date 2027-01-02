@@ -15,6 +15,61 @@ class StaleSnapshot(ValueError):
     """The requested owner/generation or local scope pin no longer matches."""
 
 
+class NoncanonicalHKBComponent(ValueError):
+    """Exposed actual local HKB subtype or mismatched canonical role key."""
+
+
+def _local_component_types(world):
+    """Actual Map local classes via its canonical lookup module globals.
+
+    Used by legacy generic paths only when their world is the actual Map.
+    Does not authenticate arbitrary Python runtime or admit a global index.
+    Bound HKB callers independently pin code/world identity as before.
+    """
+    method=getattr(type(world),"lookup",None);gl=getattr(method,"__globals__",None)
+    base=gl.get("Map") if isinstance(gl,dict) else None
+    if isinstance(base,type) and isinstance(world,base):
+        if type(world) is not base:
+            raise NoncanonicalHKBComponent("nonexact_HKB_Map_type")
+        role,fact=gl.get("Role"),gl.get("Fact")
+        if type(role) is not type or type(fact) is not type:
+            raise NoncanonicalHKBComponent("actual_HKB_component_types_unavailable")
+        return role,fact
+    return None,None  # existing duck-typed diagnostic adapters unchanged
+
+
+def _require_role(role,predicate,role_type):
+    if role is not None and role_type is not None:
+        if type(role) is not role_type:
+            raise NoncanonicalHKBComponent("nonexact_HKB_Role_type")
+        if role.name!=predicate:
+            raise NoncanonicalHKBComponent("noncanonical_HKB_Role_key")
+    return role
+
+
+class _ExactTypecheckSchema:
+    """One bounded type gate per actual Map.check schema read."""
+    def __init__(self,data,role_type):self.data,self.role_type=data,role_type
+    def __getitem__(self,key):return _require_role(self.data[key],key,self.role_type)
+
+
+class _ExactTypecheckView:
+    def __init__(self,world,role_type):
+        self.schema=_ExactTypecheckSchema(world.schema,role_type)
+        self.entities=world.entities
+
+
+def _checked_hkb_law(world,law,subject,role_type=None):
+    """Run actual Map.check algorithm with exact local Role schema gate.
+
+    Caller already pays original declared type-check reservation. No extra
+    schema lookups; generic diagnostic adapters preserve their own check.
+    """
+    if role_type is None:role_type,_=_local_component_types(world)
+    if role_type is None:return world.check(law,subject)
+    return type(world).check(_ExactTypecheckView(world,role_type),law,subject)
+
+
 def _name(value):
     return type(value) is str and bool(value.strip())
 
@@ -357,7 +412,7 @@ def _seed_hits(world, request, budget, navigation, reasons, meter):
 
 def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
                  owner: str, navigation: NavigationBatch | None = None,
-                 expected_fact_type: type | None = None) -> GraphView:
+                 expected_fact_type: type | None = None, expected_role_type: type | None = None) -> GraphView:
     """BFS over explicit typed outgoing roles and one context.
 
     Each functional slot is retrieved atomically or marked truncated: a
@@ -384,6 +439,11 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
     for predicate in request.roles:
         meter.charge("schema_reads")
         role = world.schema.get(predicate)
+        try:_require_role(role,predicate,expected_role_type)
+        except NoncanonicalHKBComponent as exc:
+            return GraphView(owner, world.version, request.context, scope_version, (), (),
+                             False, str(exc), roles=request.roles, depth=request.depth,
+                             cost=ExtractionCost(**cost), domain_dispatch=request.domain_dispatch)
         if role is None:
             raise ValueError("unknown typed role: " + predicate)
         if type(role.functional) is not bool:
@@ -533,7 +593,7 @@ def matches_direct_view_request(view: GraphView, request: GraphRequest, scope_ve
 
 
 def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, owner: str,
-                        expected_fact_type: type | None = None):
+                        expected_fact_type: type | None = None, expected_role_type: type | None = None):
     """Revalidate current refs and slot closure without trusting the view digest.
 
     A complete view additionally has all typed slots reachable from its chosen
@@ -589,6 +649,8 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
         if not meter.charge("schema_reads"):
             return result(False, "work_budget")
         role = world.schema.get(slot.predicate)
+        try:_require_role(role,slot.predicate,expected_role_type)
+        except NoncanonicalHKBComponent as exc:return result(False,str(exc))
         if (key in by_slot or role is None or slot.predicate not in role_set or
                 type(slot.functional) is not bool or slot.functional != role.functional or
                 world.entities.get(slot.subject) != role.domain or type(slot.edge_ids) is not tuple):
@@ -660,6 +722,8 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
         if not meter.charge("schema_reads"):
             return result(False, "work_budget")
         role = world.schema.get(predicate)
+        try:_require_role(role,predicate,expected_role_type)
+        except NoncanonicalHKBComponent as exc:return result(False,str(exc))
         if role is None:
             return result(False, "unknown_role")
         schema[predicate] = role

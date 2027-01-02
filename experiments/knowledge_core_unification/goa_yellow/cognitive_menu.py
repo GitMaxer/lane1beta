@@ -113,10 +113,10 @@ class RecursiveIntent:
     operator:str='delta'
 
     def __post_init__(self):
-        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_right_shared_prefix','regular_left','regular_left_global','static_portfolio','transitive_copy_scc'):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_right_shared_prefix','regular_left','regular_left_global','static_portfolio','transitive_copy_scc','transitive_copy_cone'):
             raise ValueError('exact full caller declaration pin and open query required')
-        if self.operator=='transitive_copy_scc' and (type(self.operator) is not str or type(self.query) is not Query):
-            raise ValueError('exact typed explicit nonlinear copy-SCC operator required')
+        if self.operator in ('transitive_copy_scc','transitive_copy_cone') and (type(self.operator) is not str or type(self.query) is not Query):
+            raise ValueError('exact typed explicit nonlinear copy operator required')
 
 
 @dataclass(frozen=True)
@@ -1328,12 +1328,36 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         if intent.operator in ('regular_left','regular_left_global'):
             r=certified_left_regular_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,global_suffix=intent.operator=='regular_left_global')
+        elif intent.operator=='transitive_copy_cone':
+            # Exact explicit root-only transitive superrelation. Lower roles
+            # have inbound copies, not asserted equal to the root. No default
+            # fallback, general transitivity claim, or native admission.
+            if type(intent) is not RecursiveIntent or type(intent.operator) is not str or type(intent.query) is not Query:
+                raise ValueError('exact typed explicit nonlinear copy operator required')
+            if type(hkb_binding) is not HKBReadBinding:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+            from .transitive_copy_cone import TransitiveCopyConeCertified,TransitiveCopyConeResult,certified_transitive_copy_cone_read
+            from .transitive_copy_scc import TransitiveSCCResult
+            r=certified_transitive_copy_cone_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap)
+            if (type(r) is not TransitiveCopyConeCertified or any(type(x) is not int or x<0 for x in (r.work,r.read_work,r.verification_work))
+                or r.work!=r.read_work+r.verification_work or r.work>cap or type(r.complete) is not bool
+                or r.execution_permitted is not False or r.write_permitted is not False or r.hkb_support_qualified is not False
+                or r.complete!=(r.result is not None)
+                or r.complete and (type(r.result) is not TransitiveCopyConeResult or r.result.complete is not True
+                    or r.result.pin!=intent.pin or r.result.query!=intent.query or r.result.work!=r.read_work
+                    or r.result.root_relation_only is not True or r.result.lower_roles_equal_root_claimed is not False
+                    or r.result.execution_permitted is not False or r.result.write_permitted is not False or r.result.hkb_support_qualified is not False
+                    or type(r.result.compact) is not TransitiveSCCResult or r.result.compact.complete is not True
+                    or r.result.compact.pin!=intent.pin or r.result.compact.query!=intent.query
+                    or r.result.compact.execution_permitted is not False or r.result.compact.write_permitted is not False
+                    or r.result.compact.hkb_support_qualified is not False)):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_transitive_cone_certificate_required',relation_work=cap)
         elif intent.operator=='transitive_copy_scc':
             # Exact explicit nonlinear grammar only: mutually reachable
             # unguarded copy roles plus binary composition. No auto fallback,
             # no general transitivity claim for arbitrary declared rules.
             if type(intent) is not RecursiveIntent or type(intent.operator) is not str or type(intent.query) is not Query:
-                raise ValueError('exact typed explicit nonlinear copy-SCC operator required')
+                raise ValueError('exact typed explicit nonlinear copy operator required')
             if type(hkb_binding) is not HKBReadBinding:
                 return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
             from .transitive_copy_scc import TransitiveSCCCertified,TransitiveSCCResult,certified_transitive_scc_read
@@ -1386,7 +1410,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)
         r=read_path(world,owner=owner,context=context,query=intent.query,laws=intent.laws,
                     budget=cap,audit_laws=intent.audit_laws,independent_plan=True)
-        status=r.result.status if r.result is not None else 'unresolved'
+        status=r.result.status if r.result is not None else ('refused' if any(x in r.stop for x in ('nonexact_HKB_','noncanonical_HKB_','malformed_current_row_type')) else 'unresolved')
         return CognitiveResult(purpose,owner,generation,context,budget,cap,status,r.stop,r,
                                relation_work=r.work_units)
     work=GraphWork();view=None;out=None;f=None;verified=None;audit_receipt=None;group_audit=None

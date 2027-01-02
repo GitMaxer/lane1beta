@@ -21,7 +21,7 @@ def test_private_reused_engine_current_fact_and_relevant_role(hc):
     role=next(r for r in w.roles if r.name=='edge');w=h.Map(w.entities,tuple(replace(r,functional=True) if r is role else r for r in w.roles),w.facts)
     n=spoof_role(h,w,'edge');p,_=caller_catalog_pin(b,n,laws,owner='owner',context=S);t=LogicalTask(p,laws,q)
     x=orchestrate_reused(b,n,t,budget=100000)
-    assert not x.primary_qualified and not x.values and x.reason=='noncanonical_actual_role_type'
+    assert not x.primary_qualified and not x.values and x.reason=='nonexact_HKB_Role_type'
 
 
 def test_shared_alternative_independent_current_sources_no_invariant(hc):

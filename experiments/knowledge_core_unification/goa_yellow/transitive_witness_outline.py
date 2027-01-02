@@ -195,8 +195,8 @@ def _payload_hash(payload,m,cap):
         h.update(raw);n+=len(raw)
     return h.hexdigest(),n
 
-def build_transitive_outline(binding,world,pin,query,laws,result,*,expected_world,selected_object,input64,
-        total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),outline_budget=OutlineBudget()):
+def _build_transitive_outline(binding,world,pin,query,laws,result,*,expected_world,selected_object,input64,
+        total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),outline_budget=OutlineBudget(),_compact=False,_include_payload=False):
     """Bounded current complete result + selected witness → detached outline.
 
     expected_world is the caller's exact paused/local immutable Map object;
@@ -212,7 +212,12 @@ def build_transitive_outline(binding,world,pin,query,laws,result,*,expected_worl
         raise ValueError('explicit exact outline and verifier caps required')
     m=_Meter(total_work_units);o=outline_budget;cw=xw=vw=unknown=0
     def out(st,why,outline=None):
-        return OutlineAttempt(st,why,outline,cw,xw,vw,m.work-cw-xw-vw-unknown,unknown,m.work)
+        cls=OutlineAttempt
+        if _compact:
+            from .compact_transitive_outline import CompactOutlineAttempt
+            cls=CompactOutlineAttempt
+        attempt=cls(st,why,outline,cw,xw,vw,m.work-cw-xw-vw-unknown,unknown,m.work)
+        return (attempt,None) if _include_payload else attempt
     def phase(fn,grant):
         nonlocal unknown
         # The old actual solver budget has its own cap. Never infer zero
@@ -340,6 +345,14 @@ def build_transitive_outline(binding,world,pin,query,laws,result,*,expected_worl
             asdict(query),result.status,selected_object,selected.status,root.rank,selected.rank_bound,
             tuple(asdict(a) for a in alts),root.id,tuple(asdict(n) for n in nodes),tuple(asdict(f) for f in facts),
             tuple(asdict(u) for u in uses),tuple(asdict(l) for l in lawuses),tuple(missing))
+        if _compact:
+            from .compact_transitive_outline import _encode,CompactWitnessOutline,CompactOutlineAttempt
+            wire,seal=_encode(payload,input64,m,o)
+            _exact(_valid_current(binding,world,expected_world,pin),'current_map_changed_at_seal')
+            compact=CompactWitnessOutline(wire,seal,len(wire),cw,xw,vw,m.work-cw-xw-vw)
+            attempt=CompactOutlineAttempt('qualified_nonexecuting_compact_outline','current_conditional_witness_metadata_only',
+                    compact,cw,xw,vw,m.work-cw-xw-vw,unknown,m.work)
+            return (attempt,payload) if _include_payload else attempt
         seal,nbytes=_payload_hash(payload,m,o.max_payload_bytes)
         _exact(_valid_current(binding,world,expected_world,pin),'current_map_changed_at_seal')
         outline=TransitiveWitnessOutline(snap,pin,input64,query,result.status,selected_object,selected.status,root.rank,selected.rank_bound,
@@ -348,6 +361,13 @@ def build_transitive_outline(binding,world,pin,query,laws,result,*,expected_worl
         return out('qualified_nonexecuting_outline','current_conditional_witness_metadata_only',outline)
     except (_Cap,_Refuse,ValueError,TypeError,KeyError,AttributeError,IndexError,AssertionError,UnicodeError) as e:
         return out('refused',str(e)[:MAX_TEXT])
+
+def build_transitive_outline(binding,world,pin,query,laws,result,*,expected_world,selected_object,input64,
+        total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),outline_budget=OutlineBudget()):
+    """Original current qualified verbose outline (unchanged public semantics)."""
+    return _build_transitive_outline(binding,world,pin,query,laws,result,expected_world=expected_world,
+        selected_object=selected_object,input64=input64,total_work_units=total_work_units,budget=budget,
+        catalog_budget=catalog_budget,outline_budget=outline_budget)
 
 def verify_transitive_outline(binding,world,pin,query,laws,result,outline,*,expected_world,selected_object,input64,
         total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),outline_budget=OutlineBudget()):

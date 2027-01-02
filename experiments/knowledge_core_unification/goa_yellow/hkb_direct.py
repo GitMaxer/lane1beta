@@ -16,7 +16,8 @@ import inspect
 import sys
 from weakref import WeakValueDictionary
 
-from .extraction import EdgeRef, SlotEvidence, StaleSnapshot, _edge, _name, _slot_status
+from .extraction import (EdgeRef, SlotEvidence, StaleSnapshot, _edge, _name, _slot_status,
+                         NoncanonicalHKBComponent, _require_role, _checked_hkb_law)
 
 PINNED_CORE_SHA256 = "68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998"
 # Process-local issuance identity, not a second memory or a trust boundary
@@ -201,26 +202,27 @@ class _Counters:
 
 class _BoundMapping:
     """Only indexed reads are exposed, never iteration of owner schema."""
-    def __init__(self,data,meter,key):
-        self.data,self.meter,self.key=data,meter,key
+    def __init__(self,data,meter,key,role_type=None):
+        self.data,self.meter,self.key,self.role_type=data,meter,key,role_type
     def __getitem__(self,k):
         self.meter.charge(self.key)
-        return self.data[k]
+        return _require_role(self.data[k],k,self.role_type)
     def get(self,k,default=None):
         self.meter.charge(self.key)
-        return self.data.get(k,default)
+        return _require_role(self.data.get(k,default),k,self.role_type)
 
 
 class _MapFacade:
-    def __init__(self,world,scope,subject,budget,meter):
+    def __init__(self,world,scope,subject,budget,meter,role_type,fact_type):
         self._world=world
         self._scope=scope
         self._subject=subject
         self._budget=budget
         self._meter=meter
+        self._role_type,self._fact_type=role_type,fact_type
         self.version=world.version
         self.scope_version=world.scope_versions.get(scope,"")
-        self.schema=_BoundMapping(world.schema,meter,"schema_reads")
+        self.schema=_BoundMapping(world.schema,meter,"schema_reads",role_type)
         self.scope_versions=_BoundMapping(world.scope_versions,meter,"scope_pin_reads")
         self.slots={}
         self.observations={}
@@ -232,7 +234,7 @@ class _MapFacade:
         # operation count. The actual HKB method performs the validation.
         self._meter.charge("declared_type_units",
                            2+len(law.path)+(2 if law.guard is not None else 0))
-        return self._world.check(law,subject)
+        return _checked_hkb_law(self._world,law,subject,self._role_type)
 
     def lookup(self,scope,subject,role):
         if scope!=self._scope:
@@ -256,10 +258,11 @@ class _MapFacade:
         m.ensure(n+(n+1 if new else 0))
         if new:
             m.charge("schema_reads")
-            spec=self._world.schema[role]
+            spec=_require_role(self._world.schema[role],role,self._role_type)
             group=[]
             for row in rows:
                 m.charge("capture_rows_checked")
+                if type(row) is not self._fact_type:raise NoncanonicalHKBComponent("nonexact_HKB_Fact_type")
                 ref=_edge(self._world,row,subject,role,scope,self.scope_version,spec)
                 if group and group[-1].id>=ref.id:
                     raise ValueError("noncanonical owner slot")
@@ -307,14 +310,16 @@ def direct_hkb_read(binding: HKBReadBinding, world, laws: tuple, context: str,
     # prefix and one bounded conflict/head witness group.
     ref_bound=trace_bound*(5+budget.max_rows_per_slot)
     meter=_Counters(budget)
-    facade=_MapFacade(world,context,subject,budget,meter)
+    role_type=binding.read_fn.__globals__.get("Role");fact_type=binding.read_fn.__globals__.get("Fact")
+    if type(role_type) is not type or type(fact_type) is not type:raise ValueError("actual HKB component types unavailable")
+    facade=_MapFacade(world,context,subject,budget,meter,role_type,fact_type)
 
-    def finish(status,reason,answer=None):
+    def finish(status,reason,answer=None,discard=False):
         if world.version!=generation or world.scope_versions.get(context,"")!=scope_version:
             raise StaleSnapshot("generation/scope changed during direct read")
         return DirectHKBRead(owner,generation,context,scope_version,binding.source_sha256,
-                             status,reason,answer,tuple(facade.observations.values()),
-                             tuple(facade.slots.values()),DirectCost(**meter.values),
+                             status,reason,answer,() if discard else tuple(facade.observations.values()),
+                             () if discard else tuple(facade.slots.values()),DirectCost(**meter.values),
                              budget.max_states_per_law,trace_bound,ref_bound)
 
     if len(laws)>budget.max_laws or budget.max_states_per_law==0:
@@ -347,11 +352,15 @@ def direct_hkb_read(binding: HKBReadBinding, world, laws: tuple, context: str,
             for rows in (trace.premises,trace.observed):
                 for fact in rows:
                     meter.charge("trace_rows_checked")
+                    # Exact exposed row class before semantic field access.
+                    if type(fact) is not fact_type:raise NoncanonicalHKBComponent("nonexact_HKB_Fact_type")
                     # All trace facts must come from actual facade lookup rows.
                     if (fact.key not in facade.observations or world.records.get(fact.key)!=fact):
                         return finish("refused","trace_row_not_current_lookup")
         return finish("returned","upstream_answer",answer)
     except _Limit as exc:
         return finish("deferred",str(exc))
+    except NoncanonicalHKBComponent as exc:
+        return finish("refused",str(exc),discard=True)
     except (ValueError,TypeError,KeyError,AttributeError):
         return finish("refused","upstream_invalid_request_or_trace")

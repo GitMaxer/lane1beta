@@ -7,7 +7,8 @@ ordered path independently over those slots. No HKB global scan or writes.
 from dataclasses import dataclass, replace
 
 from .extraction import (ExtractionBudget, Verification, GraphView, verify_current_view,
-                         SeedHit, _name)
+                         SeedHit, _name, _local_component_types, _require_role,
+                         NoncanonicalHKBComponent)
 from .path_extraction import PathPlan, PlannedExtraction, PathSpec, PlanLimits, PlanCost
 
 
@@ -148,10 +149,11 @@ def verify_path_plan(world, plan: PathPlan, result: PlannedExtraction,
             return finish(False,"role_budget")
         # Independent static type compatibility: declared path must compose
         # from head domain to head target, guard functional and in-domain.
+        role_type,fact_type=_local_component_types(world)
         schema={}
         for pred in v.roles:
             meter.charge()
-            role=world.schema.get(pred)
+            role=_require_role(world.schema.get(pred),pred,role_type)
             if role is None or type(role.functional) is not bool:
                 return finish(False,"unknown_role")
             schema[pred]=role
@@ -191,10 +193,12 @@ def verify_path_plan(world, plan: PathPlan, result: PlannedExtraction,
             return finish(False,"wrong_query_seed")
     except _Exhausted:
         return finish(False,"verification_work_budget")
+    except NoncanonicalHKBComponent as exc:
+        return finish(False,str(exc))
 
     # Independent current-slot validation shares the remaining pooled cap.
     current=verify_current_view(world,v,replace(budget,max_work_units=budget.max_work_units-meter.used),
-                                owner=owner)
+                                owner=owner,expected_fact_type=fact_type,expected_role_type=role_type)
     if not current.ok:
         return finish(False,"current_view_"+current.reason)
     meter.cap=budget.max_work_units-current.work_units

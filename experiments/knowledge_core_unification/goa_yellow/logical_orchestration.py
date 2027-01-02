@@ -112,6 +112,8 @@ def _flat(binding,world,task,selection,laws,cap):
         # Bounded deterministic exact transport, not routing based on truth.
         m.pay(2+len(specs));fn=extract_linear_view if linear_applicable(plan) else extract_path_view
         ex=fn(world,plan,_eb((cap-m.work)//2),owner=p.owner,limits=PlanLimits());m.pay(ex.work_units)
+        if any(x in ex.status for x in ("nonexact_HKB_","noncanonical_HKB_","malformed_current_row_type")):
+            return finish("unqualified","flat_noncanonical_local_component:"+ex.status)
         v=verify_path_plan(world,plan,ex,_eb(cap-m.work),owner=p.owner,expected_plan_digest=plan.digest,expected_laws=laws);m.pay(v.work_units)
         if not v.ok or not v.independently_closed or not ex.complete:return finish('unqualified','flat_current_closure:'+v.reason)
         r=reason(ex.view,q,rules,current_owner=p.owner,current_generation=p.generation,current_scope_version=p.scope_version,current_law_versions=world.scope_versions,budget=(cap-m.work)//2,force_rules=True,shared_prefix=True);m.pay(r.work)

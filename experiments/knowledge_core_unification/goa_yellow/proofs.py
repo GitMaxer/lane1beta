@@ -81,7 +81,8 @@ class Rule:
     @classmethod
     def from_hkb(cls, world, law, subject):
         """Use HKB's own schema check; never infer law validation from a path."""
-        world.check(law, subject)
+        from .extraction import _checked_hkb_law
+        _checked_hkb_law(world,law,subject)
         return cls(law.key, law.head, law.path, law.guard, law.sources,
                    law.fit_versions)
 

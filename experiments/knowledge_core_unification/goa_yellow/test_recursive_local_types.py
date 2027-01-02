@@ -64,18 +64,18 @@ def test_actual_role_subclass_relevant_schema_before_empty_slot(hc):
     h,b=hc;w,q,laws=nonlinear_fixture(h,6,[(0,1),(0,2)],roles_n=3,functional=True)
     n=spoof_role(h,w,'edge');p=pin(b,n,laws)
     for fn in (certified_transitive_scc_read,certified_recursive_read):
-        z=fn(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.result is None and z.reason=='noncanonical_actual_role_type'
+        z=fn(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.result is None and z.reason=='nonexact_HKB_Role_type'
     # Empty relevant functional terminal role still rejected: guard is schema
     # qualification, not conditional on seeing a Fact subclass.
     w,q,laws=nonlinear_fixture(h,6,[],roles_n=3,functional=True)
     n=spoof_role(h,w,'edge');p=pin(b,n,laws)
-    z=certified_transitive_scc_read(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.reason=='noncanonical_actual_role_type'
+    z=certified_transitive_scc_read(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.reason=='nonexact_HKB_Role_type'
     # Right regular previously could accept spoofed functional path as a
     # set-valued role. Exact selected relevant Role blocks shape admission.
     w,q,laws=regular_fixture(h,6,[(0,1)],direction='right',seed=False)
     role=next(r for r in w.roles if r.name=='edge');w=h.Map(w.entities,tuple(replace(r,functional=True) if r is role else r for r in w.roles),w.facts)
     n=spoof_role(h,w,'edge');p=pin(b,n,laws)
-    z=certified_regular_read(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.reason=='noncanonical_actual_role_type'
+    z=certified_regular_read(b,n,p,q,laws,total_work_units=1000000,budget=FULL);assert not z.complete and z.reason=='nonexact_HKB_Role_type'
 
 
 def test_regular_current_base_and_new_overlay_exposed_row(hc):

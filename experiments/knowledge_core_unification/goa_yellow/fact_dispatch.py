@@ -9,7 +9,8 @@ empty is missing, never negative. Functional clashes are reported atomically.
 """
 from dataclasses import dataclass
 
-from .extraction import EdgeRef,SlotEvidence,_edge,_slot_status
+from .extraction import (EdgeRef,SlotEvidence,_edge,_slot_status,
+                         _local_component_types,_require_role,NoncanonicalHKBComponent)
 from .law_catalog import CatalogBudget,CatalogPin,LawCatalog,_Meter,_Limit,_Invalid,_pin_current,_text,_catalog_declarations
 
 
@@ -72,7 +73,8 @@ def _prepare(catalog,world,pin,query,budget,m):
     _pin_current(catalog._binding,world,pin,m)
     m.charge(2)
     if not _text(query.subject) or not _text(query.predicate):raise _Invalid("invalid_fact_query")
-    role=world.schema.get(query.predicate)
+    role_type,fact_type=_local_component_types(world)
+    role=_require_role(world.schema.get(query.predicate),query.predicate,role_type)
     if role is None or world.entities.get(query.subject)!=role.domain or type(role.functional) is not bool:
         raise _Invalid("ill_typed_fact_query")
     # Include every competing law declaration even if stale or guard-inactive.
@@ -90,10 +92,14 @@ def _prepare(catalog,world,pin,query,budget,m):
                 if len(keys)>=budget.max_competing_laws:raise _Limit("competing_law_output_limit")
                 m.charge();keys.append(d.key)
         keys=tuple(keys)
-    return role,keys
+    return role,keys,fact_type
 
 
-def _observe(world,pin,query,role,budget,m):
+def _observe(world,pin,query,role,budget,m,fact_type=None):
+    # Legacy observed-sufficient caller uses this same paid local slot probe.
+    role_type,actual_fact_type=_local_component_types(world)
+    _require_role(role,query.predicate,role_type)
+    if fact_type is None:fact_type=actual_fact_type
     m.charge()
     rows=world.lookup(pin.context,query.subject,query.predicate)
     if type(rows) is not tuple:raise _Invalid("nonimmutable_observation_slot")
@@ -103,6 +109,7 @@ def _observe(world,pin,query,role,budget,m):
     group=[];nodes={query.subject}
     if not budget.max_nodes:raise _Limit("observation_node_limit")
     for row in rows:
+        if fact_type is not None and type(row) is not fact_type:raise NoncanonicalHKBComponent("nonexact_HKB_Fact_type")
         e=_edge(world,row,query.subject,query.predicate,pin.context,pin.scope_version,role)
         if group and group[-1].id>=e.id:raise _Invalid("noncanonical_observation_slot")
         group.append(e);nodes.add(e.object)
@@ -118,8 +125,8 @@ def read_fact_only(catalog,world,pin,query,budget=FactBudget()):
     def fail(status,reason):
         return FactOnlyRead(query,pin,status,reason,None,(),(),m.work,False)
     try:
-        role,keys=_prepare(catalog,world,pin,query,budget,m)
-        slot,group=_observe(world,pin,query,role,budget,m)
+        role,keys,fact_type=_prepare(catalog,world,pin,query,budget,m)
+        slot,group=_observe(world,pin,query,role,budget,m,fact_type)
         return FactOnlyRead(query,pin,slot.status,"current_observations_only",
                              slot,group,keys,m.work,True)
     except _Limit as e:return fail("deferred",str(e))
@@ -127,7 +134,7 @@ def read_fact_only(catalog,world,pin,query,budget=FactBudget()):
         return fail("refused",str(e))
 
 
-def _verify_receipt(world,pin,query,result,role,keys,budget,m):
+def _verify_receipt(world,pin,query,result,role,keys,budget,m,fact_type):
     def stop(ok,reason):return FactVerification(ok,reason,m.work)
     m.charge()
     if (type(result) is not FactOnlyRead or result.pin!=pin or result.query!=query
@@ -153,6 +160,7 @@ def _verify_receipt(world,pin,query,result,role,keys,budget,m):
     m.charge(len(rows)*2)
     objects=set();nodes={query.subject};previous=None
     for row,ref,eid in zip(rows,result.observations,slot.edge_ids):
+        if fact_type is not None and type(row) is not fact_type:return stop(False,"nonexact_HKB_Fact_type")
         edge=_edge(world,row,query.subject,query.predicate,pin.context,pin.scope_version,role)
         if (type(ref) is not EdgeRef or ref!=edge or eid!=edge.id
                 or (previous is not None and edge.id<=previous)):
@@ -168,8 +176,8 @@ def verify_fact_only(catalog,world,pin,query,result,budget=FactBudget()):
     """Independent exact direct current slot replay on a trusted local catalog."""
     m=_meter(budget)
     try:
-        role,keys=_prepare(catalog,world,pin,query,budget,m)
-        return _verify_receipt(world,pin,query,result,role,keys,budget,m)
+        role,keys,fact_type=_prepare(catalog,world,pin,query,budget,m)
+        return _verify_receipt(world,pin,query,result,role,keys,budget,m,fact_type)
     except _Limit as e:return FactVerification(False,str(e),m.work)
     except (_Invalid,ValueError,TypeError,KeyError,AttributeError) as e:
         return FactVerification(False,str(e),m.work)
@@ -189,7 +197,8 @@ def verify_fact_only_raw(binding,world,laws,pin,query,result,budget=FactBudget()
         declarations=_catalog_declarations(binding,world,laws,pin,m)
         m.charge(2)
         if not _text(query.subject) or not _text(query.predicate):raise _Invalid("invalid_fact_query")
-        role=world.schema.get(query.predicate)
+        role_type,fact_type=_local_component_types(world)
+        role=_require_role(world.schema.get(query.predicate),query.predicate,role_type)
         if role is None or world.entities.get(query.subject)!=role.domain or type(role.functional) is not bool:
             raise _Invalid("ill_typed_fact_query")
         keys=[]
@@ -198,7 +207,7 @@ def verify_fact_only_raw(binding,world,laws,pin,query,result,budget=FactBudget()
             if d.head==query.predicate:
                 if len(keys)>=budget.max_competing_laws:raise _Limit("competing_law_output_limit")
                 m.charge();keys.append(d.key)
-        return _verify_receipt(world,pin,query,result,role,tuple(keys),budget,m)
+        return _verify_receipt(world,pin,query,result,role,tuple(keys),budget,m,fact_type)
     except _Limit as e:return FactVerification(False,str(e),m.work)
     except (_Invalid,ValueError,TypeError,KeyError,AttributeError) as e:
         return FactVerification(False,str(e),m.work)
