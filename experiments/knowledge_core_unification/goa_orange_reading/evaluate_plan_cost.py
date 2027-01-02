@@ -34,6 +34,7 @@ def evaluate_workloads(panels,model):
                 for capi,cap in enumerate(memory_caps(n,D)):
                     w=Workload(n,D,reg['selected_fraction'],reg['runs'],reg['threshold'],N,cap)
                     oracle_choices=[actual_cost(panel,key,m,w)for m in ARMS];ok=[x for x in oracle_choices if x['feasible']];oracle=min(ok,key=lambda x:(x['cpu_ms'],ARMS.index(x['mode'])))if ok else None
+                    est=set(estimated_feasible(model,w));actual={x['mode']for x in ok}
                     choices={}
                     for policy in POLICIES:
                         st=time.process_time_ns();feasible=estimated_feasible(model,w);pred=None;profile=False
@@ -58,7 +59,7 @@ def evaluate_workloads(panels,model):
                             if estimate and x['feasible']:
                                 actual_without_overhead=x['setup_cpu_ms']+x['query_cpu_ms'];x['prediction_abs_rel_error']=abs(estimate[0]-actual_without_overhead)/max(actual_without_overhead,1e-12)
                         choices[policy]=x
-                    rows.append(dict(panel=panel['label'],phase=panel['phase'],regime=key,pages=n,width=D,selected_fraction=w.selected_fraction,runs=w.runs,threshold=w.threshold,reads=N,cap=cap,cap_index=capi,oracle=oracle,choices=choices))
+                    rows.append(dict(panel=panel['label'],phase=panel['phase'],regime=key,pages=n,width=D,selected_fraction=w.selected_fraction,runs=w.runs,threshold=w.threshold,reads=N,cap=cap,cap_index=capi,oracle=oracle,estimated_feasible=sorted(est),actual_measured_feasible=sorted(actual),memory_false_feasible=sorted(est-actual),memory_conservatively_excluded=sorted(actual-est),choices=choices))
     return rows
 
 def summarize(rows):
@@ -78,7 +79,7 @@ def summarize(rows):
         errs=[x['prediction_abs_rel_error']for x in valid if 'prediction_abs_rel_error'in x]
         if errs:z['median_prediction_abs_rel_error']=float(np.median(errs));z['p90_prediction_abs_rel_error']=float(np.quantile(errs,.9))
         out[p]=z
-    return dict(workloads=len(rows),oracle_feasible=len(oracle_rows),common_covered=len(common),oracle_cpu_common_ms=sum(r['oracle']['cpu_ms']for r in common),policies=out)
+    return dict(workloads=len(rows),oracle_feasible=len(oracle_rows),common_covered=len(common),memory_false_feasible_arm_workloads=sum(len(r['memory_false_feasible'])for r in rows),memory_conservatively_excluded_arm_workloads=sum(len(r['memory_conservatively_excluded'])for r in rows),oracle_cpu_common_ms=sum(r['oracle']['cpu_ms']for r in common),policies=out)
 
 def cal_gate(summary):
     p=summary['policies'];model=p['model_profile'];simple=p['simple'];fixed=min((p[k]['total_cpu_common_ms'],k)for k in ('fixed_direct','fixed_full','fixed_hybrid','fixed_energy'))
