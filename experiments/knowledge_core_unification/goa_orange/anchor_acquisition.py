@@ -72,6 +72,11 @@ class AnchorInventory:
     caller_group:int
 
 @dataclass(frozen=True)
+class ObservedSourceQuery:
+    anchor:str
+    source_packet:bytes
+
+@dataclass(frozen=True)
 class HKBAnchorAcquisition:
     status:str
     plan:AcquisitionPlan|None
@@ -114,13 +119,19 @@ def _source_components(points,inventory):
 
 
 def acquire_hkb(body,source:RegionSpec,target:RegionSpec,fit_inventory:tuple[AnchorInventory,...],cal_inventory:tuple[AnchorInventory,...],
-                budget,*,method="d_opt",seed=0,ranks=(1,2),tolerance=.045,min_cal_coverage=.3):
+                budget,*,method="d_opt",seed=0,ranks=(1,2),tolerance=.045,min_cal_coverage=.3,predictive_queries=()):
     inv=(*fit_inventory,*cal_inventory)
     if (not fit_inventory or not cal_inventory or len(inv)>128 or any(type(v)is not AnchorInventory or type(v.caller_group)is not int for v in inv)
         or len(set(v.anchor for v in inv))!=len(inv)or source.key==target.key or source.scope!=target.scope
         or len({v.source_packet for v in inv})!=len(inv)or len({v.target_packet for v in inv})!=len(inv)
         or not set(v.source_packet for v in inv)<=set(source.packets)or not set(v.target_packet for v in inv)<=set(target.packets)):
         raise ValueError("explicit disjoint common-entity inventory")
+    if (type(predictive_queries)is not tuple or any(type(v)is not ObservedSourceQuery for v in predictive_queries)
+        or len(predictive_queries)>4096 or len({v.anchor for v in predictive_queries})!=len(predictive_queries)
+        or set(v.anchor for v in predictive_queries)&set(v.anchor for v in inv)
+        or any(v.source_packet not in source.packets for v in predictive_queries)
+        or (method=="a_opt" and not predictive_queries)):
+        raise ValueError("explicit held source query geometry, disjoint from FIT/CAL")
     # Validate canonical target query context without reading target content.
     for spec,side in ((source,"source"),(target,"target")):
         canonical=[]
@@ -130,6 +141,8 @@ def acquire_hkb(body,source:RegionSpec,target:RegionSpec,fit_inventory:tuple[Anc
                 raise ValueError("inventory query context")
             canonical.append(q.wire())
         if len(set(canonical))!=len(inv):raise ValueError("canonical duplicate inventory query")
+    # Query source packets are read together with actual source region;
+    # no query target packet is accepted by this interface.
     src=extract(body,(source,));a=src.region(source.key);points=_rows(a,inv,'source')
     def rejected(status,plan=None,tgt=None):
         return HKBAnchorAcquisition(status,plan,None,None,src.hkb_calls,0 if tgt is None else tgt.hkb_calls,
@@ -137,7 +150,13 @@ def acquire_hkb(body,source:RegionSpec,target:RegionSpec,fit_inventory:tuple[Anc
     if points is None:return rejected('source_inventory_not_observed')
     groups=_source_components(points,inv);n=len(fit_inventory)
     if set(groups[:n])&set(groups[n:]):return rejected('source_fit_cal_dependency')
-    plan=acquire_indices([p.coordinate for p in points[:n]],groups[:n],budget,method=method,seed=seed)
+    if predictive_queries:
+        qp=_rows(a,predictive_queries,'source')
+        if qp is None:return rejected('query_source_not_observed')
+        from .predictive_anchor_acquisition import acquire_predictive_indices
+        plan=acquire_predictive_indices([p.coordinate for p in points[:n]],groups[:n],
+            [p.coordinate for p in qp],budget,method=method,seed=seed)
+    else:plan=acquire_indices([p.coordinate for p in points[:n]],groups[:n],budget,method=method,seed=seed)
     choice=tuple(fit_inventory[i]for i in plan.selected)
     reads=(*choice,*cal_inventory);tgt=extract(body,(replace(target,packets=tuple(v.target_packet for v in reads)),))
     b=tgt.region(target.key)

@@ -10,9 +10,11 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import LABELS
 
 
-def fixture(seed=31,*,width=4,nfit=30,ncal=6,nheld=12,shift=False,shared=False,shared_dev_cal=False):
+def fixture(seed=31,*,width=4,nfit=30,ncal=6,nheld=12,shift=False,shared=False,shared_dev_cal=False,query_bias_axis=None):
     rng=np.random.default_rng(seed);n=nfit+ncal+nheld
     x=rng.uniform(-.09,.09,(n,width));x[:nfit//2]*=.12
+    if query_bias_axis is not None:
+        x[nfit+ncal:]*=.2;x[nfit+ncal:,query_bias_axis]+=.12
     rot=np.linalg.qr(rng.normal(size=(width,width)))[0];y=x@rot+rng.uniform(-.02,.02,width)+rng.normal(0,.002,(n,width))
     if shift:y[nfit:nfit+ncal]+=np.array([.14]+[0.]*(width-1))
     entities=tuple(f'ent{i}'for i in range(n));ctx=('source','target');labels=tuple(LABELS[:width//2]);ids=(*entities,*(f'{c}:{i}'for c in ctx for i in range(n)))
