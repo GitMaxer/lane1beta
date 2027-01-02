@@ -49,3 +49,12 @@ def test_actual_exclusion_source_refusal_and_budget():
     f=b.read(r[0].packet);b.revoke(f.pins[0]);a=observed_intersection(b,namespace=ns,spec=spec,positive=g,candidates=r[4:],mode='pair')
     assert a.status=='unqualified_constraint_anchor'and a.source_calls==1 and not a.rows
     assert observed_intersection(b,namespace='foreign',spec=spec,positive=g,candidates=r[4:]).source_calls==0
+
+def test_canonical_alias_not_duplicate_anchor_witness():
+    b,spec,r,g=setup();ns=b._owner.namespace
+    broad=(AnchorComparison(r[0],r[1],slack=10.),)
+    a=observed_intersection(b,namespace=ns,spec=spec,positive=broad,exclusions=(g,),candidates=r[4:],mode='pair')
+    alias=replace(r[0],packet=b' '+r[0].packet+b' ')
+    gg=(replace(g[0],near=alias),g[1])
+    c=observed_intersection(b,namespace=ns,spec=spec,positive=broad,exclusions=(gg,),candidates=r[4:],mode='pair')
+    assert a==c and len(c.anchors)==4 and c.source_calls==6

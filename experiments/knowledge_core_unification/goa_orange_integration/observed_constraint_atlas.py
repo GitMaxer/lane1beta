@@ -72,7 +72,12 @@ def observed_intersection(body,*,namespace,spec,positive,exclusions=(),candidate
         groups=[[(ref_wire(c.near),ref_wire(c.far),float(c.slack))for c in g]for g in groups],candidates=[ref_wire(r)for r in candidates]))).hexdigest()
     cache={};proofs={};positions={};rows=[];pair_used=dual_used=0
     def finish(status,complete=False):
-        return ObservedConstraintResult(namespace,recipe,status,complete,tuple(proofs[r]for r in dict.fromkeys(refs)if r in proofs),tuple(rows),len(cache),sum(r.frame.inspected for r in cache.values()),sum(len(p)+len(v.frame.wire())for p,v in cache.items()),pair_used,dual_used)
+        # Raw JSON aliases may refer to exactly one canonical current frame.
+        # Preserve its first observed proof once, not duplicate witnesses.
+        anchor_proofs={}
+        for r in refs:
+            if r in proofs:anchor_proofs.setdefault(packets[r],proofs[r])
+        return ObservedConstraintResult(namespace,recipe,status,complete,tuple(anchor_proofs.values()),tuple(rows),len(cache),sum(r.frame.inspected for r in cache.values()),sum(len(p)+len(v.frame.wire())for p,v in cache.items()),pair_used,dual_used)
     if body._owner.namespace!=namespace:return finish('foreign_namespace')
     if len(expect)>max_reads:return finish('insufficient_read_budget')
     def current(r):
