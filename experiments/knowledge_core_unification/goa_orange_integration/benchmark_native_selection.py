@@ -39,7 +39,7 @@ def run_owner(seed,root):
         code=HarmonicCode.from_fields(bank.layout,[x.code.fields[i] for i,x in enumerate(desired)])
         activation=bank.plan(code,[1.]*bank.zones,[0.]*bank.zones,[.5]*4,bank.zones)
         reading=LocalReadingSession(bank);rr=tuple(reading.read(code,activation,active=(i,),threshold=.2,limit=2)for i in range(3))
-        selection=select_native_roles(adapter,reading,rr,min_gap=.05)
+        selection=select_native_roles(adapter,reading,rr,min_gap=.05,activation=activation)
         if not selection.prepared:return dict(seed=seed,status=selection.status,training=training,physical_ticks=ticks)
         keys=tuple(x.key for x in selection.prepared.role_pins)
         expected=tuple(x.key for x in desired)
@@ -47,7 +47,7 @@ def run_owner(seed,root):
         screen_session=PreparedRoleSession(bank,max_prepared_bytes=len(bank.pages)*(64*8+3*4))
         screens=[screen_session.prepare_role(i,code,activation)for i in range(3)]
         sr=tuple(screen_session.read_screened(s,code,activation,threshold=.2,limit=2).receipt for s in screens)
-        screened_selection=select_native_roles(adapter,screen_session,sr,min_gap=.05)
+        screened_selection=select_native_roles(adapter,screen_session,sr,min_gap=.05,activation=activation)
         assert screened_selection.sources==selection.sources and screened_selection.prepared.selection_pin==selection.prepared.selection_pin
         refs=tuple(view.address(k,r)for k,r in zip(keys,ROLES));direct=view.compose(*refs)
         assert direct.h.fingerprint==selection.prepared.source==code.fingerprint

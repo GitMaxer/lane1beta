@@ -38,3 +38,21 @@ def refine(session,code,activation,*,threshold=.2,limit=2,max_zones=None,zone_ba
             return Refinement('certified_topk',result,rounds,result.zones_read,tuple(z for z in zones if z not in result.zones_read))
     visited=() if result is None else result.zones_read
     return Refinement('budget_exhausted',result,rounds,visited,tuple(z for z in zones if z not in visited))
+
+
+def refine_with_incumbent(session,code,activation,*,threshold=.2,limit=2,max_zones=None,zone_batch=1,**geometry):
+    """Opt-in R03 exact carry path, same ZAP order and bounded certificate.
+
+    Historical reset path remains a control. Neither serial method overrides
+    the strong full progressive default on uniform activation.
+    """
+    if type(session) is not LocalReadingSession:raise ValueError('current local reader required')
+    if type(limit)is not int or limit<1 or type(zone_batch)is not int or zone_batch<1:raise ValueError('bounded top-k and zone batch required')
+    if any(k in geometry for k in ('stages','max_stages','stop_early','zones','progressive','adaptive_order')):raise ValueError('refinement owns staged reading')
+    zones=tuple(activation.zones);cap=len(zones)if max_zones is None else max_zones
+    if type(cap)is not int or not 0<=cap<=len(zones):raise ValueError('bounded zone budget required')
+    if cap==0:return refine(session,code,activation,threshold=threshold,limit=limit,max_zones=0,zone_batch=zone_batch,**geometry)
+    stages=tuple(zones[i:min(i+zone_batch,cap)]for i in range(0,cap,zone_batch))
+    result=session.read_staged(code,activation,stages=stages,threshold=threshold,limit=limit,stop_early=True,**geometry)
+    r=result.receipt
+    return Refinement('certified_topk'if r.certified_global_topk else 'budget_exhausted',r,len(result.steps),r.zones_read,tuple(z for z in zones if z not in r.zones_read))

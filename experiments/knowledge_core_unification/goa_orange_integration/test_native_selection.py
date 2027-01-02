@@ -1,4 +1,5 @@
 import unittest
+import numpy as np
 from dataclasses import replace
 from types import SimpleNamespace
 from ..goa_orange_reading.fixtures import make_bank,activation
@@ -57,6 +58,16 @@ class TestNativeSelection(unittest.TestCase):
         with self.assertRaises(ValueError):select_native_roles(a,s,(r[1],r[0],r[2]))
         act=activation(a.bank,code);self.assertTrue(a.bank.learn(act,Event(code.fingerprint,99,0,1,1,.95,True)))
         with self.assertRaises(ValueError):select_native_roles(a,s,r)
+
+    def test_full_activation_pin_refuses_equal_rank_different_features(self):
+        a,code,_=fixture();act=activation(a.bank,code);s=LocalReadingSession(a.bank)
+        changed=replace(act,features=act.features.copy())
+        changed.features[0,0]+=np.float32(.1)
+        rr=tuple(s.read(code,act,active=(i,),threshold=.2,limit=2)for i in range(3))
+        bad=s.read(code,changed,active=(2,),threshold=.2,limit=2)
+        with self.assertRaises(ValueError):select_native_roles(a,s,(rr[0],rr[1],bad))
+        with self.assertRaises(ValueError):select_native_roles(a,s,rr,activation=changed)
+        self.assertEqual(select_native_roles(a,s,rr,activation=act).status,'candidate_only')
 
     def test_incomplete_and_inconsistent_query(self):
         a,code,_=fixture(zones=4);s,r=role_reads(a.bank,code,zones=())

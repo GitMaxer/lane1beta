@@ -24,7 +24,7 @@ class NativeSelection:
     execution_permitted:bool=field(default=False,init=False)
 
 
-def select_native_roles(adapter,reading,results,*,min_gap=.05):
+def select_native_roles(adapter,reading,results,*,min_gap=.05,activation=None):
     """Use certified role-specific threshold-top-k results, never detached maps.
 
     At least two ranks retained, or a complete threshold set, to reject a
@@ -41,10 +41,10 @@ def select_native_roles(adapter,reading,results,*,min_gap=.05):
     if len(rr)!=3 or not math.isfinite(min_gap) or min_gap<=0:raise ValueError('three roles and positive finite margin required')
     # One live authority census for all three issued receipts; no cached
     # permission reuse across native selections.
-    rr=tuple(reading.qualify_results(*rr));calls=1
+    rr=tuple(reading.qualify_results(*rr,activation=activation));calls=1
     r0=rr[0]
-    sig=lambda r:(r.origin_sha,r.bank_revision,r.activation_zones,r.activation_weights)
-    if any(sig(r)!=sig(r0) for r in rr) or any(r.active_roles!=(i,) for i,r in enumerate(rr)):
+    sig=lambda r:(r.origin_sha,r.bank_revision,r.activation_zones,r.activation_weights,r.activation_pin)
+    if r0.activation_pin is None or any(sig(r)!=sig(r0) for r in rr) or any(r.active_roles!=(i,) for i,r in enumerate(rr)):
         raise ValueError('nonconforming role queries or ZAP activation')
     margins=[]; winners=[]
     for r in rr:
@@ -59,7 +59,7 @@ def select_native_roles(adapter,reading,results,*,min_gap=.05):
     addresses=tuple(adapter.view.address(h.page.key,role)for h,role in zip(winners,ROLES))
     for a,h in zip(addresses,winners):
         if (a.key,a.revision,a.event,a.page_sha)!=(h.source[0],h.source[2],h.source[3],h.source[4]):raise ValueError('source changed during address selection')
-    evidence=dict(origin=r0.origin_sha,bank_revision=r0.bank_revision,activation_zones=r0.activation_zones,activation_weights=r0.activation_weights,
+    evidence=dict(origin=r0.origin_sha,bank_revision=r0.bank_revision,activation_zones=r0.activation_zones,activation_weights=r0.activation_weights,activation_pin=r0.activation_pin,
                   roles=[dict(role=role,source=h.source,orientation=r.orientation_sha,oriented=r.oriented_sha,rank=h.rank,threshold=r.threshold,margin=gap)for role,h,r,gap in zip(ROLES,winners,rr,margins)])
     advisory=sha256(json.dumps(evidence,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
     prepared=prepare_native_read(adapter,addresses,atlas_digest=advisory)
