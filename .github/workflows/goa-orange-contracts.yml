@@ -28,7 +28,7 @@ jobs:
           python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0 mpmath==1.3.0
           python -m pip install -e .
       - name: Compile detached research
-        run: python -m compileall -q experiments/knowledge_core_unification/goa_orange{,_geometry,_reading,_native,_native_counterfactual,_native_threshold,_native_positive,_native_conjunction,_native_discriminative,_native_ca3,_native_consistent,_native_event_loss,_native_recovery_full,_native_authority_gap,_native_transport_receipt,_native_transport_selection,_native_physical_provenance,_native_event_policy,_native_current_compatibility,_yellow_compatibility,_wave42_review,_integration_review,_integration}
+        run: python -m compileall -q experiments/knowledge_core_unification/goa_orange{,_geometry,_reading,_native,_native_counterfactual,_native_threshold,_native_positive,_native_conjunction,_native_discriminative,_native_ca3,_native_consistent,_native_event_loss,_native_recovery_full,_native_authority_gap,_native_transport_receipt,_native_transport_selection,_native_physical_provenance,_native_event_policy,_native_current_compatibility,_u16_receiver_compatibility,_yellow_compatibility,_wave42_review,_integration_review,_integration}
       - name: GOA Atlas, metric, C read, native bridge and integration contracts
         run: >-
           python -m pytest -q --import-mode=importlib -o consider_namespace_packages=true --confcutdir=experiments/knowledge_core_unification
@@ -51,6 +51,7 @@ jobs:
           experiments/knowledge_core_unification/goa_orange_native_physical_provenance
           experiments/knowledge_core_unification/goa_orange_native_event_policy
           experiments/knowledge_core_unification/goa_orange_native_current_compatibility
+          experiments/knowledge_core_unification/goa_orange_u16_receiver_compatibility
           experiments/knowledge_core_unification/goa_orange_yellow_compatibility
           experiments/knowledge_core_unification/goa_orange_wave42_review
           experiments/knowledge_core_unification/goa_orange_integration_review
