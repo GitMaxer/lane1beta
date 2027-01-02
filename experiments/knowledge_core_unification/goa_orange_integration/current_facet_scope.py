@@ -20,7 +20,7 @@ class _CurrentFramePool:
         self.guard()
         if not self.active or p not in self.allowed:raise ValueError('unqualified pooled source packet')
         if p not in self.frames:
-            frame=self.body.read(p);self.guard();wire=frame.wire()
+            frame=self.body.read(p);self.guard();wire=frame.wire();self.guard()
             self.frames[p]=(frame,sha256(wire).hexdigest(),len(wire))
             self.source_calls+=1;self.serializations+=1;self.source_bytes+=len(p)+len(wire);self.source_inspected+=frame.inspected
         return self.frames[p]
@@ -55,6 +55,7 @@ class _CurrentFacetScope:
     def ref_wire(self,r):
         return r.anchor,r.identity,sha256(self.packets[r]).hexdigest()
     def current(self,r):
+        if self._pool is not None:self._pool.guard()
         if self.status!='ready':raise ValueError('unqualified explicit current scope')
         p=self.packets[r]
         if p not in self.cache:

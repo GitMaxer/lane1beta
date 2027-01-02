@@ -49,3 +49,13 @@ def test_observed_write_mid_batch_refuses_no_stale_result(monkeypatch):
         return f
     monkeypatch.setattr(KnowledgeBody,'read',changed)
     with pytest.raises(ValueError,match='current source changed'):execute_current_geometry_batch(b,namespace=ns,plans=(m,p))
+
+def test_private_scope_cache_checks_closed_or_changed_pool():
+    from .current_facet_scope import _CurrentFacetScope,_CurrentFramePool
+    b,z,r=setup();ns=b._owner.namespace
+    template=_CurrentFacetScope(b,ns,z,(),(r[0],),1)
+    pool=_CurrentFramePool(b,ns,template.packets.values())
+    scope=_CurrentFacetScope(b,ns,z,(),(r[0],),1,pool)
+    assert scope.current(r[0])[1]is None
+    pool.close()
+    with pytest.raises(ValueError):scope.current(r[0])

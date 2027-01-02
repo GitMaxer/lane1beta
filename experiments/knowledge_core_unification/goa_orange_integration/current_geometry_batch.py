@@ -3,6 +3,11 @@ from dataclasses import dataclass,field
 from hashlib import sha256
 from ..hkb.contract import encode
 from .current_facet_scope import _CurrentFramePool
+from ..goa_orange.cross_space import RegionSpec
+from .observed_facet_bounds import FacetRequest
+from .observed_mixed_atlas import MixedGroup
+from .observed_constraint_atlas import AnchorComparison
+from .observed_ball_atlas import AnchorBall
 from .observed_mixed_atlas import _prepare_mixed_scope
 from .observed_compact_mixed_atlas import _compact_policy,observed_compact_mixed_intersection
 from .current_phase_ranking import _rank_preflight,observed_phase_ranking
@@ -47,8 +52,28 @@ class CurrentGeometryBatch:
     binding_sha:str|None
     execution_permitted:bool=field(default=False,init=False)
 
+def _raw_plan_bytes(p):
+    # Bound entire caller-declared packet inventory before parsing any plan.
+    if type(p) not in (CompactMixedPlan,PhaseRankPlan)or type(p.spec)is not RegionSpec or type(p.candidates)is not tuple or not 1<=len(p.candidates)<=256:raise ValueError('bounded explicit batch plan inventory')
+    refs=list(p.candidates)
+    if type(p)is PhaseRankPlan:refs.append(p.query)
+    else:
+        if type(p.exclusions)is not tuple or len(p.exclusions)>8:raise ValueError('bounded batch groups')
+        for g in (p.positive,*p.exclusions):
+            if type(g)is not MixedGroup or type(g.comparisons)is not tuple or type(g.balls)is not tuple or not 1<=len(g.comparisons)<=15 or not 1<=len(g.balls)<=16:raise ValueError('bounded batch mixed group')
+            for c in g.comparisons:
+                if type(c)is not AnchorComparison:raise ValueError('typed comparison')
+                refs.extend((c.near,c.far))
+            for b in g.balls:
+                if type(b)is not AnchorBall:raise ValueError('typed ball')
+                refs.append(b.center)
+                if b.radius_from is not None:refs.append(b.radius_from)
+    if any(type(r)is not FacetRequest or type(r.packet)is not bytes for r in refs)or any(type(p)is not bytes for p in p.spec.packets):raise ValueError('typed batch source packet')
+    return sum(len(r.packet)for r in refs)+sum(len(q)for q in p.spec.packets)
+
 def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
     if type(plans)is not tuple or not 1<=len(plans)<=8 or type(max_reads)is not int or not 1<=max_reads<=4096:raise ValueError('bounded heterogeneous geometry plan')
+    if sum(_raw_plan_bytes(p)for p in plans)>16<<20:raise ValueError('global raw packet cap')
     scopes=[];args=[]
     def refused(status):return CurrentGeometryBatch(status,(),0,0,0,0,0,0,None)
     for p in plans:
@@ -80,6 +105,7 @@ def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
         binding=sha256(encode(dict(version='goa.current-geometry-batch.v1',namespace=namespace,
             results=tuple(dict(recipe=r.recipe_sha,model=r.model_sha,status=r.status,decision=getattr(r,'decision_sha',None),
                                rows=tuple((x.source.frame_sha,getattr(x,'decision_sha',None),getattr(x,'binding_sha',None),x.reason)for x in r.rows))for r in results),
+            current_frames=tuple(sorted((sha256(p).hexdigest(),v[1])for p,v in pool.frames.items())),
             calls=pool.source_calls,bytes=pool.source_bytes))).hexdigest()
         return CurrentGeometryBatch('current_explicit_batch',results,pool.source_calls,pool.source_bytes,pool.source_inspected,pool.serializations,logical_calls,logical_bytes,binding)
     finally:pool.close()
