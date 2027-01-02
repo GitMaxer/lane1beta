@@ -86,3 +86,44 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 ```
 
 Full raw rows in `GEO03_PREPARED_RESULTS.json`.
+
+## GEO04 — learned orientation without predetermined slot axes
+
+A compact orthonormal frame `U∈R^{D×r}` now learns directions from task outcomes rather than a declared factor layout. All directions remain represented by the isotropic residual. For `δ=x−y` and fixed context `c`:
+
+`D² = Σ_j(cW)_j(δU)_j² + (cW)_res ||δ−(δU)Uᵀ||²`.
+
+For fixed `U`, the strictly positive weights form a metric and old context anchor rows can be preserved exactly. The effect-supervised fit first removes a context-dependent isotropic length prediction, estimates symmetric quadratic form contrasts via group-balanced dual ridge (`K_ij=(δ_i·δ_j)²(c_i·c_j)`) on FIT residual effects, takes a shared leading eigenspace and approximately joint-diagonalizes the small context forms using Givens rotations. Pure FIT anchors make the dual kernel exactly block-diagonal, so those solves do not allocate cross-anchor zero blocks. The dense forms and kernel are temporary fit workspace, not a global metric stored in HKB. Frame FIT is pinned to SHA-256 of exact row coordinates, contexts, outcomes, evidence IDs, source groups and version; provenance authentication remains the upstream HKB owner's responsibility.
+
+At D=64,r=6, compared random orthogonal U, unsupervised PCA U, effect U without joint diagonalization, effect U with joint diagonalization, and a **basis-only shuffled-effect** control (the learned weights still see unpermuted true FIT outcomes). All five arms have exactly the same 3,248-byte numerical model (U, W, floor), width/rank, evidence budget and four CAL-selected weight fits; learned basis formation has additional computation, reported separately. Smaller isotropic control uses 24 weight bytes. FIT/CAL/HELD source groups disjoint, FIT contexts pure, CAL two anchors, HELD all three. Six seeds per synthetic world, 1,800 FIT interventions and 600 each CAL/HELD. Hidden orientation random orthogonal, no slot labels given. Independent real HAPT splits are as in GEO02, outcome similarity only.
+
+| World | Random | PCA | Shuffled-effect basis | Effect w/o joint | Effect joint | Selected by CAL |
+|---|---:|---:|---:|---:|---:|---:|
+| Isotropic input / latent anisotropic effect | 1.08869 | 1.08725 | 1.08304 | .68749 | **.66917** | Effect 6/6 |
+| High-variance nuisance directions | 1.09716 | 1.05510 | 1.09660 | .79719 | **.78103** | Effect 6/6 |
+| Isotropic effect negative control | .10855 | .10825 | .10830 | .10899 | .10982 | Isotropic .10823, 6/6 |
+| Real HAPT observational future similarity | 2.09530 | 2.09576 | 2.09966 | 2.06641 | 2.06700 | 2.10754, mixed choices |
+
+All values are held, group-balanced RMSE; bold is a qualified controlled benefit, not a native result. Relative RMSE improvement over the stronger same-byte random/PCA control: 38.5% and 26.0% respectively in the two controlled worlds. Mean recovered hidden-frame span 79.3% vs random/PCA 9.56%/9.59% in isotropic input; in nuisance world effect 75.8%, PCA only 3.41%. The basis-only sham recovers 8.97%/8.75%. Joint orientation improves held results over the same learned subspace without joint rotation; in these worlds only. Effect basis fit time ~46 ms vs ~5–8 ms for random/PCA across controlled panels; held 600-pair kernel latency ~.27–.30 ms across equal-memory arms. No HKB calls measured.
+
+Real HAPT result is not sufficient to promote this orientation: effect basis is diagnostically better than random/PCA, but independent CAL selected effect in just 1/6 panels (PCA 2, random 1, smaller isotropic 2). The guarded held average 2.10754 is essentially the smaller isotropic 2.10800 and worse than GEO02 flat 2.08627. Retain the simpler real-data default and treat hidden-orientation recovery as a controlled component finding.
+
+### New-axis intervention and interference
+
+For each nonflat world a new independently witnessed effect law makes a previously weakly relevant orthogonal direction strongly relevant to one context. A fixed frame adjusts only its W anchor; an alternative trajectory refits U using old unaffected FIT anchors plus new target rows (same new measurement cost). The latter is not a safe update by default:
+
+| World | New RMSE before → fixed U → refit U | Protected old RMSE before → fixed U → refit U | New-axis overlap before → refit |
+|---|---:|---:|---:|
+| Isotropic input | 2.78223 → 2.58723 → 1.29610 | .98203 → .98203 → 1.06078 | .0206 → .8930 |
+| Nuisance | 2.76567 → 2.60028 → 1.59889 | 1.13641 → 1.13641 → 1.21981 | .0264 → .8567 |
+
+Fixed U retains **14,400/14,400** excluded-anchor held distances bitwise, whereas refitting U retains **0/14,400** exactly and worsens average old error despite improving the new effect. This is measured numerical interference, not biological learning or permanent HKB revision. Shared mixtures involving the revised anchor intentionally change. Reserve/grow a residual subspace with context-local gates rather than globally refit U when old retention is required.
+
+Reproduce:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_learned_orientation
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_orientation --hapt /path/to/verified/hapt.zip
+```
+
+6/6 new orientation tests, 21/21 including GEO03 geometry suite. Results in `GEO04_ORIENTATION_RESULTS.json` (24 panels including six actual HAPT splits, all arms and negative/conditioned evidence retained).

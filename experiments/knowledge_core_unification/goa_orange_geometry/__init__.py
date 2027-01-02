@@ -2,3 +2,6 @@
 from .geometry import (ProductChart, EffectBatch, ContextMetric, PreparedGeometry, ChartRotation, assert_independent_batches)
 
 __all__ = ['ProductChart','EffectBatch','ContextMetric','PreparedGeometry','ChartRotation','assert_independent_batches']
+
+from .learned_orientation import BasisFit, fit_basis, OrientedMetric
+__all__ += ["BasisFit", "fit_basis", "OrientedMetric"]
