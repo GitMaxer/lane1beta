@@ -10,7 +10,7 @@ from time import perf_counter
 import numpy as np
 from ..hkb.body import KnowledgeBody,_receipt
 from ..hkb.contract import Query,Observation,LABELS,encode,name
-from ..goa_orange_integration.reported_variant_atlas import current_reported_variants
+from ..goa_orange_integration.reported_variant_atlas import current_reported_variants,_capture_current_reported_variants
 from .cross_space import _SIMPLEX
 from .factorized_relation_atlas import ObservedEndpoint,HybridMaskedAtlas,ExemplarAtlas,exact_candidate_equal
 from .relation_atlas_wire import pack_numeric_atlas,restore_numeric_atlas
@@ -74,22 +74,43 @@ def _scope(requests):
         common=key
     return common
 
+@dataclass(frozen=True)
+class _CapturedReportRead:
+    read:ReportRead
+    frame_wire:bytes|None
+
+
 def read_report_endpoint(body,namespace,request,*,max_sources=256,allow_unavailable=False):
-    if type(body)is not KnowledgeBody or body._owner.namespace!=namespace:return ReportRead('foreign_namespace')
+    return _read_report_endpoint(body,namespace,request,max_sources=max_sources,allow_unavailable=allow_unavailable)
+
+
+def _capture_report_endpoint(body,namespace,request,*,max_sources=256,allow_unavailable=False):
+    """Same actual read with immutable captured canonical Frame bytes."""
+    return _read_report_endpoint(body,namespace,request,max_sources=max_sources,allow_unavailable=allow_unavailable,_capture=True)
+
+
+def _read_report_endpoint(body,namespace,request,*,max_sources=256,allow_unavailable=False,_capture=False):
+    frame_wire=None
+    def finish(r):return _CapturedReportRead(r,frame_wire)if _capture else r
+    if type(body)is not KnowledgeBody or body._owner.namespace!=namespace:return finish(ReportRead('foreign_namespace'))
     try:_scope((request,))
-    except (ValueError,TypeError):return ReportRead('invalid_endpoint_request')
+    except (ValueError,TypeError):return finish(ReportRead('invalid_endpoint_request'))
     if type(max_sources)is not int or not 1<=max_sources<=512 or type(allow_unavailable)is not bool:raise ValueError('explicit source-read budget/policy')
     q=Query.parse(request.packet);o=q.orientations[0];roles=body.roles.get(o.predicate)
-    if roles is None or (o.from_role,o.to_role)not in (roles,roles[::-1]):return ReportRead('wrong_typed_direction')
-    before=len(body._journal);view=current_reported_variants(body,namespace=namespace,packet=request.packet,max_events=2,max_variants=8)
+    if roles is None or (o.from_role,o.to_role)not in (roles,roles[::-1]):return finish(ReportRead('wrong_typed_direction'))
+    before=len(body._journal)
+    if _capture:
+        captured=_capture_current_reported_variants(body,namespace=namespace,packet=request.packet,max_events=2,max_variants=8)
+        view=captured.result;frame_wire=captured.frame_wire
+    else:view=current_reported_variants(body,namespace=namespace,packet=request.packet,max_events=2,max_variants=8)
     base=dict(hkb_calls=view.source_calls,event_checks=view.event_checks,frame_bytes=view.source_bytes);raw_reads=raw_bytes=0
-    def fail(status):return ReportRead(status,raw_source_reads=raw_reads,raw_source_bytes=raw_bytes,**base)
+    def fail(status):return finish(ReportRead(status,raw_source_reads=raw_reads,raw_source_bytes=raw_bytes,**base))
     if allow_unavailable and view.status=='source_unknown' and view.source_status=='unknown' and view.frame_sha is not None and not view.variants and not view.pins:
         # Exact observation of unavailable direct query, NOT evidence of
         # absence or expected target identity. No fabricated group rows.
         binding=sha256(encode(dict(version='goa.report-endpoint-unavailable.v1',namespace=namespace,context=request.context,event=request.event,query=view.query_sha,frame=view.frame_sha,source_status=view.source_status,target_identity=request.target_identity,labels=request.labels))).hexdigest()
         report=EndpointReportReceipt(request.context,request.event,view.query_sha,view.frame_sha,view.source_status,'',(),(),False,binding)
-        return ReportRead('endpoint_unavailable',report,(),**base)
+        return finish(ReportRead('endpoint_unavailable',report,(),**base))
     if view.status!='current_reported_variants_only':return fail(view.status)
     if view.source_status not in ('observed','insufficient_evidence')or len(view.variants)!=1:return fail('event_conflict_or_ambiguity')
     v=view.variants[0]
@@ -134,7 +155,7 @@ def read_report_endpoint(body,namespace,request,*,max_sources=256,allow_unavaila
     args=dict(version='goa.report-endpoint.v1',namespace=namespace,context=request.context,event=request.event,query=view.query_sha,frame=view.frame_sha,source_status=view.source_status,reported_binding=view.binding_sha,groups=tuple(asdict(x)for x in reports),pins=view.pins,reported_value_disagreement=disagree)
     digest=sha256(encode(args)).hexdigest()
     receipt=EndpointReportReceipt(request.context,request.event,view.query_sha,view.frame_sha,view.source_status,view.binding_sha,tuple(reports),view.pins,disagree,digest)
-    return ReportRead('reported_endpoint_only'if vals else'no_complete_group',receipt,tuple(vals),raw_source_reads=raw_reads,raw_source_bytes=raw_bytes,**base)
+    return finish(ReportRead('reported_endpoint_only'if vals else'no_complete_group',receipt,tuple(vals),raw_source_reads=raw_reads,raw_source_bytes=raw_bytes,**base))
 
 @dataclass(frozen=True)
 class ReportAtlasProof:

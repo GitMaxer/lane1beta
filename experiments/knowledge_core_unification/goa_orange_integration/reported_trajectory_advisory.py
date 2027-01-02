@@ -9,11 +9,12 @@ from fractions import Fraction
 import numpy as np
 from ..hkb.body import KnowledgeBody
 from ..hkb.contract import Query,encode,decode
-from ..goa_orange.current_report_trajectory import current_report_trajectories,_paths
+from ..goa_orange.current_report_trajectory import current_report_trajectories,_capture_current_report_trajectories,_paths
 from ..goa_orange.current_report_relation_atlas import _scope,read_report_endpoint,ReportEndpointRequest
 from ..goa_orange.current_report_availability import VALID
 
 VERSION='goa.reported-trajectory-advisory.v1'
+CAPTURED_VERSION='goa.captured-reported-trajectory-advisory.v1'
 _COUNTS=('hkb_calls','event_checks','raw_source_reads','frame_bytes','raw_source_bytes')
 
 def _require(ok,message):
@@ -56,7 +57,7 @@ def _audit_endpoint(row,decl,namespace):
         _require(status not in VALID and not vals,'unqualified endpoint claims group values')
         if cost['hkb_calls']:
             _require(type(failure)is dict and failure['query_sha']==decl['query_sha']and _is_sha(failure['frame_sha'])and type(failure['status'])is str,'missing actual refused Frame diagnostic')
-            fp=_pins(failure['pins']);text=failure['frame_wire']
+            fp=_pins(failure['pins']);text=failure.get('frame_wire',row.get('captured_frame_wire'))
             _require(type(text)is str and len(text)<=2<<20,'bounded refused Frame wire')
             wire=bytes.fromhex(text);frame=decode(wire,1<<20)
             _require(wire.hex()==text and encode(frame)==wire and sha256(wire).hexdigest()==failure['frame_sha']and
@@ -152,30 +153,66 @@ def _expected_path(path,decl,entries,coords,pins,namespace,minimum,d):
         independent_exact_equal_to_common=independent==total if independent is not None else None,direct_exact_equal_to_common=exact_direct==total if exact_direct is not None else None,
         decision_sha=decision)
 
+def _verify_captured_endpoint_frame(row,decl):
+    text=row.get('captured_frame_wire');cost=row['cost'];rec=row['receipt'];failure=row['refused_frame']
+    if not cost['hkb_calls']:
+        _require(text is None and rec is None and failure is None,'unread captured endpoint claims Frame')
+        return
+    _require(cost['hkb_calls']==1 and type(text)is str and len(text)<=2<<20,'bounded captured actual Frame wire')
+    wire=bytes.fromhex(text);frame=decode(wire,1<<20)
+    _require(text==wire.hex()and encode(frame)==wire and frame['query_sha']==decl['query_sha']and
+        cost['frame_bytes']==len(bytes.fromhex(decl['query']))+len(wire),'captured actual Frame canonical query/bytes mismatch')
+    frame_sha=sha256(wire).hexdigest();pins=_pins(frame['pins'])
+    if rec is not None:
+        _require(failure is None and rec['frame_sha']==frame_sha and rec['query_sha']==frame['query_sha']and
+            rec['source_status']==frame['status']and _pins(rec['all_pins'])==pins,'captured actual Frame differs from endpoint receipt')
+    else:
+        _require(failure is not None and failure['frame_sha']==frame_sha and failure['query_sha']==frame['query_sha']and
+            failure['status']==frame['status']and _pins(failure['pins'])==pins,'captured refused Frame differs from endpoint diagnostic')
+
 def verify_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads):
+    return _verify_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads,captured=False)
+
+def verify_captured_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads):
+    """Same independent arithmetic and source receipt checks, one actual
+    endpoint source acquisition (not independent second HKB acquisition)."""
+    return _verify_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads,captured=True)
+
+def _verify_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads,captured):
     """Independent structural/source-receipt and rational arithmetic audit.
 
     This is detached ordinary validation, not a malicious-Python sandbox.
     Actual source reads are separately reissued by the issuer.
     """
-    _require(doc['version']==VERSION and doc['namespace']==namespace and doc['mode']==mode and doc['min_groups']==min_groups and doc['max_reads']==max_reads and
+    _require(doc['version']==(CAPTURED_VERSION if captured else VERSION)and doc['namespace']==namespace and doc['mode']==mode and doc['min_groups']==min_groups and doc['max_reads']==max_reads and
         doc['source_authenticated']is False and doc['factual_composition_verified']is False and doc['target_candidate_authorized']is False and doc['execution_permitted']is False,
         'trajectory advisory contract mismatch')
+    if captured:
+        _require(doc['source_acquisition']=='single_captured_stock_read'and doc['independent_source_reread']is False,
+            'captured trajectory source acquisition claim mismatch')
     declared=tuple(_manifest(r)for r in requests)
     _require(_exact_equal(doc['declared_endpoints'],declared)and _exact_equal(doc['paths'],paths),'trajectory explicit typed ordered request mismatch')
     by={r.context:r for r in requests};keys=_paths(paths,by);decl={z['context']:z for z in declared}
     batch=doc['batch_counts'];audit=doc['independent_endpoint_counts'];extra=doc['refused_frame_counts'];total=doc['total_counts']
     for z in (batch,audit,extra,total):_require(set(z)==set(_COUNTS)and all(type(v)is int and v>=0 for v in z.values()),'invalid trajectory source counts')
     _require(total==_sum_counts((batch,audit,extra))and total['hkb_calls']<=max_reads,'trajectory actual aggregate source counts mismatch')
+    if captured:
+        capcounts=doc['captured_endpoint_counts'];_require(set(capcounts)==set(_COUNTS)and all(type(v)is int and v>=0 for v in capcounts.values())and
+            not any(audit.values())and not any(extra.values()),'captured trajectory duplicated source acquisition claim')
     if doc['status']!='reported_trajectory_batch_only':
-        _require(not doc['endpoints']and not doc['trajectories']and not audit['hkb_calls']and not extra['hkb_calls'],'refused trajectory batch claims endpoint evidence')
+        _require(not doc['endpoints']and not doc['trajectories']and not audit['hkb_calls']and not extra['hkb_calls']and
+            (not captured or not any(capcounts.values())),'refused trajectory batch claims endpoint evidence')
         return False
     rows=doc['endpoints'];_require(tuple(r['context']for r in rows)==keys,'trajectory endpoint current inventory mismatch')
     entries={r['context']:r for r in rows};coords={};pins={}
-    for c in keys:coords[c],pins[c]=_audit_endpoint(entries[c],decl[c],namespace)
-    _require(audit==_sum_counts(tuple(r['cost']for r in rows))and batch==audit,'independent actual endpoint read accounting differs from CSA42')
+    for c in keys:
+        coords[c],pins[c]=_audit_endpoint(entries[c],decl[c],namespace)
+        if captured:_verify_captured_endpoint_frame(entries[c],decl[c])
+    if captured:
+        _require(capcounts==_sum_counts(tuple(r['cost']for r in rows))==batch,'captured endpoint actual source counts mismatch')
+    else:_require(audit==_sum_counts(tuple(r['cost']for r in rows))and batch==audit,'independent actual endpoint read accounting differs from CSA42')
     fallback=tuple(r['refused_frame']for r in rows if r['refused_frame']is not None)
-    _require(extra==dict(hkb_calls=len(fallback),event_checks=0,raw_source_reads=0,frame_bytes=sum(v['frame_bytes']for v in fallback),raw_source_bytes=0),'refused Frame extra source accounting mismatch')
+    if not captured:_require(extra==dict(hkb_calls=len(fallback),event_checks=0,raw_source_reads=0,frame_bytes=sum(v['frame_bytes']for v in fallback),raw_source_bytes=0),'refused Frame extra source accounting mismatch')
     d=2*len(requests[0].labels)
     expected=tuple(_expected_path(p,decl,entries,coords,pins,namespace,min_groups,d)for p in paths)
     _require(_exact_equal(doc['trajectories'],expected),'independent trajectory exact source/telescope mismatch')
@@ -235,3 +272,52 @@ def issue_reported_trajectory_advisory(body,*,namespace,requests,paths,min_group
 def verify_reported_trajectory_advisory(body,*,wire,**kwargs):
     _require(type(wire)is bytes and 1<=len(wire)<=8<<20,'bounded reported trajectory advisory wire')
     now=issue_reported_trajectory_advisory(body,**kwargs);return now if now.wire==wire else None
+
+
+def issue_captured_reported_trajectory_advisory(body,*,namespace,requests,paths,min_groups=2,mode='integer_cached',max_reads=64):
+    """Opt-in one actual source acquisition, independent numeric/audit check.
+
+    No callers supply captured data; the exact stock capture is consumed
+    within the same owner/journal fence. Existing N56 reread stays unchanged.
+    """
+    _require(type(body)is KnowledgeBody and type(namespace)is str and type(max_reads)is int and 1<=max_reads<=64,
+        'explicit captured trajectory owner and bounded HKB quota')
+    _require(type(requests)is tuple and 1<=len(requests)<=64 and all(type(r)is ReportEndpointRequest and type(r.packet)is bytes for r in requests)and
+        sum(len(r.packet)for r in requests)<=16<<20,'bounded typed endpoint declarations')
+    _scope(requests);by={r.context:r for r in requests};keys=_paths(paths,by)
+    _require(type(min_groups)is int and body._minimum<=min_groups<=64 and mode in ('integer_cached','integer','direct'),'explicit captured trajectory policy')
+    owner=body._owner;epoch=len(body._journal)
+    def guard():_require(body._owner is owner and len(body._journal)==epoch,'external source changed during captured trajectory')
+    zero={k:0 for k in _COUNTS};rows=[]
+    if len(keys)>max_reads:
+        status='trajectory_advisory_read_budget_refused';batch=zero;trajectories=()
+    else:
+        capture=_capture_current_report_trajectories(body,namespace,requests,paths,min_groups=min_groups,mode=mode);guard()
+        z=capture.batch;status=z.status;batch=_counts(z)
+        if status=='reported_trajectory_batch_only':
+            _require(tuple(c for c,r in capture.endpoints)==keys,'captured actual trajectory endpoint inventory mismatch')
+            for c,got in capture.endpoints:
+                r=got.read;fw=got.frame_wire;failure=None
+                if r.receipt is None and fw is not None:
+                    f=decode(fw,1<<20)
+                    failure=dict(query_sha=f['query_sha'],frame_sha=sha256(fw).hexdigest(),status=f['status'],pins=f['pins'],
+                        frame_bytes=r.frame_bytes)
+                rows.append(dict(context=c,status=r.status,receipt=None if r.receipt is None else asdict(r.receipt),values=r.values,cost=_counts(r),
+                    refused_frame=failure,captured_frame_wire=None if fw is None else fw.hex()))
+        trajectories=tuple(_clean_path(v)for v in z.results)
+    capcounts=_sum_counts(tuple(r['cost']for r in rows))
+    doc=dict(version=CAPTURED_VERSION,namespace=namespace,status=status,min_groups=min_groups,mode=mode,max_reads=max_reads,
+        declared_endpoints=tuple(_manifest(r)for r in requests),paths=paths,endpoints=tuple(rows),trajectories=trajectories,
+        batch_counts=batch,captured_endpoint_counts=capcounts,independent_endpoint_counts=zero,refused_frame_counts=zero,total_counts=batch,
+        source_acquisition='single_captured_stock_read',independent_source_reread=False,
+        native=dict(status='not_admitted_cross_source_native_boundary',native_c_fingerprint=None,native_zap_pin=None,native_role_lease=None,
+            physical_resonance_tick=None,source_association_verified=False,old_skill_current_positive=False),
+        source_authenticated=False,factual_composition_verified=False,target_candidate_authorized=False,execution_permitted=False)
+    verify_captured_trajectory_document(doc,namespace,requests,paths,min_groups,mode,max_reads);guard()
+    wire=encode(doc);_require(len(wire)<=8<<20,'bounded captured reported trajectory advisory wire')
+    return ReportedTrajectoryAdvisory(status,wire,batch['hkb_calls'],batch['frame_bytes']+batch['raw_source_bytes'])
+
+
+def verify_captured_reported_trajectory_advisory(body,*,wire,**kwargs):
+    _require(type(wire)is bytes and 1<=len(wire)<=8<<20,'bounded captured reported trajectory advisory wire')
+    now=issue_captured_reported_trajectory_advisory(body,**kwargs);return now if now.wire==wire else None

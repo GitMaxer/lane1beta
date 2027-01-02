@@ -11,7 +11,7 @@ from fractions import Fraction
 import numpy as np
 from ..hkb.body import KnowledgeBody
 from ..hkb.contract import Query,encode
-from .current_report_relation_atlas import _scope,_cost,read_report_endpoint,CurrentReportRelation
+from .current_report_relation_atlas import _scope,_cost,read_report_endpoint,_capture_report_endpoint,CurrentReportRelation
 from .current_report_availability import VALID
 from .current_report_batch_serving import _CurrentInventory,_receipt
 from .factorized_relation_atlas import _exp,_integer,_mean
@@ -145,24 +145,60 @@ def _trajectory(path,requests,reads,inv,means,exact_pairs,minimum,namespace,mode
     payload=dict(version='goa.explicit-reported-trajectory.v1',request=reqsha,path=path,bindings=bindings,source_status=statuses,disagreement=disagree,common_groups=common,pins=pins,same_group_steps=steps,displacement=delta)
     return ReportedTrajectory('reported_common_group_trajectory_only',**base,same_group_steps=steps,displacement=delta,rounded_common_step_sum=rounded,independent_exact_equal_to_common=independent_equal,direct_exact_equal_to_common=direct_equal,decision_sha=sha256(encode(payload)).hexdigest())
 
+_MAX_CAPTURE_FRAME_BYTES=4<<20
+
+@dataclass(frozen=True)
+class _CapturedTrajectoryBatch:
+    batch:TrajectoryBatch
+    endpoints:tuple
+
+
 def current_report_trajectories(body,namespace,requests,paths,*,min_groups=2,mode='integer_cached'):
     """One exact fresh current report read per explicit endpoint in the path union.
 
     Independent edges/endpoints are diagnostics even when full trajectory
     refuses. No selection, search, inference or reuse of historical proof.
     """
-    t=perf_counter()
-    if type(body)is not KnowledgeBody or body._owner.namespace!=namespace:return TrajectoryBatch('foreign_namespace')
-    if type(min_groups)is not int or not body._minimum<=min_groups<=64 or mode not in ('integer_cached','integer','direct'):return TrajectoryBatch('invalid_trajectory_policy')
+    return _current_report_trajectories(body,namespace,requests,paths,min_groups=min_groups,mode=mode)
+
+
+def _capture_current_report_trajectories(body,namespace,requests,paths,*,min_groups=2,mode='integer_cached'):
+    """Explicit call-local immutable endpoint capture; not a reusable lease."""
+    return _current_report_trajectories(body,namespace,requests,paths,min_groups=min_groups,mode=mode,_capture=True)
+
+
+def _current_report_trajectories(body,namespace,requests,paths,*,min_groups=2,mode='integer_cached',_capture=False):
+    """One exact fresh current report read per explicit endpoint in the path union.
+
+    Independent edges/endpoints are diagnostics even when full trajectory
+    refuses. No selection, search, inference or reuse of historical proof.
+    """
+    t=perf_counter();captured=()
+    def finish(batch):return _CapturedTrajectoryBatch(batch,captured if batch.status=='reported_trajectory_batch_only' else ())if _capture else batch
+    if type(body)is not KnowledgeBody or body._owner.namespace!=namespace:return finish(TrajectoryBatch('foreign_namespace'))
+    if type(min_groups)is not int or not body._minimum<=min_groups<=64 or mode not in ('integer_cached','integer','direct'):return finish(TrajectoryBatch('invalid_trajectory_policy'))
     try:_scope(requests);by={v.context:v for v in requests};keys=_paths(paths,by)
-    except (ValueError,TypeError):return TrajectoryBatch('incompatible_trajectory_inventory')
-    journal=len(body._journal);reads={c:read_report_endpoint(body,namespace,by[c],allow_unavailable=True)for c in keys};source=(perf_counter()-t)*1000
+    except (ValueError,TypeError):return finish(TrajectoryBatch('incompatible_trajectory_inventory'))
+    owner=body._owner;journal=len(body._journal)
+    if _capture:
+        retained=[];captured_bytes=0
+        for c in keys:
+            r=_capture_report_endpoint(body,namespace,by[c],allow_unavailable=True)
+            captured_bytes+=len(r.frame_wire)if r.frame_wire is not None else 0
+            retained.append((c,r))
+            if len(body._journal)!=journal or body._owner is not owner:
+                return finish(TrajectoryBatch('group_or_owner_changed',**_cost(tuple(r.read for _,r in retained)),source_ms=(perf_counter()-t)*1000,elapsed_ms=(perf_counter()-t)*1000))
+            if captured_bytes>_MAX_CAPTURE_FRAME_BYTES:
+                return finish(TrajectoryBatch('captured_frame_storage_budget_refused',**_cost(tuple(r.read for _,r in retained)),source_ms=(perf_counter()-t)*1000,elapsed_ms=(perf_counter()-t)*1000))
+        captured=tuple(retained);reads={c:r.read for c,r in captured}
+    else:reads={c:read_report_endpoint(body,namespace,by[c],allow_unavailable=True)for c in keys}
+    source=(perf_counter()-t)*1000
     t1=perf_counter();cost=_cost(tuple(reads.values()))
-    if len({g for r in reads.values()for g,_,_ in r.values})>4096:return TrajectoryBatch('actual_group_budget_refused',**cost,source_ms=source,elapsed_ms=(perf_counter()-t)*1000)
+    if len({g for r in reads.values()for g,_,_ in r.values})>4096:return finish(TrajectoryBatch('actual_group_budget_refused',**cost,source_ms=source,elapsed_ms=(perf_counter()-t)*1000))
     inv=_CurrentInventory(reads,'integer'if mode=='integer_cached'else mode);cache={'values':{},'hits':0,'bytes':0,'receipts':{},'receipt_hits':0,'requests':{c:_request_manifest(c,by)for c in keys}}if mode=='integer_cached'else None
     control_pairs={tuple(sorted((a,b)))for p in paths for a,b in (*tuple(zip(p[:-1],p[1:],strict=True)),(p[0],p[-1]))}
     control=tuple(sorted((a,b)for a,b in control_pairs if a in inv.by and b in inv.by and inv.by[a]and inv.by[b]))
     prep=(perf_counter()-t1)*1000
     t2=perf_counter();means=inv.means(control,min_groups);exact_pairs={p:_pair_exact(*p,groups,inv,mode)for p,(groups,_)in means.items()if len(groups)>=min_groups};out=tuple(_trajectory(p,by,reads,inv,means,exact_pairs,min_groups,namespace,mode,cache)for p in paths);comp=(perf_counter()-t2)*1000
-    if len(body._journal)!=journal:return TrajectoryBatch('group_or_owner_changed',**cost,source_ms=source,preparation_ms=prep,computation_ms=comp,elapsed_ms=(perf_counter()-t)*1000,logical_numeric_bytes=inv.bytes,subset_cache_entries=len(cache['values'])if cache else 0,subset_cache_hits=cache['hits']if cache else 0,subset_cache_bytes=cache['bytes']if cache else 0,receipt_cache_entries=len(cache['receipts'])if cache else 0,receipt_cache_hits=cache['receipt_hits']if cache else 0,receipt_cache_index_bytes=sum(len(a.encode())+len(b.encode())+8 for a,b in cache['receipts'])if cache else 0,request_cache_manifest_bytes=sum(len(encode(v))for v in cache['requests'].values())if cache else 0)
-    return TrajectoryBatch('reported_trajectory_batch_only',out,**cost,source_ms=source,preparation_ms=prep,computation_ms=comp,elapsed_ms=(perf_counter()-t)*1000,logical_numeric_bytes=inv.bytes,subset_cache_entries=len(cache['values'])if cache else 0,subset_cache_hits=cache['hits']if cache else 0,subset_cache_bytes=cache['bytes']if cache else 0,receipt_cache_entries=len(cache['receipts'])if cache else 0,receipt_cache_hits=cache['receipt_hits']if cache else 0,receipt_cache_index_bytes=sum(len(a.encode())+len(b.encode())+8 for a,b in cache['receipts'])if cache else 0,request_cache_manifest_bytes=sum(len(encode(v))for v in cache['requests'].values())if cache else 0)
+    if len(body._journal)!=journal or(_capture and body._owner is not owner):return finish(TrajectoryBatch('group_or_owner_changed',**cost,source_ms=source,preparation_ms=prep,computation_ms=comp,elapsed_ms=(perf_counter()-t)*1000,logical_numeric_bytes=inv.bytes,subset_cache_entries=len(cache['values'])if cache else 0,subset_cache_hits=cache['hits']if cache else 0,subset_cache_bytes=cache['bytes']if cache else 0,receipt_cache_entries=len(cache['receipts'])if cache else 0,receipt_cache_hits=cache['receipt_hits']if cache else 0,receipt_cache_index_bytes=sum(len(a.encode())+len(b.encode())+8 for a,b in cache['receipts'])if cache else 0,request_cache_manifest_bytes=sum(len(encode(v))for v in cache['requests'].values())if cache else 0))
+    return finish(TrajectoryBatch('reported_trajectory_batch_only',out,**cost,source_ms=source,preparation_ms=prep,computation_ms=comp,elapsed_ms=(perf_counter()-t)*1000,logical_numeric_bytes=inv.bytes,subset_cache_entries=len(cache['values'])if cache else 0,subset_cache_hits=cache['hits']if cache else 0,subset_cache_bytes=cache['bytes']if cache else 0,receipt_cache_entries=len(cache['receipts'])if cache else 0,receipt_cache_hits=cache['receipt_hits']if cache else 0,receipt_cache_index_bytes=sum(len(a.encode())+len(b.encode())+8 for a,b in cache['receipts'])if cache else 0,request_cache_manifest_bytes=sum(len(encode(v))for v in cache['requests'].values())if cache else 0))
