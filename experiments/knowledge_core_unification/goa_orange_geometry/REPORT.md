@@ -934,3 +934,41 @@ GEO25_PAMAP2_SPD_RESULTS.json full triplet source-slot inventories, fit scales/w
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.extract_pamap2_spd_geometry --pamap2 /path/to/verified/PAMAP2_Dataset.zip --cohorts /path/to/verified/g23-cohorts.npz --output /tmp/goa-pamap2-spd.npz
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_pamap2_spd_geometry --moments /tmp/goa-pamap2-spd.npz
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_spd_observed_geometry
+
+## GEO26 — bounded context-conditioned local orientation (actual zone effect, no material task improvement)
+
+Distinct same-domain test after SPD variants, GEO26_PROTOCOL.md. Verified PAMAP2 356 protocol acceleration descriptors (official archive SHA and exact GEO23 cohort content bad7ef5f55795454b2784cec24d21264c80d9bbc1016bdd79615bafd59b96485). Six fresh actor permutations, whole activities2/3/7/13/16/17 omitted from both FIT+CAL;3FIT/2CAL/3HELD disjoint participants per panel, repeated same8 eligible protocol actors. 800 actual held windows including72 whole omitted, explicit chest/ankle/wrist sensor slots, current other two acceleration roles12D→actual next1s target6D label; target-current poison exact1,476 CAL+2,400 HELD role-view rows. No assumed global coordinate pose, unobserved source facts, identity/clinical/causal or native/HKB authority, graph traversal. Actual target geometry remains held observation; predictions not observations.
+
+Source-only scalar energy s=(x3+x9)/2 (two observed log1p RMS dynamic descriptors), actor-balanced FIT median q/IQR bandwidth h=max(.05,.5 IQR), smooth α=sigmoid((s−q)/h) clipped numerically. Gate independent of actual target labels; each inner FIT group fold learns separate scale/gate from observed source. FIT actor-balanced x/y standardization with fixed .05 physical log-descriptor floor. Main transformed prediction in standardized units:
+
+    W(x) = U V + (1−α) u0 v0ᵀ + α u1 v1ᵀ
+    yhat = z W(x) + b
+
+Shared rank2 U12×2/V2×6 =36 map coeff; two rank1 zone factors18 each=36, **exact72 stored map coefficients**, equal global full12×6 and static rank4 factors12×4+4×6. Zone factor effective squash a/√(1+||a||²) ensures each residual spectral norm<1, smooth source-only gate, no full per-entity map. All serve objects retain 72 maps+36 standardization+6 bias+2 gate parameters=116 float64=928B. Global/static gate metadata unused but retained/reserved same16B; global useful state912B. Simple source-deterministic role and energy gate feature reweighting12D then full affine equal72; larger piecewise complete W0,W1 144 map coefficients/shared bias/gate total1504B audit. Mean/trivial observed-role average lower-budget controls. No learned target-driven gate or source authority; zone weights fit to observed past supervised outcomes only.
+
+FIT actor-balanced squared prediction residual + λ Frobenius penalties of shared base and both residual rank-one matrices and bias, tiny1e−8 raw factor ridge for scale stability, analytic gradient checked by finite differences. Two deterministic FIT-only initializations from exact static rank2 and gated residual SVD or fixed perturbation, choose best FIT objective. L-BFGS-B fixed500 cap, FIT actor LOAO ridge .002/.02/.2/2 on raw log-descriptor errors for all modes; no CAL fit. Static rank4 exact reduced-rank ridge via truncated SVD in whitened ridge coordinates; global/gated/piecewise closed-form ridge. CAL independently chooses strongest equal/smaller control, require ≥3% normalized MSE gain and both CAL actors improve; HELD≥3% and≥2/3 actors,≥5/6 joint. No post-HELD tuning. Local base-only/reversed gate fixed ablations and larger piecewise audit.
+
+| Model | Mean HELD MSE | Known MSE | Whole omitted MSE | Raw log-descriptor MSE |
+|---|---:|---:|---:|---:|
+| Target mean |1.01436|1.05414|.59809|.04514|
+| Observed-role mean |.80194|.82407|.58845|.01827|
+| Global full |.27587|.28284|.20898|.00835|
+| Static rank4 |.27594|.28290|.20921|.00834|
+| Simple gated role |.28442|.29235|.20418|.00836|
+| Simple gated energy |.27722|.28406|.21167|.00856|
+| **Bounded local rank1 zones** |**.27527**|.28053|.22664|.00833|
+| Larger piecewise |.28004|.28476|.23675|.00824|
+| CAL-selected strongest control |.27460|—|—|—|
+| Fitted local base-only |.38350|.39454|.27313|.01162|
+| Fitted local gate reversed |.52176|.53688|.36431|.01631|
+
+Local mean improvement vs global <.22% and vs independently chosen control actually ~.25% worse; omitted local worse than global. CAL selected simple gated role3/static rank4 two/gated energy one. **0/6 CAL and0/6 HELD gates** (one HELD raw material gain disallowed by nonconvergence; all CAL material gains absent even ignoring convergence). Actual local chest/ankle/distal-arm .18127/.20508/.43948 vs global .17551/.20459/.44750, role-specific differences small. Fixed base-only or reversed gate harms predictions substantially (local .27527 vs .38350/.52176), so local learned zone contribution has measurable supervised predictive use relative to its own rank2 base; this is NOT advantage over equal-budget simple static maps or causal relation. Mean residual spectral norms .467/.694, max .99907 strictly bounded; FIT gate observed range aggregate min .3003/max .99999. No pose inference.
+
+Optimization limitation: only10/18 selected final local role fits declare convergence (8 reached fixed500 iterations), 116/216 FIT inner-CV selected-candidate fits converge. Final selected max gradient min3.84e−6, median2.02e−5, max.00304; finite bounded results, but no claim global optimum or failed optimizer as proof geometry impossible. Preregistered cap and convergence gate preserved. In controlled separate algebraic teacher with actual source-gate-dependent rank-one relation, four synthetic FIT groups/two HELD groups, local converges and held MSE .000181 vs equal global .017453, piecewise .000140. This demonstrates expressiveness and successful optimization for a data-generating structure with actual zone-dependent orientation, **not** that real PAMAP2 missing-role relation has such structure or semantic/causal capability. Real data do not support additional complexity at equal retained budget in tested conditions. Stop this local variant rather than tune on held outcomes.
+
+Local all-context modes/FIT actor-LOAO wall time~5.88s per panel; held supplied-array mean role read local .405ms vs global .067, static .050, simple gated role .083, energy .058, larger piecewise .081. Same retained 928B (global useful912+16 gate metadata), larger piecewise1504B. No speed/whole-organism benefit; local input and output scales/observed gate only, no HKB I/O, native contour, energy, peak RSS or actual target access. Larger piecewise cost audit not eligible equal budget.
+
+Full GEO26_LOCAL_ORIENTATION_RESULTS.json, five tests incl exact equal coefficient counts/bounded residuals/gate metadata, analytic gradient numerical derivative, exact full-rank reduced-rank ridge equivalence, target-label-independent gate, controlled explicit gate teacher with actor-held test. **128/128 combined geometry tests**. No HKB/native modification, fact authority or graph traversal.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_local_gated_orientation --cohorts /path/to/verified/g23-cohorts.npz
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_local_gated_orientation
