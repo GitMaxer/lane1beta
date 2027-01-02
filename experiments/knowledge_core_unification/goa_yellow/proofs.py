@@ -9,7 +9,7 @@ slot. A digest is diagnostic integrity, not an authority or native read lease.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 from typing import Callable, Mapping, Protocol
@@ -150,6 +150,7 @@ class Expansion:
     """Caller-supplied same-snapshot expansion and charged extraction work."""
     view: ViewLike
     work: int
+    stop: str | None = None
 
 
 @dataclass(frozen=True)
@@ -532,6 +533,9 @@ def reason_recurrently(view: ViewLike, query: Query, rules: tuple[Rule, ...], *,
             raise ValueError("extraction exceeded declared budget")
         meter.charge(extension.work)
         extraction += extension.work
+        if extension.stop is not None:
+            stop = extension.stop
+            break
         new = extension.view
         if _stamp(new) != start:
             stop = "snapshot_changed"
@@ -556,3 +560,130 @@ def reason_recurrently(view: ViewLike, query: Query, rules: tuple[Rule, ...], *,
             break
         view = new
     return RecurrentResult(trace[-1], tuple(trace), extraction, meter.work, stop)
+
+
+@dataclass(frozen=True)
+class HKBExtensionReceipt:
+    targets: tuple[SlotKey, ...]
+    status: str
+    extraction_work: int
+    verification_work: int
+    view_digest: str
+
+
+@dataclass(frozen=True)
+class HKBRecurrentResult:
+    """Live HKB adapter receipt; no authority to write or physically execute."""
+    reason: RecurrentResult | None
+    view: ViewLike
+    stop: str
+    initial_verification_work: int
+    type_check_work: int
+    work: int
+    extensions: tuple[HKBExtensionReceipt, ...] = ()
+    execution_permitted: bool = False
+
+
+def reason_recurrently_hkb(world, view, query: Query, laws: tuple, *, owner: str,
+                           verification_budget, extension_budget, budget: int,
+                           max_rounds: int = 4, force_rules: bool = True,
+                           shared_prefix: bool = False) -> HKBRecurrentResult:
+    """Validate actual HKB Map scope/typing and request only missing slots.
+
+    This is still a detached read path, not HKB learning or native transport.
+    A conditional result does not certify training or independent support of a
+    law. Call HKB's own inspect/read when that stronger authority is required.
+    `world` must be the current immutable Map supplied by its actual owner.
+
+    One cumulative *logical* budget includes reasoner's metered operations,
+    actual lookup/row/role/schema verification and incremental extraction
+    counters, plus declared type-check cost. Every expansion receives the
+    actual remaining pooled cap, and the extractor jointly meters its prior
+    verification and new slot reads. Hashing, Python bookkeeping and wall time
+    are not equated with these logical units. Initial graph extraction (if
+    already performed by caller) has its own receipt, not hidden here.
+    """
+    from .extraction import (ExtractionBudget, extend_view, verify_current_view)
+
+    meter = _Meter(budget)
+    if not isinstance(verification_budget, ExtractionBudget) or not isinstance(extension_budget, ExtractionBudget):
+        raise ValueError("explicit verification and extension budgets required")
+    if type(laws) is not tuple or len(laws) > MAX_RULES:
+        raise ValueError("bounded HKB law tuple required")
+    _check_request(query, ())
+    if type(max_rounds) is not int or not 1 <= max_rounds <= MAX_ROUNDS:
+        raise ValueError("invalid round budget")
+    checks = 0
+    initial_work = 0
+    receipts = []
+
+    def stopped(why):
+        return HKBRecurrentResult(None, view, why, initial_work, checks, meter.work,
+                                  tuple(receipts))
+
+    # Query roles and endpoint types are checked by the actual HKB schema.
+    try:
+        meter.charge(2 + int(query.object is not None))
+        checks = meter.work
+        role = world.schema.get(query.predicate)
+        if (role is None or world.entities.get(query.subject) != role.domain or
+                (query.object is not None and world.entities.get(query.object) != role.target)):
+            return stopped("ill_typed_request")
+        rules = []
+        for law in laws:
+            if law.head != query.predicate:
+                return stopped("wrong_law_head")
+            # HKB Law.path has depth <=4. Charge declared schema validation
+            # before calling Map.check, including optional guard/value check.
+            if type(law.path) is not tuple or not 1 <= len(law.path) <= MAX_DEPTH:
+                return stopped("ill_typed_law")
+            meter.charge(2 + len(law.path) + (2 if law.guard is not None else 0))
+            checks = meter.work
+            rules.append(Rule.from_hkb(world, law, query.subject))
+        rules = _check_request(query, tuple(rules))
+    except _Exhausted:
+        return stopped("type_check_budget")
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return stopped("ill_typed_law")
+
+    if len(view.edges) > MAX_VIEW_EDGES or len(view.slots) > MAX_VIEW_SLOTS:
+        return stopped("proof_view_bound")
+    initial_budget = replace(verification_budget,max_work_units=min(
+        verification_budget.max_work_units,meter.budget-meter.work))
+    current = verify_current_view(world, view, initial_budget, owner=owner)
+    initial_work = current.work_units
+    meter.charge(initial_work)
+    if not current.ok:
+        return stopped("initial_view_" + current.reason)
+
+    views = {view.view_digest: view}
+
+    def expand(old, missing, remaining):
+        x = extend_view(world, old, tuple((k.subject, k.predicate) for k in missing),
+                        extension_budget, owner=owner,
+                        verification_budget=verification_budget,
+                        max_total_work_units=remaining)
+        v = x.verification.work_units
+        e = x.cost.work_units
+        if e + v > remaining:
+            raise ValueError("extractor violated combined logical work cap")
+        receipts.append(HKBExtensionReceipt(missing, x.status, e, v,
+                                             x.view.view_digest))
+        views[x.view.view_digest] = x.view
+        if x.status == "refused":
+            return Expansion(old, e+v, "extension_refused")
+        if x.view.view_digest == old.view_digest:
+            return Expansion(old, e+v, "no_progress_" + x.status)
+        return Expansion(x.view, e+v)
+
+    trace = reason_recurrently(view, query, rules, current_owner=owner,
+                               current_generation=world.version,
+                               current_scope_version=world.scope_versions.get(view.context, ""),
+                               current_law_versions=world.scope_versions,
+                               budget=meter.budget-meter.work, expand=expand,
+                               max_rounds=max_rounds, force_rules=force_rules,
+                               shared_prefix=shared_prefix)
+    meter.charge(trace.work)
+    final_view = views[trace.final.view_digest]
+    return HKBRecurrentResult(trace, final_view, trace.stop, initial_work,
+                              checks, meter.work, tuple(receipts))

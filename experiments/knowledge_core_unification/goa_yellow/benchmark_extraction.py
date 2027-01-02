@@ -78,11 +78,34 @@ def benchmark(core, unrelated, repeats):
     assert dmatch.complete and not smatch.complete
     assert verify_current_view(world, dmatch, matched, owner="bench-owner").ok
     assert verify_current_view(world, smatch, matched, owner="bench-owner").ok
+    # More demanding pooled control: both can trade schema, dispatch, seed,
+    # role, lookup and row units against one equal cap.
+    pooled_cap = dynamic.cost.work_units
+    pooled = replace(budget, max_work_units=pooled_cap)
+    dpool = extract_view(world, request, pooled, owner="bench-owner")
+    spool = extract_view(world, static_req, pooled, owner="bench-owner")
+    assert dpool.complete and not spool.complete
+    assert dpool.cost.work_units == pooled_cap and spool.cost.work_units <= pooled_cap
+    assert verify_current_view(world, dpool, budget, owner="bench-owner").ok
+    assert verify_current_view(world, spool, budget, owner="bench-owner").ok
     expected = {f"chain{i}" for i in range(8)}
     return {"total_hkb_facts": len(world.facts), "unrelated_hkb_facts": unrelated,
             "map_build_ms_not_extraction": build_ms, "repeats_per_arm": repeats,
             "equal_graph_unconstrained": True,
             "dispatch_cost": asdict(dynamic.cost), "static_cost": asdict(static.cost),
+            "dispatch_work_units": dynamic.cost.work_units,
+            "static_work_units": static.cost.work_units,
+            "pooled_work_cap": pooled_cap,
+            "pooled_dispatch": {"complete": dpool.complete,
+                                "exact_chain_fact_recall": len(expected & {e.id for e in dpool.edges}),
+                                "closed_slots": len(dpool.slots),
+                                "actual_work_units": dpool.cost.work_units,
+                                "cost": asdict(dpool.cost)},
+            "pooled_static": {"complete": spool.complete,
+                              "exact_chain_fact_recall": len(expected & {e.id for e in spool.edges}),
+                              "closed_slots": len(spool.slots),
+                              "actual_work_units": spool.cost.work_units,
+                              "cost": asdict(spool.cost)},
             "median_extraction_ms": {k: median(v) for k,v in timings.items()},
             "matched_role_check_budget": 16,
             "matched_dispatch": {"complete": dmatch.complete,
@@ -105,7 +128,7 @@ def main():
     core = load_core(args.hkb_core)
     result = {"scope": "detached exact external HKB Ultimate Map, not native spikes",
               "hkb_core_sha256": PINNED_CORE_SHA256,
-              "counter_definition": "role checks per visited node; schema reads, lookups, rows separately counted",
+              "counter_definition": "Pooled logical work units: role checks, schema reads, dispatch entries, seed reads, lookups, rows, ranking checks and explicit 64D coordinate units. Zero navigation work on direct fixture. Not CPU FLOPs or physical energy.",
               "baseline": "same indexed HKB lookups, unfiltered role loop with type guard",
               "limits": "8-hop typed chain, not generic reasoning/route-learner efficacy; no physical cost claim",
               "rows": [benchmark(core, n, args.repeats) for n in args.unrelated]}

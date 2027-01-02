@@ -5,7 +5,7 @@ stores a second fact base, infers a negative fact from an empty slot, or writes
 to HKB. Only a bounded, version-pinned view of positive observations is emitted.
 """
 from collections import deque
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from math import fsum, hypot, isfinite
 import json
@@ -133,7 +133,15 @@ class GraphRequest:
 
 @dataclass(frozen=True)
 class ExtractionBudget:
-    """Explicit work and output caps; none are silently relaxed."""
+    """Explicit work and output caps; none are silently relaxed.
+
+    Pooled work uses logical operation units, not FLOPs, time or physical
+    energy. One unit per schema read, role check, dispatch entry, seed/candidate
+    read, indexed lookup, row inspection or selected-rank comparison;
+    64 units per attempted 64D normalization/score. Verification additionally
+    charges each supplied edge/slot validation. Output bookkeeping and small
+    shape/pin validation are bounded by the other caps, not timed here.
+    """
     max_candidates: int = 128
     max_seeds: int = 8
     max_roles: int = 16
@@ -142,6 +150,7 @@ class ExtractionBudget:
     max_rows: int = 512
     max_edges: int = 256
     max_nodes: int = 128
+    max_work_units: int = 2**63 - 1  # pooled logical-work budget
 
     def __post_init__(self):
         if any(type(x) is not int or x < 0 for x in vars(self).values()):
@@ -158,10 +167,37 @@ class ExtractionCost:
     rows_skipped_before_inspection: int = 0
     accepted_edges: int = 0
     accepted_nodes: int = 0
+    seed_checks: int = 0
+    dispatch_entries: int = 0
+    vector_coordinates: int = 0
+    ranking_checks: int = 0
+
+    @property
+    def work_units(self):
+        return (self.candidate_reads + self.role_checks + self.schema_reads +
+                self.lookups + self.rows_inspected + self.seed_checks +
+                self.dispatch_entries + self.vector_coordinates + self.ranking_checks)
 
     def __post_init__(self):
         if any(type(x) is not int or x < 0 for x in vars(self).values()):
             raise ValueError("cost counters must be nonnegative integers")
+
+
+class _Meter:
+    def __init__(self, budget, counters):
+        self.cap = budget.max_work_units
+        self.count = counters
+        self.used = 0
+
+    def can(self, units):
+        return self.used + units <= self.cap
+
+    def charge(self, key, units=1):
+        if not self.can(units):
+            return False
+        self.count[key] += units
+        self.used += units
+        return True
 
 
 @dataclass(frozen=True)
@@ -226,15 +262,22 @@ def _slot_status(edges, functional):
     return "observed"
 
 
-def _seed_hits(world, request, budget, navigation, reasons, cost):
+def _seed_hits(world, request, budget, navigation, reasons, meter):
+    # Hold at most the number of seeds the output node budget can actually use.
+    capacity = min(budget.max_seeds, budget.max_nodes)
+    capacity_reason = ("node_budget" if budget.max_nodes < budget.max_seeds
+                       else "seed_budget")
     if request.subjects:
         if navigation is not None:
             raise ValueError("direct route does not use navigation")
-        if len(request.subjects) > budget.max_seeds:
-            reasons.add("seed_budget")
-        # No inspection of discarded direct subjects.
+        if len(request.subjects) > capacity:
+            reasons.add(capacity_reason)
         hits = []
-        for subject in request.subjects[:budget.max_seeds]:
+        for i in range(min(len(request.subjects), capacity)):
+            if not meter.charge("seed_checks"):
+                reasons.add("work_budget")
+                break
+            subject = request.subjects[i]
             if world.entities.get(subject) is None:
                 reasons.add("unknown_seed")
                 continue
@@ -249,12 +292,23 @@ def _seed_hits(world, request, budget, navigation, reasons, cost):
         raise ValueError("navigation candidates must be a tuple")
     if len(navigation.candidates) > budget.max_candidates:
         reasons.add("candidate_budget")
+    if not capacity:
+        reasons.add(capacity_reason)
+        return []
+    if not meter.charge("vector_coordinates", 64):
+        reasons.add("work_budget")
+        return []
     normalized = _vector(request.cue)
     active = frozenset(request.active_zones)
-    best = {}
+    hits = []  # maintained in descending score, deterministic tie order
+    def key(hit):
+        return -hit.score, hit.subject, hit.zone
+
     for i in range(min(len(navigation.candidates), budget.max_candidates)):
+        if not meter.charge("candidate_reads"):
+            reasons.add("work_budget")
+            break
         candidate = navigation.candidates[i]
-        cost["candidate_reads"] += 1
         if (not isinstance(candidate, NavigationSeed) or not _name(candidate.subject) or
                 type(candidate.zone) is not int or candidate.zone < 0):
             reasons.add("malformed_candidate")
@@ -264,6 +318,9 @@ def _seed_hits(world, request, budget, navigation, reasons, cost):
         if world.entities.get(candidate.subject) is None:
             reasons.add("unknown_candidate")
             continue
+        if not meter.charge("vector_coordinates", 64):
+            reasons.add("work_budget")
+            break
         try:
             vector = _vector(candidate.vector)
         except ValueError:
@@ -273,13 +330,29 @@ def _seed_hits(world, request, budget, navigation, reasons, cost):
         if score < request.min_score:
             continue
         hit = SeedHit(candidate.subject, candidate.zone, score)
-        old = best.get(hit.subject)
-        if old is None or (-score, hit.zone) < (-old.score, old.zone):
-            best[hit.subject] = hit
-    hits = sorted(best.values(), key=lambda h: (-h.score, h.subject, h.zone))
-    if len(hits) > budget.max_seeds:
-        reasons.add("seed_budget")
-    return hits[:budget.max_seeds]
+        # One bounded scan of the selected list, precharged before inspection.
+        # Discarded subjects need not be retained: the worst selected rank can
+        # only improve; a later better coordinate may re-enter independently.
+        if not meter.charge("ranking_checks", len(hits)):
+            reasons.add("work_budget")
+            break
+        insert_at, duplicate_at = 0, None
+        for j, old in enumerate(hits):
+            if old.subject == hit.subject:
+                duplicate_at = j
+            if key(old) < key(hit):
+                insert_at += 1
+        if duplicate_at is not None:
+            if key(hits[duplicate_at]) <= key(hit):
+                continue
+            # A better duplicate cannot be after its original rank.
+            hits.pop(duplicate_at)
+        elif len(hits) >= capacity:
+            reasons.add(capacity_reason)
+        hits.insert(insert_at, hit)
+        if len(hits) > capacity:
+            hits.pop()
+    return hits
 
 
 def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
@@ -299,22 +372,27 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
         return GraphView(owner, world.version, request.context, scope_version, (), (),
                          False, "role_budget", roles=request.roles, depth=request.depth,
                          domain_dispatch=request.domain_dispatch)
+    cost = {k: 0 for k in vars(ExtractionCost())}
+    meter = _Meter(budget, cost)
+    setup = len(request.roles) * (2 if request.domain_dispatch else 1)
+    if not meter.can(setup):
+        return GraphView(owner, world.version, request.context, scope_version, (), (),
+                         False, "work_budget", roles=request.roles, depth=request.depth,
+                         domain_dispatch=request.domain_dispatch)
     schema = {}
     for predicate in request.roles:
+        meter.charge("schema_reads")
         role = world.schema.get(predicate)
         if role is None:
             raise ValueError("unknown typed role: " + predicate)
         if type(role.functional) is not bool:
             raise ValueError("invalid HKB role schema")
         schema[predicate] = role
-    cost = {k: 0 for k in vars(ExtractionCost())}
-    cost["schema_reads"] = len(schema)
+    if request.domain_dispatch:
+        meter.charge("dispatch_entries", len(schema))
     dispatch = _role_dispatch(schema) if request.domain_dispatch else None
     reasons = set()
-    hits = _seed_hits(world, request, budget, navigation, reasons, cost)
-    if len(hits) > budget.max_nodes:
-        reasons.add("node_budget")
-        hits = hits[:budget.max_nodes]
+    hits = _seed_hits(world, request, budget, navigation, reasons, meter)
     if not hits:
         reasons.add("no_seed")
     queue = deque((h.subject, 0) for h in hits)
@@ -332,7 +410,10 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
                 reasons.add("role_check_budget")
                 stop = True
                 break
-            cost["role_checks"] += 1
+            if not meter.charge("role_checks"):
+                reasons.add("work_budget")
+                stop = True
+                break
             if kind != role.domain:
                 continue
             if cost["lookups"] >= budget.max_lookups:
@@ -340,8 +421,12 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
                 slots.append(SlotEvidence(subject, predicate, role.functional, "truncated", ()))
                 stop = True
                 break
+            if not meter.charge("lookups"):
+                reasons.add("work_budget")
+                slots.append(SlotEvidence(subject, predicate, role.functional, "truncated", ()))
+                stop = True
+                break
             rows = world.lookup(request.context, subject, predicate)
-            cost["lookups"] += 1
             if type(rows) is not tuple:
                 raise ValueError("HKB lookup must return an immutable tuple")
             n = len(rows)
@@ -352,14 +437,21 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
                 cost["rows_skipped_before_inspection"] += n
                 slots.append(SlotEvidence(subject, predicate, role.functional, "truncated", ()))
                 continue
+            if not meter.can(n):
+                reasons.add("work_budget")
+                cost["rows_skipped_before_inspection"] += n
+                slots.append(SlotEvidence(subject, predicate, role.functional, "truncated", ()))
+                continue
             group = []
             for row in rows:
-                cost["rows_inspected"] += 1
-                group.append(_edge(world, row, subject, predicate, request.context,
-                                   scope_version, role))
-            group.sort(key=lambda e: e.id)
-            if len({e.id for e in group}) != len(group):
-                raise ValueError("duplicate observation identity in slot")
+                meter.charge("rows_inspected")
+                edge = _edge(world, row, subject, predicate, request.context,
+                             scope_version, role)
+                # The actual HKB Map index is key-sorted; reject an adapter that
+                # changes this order rather than sorting arbitrary-sized rows.
+                if group and group[-1].id >= edge.id:
+                    raise ValueError("noncanonical or duplicate observation identity")
+                group.append(edge)
             new_nodes = tuple(dict.fromkeys(e.object for e in group if e.object not in seen))
             if len(seen) + len(new_nodes) > budget.max_nodes:
                 reasons.add("node_budget")
@@ -392,6 +484,16 @@ class Verification:
     role_checks: int = 0
     schema_reads: int = 0
     reached: tuple[tuple[str, int], ...] = ()
+    dispatch_entries: int = 0
+    seed_checks: int = 0
+    view_edge_checks: int = 0
+    view_slot_checks: int = 0
+
+    @property
+    def work_units(self):
+        return (self.lookups + self.rows_inspected + self.role_checks + self.schema_reads +
+                self.dispatch_entries + self.seed_checks + self.view_edge_checks +
+                self.view_slot_checks)
 
 
 def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, owner: str):
@@ -401,31 +503,36 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
     seeds to the declared depth. This verifies neither the external navigation
     candidate producer nor coverage outside those seeds/roles/depth.
     """
-    checks = rows_inspected = role_checks = schema_reads = 0
+    if not isinstance(view, GraphView) or not isinstance(budget, ExtractionBudget):
+        return Verification(False, "invalid_view")
+    counts = dict(lookups=0, rows_inspected=0, role_checks=0, schema_reads=0,
+                  dispatch_entries=0, seed_checks=0, view_edge_checks=0,
+                  view_slot_checks=0)
+    meter = _Meter(budget, counts)
     distances = {}
 
     def result(ok, reason):
-        reached = tuple(sorted(distances.items())) if ok else ()
-        return Verification(ok, reason, checks, rows_inspected, role_checks,
-                            schema_reads, reached)
-
-    if not isinstance(view, GraphView) or not isinstance(budget, ExtractionBudget):
-        return result(False, "invalid_view")
+        reached = tuple(distances.items()) if ok else ()
+        return Verification(ok, reason, reached=reached, **counts)
     if (not all(map(_name, (view.owner, view.generation, view.context))) or
             type(view.scope_version) is not str or
             view.owner != owner or view.generation != world.version or
             view.scope_version != world.scope_versions.get(view.context, "")):
         return result(False, "stale_view")
     if (type(view.edges) is not tuple or type(view.slots) is not tuple or
-            type(view.seeds) is not tuple or not _names(view.roles) or
-            len(set(view.roles)) != len(view.roles) or
+            type(view.seeds) is not tuple or type(view.roles) is not tuple or
             type(view.depth) is not int or view.depth < 1 or type(view.complete) is not bool or
             type(view.domain_dispatch) is not bool or not isinstance(view.cost, ExtractionCost) or
             len(view.edges) > budget.max_edges or len(view.slots) > budget.max_lookups + 1 or
             len(view.seeds) > budget.max_seeds or len(view.roles) > budget.max_roles):
         return result(False, "verification_budget_or_malformed_view")
+    if not _names(view.roles) or len(set(view.roles)) != len(view.roles):
+        return result(False, "malformed_roles")
+    role_set = frozenset(view.roles)
     by_id, by_slot, referenced = {}, {}, set()
     for edge in view.edges:
+        if not meter.charge("view_edge_checks"):
+            return result(False, "work_budget")
         if (not isinstance(edge, EdgeRef) or
                 not all(map(_name, (edge.id, edge.subject, edge.predicate, edge.object,
                                     edge.context, edge.source, edge.version))) or
@@ -435,34 +542,52 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
                 edge.status != "observation"):
             return result(False, "duplicate_or_malformed_edge")
         by_id[edge.id] = edge
+    reported_total = 0
     for slot in view.slots:
+        if not meter.charge("view_slot_checks"):
+            return result(False, "work_budget")
         if not isinstance(slot, SlotEvidence) or not _name(slot.subject) or not _name(slot.predicate):
             return result(False, "malformed_slot")
         key = (slot.subject, slot.predicate)
+        if not meter.charge("schema_reads"):
+            return result(False, "work_budget")
         role = world.schema.get(slot.predicate)
-        schema_reads += 1
-        if (key in by_slot or role is None or slot.predicate not in view.roles or
+        if (key in by_slot or role is None or slot.predicate not in role_set or
                 type(slot.functional) is not bool or slot.functional != role.functional or
                 world.entities.get(slot.subject) != role.domain or type(slot.edge_ids) is not tuple):
             return result(False, "malformed_slot")
+        # Bound actual row re-inspections by the reported bounded edge count,
+        # even for a forged view that repeats identifiers across slots.
+        if len(slot.edge_ids) > len(view.edges)-reported_total:
+            return result(False, "reported_edge_budget")
+        reported_total += len(slot.edge_ids)
         by_slot[key] = slot
         if slot.status == "truncated":
             if slot.edge_ids or view.complete:
                 return result(False, "truncated_slot_claim")
             continue
-        if checks >= budget.max_lookups:
+        if counts["lookups"] >= budget.max_lookups:
             return result(False, "lookup_budget")
+        if not meter.charge("lookups"):
+            return result(False, "work_budget")
         actual = world.lookup(view.context, slot.subject, slot.predicate)
-        checks += 1
-        if type(actual) is not tuple or len(actual) > budget.max_rows - rows_inspected:
+        if type(actual) is not tuple:
+            return result(False, "malformed_current_slot")
+        if len(actual) != len(slot.edge_ids):
+            return result(False, "slot_cardinality_mismatch")
+        if len(actual) > budget.max_rows - counts["rows_inspected"]:
             return result(False, "row_budget")
+        if not meter.can(len(actual)):
+            return result(False, "work_budget")
         try:
             group = []
             for row in actual:
-                rows_inspected += 1
-                group.append(_edge(world, row, slot.subject, slot.predicate,
-                                   view.context, view.scope_version, role))
-            group.sort(key=lambda e: e.id)
+                meter.charge("rows_inspected")
+                edge = _edge(world, row, slot.subject, slot.predicate,
+                             view.context, view.scope_version, role)
+                if group and group[-1].id >= edge.id:
+                    return result(False, "noncanonical_current_slot")
+                group.append(edge)
         except (ValueError, AttributeError, TypeError):
             return result(False, "malformed_current_row")
         ids = tuple(e.id for e in group)
@@ -473,14 +598,18 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
         referenced.update(ids)
     if set(by_id) != referenced:
         return result(False, "unreferenced_edge")
-    if any(not isinstance(h, SeedHit) or not _name(h.subject) or
-           world.entities.get(h.subject) is None or
-           (h.zone is not None and (type(h.zone) is not int or h.zone < 0)) or
-           (h.score is not None and (type(h.score) is not float or
-                                     not isfinite(h.score) or not -1. <= h.score <= 1.)) or
-           ((h.zone is None) != (h.score is None)) for h in view.seeds):
-        return result(False, "invalid_seed")
-    seeds = [h.subject for h in view.seeds]
+    seeds = []
+    for h in view.seeds:
+        if not meter.charge("seed_checks"):
+            return result(False, "work_budget")
+        if (not isinstance(h, SeedHit) or not _name(h.subject) or
+                world.entities.get(h.subject) is None or
+                (h.zone is not None and (type(h.zone) is not int or h.zone < 0)) or
+                (h.score is not None and (type(h.score) is not float or
+                                         not isfinite(h.score) or not -1. <= h.score <= 1.)) or
+                ((h.zone is None) != (h.score is None))):
+            return result(False, "invalid_seed")
+        seeds.append(h.subject)
     if len(set(seeds)) != len(seeds) or len(seeds) > budget.max_nodes:
         return result(False, "seed_budget_or_duplicate")
     # Prove reachability of admitted slots, plus completeness iff claimed.
@@ -489,12 +618,17 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
     distances.update((subject, 0) for subject in seeds)
     schema = {}
     for predicate in view.roles:
+        if not meter.charge("schema_reads"):
+            return result(False, "work_budget")
         role = world.schema.get(predicate)
-        schema_reads += 1
         if role is None:
             return result(False, "unknown_role")
         schema[predicate] = role
-    dispatch = _role_dispatch(schema) if view.domain_dispatch else None
+    dispatch = None
+    if view.complete and view.domain_dispatch:
+        if not meter.charge("dispatch_entries", len(schema)):
+            return result(False, "work_budget")
+        dispatch = _role_dispatch(schema)
     local_slots = {}
     if not view.complete:
         # An incomplete view claims only reported slots. Re-verification need
@@ -509,9 +643,10 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
         pairs = ((dispatch.get(kind, ()) if dispatch is not None else schema.items())
                  if view.complete else local_slots.get(subject, ()))
         for predicate, role in pairs:
-            if role_checks >= budget.max_role_checks:
+            if counts["role_checks"] >= budget.max_role_checks:
                 return result(False, "role_check_budget")
-            role_checks += 1
+            if not meter.charge("role_checks"):
+                return result(False, "work_budget")
             if kind != role.domain:
                 continue
             key = subject, predicate
@@ -547,10 +682,15 @@ class GraphExtension:
     verification: Verification
     status: str  # extended | partial | unchanged | refused
 
+    @property
+    def work_units(self):
+        return self.cost.work_units + self.verification.work_units
+
 
 def extend_view(world, view: GraphView, targets: tuple[tuple[str, str], ...],
                 budget: ExtractionBudget, *, owner: str,
-                verification_budget: ExtractionBudget | None = None) -> GraphExtension:
+                verification_budget: ExtractionBudget | None = None,
+                max_total_work_units: int | None = None) -> GraphExtension:
     """Read only explicitly requested additional slots from a current view.
 
     Reverify prior evidence first. Slots must be reachable in the old view and
@@ -558,17 +698,29 @@ def extend_view(world, view: GraphView, targets: tuple[tuple[str, str], ...],
     reached subjects can be explored on a subsequent recurrent step, not
     implicitly in this one. Budget controls incremental work and newly
     accepted edges/nodes; verification_budget also limits total output size.
+    Optional max_total_work_units shares one pooled budget between prior
+    verification and incremental expansion; final view re-verification is a
+    separate explicit operation.
     """
     if not isinstance(budget, ExtractionBudget):
         raise ValueError("incremental budget required")
     total = verification_budget if verification_budget is not None else budget
     if not isinstance(total, ExtractionBudget):
         raise ValueError("verification budget required")
-    prior = verify_current_view(world, view, total, owner=owner)
+    if (max_total_work_units is not None and
+            (type(max_total_work_units) is not int or max_total_work_units < 0)):
+        raise ValueError("combined work cap must be a nonnegative integer")
+    prior_budget = (total if max_total_work_units is None else
+                    replace(total, max_work_units=min(total.max_work_units,
+                                                     max_total_work_units)))
+    prior = verify_current_view(world, view, prior_budget, owner=owner)
     if not prior.ok:
         return GraphExtension(view, ExtractionCost(), prior, "refused")
     if type(targets) is not tuple:
         raise ValueError("targets must be a tuple of (subject, predicate)")
+    if max_total_work_units is not None:
+        budget = replace(budget, max_work_units=min(budget.max_work_units,
+                                                    max_total_work_units-prior.work_units))
     # Target processing is independently bounded, including invalid/closed slots.
     # A caller cannot force an unbounded iteration by passing an enormous tuple.
     cap = min(len(targets), budget.max_role_checks)
@@ -580,11 +732,15 @@ def extend_view(world, view: GraphView, targets: tuple[tuple[str, str], ...],
     edges = list(view.edges)
     depth = view.depth
     count = {k: 0 for k in vars(ExtractionCost())}
+    meter = _Meter(budget, count)
+    closed_slots = sum(s.status != "truncated" for s in slots.values())
     schema = {}
     seen_targets = set()
     for i in range(cap):
+        if not meter.charge("role_checks"):
+            reasons.add("work_budget")
+            break
         target = targets[i]
-        count["role_checks"] += 1
         if type(target) is not tuple or len(target) != 2 or not all(map(_name, target)):
             reasons.add("malformed_target")
             continue
@@ -605,8 +761,10 @@ def extend_view(world, view: GraphView, targets: tuple[tuple[str, str], ...],
             if count["schema_reads"] >= budget.max_roles:
                 reasons.add("role_budget")
                 continue
+            if not meter.charge("schema_reads"):
+                reasons.add("work_budget")
+                continue
             schema[predicate] = world.schema.get(predicate)
-            count["schema_reads"] += 1
         role = schema[predicate]
         if role is None or world.entities.get(subject) != role.domain:
             reasons.add("ill_typed_target")
@@ -614,36 +772,53 @@ def extend_view(world, view: GraphView, targets: tuple[tuple[str, str], ...],
         if count["lookups"] >= budget.max_lookups:
             reasons.add("lookup_budget")
             continue
-        if old_slot is None and len(slots) >= total.max_lookups:
+        if old_slot is None and len(slots) >= min(total.max_lookups, total.max_role_checks):
             # Need a total verifier capable of rechecking all closed slots.
             reasons.add("total_slot_budget")
             continue
+        if not meter.charge("lookups"):
+            reasons.add("work_budget")
+            continue
         rows = world.lookup(view.context, subject, predicate)
-        count["lookups"] += 1
         if type(rows) is not tuple:
             raise ValueError("HKB lookup must return immutable tuple")
         n = len(rows)
         if n > min(budget.max_rows-count["rows_inspected"],
                    budget.max_edges-count["accepted_edges"],
-                   total.max_edges-len(edges)):
+                   total.max_edges-len(edges), total.max_rows-len(edges)):
             reasons.add("row_or_edge_budget")
             count["rows_skipped_before_inspection"] += n
             # No partial slot is exposed. Previously truncated remains so;
             # previously absent remains unresolved.
             continue
+        if not meter.can(n):
+            reasons.add("work_budget")
+            count["rows_skipped_before_inspection"] += n
+            continue
+        # The resulting incomplete view can be revalidated within total cap:
+        # each admitted edge is validated + read, each slot checked + schema
+        # lookup + traversed; closed slot lookup, role and seed checks follow.
+        projected_slots = len(slots) + int(old_slot is None)
+        projected_work = (2*(len(edges)+n) + 3*projected_slots +
+                          closed_slots+1 + len(view.roles) + len(view.seeds))
+        if projected_work > total.max_work_units:
+            reasons.add("total_work_budget")
+            count["rows_skipped_before_inspection"] += n
+            continue
         group = []
         for row in rows:
-            count["rows_inspected"] += 1
-            group.append(_edge(world, row, subject, predicate, view.context,
-                               view.scope_version, role))
-        group.sort(key=lambda e: e.id)
-        if len({e.id for e in group}) != len(group):
-            raise ValueError("duplicate observation identity in slot")
+            meter.charge("rows_inspected")
+            edge = _edge(world, row, subject, predicate, view.context,
+                         view.scope_version, role)
+            if group and group[-1].id >= edge.id:
+                raise ValueError("noncanonical or duplicate observation identity")
+            group.append(edge)
         new_nodes = {e.object for e in group} - nodes
         if (count["accepted_nodes"]+len(new_nodes) > budget.max_nodes or
                 len(nodes)+len(new_nodes) > total.max_nodes):
             reasons.add("node_budget")
             continue
+        closed_slots += 1
         slots[target] = SlotEvidence(subject, predicate, role.functional,
                                      _slot_status(group, role.functional),
                                      tuple(e.id for e in group))

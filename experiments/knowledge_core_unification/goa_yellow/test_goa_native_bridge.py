@@ -210,7 +210,10 @@ class PinnedHKBAndNative(unittest.TestCase):
         adapter=o.readout();ticket=adapter.issue(o.request)
         self.assertEqual(tuple(x.fact.id for x in ticket.lanes),("p0","p1","q0"))
         self.assertTrue(all(x.values64==reference[x.fact.id].values.astype('<f4').tobytes() for x in ticket.lanes))
-        adapter.consume(ticket)
+        plan=adapter.consume_native(ticket)
+        self.assertEqual(tuple(e.pin.fact.id for e in plan.entries),("p0","p1","q0"))
+        self.assertTrue(all(e.lane.values.tobytes()==reference[e.pin.fact.id].values.tobytes() for e in plan.entries))
+        self.assertFalse(plan.execution_permitted)
         self.assertEqual(core.fingerprint(),bank_sha);self.assertEqual(w.version,map_sha)
         self.assertFalse(ticket.execution_permitted)
         # Change only actual HKB source observation identity; old view and

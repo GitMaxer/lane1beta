@@ -9,7 +9,7 @@ import sys
 import unittest
 
 from .extraction import (EdgeRef, ExtractionBudget, GraphRequest, NavigationBatch,
-                         NavigationSeed, StaleSnapshot, extract_view, verify_current_view)
+                         NavigationSeed, StaleSnapshot, extract_view, extend_view, verify_current_view)
 
 
 @dataclass(frozen=True)
@@ -336,6 +336,198 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual((stale.lookups, stale.rows_inspected, stale.role_checks,
                           stale.schema_reads), (0,0,0,0))
 
+    def test_targeted_extension_exact_monotonic_and_measured(self):
+        before = self.pull(direct(self.world, depth=1))
+        self.assertTrue(before.complete)
+        self.assertNotIn(("b", "s"), slots(before))
+        cap = replace(self.budget, max_role_checks=2, max_lookups=2, max_rows=1,
+                      max_edges=1, max_nodes=1)
+        calls_before = len(self.world.calls)
+        ext = extend_view(self.world, before, (("b", "s"), ("c", "s")), cap,
+                          owner="owner", verification_budget=self.budget)
+        self.assertEqual(ext.status, "extended")
+        self.assertEqual(ext.cost.lookups, 2)
+        self.assertEqual(ext.cost.rows_inspected, 1)
+        self.assertEqual(ext.cost.accepted_edges, 1)
+        self.assertEqual(ext.cost.accepted_nodes, 1)
+        self.assertEqual(ext.verification.lookups, before.cost.lookups)
+        self.assertEqual(len(self.world.calls)-calls_before,
+                         ext.verification.lookups+ext.cost.lookups)
+        self.assertFalse(ext.view.complete)
+        self.assertEqual(ext.view.depth, 2)
+        self.assertEqual(slots(ext.view)["b", "s"].edge_ids, ("b-s-d",))
+        self.assertEqual(slots(ext.view)["c", "s"].status, "missing")
+        for key, slot in slots(before).items():
+            self.assertEqual(slots(ext.view)[key], slot)
+        self.assertTrue(self.verify(ext.view).ok)
+
+    def test_targeted_extension_refuses_absent_authority_or_newly_reached(self):
+        before = self.pull(direct(self.world, depth=1))
+        ext = extend_view(self.world, before, (("e", "s"), ("a", "unknown")),
+                          self.budget, owner="owner")
+        self.assertEqual(ext.status, "partial")
+        self.assertEqual(ext.cost.lookups, 0)
+        self.assertIs(ext.view, before)
+        # New slots may use only base-reachable subjects, not hidden target data.
+        ext = extend_view(self.world, before, (("b", "s"), ("d", "s")),
+                          self.budget, owner="owner")
+        self.assertEqual(ext.status, "partial")
+        self.assertEqual(ext.cost.lookups, 1)
+        self.assertNotIn(("d", "s"), slots(ext.view))
+        self.assertTrue(self.verify(ext.view).ok)
+        stale = extend_view(self.world, replace(before, generation="bad"), (("b", "s"),),
+                            self.budget, owner="owner")
+        self.assertEqual(stale.status, "refused")
+        self.assertEqual(stale.cost.lookups, 0)
+        self.assertEqual(stale.verification.lookups, 0)
+
+    def test_targeted_extension_preserves_atomic_conflict_and_total_caps(self):
+        before = self.pull(direct(self.world, roles=("r",), depth=1),
+                           replace(self.budget, max_rows=1))
+        self.assertEqual(slots(before)["a", "r"].status, "truncated")
+        small = replace(self.budget, max_rows=1)
+        ext = extend_view(self.world, before, (("a", "r"),), small, owner="owner",
+                          verification_budget=self.budget)
+        self.assertEqual(ext.status, "partial")
+        self.assertEqual(ext.cost.rows_inspected, 0)
+        self.assertEqual(ext.view.edges, ())
+        exact = extend_view(self.world, before, (("a", "r"),), self.budget, owner="owner")
+        self.assertEqual(exact.status, "extended")
+        self.assertEqual(slots(exact.view)["a", "r"].status, "conflict")
+        self.assertEqual(slots(exact.view)["a", "r"].edge_ids, ("a-r-b", "a-r-c"))
+        self.assertTrue(self.verify(exact.view).ok)
+        tiny_total = replace(self.budget, max_edges=1)
+        refused = extend_view(self.world, before, (("a", "r"),), self.budget,
+                              owner="owner", verification_budget=tiny_total)
+        self.assertEqual(refused.status, "partial")
+        self.assertEqual(refused.view.edges, ())
+
+    def test_pooled_zero_and_atomic_lookup_rows(self):
+        class NoSchema(dict):
+            def get(self, *args):
+                raise AssertionError("zero work must not read schema")
+        world, _ = sample()
+        q = direct(world, roles=("r",), depth=1)
+        world.schema = NoSchema()
+        zero = extract_view(world, q, replace(self.budget, max_work_units=0), owner="owner")
+        self.assertEqual(zero.cost.work_units, 0)
+        self.assertFalse(zero.complete)
+        self.assertEqual(world.calls, [])
+        self.assertEqual(zero.reason, "work_budget")
+
+        # Setup 2 (schema read + dispatch entry), seed 1, role 1,
+        # lookup 1: five units. Two conflicting rows cannot fit in sixth.
+        class Trap:
+            def __getattribute__(self, name):
+                raise AssertionError("partial row group inspected")
+        self.world.index["ctx", "a", "r"] = (Trap(), Trap())
+        q = direct(self.world, roles=("r",), depth=1)
+        v = self.pull(q, replace(self.budget, max_work_units=6))
+        self.assertEqual(v.cost.work_units, 5)
+        self.assertEqual(v.cost.rows_inspected, 0)
+        self.assertEqual(v.cost.rows_skipped_before_inspection, 2)
+        self.assertEqual(slots(v)["a", "r"].status, "truncated")
+        self.assertEqual(v.edges, ())
+
+    def test_pooled_verification_and_early_slot_cardinality(self):
+        v = self.pull()
+        zero = self.verify(v, replace(self.budget, max_work_units=0))
+        self.assertFalse(zero.ok)
+        self.assertEqual(zero.work_units, 0)
+        full = self.verify(v)
+        self.assertTrue(full.ok)
+        exact = self.verify(v, replace(self.budget, max_work_units=full.work_units))
+        self.assertTrue(exact.ok)
+        short = self.verify(v, replace(self.budget, max_work_units=full.work_units-1))
+        self.assertFalse(short.ok)
+        self.assertEqual(short.reason, "work_budget")
+        self.assertLessEqual(short.work_units, full.work_units-1)
+        class Trap:
+            def __getattribute__(self, name):
+                raise AssertionError("cardinality mismatch inspected")
+        self.world.index["ctx", "a", "r"] = (Trap(),)*100000
+        wrong = self.verify(v)
+        self.assertFalse(wrong.ok)
+        self.assertEqual(wrong.reason, "slot_cardinality_mismatch")
+        self.assertEqual(wrong.rows_inspected, 0)
+
+    def test_noncanonical_owner_rows_refused_without_sorting(self):
+        q = direct(self.world, roles=("r",), depth=1)
+        original = self.world.index["ctx", "a", "r"]
+        v = self.pull(q)
+        self.world.index["ctx", "a", "r"] = tuple(reversed(original))
+        self.assertFalse(self.verify(v).ok)
+        with self.assertRaises(ValueError):
+            self.pull(q)
+
+    def test_pooled_navigation_streaming_topk_oracle(self):
+        # Independent rank oracle over a detached candidate list. Only selected
+        # top-k are retained by extraction; its score cost is explicitly metered.
+        for seed in range(40):
+            rng = random.Random(seed+1000)
+            entities = {str(i): "N" for i in range(20)}
+            roles = (Role("r", "N", "N"),)
+            world = FixtureMap(entities, roles, ())
+            candidates = tuple(NavigationSeed(str(rng.randrange(20)), rng.randrange(3),
+                                               vector(rng.randrange(2), rng.choice((-1,1))))
+                               for _ in range(80))
+            b = NavigationBatch("owner", world.version, "ctx", candidates)
+            q = direct(world, roles=("r",), subjects=(), cue=vector(),
+                       active_zones=(0, 1), depth=1)
+            budget = replace(self.budget, max_seeds=4, max_candidates=80)
+            v = extract_view(world, q, budget, owner="owner", navigation=b)
+            expected = {}
+            for c in candidates:
+                if c.zone in q.active_zones:
+                    key = (-float(c.vector[0]), c.subject, c.zone)
+                    if c.subject not in expected or key < expected[c.subject]:
+                        expected[c.subject] = key
+            ranked = sorted(expected.values())[:4]
+            actual = [(-h.score, h.subject, h.zone) for h in v.seeds]
+            self.assertEqual(actual, ranked)
+            self.assertLessEqual(v.cost.ranking_checks, 4*v.cost.candidate_reads)
+            self.assertLessEqual(v.cost.vector_coordinates, 64*(v.cost.candidate_reads+1))
+            self.assertTrue(verify_current_view(world, v, budget, owner="owner").ok)
+            work = rng.randrange(400)
+            limited = extract_view(world, q, replace(budget, max_work_units=work),
+                                   owner="owner", navigation=b)
+            self.assertLessEqual(limited.cost.work_units, work)
+            self.assertFalse(limited.complete)
+
+    def test_pooled_budget_random_and_extension(self):
+        q = direct(self.world)
+        full = self.pull()
+        for work in range(full.cost.work_units+2):
+            cap = replace(self.budget, max_work_units=work)
+            v = self.pull(q, cap)
+            self.assertLessEqual(v.cost.work_units, work)
+            self.assertTrue(self.verify(v).ok)
+            self.assertLessEqual(self.verify(v, cap).work_units, work)
+        before = self.pull(direct(self.world, depth=1))
+        for work in range(15):
+            cap = replace(self.budget, max_work_units=work)
+            ext = extend_view(self.world, before, (("b", "s"), ("c", "s")), cap,
+                              owner="owner", verification_budget=self.budget)
+            self.assertLessEqual(ext.cost.work_units, work)
+            self.assertTrue(self.verify(ext.view).ok)
+
+    def test_combined_extension_work_cap_no_reserve_underuse(self):
+        before = self.pull(direct(self.world, depth=1))
+        full = extend_view(self.world, before, (("b", "s"), ("c", "s")),
+                           self.budget, owner="owner")
+        self.assertEqual(full.status, "extended")
+        exact = extend_view(self.world, before, (("b", "s"), ("c", "s")),
+                            self.budget, owner="owner",
+                            max_total_work_units=full.work_units)
+        self.assertEqual(exact.status, "extended")
+        self.assertEqual(exact.work_units, full.work_units)
+        self.assertEqual(exact.view.edges, full.view.edges)
+        for cap in range(full.work_units):
+            v = extend_view(self.world, before, (("b", "s"), ("c", "s")),
+                            self.budget, owner="owner", max_total_work_units=cap)
+            self.assertLessEqual(v.work_units, cap)
+            self.assertNotEqual(v.status, "extended")
+
     def test_randomized_budget_soundness_against_independent_scan(self):
         for seed in range(40):
             rng = random.Random(seed)
@@ -406,6 +598,12 @@ class PinnedHKBInteroperability(unittest.TestCase):
         self.assertTrue(view.complete)
         self.assertEqual(slots(view)["a", "r"].status, "conflict")
         self.assertTrue(verify_current_view(world, view, budget, owner="owner").ok)
+        self.assertEqual(before, world.dump())
+        start = extract_view(world, direct(world, depth=1), budget, owner="owner")
+        ext = extend_view(world, start, (("b", "s"), ("c", "s")), budget, owner="owner")
+        self.assertEqual(ext.status, "extended")
+        self.assertEqual(slots(ext.view)["b", "s"].edge_ids, ("b-s-d",))
+        self.assertTrue(verify_current_view(world, ext.view, budget, owner="owner").ok)
         self.assertEqual(before, world.dump())
         revised = world.revise(retract=("a-r-c",))
         self.assertNotEqual(world.version, revised.version)

@@ -289,6 +289,30 @@ class Native(unittest.TestCase):
         # The old detached Page remains immutable but isn't current authority;
         # by contract callers must resolve from current owner, not archive.
 
+    def test_consume_native_stock_lane_and_provenance(self):
+        from ziwago.memory.native_knowledge_port import Lane
+        _, core, page, before, original, binding = self.fixture(512)
+        owner = FakeOwner()
+        owner.expected_support = ("f0",)
+        owner.facts = {"f0":binding.fact}
+        owner.geometry = {"f0":native_page_geometry(binding,page)}
+        adapter = Readout(owner)
+        issued = adapter.issue(owner.request(status="fact"))
+        plan = adapter.consume_native(issued)
+        self.assertFalse(plan.execution_permitted)
+        self.assertEqual(len(plan.entries), len(original))
+        self.assertEqual(plan.issue_calls, plan.revalidation_calls)
+        for entry, stock in zip(plan.entries, reversed(original)):
+            self.assertIs(type(entry.lane), Lane)
+            self.assertEqual(entry.pin.fact,binding.fact)
+            self.assertEqual(entry.pin.page_sha,page.fingerprint)
+            self.assertEqual(entry.pin.zone,page.zone)
+            self.assertEqual(entry.lane.values.tobytes(),stock.values.tobytes())
+            self.assertFalse(entry.lane.values.flags.writeable)
+        self.assertEqual(core.fingerprint(),before)
+        with self.assertRaises(ValueError):
+            adapter.consume_native(issued)
+
     def test_native_bad_binding_role_tile_fallback(self):
         _,core,page,before,original,binding = self.fixture(256)
         for bad in (replace(binding,page_key="other"),replace(binding,page_revision=1),

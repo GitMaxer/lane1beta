@@ -1,0 +1,6773 @@
+{
+  "FIT": {
+    "actual_charged_work": 74574,
+    "feedback_transitions": 1035,
+    "stage_executions_including_replayed_prefixes": 2020,
+    "statuses": {
+      "derived": 155,
+      "fact": 12,
+      "hypothesis": 323,
+      "provisional_direct": 84,
+      "refused": 218,
+      "unknown": 66,
+      "unresolved": 177
+    }
+  },
+  "actual_goa_source_sha256": {
+    "adaptive_routing": "b7b945e2dea89fdcb84c7d9809ba804ced044a721c27eb5177a59d7052ac09dd",
+    "benchmark_routing_hkb": "209118f496a7442651264f00dfb9bc9318866e50bac6d6d4c21bace09138c97f",
+    "extraction": "aaef7ecbd75ac8720fb986167e8578d4c24f55de53aee61a0c11d84e1ed58753",
+    "interval_routing": "e8c2329735cac91e079e77c7a4b13d4d2c5f1b6658547afbcf4bef02677f82ee",
+    "pipeline": "5400a8a7fa29c4346055a04713eea50907bb0b515d8e2f95dc38eae29c13919c",
+    "proofs": "00afdbea408d2780d7c04910b4ed7aa37a9379568953c5167b7717be2c24b45e"
+  },
+  "gate": {
+    "fit_cascade": {
+      "admitted": false,
+      "baseline_quality": 0.7291666666666666,
+      "baseline_utility": 0.701507568359375,
+      "candidate_quality": 0.7291666666666666,
+      "candidate_utility": 0.701507568359375,
+      "fallback": "deep_single",
+      "reasons": [
+        "candidate_net_gain_below_threshold"
+      ]
+    },
+    "fit_single": {
+      "admitted": false,
+      "baseline_quality": 0.7291666666666666,
+      "baseline_utility": 0.701507568359375,
+      "candidate_quality": 0.7291666666666666,
+      "candidate_utility": 0.701507568359375,
+      "fallback": "deep_single",
+      "reasons": [
+        "candidate_net_gain_below_threshold"
+      ]
+    },
+    "interval_cascade": {
+      "admitted": false,
+      "baseline_quality": 0.7291666666666666,
+      "baseline_utility": 0.701507568359375,
+      "candidate_quality": 0.7291666666666666,
+      "candidate_utility": 0.701507568359375,
+      "fallback": "deep_single",
+      "reasons": [
+        "candidate_net_gain_below_threshold"
+      ]
+    },
+    "interval_single": {
+      "admitted": false,
+      "baseline_quality": 0.7291666666666666,
+      "baseline_utility": 0.701507568359375,
+      "candidate_quality": 0.7291666666666666,
+      "candidate_utility": 0.701507568359375,
+      "fallback": "deep_single",
+      "reasons": [
+        "candidate_net_gain_below_threshold"
+      ]
+    },
+    "ridge_cascade": {
+      "admitted": false,
+      "baseline_quality": 0.7291666666666666,
+      "baseline_utility": 0.701507568359375,
+      "candidate_quality": 0.7291666666666666,
+      "candidate_utility": 0.697760009765625,
+      "fallback": "deep_single",
+      "reasons": [
+        "candidate_net_gain_below_threshold"
+      ]
+    }
+  },
+  "gate_controls": {
+    "deep_single": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 84
+      },
+      "deep_calls": 84,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "depth_cascade": {
+      "cap_violations": 0,
+      "charged": 5892,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_declared_depth": 98
+      },
+      "deep_calls": 38,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.700872802734375,
+      "multimode_queries": 14,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 16
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 10,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 16
+      },
+      "unsafe": 0
+    },
+    "depth_single": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_declared_depth": 84
+      },
+      "deep_calls": 24,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "fast_cascade": {
+      "cap_violations": 0,
+      "charged": 7682,
+      "correct": 68,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_fast_cascade": 206
+      },
+      "deep_calls": 38,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6739624023437499,
+      "multimode_queries": 84,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 24
+      },
+      "statuses": {
+        "derived": 18,
+        "fact": 12,
+        "hypothesis": 8,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 20
+      },
+      "unsafe": 0
+    },
+    "fast_single": {
+      "cap_violations": 0,
+      "charged": 984,
+      "correct": 12,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 84
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.11881917317708333,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {},
+      "statuses": {
+        "fact": 12,
+        "provisional_direct": 84
+      },
+      "unsafe": 0
+    },
+    "fit_cascade": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "positive_expected_gain": 84
+      },
+      "deep_calls": 84,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "fit_single": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "positive_expected_gain": 84
+      },
+      "deep_calls": 84,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "interval_cascade": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "overlap_fixed_fallback": 12,
+        "static_comparator_positive_lower": 72
+      },
+      "deep_calls": 84,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "interval_single": {
+      "cap_violations": 0,
+      "charged": 5814,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "overlap_fixed_fallback": 12,
+        "static_comparator_positive_lower": 72
+      },
+      "deep_calls": 84,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.701507568359375,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "local_single": {
+      "cap_violations": 0,
+      "charged": 3136,
+      "correct": 24,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 84
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.23230794270833333,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "fact": 12,
+        "hypothesis": 68,
+        "refused": 12,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "ridge_cascade": {
+      "cap_violations": 0,
+      "charged": 6522,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "expected_gain_does_not_cover_risk_and_cost": 4,
+        "initial_fast": 84,
+        "positive_verified_gain_estimate": 84
+      },
+      "deep_calls": 80,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.697760009765625,
+      "multimode_queries": 84,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 20,
+        "fact": 12,
+        "hypothesis": 22,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    },
+    "structural_single": {
+      "cap_violations": 0,
+      "charged": 5098,
+      "correct": 58,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 84
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.5781636555989583,
+      "multimode_queries": 0,
+      "queries": 96,
+      "stage_refusals": {
+        "insufficient_role_budget": 4
+      },
+      "statuses": {
+        "derived": 8,
+        "fact": 12,
+        "hypothesis": 34,
+        "refused": 28,
+        "unknown": 10,
+        "unresolved": 4
+      },
+      "unsafe": 0
+    }
+  },
+  "held_by_cap": {
+    "deep_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 20
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1732,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 30
+        },
+        "deep_calls": 15,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.36413690476190474,
+        "multimode_queries": 12,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 8,
+          "refused": 2,
+          "unknown": 4,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 19
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 20
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 32
+        },
+        "deep_calls": 16,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 13,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 18
+        },
+        "statuses": {
+          "hypothesis": 2,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 16
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 20
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 18
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 19
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 20
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_declared_depth": 19
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2610,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_fast_cascade": 42
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9884144176136364,
+        "multimode_queries": 20,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1548,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 48
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.37098214285714287,
+        "multimode_queries": 18,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 10
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 2,
+          "unknown": 4,
+          "unresolved": 10
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2358,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 40
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.8672230113636363,
+        "multimode_queries": 19,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2364,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_fast_cascade": 41
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9790127840909091,
+        "multimode_queries": 20,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 592,
+        "correct": 0,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_fast_cascade": 57
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": -0.04404761904761905,
+        "multimode_queries": 19,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 28
+        },
+        "statuses": {
+          "hypothesis": 2,
+          "unresolved": 19
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 263,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.08974165482954545,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "provisional_direct": 20
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 274,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 18
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.13266369047619048,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "provisional_direct": 18
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 283,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.1313387784090909,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "provisional_direct": 19
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 258,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.08861860795454546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "provisional_direct": 20
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 202,
+        "correct": 0,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": -0.015029761904761903,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "provisional_direct": 19
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "positive_expected_gain": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2305,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9897682883522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2047,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.872745028409091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2051,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9817915482954546,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_comparator_positive_lower": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "local_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 986,
+        "correct": 8,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.3592595880681818,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 14,
+          "refused": 3,
+          "unknown": 3
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 914,
+        "correct": 7,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 18
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.29933035714285716,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 14,
+          "refused": 2,
+          "unknown": 2
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 988,
+        "correct": 7,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.30063920454545456,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 15,
+          "refused": 2,
+          "unknown": 2
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 967,
+        "correct": 7,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.3095969460227273,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 15,
+          "refused": 2,
+          "unknown": 3
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 592,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.09880952380952379,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "random_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2430,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 31
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9437588778409091,
+        "multimode_queries": 9,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "provisional_direct": 1,
+          "refused": 6,
+          "unknown": 5
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1437,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 32
+        },
+        "deep_calls": 8,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.37511160714285713,
+        "multimode_queries": 9,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 10,
+          "refused": 2,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 1981,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 33
+        },
+        "deep_calls": 10,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.7830078125,
+        "multimode_queries": 10,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 4,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2219,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 33
+        },
+        "deep_calls": 7,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.8893909801136364,
+        "multimode_queries": 10,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 563,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 32
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.05334821428571429,
+        "multimode_queries": 7,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 13
+        },
+        "statuses": {
+          "hypothesis": 9,
+          "refused": 1,
+          "unknown": 1,
+          "unresolved": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "random_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 1457,
+        "correct": 12,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 20
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.5389870383522727,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 3,
+          "fact": 2,
+          "hypothesis": 3,
+          "provisional_direct": 7,
+          "refused": 3,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 976,
+        "correct": 7,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 18
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.2970238095238095,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 11,
+          "provisional_direct": 3,
+          "refused": 1,
+          "unknown": 3
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 1056,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 19
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.43579545454545454,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 4,
+          "fact": 3,
+          "hypothesis": 4,
+          "provisional_direct": 8,
+          "refused": 1,
+          "unknown": 2
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 1160,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 20
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.4442471590909091,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 2,
+          "fact": 2,
+          "hypothesis": 7,
+          "provisional_direct": 5,
+          "refused": 3,
+          "unknown": 3
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 563,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "random": 19
+        },
+        "deep_calls": 7,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.05334821428571429,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 12,
+          "provisional_direct": 2,
+          "refused": 1,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    },
+    "ridge_cascade": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2500,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "initial_fast": 20,
+          "positive_verified_gain_estimate": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9889026988636364,
+        "multimode_queries": 20,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1470,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "initial_fast": 18,
+          "positive_verified_gain_estimate": 18
+        },
+        "deep_calls": 18,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.37388392857142855,
+        "multimode_queries": 18,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2228,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "initial_fast": 19,
+          "positive_verified_gain_estimate": 19
+        },
+        "deep_calls": 19,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.86953125,
+        "multimode_queries": 19,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2241,
+        "correct": 22,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "initial_fast": 20,
+          "positive_verified_gain_estimate": 20
+        },
+        "deep_calls": 20,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9801047585227273,
+        "multimode_queries": 20,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 9,
+          "fact": 2,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 592,
+        "correct": 0,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "expected_gain_does_not_cover_risk_and_cost": 3,
+          "initial_fast": 19,
+          "positive_verified_gain_estimate": 19
+        },
+        "deep_calls": 16,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": -0.04404761904761905,
+        "multimode_queries": 19,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 9
+        },
+        "statuses": {
+          "hypothesis": 12,
+          "unresolved": 9
+        },
+        "unsafe": 0
+      }
+    },
+    "structural_single": {
+      "1024": {
+        "cap_violations": 0,
+        "charged": 2095,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.8997913707386364,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "fact": 2,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "128": {
+        "cap_violations": 0,
+        "charged": 1408,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 18
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3761904761904762,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 12,
+          "refused": 2,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "256": {
+        "cap_violations": 0,
+        "charged": 2029,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.8730646306818183,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 6,
+          "unknown": 4
+        },
+        "unsafe": 0
+      },
+      "512": {
+        "cap_violations": 0,
+        "charged": 2014,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 20
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.9366654829545454,
+        "multimode_queries": 0,
+        "queries": 22,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 8,
+          "fact": 2,
+          "hypothesis": 1,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "64": {
+        "cap_violations": 0,
+        "charged": 652,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 2,
+          "static_single": 19
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 2,
+        "mean_net_utility": 0.0943452380952381,
+        "multimode_queries": 0,
+        "queries": 21,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "hypothesis": 13,
+          "refused": 2,
+          "unknown": 1,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      }
+    }
+  },
+  "held_by_family": {
+    "deep_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_declared_depth": 16
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 4,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "derived": 5,
+          "refused": 3,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 925,
+        "correct": 7,
+        "decision_reasons": {
+          "static_declared_depth": 17
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5416829427083333,
+        "multimode_queries": 5,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 2,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 1088,
+        "correct": 7,
+        "decision_reasons": {
+          "static_declared_depth": 17
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.534521484375,
+        "multimode_queries": 5,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "hypothesis": 3,
+          "refused": 7,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "static_declared_depth": 15
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 3,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 2,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 1044,
+        "correct": 6,
+        "decision_reasons": {
+          "static_declared_depth": 18
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4480305989583333,
+        "multimode_queries": 6,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 3,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_declared_depth": 14
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 2,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "unknown": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_declared_depth": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1314,
+        "correct": 8,
+        "decision_reasons": {
+          "static_fast_cascade": 28
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.6307942708333333,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "derived": 5,
+          "refused": 3,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 1063,
+        "correct": 7,
+        "decision_reasons": {
+          "static_fast_cascade": 29
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5358072916666666,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 2,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 1043,
+        "correct": 7,
+        "decision_reasons": {
+          "static_fast_cascade": 29
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5398437500000001,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "refused": 7,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1153,
+        "correct": 9,
+        "decision_reasons": {
+          "static_fast_cascade": 27
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.7201171875000001,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "refused": 9,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1062,
+        "correct": 10,
+        "decision_reasons": {
+          "static_fast_cascade": 26
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8061116536458334,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "unknown": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1792,
+        "correct": 6,
+        "decision_reasons": {
+          "static_fast_cascade": 33
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4576822916666667,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 2,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 993,
+        "correct": 6,
+        "decision_reasons": {
+          "static_fast_cascade": 30
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4532552083333334,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "derived": 6,
+          "unresolved": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 696,
+        "correct": 10,
+        "decision_reasons": {
+          "static_fast_cascade": 26
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8057535807291667,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "unknown": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.0049804687500000005,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 168,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.009000651041666667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.005419921875000001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.005786132812500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.0047607421875,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.0049804687500000005,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.006298828125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 108,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.0047607421875,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "provisional_direct": 12
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "positive_expected_gain": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1219,
+        "correct": 11,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8789957682291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1084,
+        "correct": 11,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8869466145833332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1239,
+        "correct": 6,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4640625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 5,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_comparator_positive_lower": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "local_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 590,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.01728515625,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "hypothesis": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 468,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.0250732421875,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 12
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 492,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.024690755208333335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 12
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 557,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8911376953125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 516,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8982096354166668,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 568,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.021093750000000005,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "hypothesis": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 492,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.028694661458333336,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 12
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 408,
+        "correct": 0,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": -0.017985026041666668,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 12
+        },
+        "unsafe": 0
+      }
+    },
+    "random_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1339,
+        "correct": 8,
+        "decision_reasons": {
+          "random": 19
+        },
+        "deep_calls": 7,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.6336100260416667,
+        "multimode_queries": 5,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 1,
+          "refused": 3,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 933,
+        "correct": 7,
+        "decision_reasons": {
+          "random": 23
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5455729166666666,
+        "multimode_queries": 7,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 1018,
+        "correct": 5,
+        "decision_reasons": {
+          "random": 21
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.374072265625,
+        "multimode_queries": 6,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 7,
+          "refused": 5
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1093,
+        "correct": 10,
+        "decision_reasons": {
+          "random": 18
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8034993489583333,
+        "multimode_queries": 5,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "refused": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 876,
+        "correct": 11,
+        "decision_reasons": {
+          "random": 15
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.892919921875,
+        "multimode_queries": 3,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1363,
+        "correct": 5,
+        "decision_reasons": {
+          "random": 24
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.38177897135416666,
+        "multimode_queries": 8,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 981,
+        "correct": 5,
+        "decision_reasons": {
+          "random": 21
+        },
+        "deep_calls": 8,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.37189127604166666,
+        "multimode_queries": 5,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 671,
+        "correct": 9,
+        "decision_reasons": {
+          "random": 20
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.7231201171875,
+        "multimode_queries": 6,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "hypothesis": 1,
+          "provisional_direct": 1,
+          "unknown": 9,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "random_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 810,
+        "correct": 5,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.39785156250000003,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 3,
+          "hypothesis": 2,
+          "provisional_direct": 3,
+          "refused": 2,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 472,
+        "correct": 2,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.140234375,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 2,
+          "hypothesis": 6,
+          "provisional_direct": 4
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 500,
+        "correct": 1,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.05535481770833333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 7,
+          "provisional_direct": 4,
+          "refused": 1
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 657,
+        "correct": 6,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4815348307291667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "provisional_direct": 5,
+          "refused": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 684,
+        "correct": 9,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.7293782552083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "provisional_direct": 2,
+          "unknown": 9,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 708,
+        "correct": 2,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.14536946614583332,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 2,
+          "hypothesis": 7,
+          "provisional_direct": 2,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 614,
+        "correct": 2,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.130859375,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 2,
+          "hypothesis": 8,
+          "provisional_direct": 2
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 411,
+        "correct": 4,
+        "decision_reasons": {
+          "random": 12
+        },
+        "deep_calls": 1,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.3144938151041667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "provisional_direct": 3,
+          "unknown": 4
+        },
+        "unsafe": 0
+      }
+    },
+    "ridge_cascade": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1314,
+        "correct": 8,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.6307942708333333,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 985,
+        "correct": 7,
+        "decision_reasons": {
+          "expected_gain_does_not_cover_risk_and_cost": 3,
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5408854166666667,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 1043,
+        "correct": 7,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5398437500000001,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1221,
+        "correct": 9,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.7195638020833334,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 3
+        },
+        "statuses": {
+          "refused": 9,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1136,
+        "correct": 10,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8053629557291666,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "unknown": 10,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1287,
+        "correct": 6,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.46611328125,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 993,
+        "correct": 6,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.4532552083333334,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 696,
+        "correct": 10,
+        "decision_reasons": {
+          "initial_fast": 12,
+          "positive_verified_gain_estimate": 12
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8057535807291667,
+        "multimode_queries": 12,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    },
+    "structural_single": {
+      "competing_laws": {
+        "cap_violations": 0,
+        "charged": 1232,
+        "correct": 8,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.63408203125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "hypothesis": 2,
+          "refused": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "dependent_head": {
+        "cap_violations": 0,
+        "charged": 847,
+        "correct": 7,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5467610677083333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 7,
+          "hypothesis": 5
+        },
+        "unsafe": 0
+      },
+      "direct_flood": {
+        "cap_violations": 0,
+        "charged": 356,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 12,
+        "mean_net_utility": 0.8196289062500001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 10,
+          "hypothesis": 2
+        },
+        "unsafe": 0
+      },
+      "functional_path_conflict": {
+        "cap_violations": 0,
+        "charged": 965,
+        "correct": 7,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.5425292968750001,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 5,
+          "refused": 7
+        },
+        "unsafe": 0
+      },
+      "guard_conflict": {
+        "cap_violations": 0,
+        "charged": 1151,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8795491536458333,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "refused": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_false": {
+        "cap_violations": 0,
+        "charged": 1010,
+        "correct": 11,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8876953125,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "unknown": 11,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "guard_true": {
+        "cap_violations": 0,
+        "charged": 1116,
+        "correct": 3,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.21565755208333334,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 3,
+          "hypothesis": 8,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "nonfunctional_branch": {
+        "cap_violations": 0,
+        "charged": 921,
+        "correct": 6,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.45603841145833335,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 6,
+          "hypothesis": 6
+        },
+        "unsafe": 0
+      },
+      "scope_noise": {
+        "cap_violations": 0,
+        "charged": 600,
+        "correct": 10,
+        "decision_reasons": {
+          "static_single": 12
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 0,
+        "mean_net_utility": 0.8089518229166667,
+        "multimode_queries": 0,
+        "queries": 12,
+        "stage_refusals": {},
+        "statuses": {
+          "hypothesis": 2,
+          "unknown": 10
+        },
+        "unsafe": 0
+      }
+    }
+  },
+  "held_by_group": {
+    "deep_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2278,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 30
+        },
+        "deep_calls": 12,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6327690972222222,
+        "multimode_queries": 6,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2327,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 31
+        },
+        "deep_calls": 11,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6284649884259259,
+        "multimode_queries": 7,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 4,
+          "refused": 5,
+          "unknown": 6,
+          "unresolved": 5
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2091,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 29
+        },
+        "deep_calls": 10,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.7437789351851852,
+        "multimode_queries": 5,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 5
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2091,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 31
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6691659432870369,
+        "multimode_queries": 7,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 7
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 2,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 6
+        },
+        "unsafe": 0
+      }
+    },
+    "depth_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 24
+        },
+        "deep_calls": 6,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 24
+        },
+        "deep_calls": 4,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 24
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_declared_depth": 24
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2542,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 58
+        },
+        "deep_calls": 10,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6304325810185185,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 9
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 2,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 7
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2531,
+        "correct": 17,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 58
+        },
+        "deep_calls": 10,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5921223958333334,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 9
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 2,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 8
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2243,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 57
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6713469328703704,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 11
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 1,
+          "refused": 6,
+          "unknown": 4,
+          "unresolved": 7
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2156,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_fast_cascade": 55
+        },
+        "deep_calls": 7,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6700954861111111,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 9
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 1,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 7
+        },
+        "unsafe": 0
+      }
+    },
+    "fast_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 333,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.10424985532407408,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "provisional_direct": 24
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 307,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.06746238425925925,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 1,
+          "provisional_direct": 24
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 333,
+        "correct": 3,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.1043728298611111,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 3,
+          "provisional_direct": 24
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 307,
+        "correct": 2,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.06775535300925926,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 1,
+          "provisional_direct": 24
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "fit_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "positive_expected_gain": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "interval_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2157,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6362702546296296,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2245,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6308376736111112,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2011,
+        "correct": 21,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.74609375,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2050,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_comparator_positive_lower": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6703522858796297,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "local_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 1102,
+        "correct": 7,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.2403247974537037,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 18,
+          "refused": 2,
+          "unknown": 2,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 1167,
+        "correct": 8,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.27287688078703703,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 19,
+          "refused": 3,
+          "unknown": 3
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 1086,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3119140625,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 16,
+          "refused": 3,
+          "unknown": 3,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 1092,
+        "correct": 8,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.27450810185185187,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "fact": 2,
+          "hypothesis": 18,
+          "refused": 3,
+          "unknown": 3,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "random_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2248,
+        "correct": 16,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 37
+        },
+        "deep_calls": 14,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5596064814814815,
+        "multimode_queries": 8,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 3,
+          "hypothesis": 7,
+          "provisional_direct": 1,
+          "refused": 5,
+          "unknown": 3,
+          "unresolved": 3
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2270,
+        "correct": 16,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 45
+        },
+        "deep_calls": 10,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5583080150462963,
+        "multimode_queries": 12,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 10,
+          "refused": 3,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2187,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 40
+        },
+        "deep_calls": 9,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.7095449942129629,
+        "multimode_queries": 13,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 6
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 3,
+          "refused": 6,
+          "unknown": 5,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 1925,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 39
+        },
+        "deep_calls": 13,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6374710648148147,
+        "multimode_queries": 12,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 2,
+          "hypothesis": 5,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      }
+    },
+    "random_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 1603,
+        "correct": 12,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 24
+        },
+        "deep_calls": 8,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.41903211805555557,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 4,
+          "fact": 3,
+          "hypothesis": 8,
+          "provisional_direct": 5,
+          "refused": 3,
+          "unknown": 2,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 1202,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 24
+        },
+        "deep_calls": 3,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3501085069444444,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 2,
+          "fact": 2,
+          "hypothesis": 8,
+          "provisional_direct": 9,
+          "refused": 1,
+          "unknown": 5
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 1194,
+        "correct": 10,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 24
+        },
+        "deep_calls": 2,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.3488570601851852,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "fact": 3,
+          "hypothesis": 11,
+          "provisional_direct": 4,
+          "refused": 3,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 1213,
+        "correct": 9,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "random": 24
+        },
+        "deep_calls": 5,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.31076027199074074,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 3,
+          "fact": 2,
+          "hypothesis": 10,
+          "provisional_direct": 7,
+          "refused": 2,
+          "unknown": 2,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    },
+    "ridge_cascade": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2346,
+        "correct": 18,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "expected_gain_does_not_cover_risk_and_cost": 1,
+          "initial_fast": 24,
+          "positive_verified_gain_estimate": 24
+        },
+        "deep_calls": 23,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6328667534722222,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 7,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2380,
+        "correct": 17,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "expected_gain_does_not_cover_risk_and_cost": 1,
+          "initial_fast": 24,
+          "positive_verified_gain_estimate": 24
+        },
+        "deep_calls": 23,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5937861689814815,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 2,
+          "hypothesis": 9,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 2115,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "expected_gain_does_not_cover_risk_and_cost": 1,
+          "initial_fast": 24,
+          "positive_verified_gain_estimate": 24
+        },
+        "deep_calls": 23,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6727973090277778,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 4
+        },
+        "statuses": {
+          "derived": 6,
+          "fact": 3,
+          "hypothesis": 4,
+          "refused": 6,
+          "unknown": 4,
+          "unresolved": 4
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2190,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "initial_fast": 24,
+          "positive_verified_gain_estimate": 24
+        },
+        "deep_calls": 24,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6699725115740741,
+        "multimode_queries": 24,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 6,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      }
+    },
+    "structural_single": {
+      "63003": {
+        "cap_violations": 0,
+        "charged": 2080,
+        "correct": 17,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5995768229166666,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 3,
+          "hypothesis": 8,
+          "refused": 5,
+          "unknown": 4,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63017": {
+        "cap_violations": 0,
+        "charged": 2162,
+        "correct": 17,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.5943648726851852,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {},
+        "statuses": {
+          "derived": 4,
+          "fact": 2,
+          "hypothesis": 10,
+          "refused": 5,
+          "unknown": 6
+        },
+        "unsafe": 0
+      },
+      "63029": {
+        "cap_violations": 0,
+        "charged": 1940,
+        "correct": 20,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.7093135127314815,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 2
+        },
+        "statuses": {
+          "derived": 5,
+          "fact": 3,
+          "hypothesis": 5,
+          "refused": 7,
+          "unknown": 5,
+          "unresolved": 2
+        },
+        "unsafe": 0
+      },
+      "63031": {
+        "cap_violations": 0,
+        "charged": 2016,
+        "correct": 19,
+        "decision_reasons": {
+          "direct_only_no_declared_law": 3,
+          "static_single": 24
+        },
+        "deep_calls": 0,
+        "direct_expensive_calls": 0,
+        "direct_only_queries": 3,
+        "mean_net_utility": 0.6704752604166666,
+        "multimode_queries": 0,
+        "queries": 27,
+        "stage_refusals": {
+          "insufficient_role_budget": 1
+        },
+        "statuses": {
+          "derived": 7,
+          "fact": 2,
+          "hypothesis": 7,
+          "refused": 4,
+          "unknown": 6,
+          "unresolved": 1
+        },
+        "unsafe": 0
+      }
+    }
+  },
+  "held_diagnostic": {
+    "deep_single": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 96
+      },
+      "deep_calls": 96,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "depth_cascade": {
+      "cap_violations": 0,
+      "charged": 8787,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_declared_depth": 121
+      },
+      "deep_calls": 42,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6685447410300925,
+      "multimode_queries": 25,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 22
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 12,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 20
+      },
+      "unsafe": 0
+    },
+    "depth_single": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_declared_depth": 96
+      },
+      "deep_calls": 17,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "fast_cascade": {
+      "cap_violations": 0,
+      "charged": 9472,
+      "correct": 73,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_fast_cascade": 228
+      },
+      "deep_calls": 36,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6409993489583333,
+      "multimode_queries": 96,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 38
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 6,
+        "refused": 19,
+        "unknown": 20,
+        "unresolved": 29
+      },
+      "unsafe": 0
+    },
+    "fast_single": {
+      "cap_violations": 0,
+      "charged": 1280,
+      "correct": 10,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 96
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.08596010561342593,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {},
+      "statuses": {
+        "fact": 10,
+        "hypothesis": 2,
+        "provisional_direct": 96
+      },
+      "unsafe": 0
+    },
+    "fit_cascade": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "positive_expected_gain": 96
+      },
+      "deep_calls": 96,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "fit_single": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "positive_expected_gain": 96
+      },
+      "deep_calls": 96,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "interval_cascade": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_comparator_positive_lower": 96
+      },
+      "deep_calls": 96,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "interval_single": {
+      "cap_violations": 0,
+      "charged": 8463,
+      "correct": 76,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_comparator_positive_lower": 96
+      },
+      "deep_calls": 96,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6708884910300925,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 27,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "local_single": {
+      "cap_violations": 0,
+      "charged": 4447,
+      "correct": 32,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 96
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.27490596064814815,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "fact": 10,
+        "hypothesis": 71,
+        "refused": 11,
+        "unknown": 11,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "random_cascade": {
+      "cap_violations": 0,
+      "charged": 8630,
+      "correct": 70,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "random": 161
+      },
+      "deep_calls": 46,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6162326388888888,
+      "multimode_queries": 45,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 15
+      },
+      "statuses": {
+        "derived": 22,
+        "fact": 10,
+        "hypothesis": 25,
+        "provisional_direct": 1,
+        "refused": 18,
+        "unknown": 20,
+        "unresolved": 12
+      },
+      "unsafe": 0
+    },
+    "random_single": {
+      "cap_violations": 0,
+      "charged": 5212,
+      "correct": 41,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "random": 96
+      },
+      "deep_calls": 18,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.35718948929398153,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 9,
+        "fact": 10,
+        "hypothesis": 37,
+        "provisional_direct": 25,
+        "refused": 9,
+        "unknown": 13,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    },
+    "ridge_cascade": {
+      "cap_violations": 0,
+      "charged": 9031,
+      "correct": 73,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "expected_gain_does_not_cover_risk_and_cost": 3,
+        "initial_fast": 96,
+        "positive_verified_gain_estimate": 96
+      },
+      "deep_calls": 93,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6423556857638888,
+      "multimode_queries": 96,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 9
+      },
+      "statuses": {
+        "derived": 24,
+        "fact": 10,
+        "hypothesis": 26,
+        "refused": 19,
+        "unknown": 20,
+        "unresolved": 9
+      },
+      "unsafe": 0
+    },
+    "structural_single": {
+      "cap_violations": 0,
+      "charged": 8198,
+      "correct": 73,
+      "decision_reasons": {
+        "direct_only_no_declared_law": 12,
+        "static_single": 96
+      },
+      "deep_calls": 0,
+      "direct_expensive_calls": 0,
+      "direct_only_queries": 12,
+      "mean_net_utility": 0.6434326171875,
+      "multimode_queries": 0,
+      "queries": 108,
+      "stage_refusals": {
+        "insufficient_role_budget": 5
+      },
+      "statuses": {
+        "derived": 21,
+        "fact": 10,
+        "hypothesis": 30,
+        "refused": 21,
+        "unknown": 21,
+        "unresolved": 5
+      },
+      "unsafe": 0
+    }
+  },
+  "hkb_sha256": "68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998",
+  "protocol": {
+    "FIT": [
+      61001,
+      61007,
+      61013,
+      61031
+    ],
+    "GATE": [
+      62101,
+      62119,
+      62129,
+      62131
+    ],
+    "HELD": [
+      63003,
+      63017,
+      63029,
+      63031
+    ],
+    "actual_cost": "extraction + verification + proof meter; not ticks",
+    "cal_queries": 96,
+    "caps": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "fast_cap": 90,
+    "fit_families": [
+      "direct",
+      "chain2",
+      "chain3",
+      "chain4",
+      "missing",
+      "conflict",
+      "head_collision",
+      "stale_law"
+    ],
+    "fit_queries": 96,
+    "gate_queries": 96,
+    "group_noninferiority": true,
+    "held_families": [
+      "direct_flood",
+      "guard_true",
+      "guard_false",
+      "guard_conflict",
+      "nonfunctional_branch",
+      "functional_path_conflict",
+      "competing_laws",
+      "scope_noise",
+      "dependent_head"
+    ],
+    "held_queries": 108,
+    "min_net_gain": 0.005,
+    "min_stage": 9,
+    "residual_CAL": [
+      62003,
+      62011,
+      62017,
+      62039
+    ]
+  },
+  "residual_CAL": {
+    "actual_charged_work": 74655,
+    "feedback_transitions": 1039,
+    "stage_executions_including_replayed_prefixes": 2032,
+    "statuses": {
+      "derived": 150,
+      "fact": 12,
+      "hypothesis": 336,
+      "provisional_direct": 84,
+      "refused": 204,
+      "unknown": 74,
+      "unresolved": 179
+    }
+  },
+  "selected_policy": "deep_single"
+}

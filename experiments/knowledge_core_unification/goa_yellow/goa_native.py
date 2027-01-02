@@ -194,6 +194,10 @@ class Request:
                 [f.key for f in self.support], self.proof_key,
                 [f.key for f in self.guards], self.reason, self.trace_key)
 
+    @property
+    def fingerprint(self):
+        return _json_sha(("goa.readout.request.v1", self.key))
+
 
 @dataclass(frozen=True, slots=True)
 class ObservedLane:
@@ -263,6 +267,26 @@ class GeometryResult:
     def execution_permitted(self):
         # Never a native physical/learning capability. RACR owns scheduling,
         # energy/dose, actual event capture and subsequent admission.
+        return False
+
+
+@dataclass(frozen=True, slots=True)
+class NativePlanEntry:
+    """Stock Lane plus the exact source/proof/role/zone pin it cannot carry."""
+    pin: ObservedLane
+    lane: object  # ziwago.memory.native_knowledge_port.Lane (imported lazily)
+
+
+@dataclass(frozen=True, slots=True)
+class NativeReadPlan:
+    request: Request
+    entries: tuple[NativePlanEntry, ...]
+    seal: str
+    issue_calls: int
+    revalidation_calls: int
+
+    @property
+    def execution_permitted(self):
         return False
 
 
@@ -356,6 +380,28 @@ class Readout:
         if count != result.read_calls or lanes != result.lanes or expected != result.seal or expected != issued_seal:
             raise ValueError("geometry changed or lease tampered")
         return result
+
+    def consume_native(self, result: GeometryResult) -> NativeReadPlan:
+        """Resolve stock Lane descriptors without dropping their graph pins.
+
+        Local RACR may inspect this detached plan. Only its own current
+        session and physical checks can authorize actual scheduled delivery;
+        this does not change Window, inject a lane, or advance chemistry.
+        """
+        import numpy as np
+        from ziwago.memory.native_knowledge_port import Lane
+        current = self.consume(result)
+        entries = []
+        for pin in current.lanes:
+            lane = Lane(pin.page_key, pin.kind, pin.tile,
+                        np.frombuffer(pin.values64, dtype="<f4"), pin.weight)
+            if (lane.record, lane.kind, lane.index, lane.weight,
+                    lane.values.astype("<f4", copy=False).tobytes()) != (
+                    pin.page_key, pin.kind, pin.tile, pin.weight, pin.values64):
+                raise ValueError("native Lane constructor changed bound geometry")
+            entries.append(NativePlanEntry(pin, lane))
+        return NativeReadPlan(current.request, tuple(entries), current.seal,
+                              current.read_calls, current.read_calls)
 
     def close(self):
         self._issued = self._issued_seal = None
