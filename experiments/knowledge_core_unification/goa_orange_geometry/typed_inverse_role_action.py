@@ -42,11 +42,15 @@ def fold(x,dim=124):
         i=(j*2654435761+1013904223)%dim;z[i]+=v*(-1 if ((j*2246822519)>>9)&1 else 1)
     return norm(z)
 def schema(p,even=D,dim=4*D):
-    p=np.asarray(p,int);pairs=[(i,int(p[i]))for i in range(len(p))if i<p[i]];selfidx=[i for i in range(len(p))if i==p[i]]
+    p=np.asarray(p,int)
+    if p.ndim!=1 or not len(p)or np.any(p<0)or np.any(p>=len(p))or not np.array_equal(p[p],np.arange(len(p)))or not 0<even<=dim:raise ValueError("valid inverse schema")
+    pairs=[(i,int(p[i]))for i in range(len(p))if i<p[i]];selfidx=[i for i in range(len(p))if i==p[i]]
     return pairs,selfidx,len(pairs)*(dim+1)+len(selfidx)*(even+1)
 def tied_logits(X,t,p,even=D):
-    X=np.asarray(X,float);pairs,selfidx,n=schema(p,even,X.shape[1]);t=np.asarray(t,float)
-    if t.shape!=(n,):raise ValueError("exact tied coefficient layout")
+    X=np.asarray(X,float)
+    if X.ndim!=2 or not np.isfinite(X).all():raise ValueError("finite composition features")
+    pairs,selfidx,n=schema(p,even,X.shape[1]);t=np.asarray(t,float)
+    if t.shape!=(n,)or not np.isfinite(t).all():raise ValueError("exact tied coefficient layout")
     E=X[:,:even];O=X[:,even:];s=np.zeros((len(X),len(p)));k=0
     for a,b in pairs:
         u=t[k:k+even];v=t[k+even:k+X.shape[1]];bias=t[k+X.shape[1]];k+=X.shape[1]+1
@@ -57,7 +61,7 @@ def tied_logits(X,t,p,even=D):
 def fit_tied(X,y,groups,p,support,reg,initial=None,maxiter=180):
     X=np.asarray(X,float);y=np.asarray(y,int);p=np.asarray(p,int);support=np.asarray(support,bool);w=group_weights(groups);dim=X.shape[1];even=D
     ps,ss,n=schema(p,even,dim);E=X[:,:even];O=X[:,even:]
-    if y.shape!=(len(X),)or not support[y].all():raise ValueError("natural label support required")
+    if y.shape!=(len(X),)or support.shape!=(len(p),)or np.any(y<0)or np.any(y>=len(p))or not np.isfinite(X).all()or not np.isfinite(reg)or reg<=0 or not support[y].all():raise ValueError("natural label support required")
     def objective(t):
         s=support_mask(tied_logits(X,t,p),support);l=logsumexp(s,axis=1);q=np.exp(s-l[:,None]);q[np.arange(len(y)),y]-=1;q*=w[:,None]
         # Unsupported natural logits are constant, not learned.
@@ -75,3 +79,10 @@ def action_loss_parity(X,t,y,p,support):
     a=support_mask(tied_logits(X,t,p),support);b=support_mask(tied_logits(x,t,p),support[p])
     la=logsumexp(a,axis=1)-a[np.arange(len(y)),y];lb=logsumexp(b,axis=1)-b[np.arange(len(y)),p[y]]
     return float(np.max(abs(a-b[:,p]))),float(np.max(abs(la-lb)))
+
+def typed_predict(natural_logits,perm,support):
+    """Stable canonical tie choice, then label action; not independent swapped argmax."""
+    a=support_mask(natural_logits,support);p=np.asarray(perm,int)
+    if p.shape!=(a.shape[1],)or not np.array_equal(p[p],np.arange(len(p))):raise ValueError("inverse label action")
+    y=np.argmax(a,axis=1)
+    return y,p[y]
