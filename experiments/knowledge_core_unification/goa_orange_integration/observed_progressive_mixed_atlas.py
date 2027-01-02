@@ -7,6 +7,7 @@ from .observed_mixed_atlas import _prepare_mixed_scope,_current_mixed_models
 from .triangular_facet_geometry import triangular_envelope,TriangleEnvelope,triangle_membership
 from .progressive_triangle_read import choose_triangle_refinement,_static
 from .progressive_triangle_wire import encode_triangle_prefix_stream
+from .sparse_triangle_stream import encode_sparse_triangle_stream
 
 @dataclass(frozen=True)
 class MixedPrefixStage:
@@ -16,6 +17,7 @@ class MixedPrefixStage:
     callbacks:int
     depths:tuple
     decisions:tuple
+    effective_budget:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 @dataclass(frozen=True)
@@ -51,15 +53,15 @@ class ObservedProgressiveMixedResult:
 
 def observed_progressive_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,budgets,
                                             policy='uniform',missing='free',round_facets=None,max_callbacks=16,
-                                            weights=None,max_reads=4096,engine='vectorized'):
+                                            weights=None,max_reads=4096,engine='vectorized',budget_basis='requested',stream_codec='dense'):
     d=len(spec.labels)
     if type(budgets)is not tuple or not 1<=len(budgets)<=16 or any(type(b)is not int or not 2*d<=b<=32*d or b%2 for b in budgets)or tuple(sorted(set(budgets)))!=budgets:
         raise ValueError('ordered bounded mixed prefix budgets')
     if round_facets is None:round_facets=(d+2)//3
-    if policy not in ('uniform','static','active')or missing not in ('free','refuse')or engine not in ('scalar','vectorized')or type(round_facets)is not int or not 1<=round_facets<=d or type(max_callbacks)is not int or not 1<=max_callbacks<=16:
+    if budget_basis not in ('requested','observed')or stream_codec not in ('dense','sparse')or policy not in ('uniform','static','active')or missing not in ('free','refuse')or engine not in ('scalar','vectorized')or type(round_facets)is not int or not 1<=round_facets<=d or type(max_callbacks)is not int or not 1<=max_callbacks<=16:
         raise ValueError('bounded mixed prefix policy')
     scope,w,refs,groups,original=_prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads)
-    recipe=sha256(encode(dict(version='goa.observed-progressive-mixed.v1',original=original,budgets=budgets,policy=policy,missing=missing,round=round_facets,callback_cap=max_callbacks))).hexdigest()
+    recipe=sha256(encode(dict(version='goa.observed-progressive-mixed.v1',original=original,budgets=budgets,policy=policy,missing=missing,round=round_facets,callback_cap=max_callbacks,budget_basis=budget_basis,stream_codec=stream_codec))).hexdigest()
     status,anchors,radii,models=_current_mixed_models(scope,refs,groups,w,spec)
     model_sha=None if status!='ready' else sha256(encode(dict(version='goa.progressive-mixed-model.v1',recipe=original,
         anchors=tuple((a.frame_sha,a.pins,a.role)for a in anchors),radii=radii,
@@ -87,8 +89,9 @@ def observed_progressive_mixed_intersection(body,*,namespace,spec,positive,exclu
             return e,decisions,state
         cell,di,state=read()
         for budget in budgets:
-            while state==0 and 2*k.sum()<budget and len(cells)<max_callbacks:
-                count=min(round_facets,budget//2-int(k.sum()))
+            effective=budget if budget_basis=='requested'else 2*((budget//2)*int(available.sum())//d)
+            while state==0 and 2*k.sum()<effective and len(cells)<max_callbacks:
+                count=min(round_facets,effective//2-int(k.sum()))
                 if policy=='active':
                     # Only unresolved group's already-known geometry drives
                     # the selection. Priority of explicit group order is
@@ -102,9 +105,9 @@ def observed_progressive_mixed_intersection(body,*,namespace,spec,positive,exclu
                     ix=tuple(int(i)for i in order[:count]if available[i]and k[i]<16)
                 if not ix:break
                 k[list(ix)]+=1;cell,di,state=read()
-            stages.append(MixedPrefixStage(budget,2*int(k.sum()),state,len(cells),tuple(map(int,k)),di))
-        stream=encode_triangle_prefix_stream(tuple(cells))
-        certificate=tuple(dict(budget=s.budget,bits=s.logical_bits,state=s.state,callbacks=s.callbacks,depths=s.depths,
+            stages.append(MixedPrefixStage(budget,2*int(k.sum()),state,len(cells),tuple(map(int,k)),di,effective))
+        stream=(encode_triangle_prefix_stream if stream_codec=='dense'else encode_sparse_triangle_stream)(tuple(cells))
+        certificate=tuple(dict(budget=s.budget,effective_budget=s.effective_budget,bits=s.logical_bits,state=s.state,callbacks=s.callbacks,depths=s.depths,
                 groups=tuple(dict(state=x.state,linear_lower=tuple(map(float,x.linear_lower)),linear_upper=tuple(map(float,x.linear_upper)),ball_lower=tuple(map(float,x.ball_lower)),ball_upper=tuple(map(float,x.ball_upper)))for x in s.decisions))for s in stages)
         bind=sha256(encode(dict(version='goa.progressive-mixed-decision.v1',recipe=recipe,model=model_sha,query=scope.ref_wire(req)[2],anchor=req.anchor,identity=req.identity,frame=p.frame_sha,stream=stream.hex(),stages=certificate))).hexdigest()
         bytes_+=len(stream);bits_+=cells[-1].logical_bits;calls_+=len(cells)

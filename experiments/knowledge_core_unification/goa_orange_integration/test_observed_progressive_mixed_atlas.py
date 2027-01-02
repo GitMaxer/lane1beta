@@ -40,3 +40,18 @@ def test_actual_model_revision_invalidates_decision_stream_binding():
     fresh=observed_progressive_mixed_intersection(b,**kw)
     assert a.recipe_sha==fresh.recipe_sha and a.radii2==fresh.radii2 and a.model_sha!=fresh.model_sha
     assert all(x.path_stream==y.path_stream and x.decision_sha!=y.decision_sha for x,y in zip(a.rows,fresh.rows))
+
+def test_observed_quota_and_sparse_exact_stage_parity():
+    from .sparse_triangle_stream import decode_sparse_triangle_stream
+    b,z,r=setup();ns=b._owner.namespace
+    pos=MixedGroup((AnchorComparison(r[1],r[0]),),(AnchorBall(r[0],radius_from=r[3],slack=.01),))
+    kw=dict(namespace=ns,spec=z,positive=pos,candidates=r[4:],budgets=(4,12,24),budget_basis='observed')
+    a=observed_progressive_mixed_intersection(b,**kw,stream_codec='dense')
+    s=observed_progressive_mixed_intersection(b,**kw,stream_codec='sparse')
+    assert a.source_calls==s.source_calls and a.source_bytes==s.source_bytes and a.model_sha==s.model_sha
+    assert a.recipe_sha!=s.recipe_sha
+    for x,y in zip(a.rows,s.rows):
+        assert x.source==y.source and x.stages==y.stages and x.decision_sha!=y.decision_sha
+        assert decode_triangle_prefix_stream(x.path_stream)==decode_sparse_triangle_stream(y.path_stream)
+        assert all(stage.logical_bits<=stage.effective_budget<=stage.budget for stage in x.stages)
+    assert a.rows[0].stages[-1].effective_budget==12
