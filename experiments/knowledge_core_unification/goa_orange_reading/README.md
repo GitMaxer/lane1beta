@@ -1474,3 +1474,70 @@ with file hashes in R27_JOINT_SOURCE_MODEL_PROTOCOL.json. Raw
 results/summary and runner:
 R27_JOINT_SOURCE_MODEL_{PROTOCOL,RESULTS,SUMMARY}.json,
 benchmark_joint_source_model.py.
+
+## R28 — CAL-selected coarse source prefix + joint refinement
+
+Actual compact depth1/2/3 source triangle packets received and decoded
+before any adaptive round, their logical bits counted toward identical
+source quota. Then exact R27 combined source/model certificate and
+actual current ambiguity policy, source round8/16. Initial complete
+packet inventory and incremental wire replay exact; unavailable facets
+never disclosed, unavailable whole candidate refuses. Transport counts
+initial packet + incremental source/model control + unique model planes,
+final cell archive separate (not duplicate full bulk). Actual initial
+producer encoding and receiver decoding, incremental encode/decode,
+model decode and online CPU measured. No source/HKB/native authority.
+See HYBRID_SOURCE_PREFIX_CERTIFICATE.md.
+
+Independent CAL lock committed BEFORE HELD (7f3045a,
+selection SHA e33b07d15a8d2ce4691269419e3ac6fe66b2ef06e39e55ef20b1fe2e0550367e).
+Nine coarse policy candidates and four strong controls, max strict
+CAL coverage then min actual transport, median online CPU, lexical
+tie. Both caps selected joint depth3 + source round8. CAL cap8
+48/48 at532.1B vs fixed16 adaptive48/48 969.5B and full bulk16
+44/48 627.6B; cap4 selected39/48 at542.1B vs fixed16-adaptive41/48
+957.1B, explicit lower coverage tradeoff. HELD evaluated only locked
+hybrid and controls, all12 FIT/SEL model digests match CAL prior
+to HELD target load; no retuning.
+
+1,248 CAL and1,440 HELD numerical outcomes +12/12 whole-unavailable
+controls refused. 415,560 score/gap +35,100 model-radius checks,
+zero false strict numeric winners. Full107/107 tests, exact initial
+prefix+round replay, same-prefix nonanticipation/cap/missing tests.
+Prior G113 actor-held data reused, not fresh learning evidence.
+
+HELD full observed cap8:
+
+| Policy | Strict numeric cert /72 | Actual transport B | Model read B | Mean source bits | Median online CPU ms |
+|---|---:|---:|---:|---:|---:|
+| Fixed16 bulk |57|627.6|425|1144|15.8|
+| Fixed16 progressive |72|1047.5|425|553.3|154.6|
+| Fixed8 progressive |59|974.3|269|626.5|172.3|
+| R27 joint step |72|949.5|276.8|596.4|171.9|
+| **Locked hybrid** |**72**|**612.1**|**276.8**|619.7|66.2|
+
+Hybrid initial429 bits/119.2B packet, later214.5B source round
+commands, transport−35.5% vs joint step and−2.5% vs full bulk
+while recovering all15 additional numeric winners missed by bulk.
+Same exact reference paired actual matches33/72; independent
+combined certificate24/72 vs shared72/72. Model precision reads
+same joint-step mean276.8B, resident425B. Optional final archive
+total788.8B vs joint-step1135.7B. CPU−61.5% vs step in measured
+local experiment, but full bulk still≈4.2× faster and direct fully
+observed FP64 numeric score≈.052ms (1248B model, mean1144B
+normalized target data). Not hardware-universal/physical latency.
+
+Cap4 hybrid37/72, vs fixed16 adaptive42/72 and joint step40/72;
+transport617.8B vs respective1004.2/956.9B, bulk6/72 556.1B.
+This is a coverage tradeoff, not universal dominance. All
+missing-one-facet variants0/72 each cap/arm; hybrid transport
+857.2/1485.8B vs joint1103.5/1732.3B but still spends all425B
+model and almost/all source cap with no certificate. Whole
+unavailable candidate controls avoid initial packet and refuse.
+R29 constructive irreducible missing-geometry witness is a
+candidate to stop unnecessary refinements; no missing facts
+inferred. R28 is a useful detached numeric transport/coverage
+research operator at cap8, not native/default. Raw locked CAL
+results/selection, HELD results/summary, runner:
+R28_HYBRID_{CAL_RESULTS,CAL_SELECTION,HELD_RESULTS,SUMMARY}.json,
+benchmark_hybrid_source_prefix.py.

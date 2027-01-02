@@ -228,3 +228,14 @@ certification vs independent intervals; joint cap8 recovered
 but more source bits, and bulk/direct controls often beat staged
 transport/CPU. Missing geometry unresolved/refused. Use as
 research-only advisory, no source authority or native default.
+
+## R28 coarse compact cell prefix (detached numeric research)
+
+CAL-locked depth3 + joint round8 substantially reduces transport
+and repeated numeric work vs step-only R27 at cap8, with 72/72
+strict numeric parity and slightly fewer actual transport bytes
+than fixed16 bulk (57/72). Bulk/direct still much faster; cap4
+coverage tradeoff and missing facets unresolved. Source packet
+prefix and model/round replay exact; no source/fact/native
+authority. Do not equate transport byte proxy with HKB I/O or
+actual physical cognition. No automatic runtime default.
