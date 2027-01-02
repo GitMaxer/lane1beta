@@ -1,0 +1,60 @@
+name: GOA unified read contracts
+on:
+  push:
+    branches: [GOA]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unified-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a262b357b862b295c8ecb9396e82ceeb407b2b15
+          path: .hkb-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /hkb/core.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies and validate reference HKB
+        run: |
+          test "$(git -C .hkb-reference rev-parse HEAD)" = a262b357b862b295c8ecb9396e82ceeb407b2b15
+          echo '68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998  .hkb-reference/hkb/core.py' | sha256sum -c -
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0 mpmath==1.3.0 scikit-learn==1.8.0
+          python -m pip install -e .
+      - name: Explicit unified contracts (no default runtime mutation)
+        env:
+          GOA_HKB_CORE_PATH: ${{ github.workspace }}/.hkb-reference/hkb/core.py
+          GOA_HKB_ULTIMATE_CORE: ${{ github.workspace }}/.hkb-reference/hkb/core.py
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/tests
+        run: |
+          python -m pytest -q --import-mode=importlib -o consider_namespace_packages=true --confcutdir=experiments/knowledge_core_unification \
+            experiments/knowledge_core_unification/goa_operator_library \
+            experiments/knowledge_core_unification/goa_unified \
+            experiments/knowledge_core_unification/goa_yellow/test_synarch_read_only.py \
+            tests/test_native_goa_read.py \
+            tests/test_goa_qualified_fact_read.py
+      - name: Reproduce archived laboratory (isolated process and source)
+        run: |
+          file=experiments/knowledge_core_unification/goa_synarch_lab/GOA_LAB_SYNARCH_20270102.zip
+          echo "26b5e037a89a2a21b1c3ee8b7d99f96bf156e1fa26fa0626d1a33573cd689097  $file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/goa-lab"
+          python -m zipfile -e "$file" "$RUNNER_TEMP/goa-lab"
+          cd "$RUNNER_TEMP/goa-lab/goa-lab-20270102"
+          sha256sum -c ARCHIVE_CONTENTS.sha256 >/dev/null
+          python lab_runner.py
+          python root_runner.py
