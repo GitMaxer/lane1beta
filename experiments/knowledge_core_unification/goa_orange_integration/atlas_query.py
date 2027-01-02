@@ -42,7 +42,7 @@ class AtlasQueryBatch:
     execution_permitted:bool=field(default=False,init=False)
 
 
-def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,shares=None,region_filter=None):
+def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,shares=None,region_filter=None,candidate_sets=None):
     """One actual HKB requalification for a bounded set of target queries.
 
     Metric `source_version` must be the current exact map digest. This binds
@@ -50,6 +50,8 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
     `region_filter` may reference only exact map/target digests; its selected
     inequalities remain geometric constraints, never logical facts.
 
+    Optional per-query candidate_sets may differ while the explicit union is
+    qualified exactly once; no search/inference of missing candidates occurs.
     The single temporary projection is never cached across calls. Caller
     must serialize the live HKB owner against writers. Counters live at the
     batch level; individual results do not repeat the same source reads.
@@ -57,6 +59,10 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
     if type(atlas) is not Atlas or type(transform) is not RigidMap:raise ValueError('typed atlas/map required')
     qs=tuple(query_anchors)
     if not qs or len(qs)>64 or len(set(qs))!=len(qs):raise ValueError('bounded unique target queries required')
+    if type(anchors)is not tuple or not anchors or len(anchors)>4096 or len(set(anchors))!=len(anchors):raise ValueError('bounded unique candidate union required')
+    if candidate_sets is not None:
+        if type(candidate_sets)is not tuple or len(candidate_sets)!=len(qs) or any(type(a)is not tuple or not a or len(set(a))!=len(a) for a in candidate_sets):raise ValueError('one explicit nonempty candidate set per query')
+        if set().union(*(set(a)for a in candidate_sets))!=set(anchors):raise ValueError('candidate sets must exactly cover explicit union')
     try:target=atlas.region(transform.target)
     except KeyError:
         return AtlasQueryBatch(tuple(AtlasQueryResult('unverified_query_anchor')for _ in qs),0,0)
@@ -98,21 +104,36 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
         ok=region_filter.evaluate(coords,chart=target.spec.key,source_versions=versions)
         refusals.extend((p.anchor,'geometric_exclusion' if s==-1 else 'geometric_ambiguity')for p,s in zip(admitted,ok)if s!=1)
         admitted=[p for p,s in zip(admitted,ok)if s==1];coords=coords[ok==1]
+    # Scope masks are local geometry only. Qualify the entire caller-supplied
+    # union once, then retain the requested order/refusals for each query.
+    admitted_by_anchor={p.anchor:(p,j)for j,p in enumerate(admitted)}
+    refused_by_anchor=dict(refusals)
     results=[]
     for row,query in enumerate(queries):
         if query is None:
             results.append(AtlasQueryResult('unverified_query_anchor'));continue
         q=np.asarray(query.coordinate)
-        if len(admitted):
+        if candidate_sets is None:
+            local_admitted=admitted;local_coords=coords;local_refused=refusals
+        else:
+            scope=candidate_sets[row]
+            local=[admitted_by_anchor[k]for k in scope if k in admitted_by_anchor]
+            local_admitted=[p for p,j in local]
+            local_coords=coords[[j for p,j in local]] if local else np.empty((0,target.width))
+            # Preserve the same order as separate rank_atlas_batch: source
+            # projection refusals first, then explicit filter refusals.
+            local_refused=[(k,refused_by_anchor[k])for k in scope if k in refused_by_anchor and refused_by_anchor[k] not in ('geometric_exclusion','geometric_ambiguity')]
+            local_refused.extend((k,refused_by_anchor[k])for k in scope if k in refused_by_anchor and refused_by_anchor[k] in ('geometric_exclusion','geometric_ambiguity'))
+        if len(local_admitted):
             if metric is None:
-                distances=np.sum((coords-q)**2,axis=-1); effect_ids=()
+                distances=np.sum((local_coords-q)**2,axis=-1); effect_ids=()
             else:
-                distances=metric.squared_distance(coords,q,shares[row],source_version=transform.digest); effect_ids=ids
-            if distances.shape!=(len(admitted),) or not np.isfinite(distances).all() or (distances<0).any():raise ValueError('invalid metric distance')
-            out=tuple(sorted((RankedCandidate(p.identity,p.anchor,p.coordinate,float(d),tuple(sorted(set(p.pins)|set(query.pins))),tuple(sorted(set(p.typed_roles)|set(query.roles))),effect_ids)for p,d in zip(admitted,distances)),key=lambda v:(v.squared_distance,v.anchor)))
+                distances=metric.squared_distance(local_coords,q,shares[row],source_version=transform.digest); effect_ids=ids
+            if distances.shape!=(len(local_admitted),) or not np.isfinite(distances).all() or (distances<0).any():raise ValueError('invalid metric distance')
+            out=tuple(sorted((RankedCandidate(p.identity,p.anchor,p.coordinate,float(d),tuple(sorted(set(p.pins)|set(query.pins))),tuple(sorted(set(p.typed_roles)|set(query.roles))),effect_ids)for p,d in zip(local_admitted,distances)),key=lambda v:(v.squared_distance,v.anchor)))
         else:out=()
-        status='candidate_only' if out and not refusals else 'partially_admitted' if out else 'no_admitted_candidates'
-        results.append(AtlasQueryResult(status,out,tuple(refusals),map_digest=transform.digest))
+        status='candidate_only' if out and not local_refused else 'partially_admitted' if out else 'no_admitted_candidates'
+        results.append(AtlasQueryResult(status,out,tuple(local_refused),map_digest=transform.digest))
     return AtlasQueryBatch(tuple(results),batch.hkb_calls,batch.hkb_inspected)
 
 

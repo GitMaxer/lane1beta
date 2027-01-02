@@ -172,12 +172,12 @@ class WitnessedMetricSession:
                 if _sha(f.wire())!=r.frame_sha:ok=False
         return ok,calls,inspected
 
-    def rank(self,anchors,queries,*,shares,region_filter=None):
+    def rank(self,anchors,queries,*,shares,region_filter=None,candidate_sets=None):
         qs=tuple(queries)
         if not qs or len(qs)>64 or len(set(qs))!=len(qs):raise ValueError('bounded unique target queries required')
         ok,c,i=self._fresh_effects()
         if not ok:return AtlasQueryBatch(tuple(AtlasQueryResult('stale_effect_evidence',map_digest=self.transform.digest)for _ in qs),c,i)
-        batch=rank_atlas_batch(self.body,self.atlas,self.transform,anchors,qs,metric=self.model,shares=shares,region_filter=region_filter)
+        batch=rank_atlas_batch(self.body,self.atlas,self.transform,anchors,qs,metric=self.model,shares=shares,region_filter=region_filter,candidate_sets=candidate_sets)
         pp={p for s in self.sets for r in s.receipts for p in r.pins+r.coordinate_pins};rr={role for s in self.sets for r in s.receipts for role in (r.roles,)+r.coordinate_roles};ee={r.evidence_id for s in self.sets for r in s.receipts}
         # Preserve *all* FIT/CAL/growth selection lineage, not merely selected weights.
         out=tuple(replace(r,candidates=tuple(replace(x,pins=tuple(sorted(set(x.pins)|pp)),roles=tuple(sorted(set(x.roles)|rr)),metric_evidence=tuple(sorted(set(x.metric_evidence)|ee)))for x in r.candidates))for r in batch.results)
