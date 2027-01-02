@@ -98,7 +98,7 @@ class Proposal:
         errors = self.extra.outputs-self.original.predict(self.extra.inputs)
         return tuple((i, float(e)) for i, e in zip(self.indices, errors) if abs(e) > FIT)
 
-    def verify(self, inside, outside=()):
+    def verify(self, inside, outside=(), *, partition=False):
         """Both candidates are frozen. Audits never alter terms or coefficients."""
         seen = self.opening.origin
         if self.extra:
@@ -118,13 +118,24 @@ class Proposal:
                 continue
             for model in ((self.original, self.candidate) if label == "center" else (self.candidate,)):
                 errors = tuple(rms(model.predict(b.inputs)-b.outputs) for b in blocks)
-                if max(errors) > FIT:
+                approved = None
+                if label == "extension" and partition:
+                    support = set(range(16))-{5, 6, 9, 10}
+                    for block in blocks:
+                        ids = tiles(self.opening, block.inputs)
+                        residual = model.predict(block.inputs)-block.outputs
+                        support &= {k for k in support if np.sum(ids == k) >= 12 and
+                                    rms(residual[ids == k]) <= FIT}
+                    approved = tuple(sorted(support))
+                    if not approved:
+                        continue
+                elif max(errors) > FIT:
                     continue
                 anchors = (self.opening, *blocks)
                 if (label == "extension" or model != self.original) and self.extra:
                     anchors += (self.extra,)
                 chart = Chart.fit(model.key, anchors, model.predict, FIT)
-                regions.append(Region(label, model, chart, errors))
+                regions.append(Region(label, model, chart, errors, approved))
                 break
         return Revision(self, tuple(regions))
 
@@ -135,6 +146,7 @@ class Region:
     model: Formula
     chart: Chart
     errors: tuple
+    approved: tuple | None = None
 
     def __post_init__(self):
         if self.model.key != self.chart.law:
@@ -149,7 +161,7 @@ class Revision:
     @property
     def key(self):
         return digest([self.plan.original.key, self.plan.candidate.key,
-                       [(r.name, r.chart.key) for r in self.regions]])
+                       [(r.name, r.chart.key, r.approved) for r in self.regions]])
 
     def read(self, x, *, units, mode, withdrawn=()):
         x = matrix(x, 2)
@@ -162,6 +174,8 @@ class Revision:
                 continue
             response = region.chart.inspect(x, units=units, mode=mode)
             selection = response.accepted & (center if region.name == "center" else ~center)
+            if region.approved is not None:
+                selection &= np.isin(tiles(self.plan.opening, x), region.approved)
             if selection.any():
                 prediction[selection] = region.model.predict(x[selection])
                 reason[selection] = region.name
@@ -229,3 +243,14 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
             model, _ = contest(base, x, y, menu[:1], noise)
             tested += len(POWERS)+1
     return Proposal(opening, extra, base, model, tuple(chosen), spent, tested, stop)
+
+
+def tiles(opening, x):
+    """Fixed partition, with the original box occupying cells 5, 6, 9 and 10."""
+    values = np.asarray(opening.inputs)
+    low, high = values.min(axis=0), values.max(axis=0)
+    if np.any(low >= high):
+        raise ValueError("degenerate opening")
+    u = matrix(x, 2)
+    cell = (u >= (low+high)/2).astype(int) + (u >= low) + (u > high)
+    return 4*cell[:, 0]+cell[:, 1]
