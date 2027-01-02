@@ -1,0 +1,292 @@
+"""Explicit opt-in typed requests for existing external observer diagnostics.
+
+No auto-dispatch from wire, registry/default native path, source mapping,
+new scheduling, runtime hook or decoder. Actual current source reissue is
+still performed by the chosen reviewed observer. Caller serializes the
+external owner and the already-open actual stock receiver.
+"""
+from dataclasses import dataclass,field,fields
+from hashlib import sha256
+import numpy as np
+from ..hkb.body import KnowledgeBody
+from ..hkb.contract import decode,encode
+from ..goa_orange_integration.geometry_advisory import issue_geometry_advisory
+from ..goa_orange_integration.prepared_geometry_advisory import issue_prepared_geometry_advisory,AdvisoryReuseStats
+from ..goa_orange_integration.prepared_geometry_batch import PreparedGeometryBatch,_plan_fingerprint,_PLAN_TYPES,PhaseBasis
+from ..goa_orange_integration.current_geometry_batch import _raw_plan_bytes
+from ..goa_orange_integration.current_fpe_alignment import FPEAnchorPair
+from ..goa_orange_integration.observed_facet_bounds import FacetRequest
+from ..goa_orange.cross_space import RegionSpec
+from ..goa_orange_integration.current_contrastive_atlas import ContrastiveAtlasProof
+from ..goa_orange_integration.current_contrastive_set import CurrentSetProof
+from ..goa_orange_integration.directed_cell_advisory import VERSION as DIRECTED_VERSION
+from ..goa_orange_integration.progressive_directed_advisory import VERSION as PROGRESSIVE_VERSION
+from ziwago.memory.native_geometric_cognition import NKB2GeometryPort
+from .observer import _observer_request,_finish_current_observer,_COMMON_MISSING,IncomingReceiver,ObserverPreflight,require
+from .contrastive_observer import inspect_current_contrastive_observer,ContrastiveObserverPreflight
+from .union_contrastive_observer import inspect_union_current_contrastive_observer
+from .directed_cell_observer import inspect_current_directed_cell_observer,DirectedCellObserverPreflight
+from .progressive_directed_observer import inspect_current_progressive_observer,ProgressiveObserverPreflight
+
+@dataclass(frozen=True)
+class GeometryObserverRequest:
+    namespace:str
+    plans:tuple
+    wire:bytes
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class PreparedGeometryObserverRequest:
+    namespace:str
+    plans:tuple
+    wire:bytes
+    prepared:PreparedGeometryBatch
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class ContrastiveObserverRequest:
+    proof:ContrastiveAtlasProof|CurrentSetProof
+    query:object
+    candidates:tuple
+    wire:bytes
+    query_group:int|None=None
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class UnionContrastiveObserverRequest:
+    proof:CurrentSetProof
+    query:object
+    candidates:tuple
+    wire:bytes
+    query_group:int
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class DirectedCellObserverRequest:
+    proof:ContrastiveAtlasProof
+    query:object
+    candidates:tuple
+    depths:tuple
+    wire:bytes
+    engine:str='fast'
+    exact_anchors:tuple=()
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class ProgressiveObserverRequest:
+    proof:ContrastiveAtlasProof
+    query:object
+    candidates:tuple
+    budget_bits:int
+    wire:bytes
+    policy:str='adaptive'
+    engine:str='round'
+    round_width:int=8
+    max_depth:int=16
+    stop_when_certified:bool=True
+    max_reads:int=4096
+
+@dataclass(frozen=True)
+class TypedObserverRequestCommitment:
+    """Detached explicit request identity, not proof or source authorization.
+
+    A caller may deliberately make a new commitment for a reviewed equivalent
+    engine path. Never accepts an old commitment as a new explicit request.
+    """
+    digest:str
+    execution_permitted:bool=field(default=False,init=False)
+
+@dataclass(frozen=True)
+class TypedObserverInspection:
+    request_kind:str
+    requested_engine:str
+    expected_wire_version:str
+    request_commitment_sha:str|None
+    status:str
+    canonical_reissue_matched:bool
+    external_status:str|None
+    advisory_sha:str|None
+    external_source_calls:int
+    external_source_bytes:int
+    native:IncomingReceiver|None
+    inspection:ObserverPreflight|ContrastiveObserverPreflight|DirectedCellObserverPreflight|ProgressiveObserverPreflight|None
+    prepared_reuse:AdvisoryReuseStats|None
+    missing:tuple
+    diagnostic_binding_sha:str
+    boundary:str='independent_current_typed_observer_metadata_only'
+    source_authenticated:bool=field(default=False,init=False)
+    source_association_verified:bool=field(default=False,init=False)
+    factual_match_verified:bool=field(default=False,init=False)
+    old_skill_current_positive:bool=field(default=False,init=False)
+    native_role_lease:None=field(default=None,init=False)
+    actual_native_admission:bool=field(default=False,init=False)
+    execution_permitted:bool=field(default=False,init=False)
+    physical_ticks_added:int=field(default=0,init=False)
+    readout_changes:int=field(default=0,init=False)
+
+def _request_kind(r):
+    # Explicit exact type, never read caller wire to select a handler.
+    t=type(r)
+    if t is GeometryObserverRequest:return 'geometry','legacy','goa.geometry-advisory.v1'
+    if t is PreparedGeometryObserverRequest:
+        require(type(r.prepared)is PreparedGeometryBatch,'exact owner-local prepared geometry request')
+        return 'geometry_prepared','prepared','goa.geometry-advisory.v1'
+    if t is ContrastiveObserverRequest:
+        require(type(r.proof)in (ContrastiveAtlasProof,CurrentSetProof),'exact contrastive proof type')
+        require((r.query_group is None)if type(r.proof)is ContrastiveAtlasProof else(type(r.query_group)is int),'explicit raw/calibrated group policy')
+        return ('contrastive_raw'if type(r.proof)is ContrastiveAtlasProof else'contrastive_calibrated'),'legacy','goa.contrastive-advisory.v1'
+    if t is UnionContrastiveObserverRequest:
+        require(type(r.proof)is CurrentSetProof and type(r.query_group)is int,'union requires exact calibrated proof and explicit group')
+        return 'contrastive_calibrated_union','union','goa.contrastive-advisory.v1'
+    if t is DirectedCellObserverRequest:
+        require(type(r.proof)is ContrastiveAtlasProof and type(r.engine)is str and r.engine in ('fast','rational'),'exact directed proof and explicit reviewed engine')
+        return 'directed_cell',r.engine,DIRECTED_VERSION
+    if t is ProgressiveObserverRequest:
+        require(type(r.proof)is ContrastiveAtlasProof and type(r.engine)is str and r.engine in ('round','step'),'exact progressive proof and explicit reviewed engine')
+        return 'progressive_directed',r.engine,PROGRESSIVE_VERSION
+    raise ValueError('explicit exact typed observer request required')
+
+def _bounded_fingerprint(namespace,max_reads,value):
+    # Existing N45 exact encoding is deliberately invoked only on bounded
+    # raw values here, not on arbitrary oversized unvalidated tuples.
+    count=0;volume=0
+    def visit(x,level=0):
+        nonlocal count,volume
+        count+=1;require(level<=24 and count<=100000,'bounded typed request structure')
+        t=type(x)
+        if t is tuple:
+            require(len(x)<=4096,'bounded typed request tuple')
+            for z in x:visit(z,level+1)
+        elif t in _PLAN_TYPES:
+            for z in fields(x):visit(getattr(x,z.name),level+1)
+        elif t is PhaseBasis:
+            require(x.matrix.nbytes+x.bias.nbytes<=1<<20,'bounded typed phase basis')
+            volume+=x.matrix.nbytes+x.bias.nbytes
+        elif t is bytes:volume+=len(x)
+        elif t is str:
+            require(len(x)<=65536,'bounded typed request text');volume+=len(x.encode())
+        elif t is int:require(x.bit_length()<=64,'bounded typed request integer')
+        elif x is None or t in (bool,float):pass
+        elif isinstance(x,np.generic)and x.dtype.kind in 'biuf':volume+=x.dtype.itemsize
+        else:raise ValueError('unsupported exact typed request value')
+        require(volume<=32<<20,'bounded typed request byte volume')
+    visit(namespace);visit(value)
+    return _plan_fingerprint(namespace,max_reads,value)
+
+def commit_typed_observer_request(request):
+    """Bounded raw request commitment, no source read or native metadata.
+
+    It supplies an explicit selection on top of legacy same-output advisory
+    formats. A commitment has no operational authority or trusted signature.
+    """
+    kind,engine,version=_request_kind(request);r=request
+    require(type(r.max_reads)is int and 1<=r.max_reads<=4096,'bounded typed current read cap')
+    require(type(r.wire)is bytes and 1<=len(r.wire)<=8<<20,'bounded typed observer wire')
+    t=type(r)
+    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest):
+        require(type(r.plans)is tuple and 1<=len(r.plans)<=8 and sum(_raw_plan_bytes(p)for p in r.plans)<=16<<20,'bounded raw geometry request')
+        parts=tuple(_bounded_fingerprint(r.namespace,r.max_reads,p)for p in r.plans)
+    else:
+        cp=r.proof if type(r.proof)is CurrentSetProof else None
+        p=r.proof if cp is None else cp.orientation
+        require(type(p)is ContrastiveAtlasProof and type(p.specs)is tuple and len(p.specs)==2 and all(type(z)is RegionSpec for z in p.specs),
+            'bounded typed observer model charts')
+        require(type(p.fit)is tuple and type(p.select)is tuple and 1<=len(p.fit)+len(p.select)<=128,'bounded typed FIT/select inventory')
+        require(type(p.regs)is tuple and 1<=len(p.regs)<=8 and type(p.maxiter)is int and 1<=p.maxiter<=256,'bounded typed model fit policy')
+        residual=()if cp is None else cp.residual
+        require(type(residual)is tuple and len(residual)<=63 and all(type(z)is FPEAnchorPair and type(z.group)is int and 0<=z.group<2**31 for z in (*p.fit,*p.select,*residual)),
+            'bounded typed residual inventory')
+        require(type(r.candidates)is tuple and 1<=len(r.candidates)<=256,'bounded typed held inventory')
+        allrefs=(r.query,*r.candidates,*(v for pair in (*p.fit,*p.select,*residual)for v in (pair.left,pair.right)))
+        require(all(type(z)is FacetRequest and type(z.packet)is bytes for z in allrefs)and
+            sum(len(z.packet)for z in allrefs)+sum(len(k)for z in p.specs for k in z.packets)<=32<<20,'bounded raw directed/contrastive request')
+        f=lambda z:_bounded_fingerprint(p.namespace,r.max_reads,z)
+        if t in (ContrastiveObserverRequest,UnionContrastiveObserverRequest):
+            policy=(r.query_group,)
+        elif t is DirectedCellObserverRequest:
+            require(type(r.depths)is tuple and len(r.depths)==len(r.candidates) and all(type(z)is tuple and len(z)==len(p.specs[1].labels)for z in r.depths) and type(r.exact_anchors)is tuple and len(r.exact_anchors)<=len(r.candidates),'bounded typed directed cell policy')
+            policy=(r.depths,r.exact_anchors)
+        else:policy=(r.budget_bits,r.policy,r.round_width,r.max_depth,r.stop_when_certified)
+        def pairtokens(v):return tuple((z.group,f(z.left),f(z.right))for z in v)
+        parts=(f(p.binding_sha),tuple(f(z)for z in p.specs),f(p.mode),f(p.regs),p.maxiter,pairtokens(p.fit),pairtokens(p.select),
+            None if cp is None else (f(cp.binding_sha),f(cp.calibration.mode),f(cp.calibration.risk),pairtokens(residual)),
+            f(r.query),tuple(f(z)for z in r.candidates),f(policy))
+    def qualified(v):
+        if type(v)is tuple:return all(qualified(x)for x in v)
+        return v is not None
+    # Raw contrastive setup intentionally has no residual block; other
+    # fingerprint slots cannot silently fall back to an ambiguous token.
+    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest):require(qualified(parts),'unencodable exact geometry request')
+    else:
+        require(all(qualified(parts[i])for i in (0,1,2,3,4,5,6,8,9,10))and (parts[7]is None or qualified(parts[7])),
+            'unencodable exact directed/contrastive request')
+    return TypedObserverRequestCommitment(sha256(encode(dict(version='goa.typed-observer-request.v1',
+        kind=kind,requested_engine=engine,wire_version=version,wire_sha=sha256(r.wire).hexdigest(),
+        max_reads=r.max_reads,raw_request=parts))).hexdigest())
+
+def _seal(kind,engine,version,commitment,status,matched,advisory,calls,bytes_,child,missing):
+    return sha256(encode(dict(version='goa.typed-observer-dispatch.v1',kind=kind,requested_engine=engine,wire_version=version,
+        request_commitment=commitment,status=status,canonical_reissue_matched=matched,advisory=advisory,actual_source_calls=calls,actual_source_bytes=bytes_,
+        child_diagnostic=child,missing=missing))).hexdigest()
+
+def inspect_typed_current_observer(body,*,request,commitment,receiver):
+    require(type(body)is KnowledgeBody and type(receiver)is NKB2GeometryPort,'explicit external body and exact stock receiver required')
+    kind,engine,version=_request_kind(request);r=request
+    require(type(r.max_reads)is int and 1<=r.max_reads<=4096,'bounded typed current read cap')
+    require(type(r.wire)is bytes and 1<=len(r.wire)<=8<<20,'bounded typed observer wire')
+    require(type(commitment)is TypedObserverRequestCommitment,'explicit typed observer request commitment required')
+    owner=body._owner;epoch=len(body._journal)
+    # This untrusted header is only a negative filter; it cannot choose the
+    # handler, authenticate or allow stock receiver metadata access.
+    try:
+        doc=decode(r.wire,8<<20);version_match=type(doc)is dict and doc.get('version')==version
+    except (ValueError,TypeError,UnicodeError,RecursionError):version_match=False
+    if not version_match:
+        missing=('explicit_expected_advisory_wire_version',*_COMMON_MISSING);status='typed_advisory_version_refused'
+        seal=_seal(kind,engine,version,None,status,False,None,0,0,None,missing)
+        return TypedObserverInspection(kind,engine,version,None,status,False,None,None,0,0,None,None,None,missing,seal)
+    if commit_typed_observer_request(r)!=commitment:
+        missing=('exact_explicit_typed_request_commitment',*_COMMON_MISSING);status='typed_advisory_request_refused'
+        seal=_seal(kind,engine,version,None,status,False,None,0,0,None,missing)
+        return TypedObserverInspection(kind,engine,version,None,status,False,None,None,0,0,None,None,None,missing,seal)
+    # No caller-supplied result, source receipt, receiver metadata or callback.
+    # G94 lacks source bytes in legacy ObserverPreflight; issue once through
+    # the exact existing producer and pass that result to the same finish seam
+    # rather than parsing bytes from caller wire or re-reading HKB.
+    t=type(r);reuse=None
+    if t in (GeometryObserverRequest,PreparedGeometryObserverRequest):
+        o,e=_observer_request(body,r.wire,receiver)
+        if t is GeometryObserverRequest:
+            current=issue_geometry_advisory(body,namespace=r.namespace,plans=r.plans,max_reads=r.max_reads)
+        else:
+            p=issue_prepared_geometry_advisory(body,namespace=r.namespace,plans=r.plans,prepared=r.prepared,max_reads=r.max_reads)
+            current=p.advisory;reuse=p.reuse
+        n=_finish_current_observer(body,r.wire,receiver,o,e,current);bytes_=current.batch.actual_source_bytes
+    elif t is ContrastiveObserverRequest:
+        n=inspect_current_contrastive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,wire=r.wire,
+            receiver=receiver,query_group=r.query_group,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    elif t is UnionContrastiveObserverRequest:
+        n=inspect_union_current_contrastive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,wire=r.wire,
+            receiver=receiver,query_group=r.query_group,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    elif t is DirectedCellObserverRequest:
+        n=inspect_current_directed_cell_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,depths=r.depths,wire=r.wire,
+            receiver=receiver,engine=r.engine,exact_anchors=r.exact_anchors,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    else:
+        n=inspect_current_progressive_observer(body,proof=r.proof,query=r.query,candidates=r.candidates,budget_bits=r.budget_bits,
+            wire=r.wire,receiver=receiver,policy=r.policy,engine=r.engine,round_width=r.round_width,max_depth=r.max_depth,
+            stop_when_certified=r.stop_when_certified,max_reads=r.max_reads);bytes_=n.external_source_bytes
+    require(body._owner is owner and len(body._journal)==epoch,'external source changed during typed observer dispatch')
+    require(type(n)in (ObserverPreflight,ContrastiveObserverPreflight,DirectedCellObserverPreflight,ProgressiveObserverPreflight),
+        'unexpected observer result type')
+    require(not n.source_authenticated and not n.source_association_verified and not n.actual_native_admission and not n.old_skill_current_positive and
+        not n.execution_permitted and n.native_role_lease is None and not getattr(n,'factual_match_verified',False) and
+        n.physical_ticks_added==n.readout_changes==0,'unexpected observer authority')
+    require(type(n.external_source_calls)is int and n.external_source_calls>=0 and type(bytes_)is int and bytes_>=0,'invalid actual source accounting')
+    matched=n.advisory_sha is not None
+    require(matched or n.native is None,'unmatched wire exposed stock metadata')
+    require(n.native is None or(type(n.native)is IncomingReceiver and not n.native.source_association_verified and n.native.physical_clock_incarnation is None),
+        'unexpected native metadata authority')
+    missing=n.missing
+    seal=_seal(kind,engine,version,commitment.digest,n.status,matched,n.advisory_sha,n.external_source_calls,bytes_,n.diagnostic_binding_sha,missing)
+    return TypedObserverInspection(kind,engine,version,commitment.digest,n.status,matched,n.external_status,n.advisory_sha,n.external_source_calls,bytes_,
+        n.native,n,reuse,missing,seal)
