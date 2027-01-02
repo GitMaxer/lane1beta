@@ -1,0 +1,3740 @@
+{
+  "policy_sha": "0a118f0addf605cb87d0c8e50787320d27d340b7edda949a7c37c90795fe595f",
+  "policy": {
+    "base": "R17_GTDB_PROTOCOL.json locked main navigation experiment. Main CAL/HELD variant rule remains unchanged; this addendum is a separate stress based only on audited source lexical alias counts (443 archaea, 3886 bacteria cross-rank lexical groups; zero same-depth distinct-prefix same-name groups). No alias stress outcome inspected before this lock.",
+    "source": "Same verified GTDB R220 archives, exact held family/order split by seeds110901/110907/110913 and frozen bacteria12000 sample from GEO11 seed110947. All prefix identities directly supplied by source rows, no graph paths or inferred facts.",
+    "inventory": "For each current held/external split, group directly supplied prefixes by exact literal terminal name excluding rank tag. Enumerate pairs of distinct depths having same terminal lexical text. Classify same-chain if shorter literal tuple equals longer's initial slice; different-chain otherwise. Deterministic sorted pair order, sample up to64 unordered pairs per class with RNG seed=split_seed+group_depth*709+17017 (external seed110947). Test both directed target choices, report coverage/class/direction/depth. No same-depth alias groups expected; don't invent them.",
+    "stress": "Deliberately present an INVALID mixed-depth candidate list of two observed source prefixes with identical terminal lexical name, one correct requested-depth identity, one wrong depth. Query is actual target-prefix C64. Score both candidates using requested rank mask without first enforcing depth, solely to expose numerical ambiguity; all five frozen main C64 encoders and geometry scoring exactly as main. Common noise0/.25/.5 and numeric swap_roles, same random directions, no CAL or HELD tuning. Strict target margin wins/ties/losses with absolute similarity tie tolerance1e-6; same-chain shorter-target expected ties under rank masking are a diagnostic, not valid rank navigation failure.",
+    "authority": "A valid rank-scoped inventory excludes every wrong-depth prefix. Attempt to issue wrong-depth source pin must fail even when terminal name identical or numerical C score higher. Exact source/provenance/rank remains authority, no approximate final fact acceptance. No runtime use of invalid mixed-depth list.",
+    "limits": "Detached stress only. Do not select or promote any method from it. Report actual observed alias counts and wrong-depth source refusal separately from geometry margin, which can legitimately tie nested prefixes under requested-rank projection."
+  },
+  "source_pin": [
+    "c89ca02f3c824c7c143132857fcf791f3b5015e7c59c2303765d8e11f5f44876",
+    "0e4318af347bf1afa31d323bdc82000b2a3823d6e67eac6a585465313207766d"
+  ],
+  "panels": [
+    {
+      "seed": 110901,
+      "group_depth": 5,
+      "query_seed": 110901,
+      "available_pairs_by_class": {
+        "same_chain": 181,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Hydrothermarchaeota",
+            "c__Hydrothermarchaeia",
+            "o__JALTZZ01",
+            "f__JALUTC01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Hydrothermarchaeota",
+            "c__Hydrothermarchaeia",
+            "o__JALTZZ01",
+            "f__JALUTC01",
+            "g__JALUTC01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Asgardarchaeota",
+            "c__JAGGXT01",
+            "o__JAGGXT01",
+            "f__JAGGXT01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Asgardarchaeota",
+            "c__JAGGXT01",
+            "o__JAGGXT01",
+            "f__JAGGXT01",
+            "g__JAGGXT01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__JAAOXT01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__JAAOXT01",
+            "f__JAAOXT01",
+            "g__JAAOXT01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Halobacteriota",
+            "c__Methanosarcinia",
+            "o__Methanosarcinales",
+            "f__EX4572-44"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Halobacteriota",
+            "c__Methanosarcinia",
+            "o__Methanosarcinales",
+            "f__EX4572-44",
+            "g__EX4572-44"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__Woesearchaeales",
+            "f__UBA12501"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__Woesearchaeales",
+            "f__UBA12501",
+            "g__UBA12501"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 28160,
+          "source_encode_cpu_ms": 18.184874,
+          "score_cpu_ms": 23.912628999999985,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09792649745941162
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09889864921569824
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09930577874183655
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 0,
+              "wrong_depth_win": 12,
+              "median_margin": 0.039765387773513794
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09792646765708923
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10158547759056091
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10284459590911865
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 44,
+              "tie": 0,
+              "wrong_depth_win": 20,
+              "median_margin": 0.028494246304035187
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 28160,
+          "source_encode_cpu_ms": 38.328807,
+          "score_cpu_ms": 60.62608999999999,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 8,
+              "tie": 50,
+              "wrong_depth_win": 6,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3333333134651184
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31682702898979187
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.30283671617507935
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 2,
+              "wrong_depth_win": 6,
+              "median_margin": 0.2916666716337204
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 28160,
+          "source_encode_cpu_ms": 32.478718,
+          "score_cpu_ms": 91.99280799999998,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4094134420156479
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.39741654694080353
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.38025587797164917
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 60,
+              "tie": 0,
+              "wrong_depth_win": 4,
+              "median_margin": 0.3087414503097534
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 28160,
+          "source_encode_cpu_ms": 42.599057,
+          "score_cpu_ms": 61.10323400000003,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 7,
+              "tie": 50,
+              "wrong_depth_win": 7,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.36092501878738403
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34637919068336487
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.32516226172447205
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 61,
+              "tie": 0,
+              "wrong_depth_win": 3,
+              "median_margin": 0.311418280005455
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 28160,
+          "source_encode_cpu_ms": 26.919551,
+          "score_cpu_ms": 25.687239,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 50,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 6,
+              "tie": 50,
+              "wrong_depth_win": 8,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.35838332772254944
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3512153923511505
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3261987864971161
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 60,
+              "tie": 0,
+              "wrong_depth_win": 4,
+              "median_margin": 0.3241827189922333
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 110901,
+      "group_depth": 4,
+      "query_seed": 110901,
+      "available_pairs_by_class": {
+        "same_chain": 191,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Korarchaeia",
+            "o__JAOZGF01",
+            "f__JAOZGF01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Korarchaeia",
+            "o__JAOZGF01",
+            "f__JAOZGF01",
+            "g__JAOZGF01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Nitrososphaeria",
+            "o__Nitrososphaerales",
+            "f__JANXEG01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Nitrososphaeria",
+            "o__Nitrososphaerales",
+            "f__JANXEG01",
+            "g__JANXEG01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Nitrososphaeria",
+            "o__Nitrososphaerales",
+            "f__UBA57"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Nitrososphaeria",
+            "o__Nitrososphaerales",
+            "f__UBA57",
+            "g__UBA57"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__JAPDIZ01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__JAPDIZ01",
+            "f__JAPDIZ01",
+            "g__JAPDIZ01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Iainarchaeota",
+            "c__Iainarchaeia",
+            "o__0-14-0-20-30-16",
+            "f__0-14-0-20-30-16"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Iainarchaeota",
+            "c__Iainarchaeia",
+            "o__0-14-0-20-30-16",
+            "f__0-14-0-20-30-16",
+            "g__0-14-0-20-30-16"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 29952,
+          "source_encode_cpu_ms": 18.836779,
+          "score_cpu_ms": 21.183029999999984,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09246072173118591
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09089040756225586
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.08510640263557434
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0432460755109787
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09246063232421875
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09613120555877686
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09151002764701843
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 44,
+              "tie": 0,
+              "wrong_depth_win": 20,
+              "median_margin": 0.023131579160690308
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 29952,
+          "source_encode_cpu_ms": 20.397038,
+          "score_cpu_ms": 45.76026000000003,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 5,
+              "tie": 46,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3333333134651184
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3187517523765564
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2900557219982147
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 59,
+              "tie": 0,
+              "wrong_depth_win": 5,
+              "median_margin": 0.3333333134651184
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 29952,
+          "source_encode_cpu_ms": 33.381244,
+          "score_cpu_ms": 92.08979300000007,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4000000059604645
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3799416273832321
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3486259877681732
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 57,
+              "tie": 0,
+              "wrong_depth_win": 7,
+              "median_margin": 0.2990364730358124
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 29952,
+          "source_encode_cpu_ms": 45.429715,
+          "score_cpu_ms": 47.586230000000015,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 9,
+              "tie": 46,
+              "wrong_depth_win": 9,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3496606945991516
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34652137756347656
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31063345074653625
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 60,
+              "tie": 0,
+              "wrong_depth_win": 4,
+              "median_margin": 0.32491983473300934
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 29952,
+          "source_encode_cpu_ms": 45.587479,
+          "score_cpu_ms": 46.66422100000003,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 18,
+              "tie": 46,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 8,
+              "tie": 46,
+              "wrong_depth_win": 10,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.33261263370513916
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3123381733894348
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2840351462364197
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 58,
+              "tie": 0,
+              "wrong_depth_win": 6,
+              "median_margin": 0.28905047476291656
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 110907,
+      "group_depth": 5,
+      "query_seed": 110907,
+      "available_pairs_by_class": {
+        "same_chain": 185,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__SpSt-1190",
+            "c__SpSt-1190",
+            "o__JASMDC01",
+            "f__JASMDC01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__SpSt-1190",
+            "c__SpSt-1190",
+            "o__JASMDC01",
+            "f__JASMDC01",
+            "g__JASMDC01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Micrarchaeota",
+            "c__Micrarchaeia",
+            "o__Norongarragalinales",
+            "f__JACRGE01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Micrarchaeota",
+            "c__Micrarchaeia",
+            "o__Norongarragalinales",
+            "f__JACRGE01",
+            "g__JACRGE01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__JACRDV01",
+            "c__JACRDV01",
+            "o__JACRDV01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__JACRDV01",
+            "c__JACRDV01",
+            "o__JACRDV01",
+            "f__JACRDV01",
+            "g__JACRDV01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__JAPDIZ01",
+            "f__JAPDIZ01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__JAPDIZ01",
+            "f__JAPDIZ01",
+            "g__JAPDIZ01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__B1Sed10-29"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__B1Sed10-29",
+            "c__B1Sed10-29",
+            "o__B1Sed10-29",
+            "f__B1Sed10-29"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 27904,
+          "source_encode_cpu_ms": 18.692414,
+          "score_cpu_ms": 21.79062499999999,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0933014452457428
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.08949658274650574
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.08668163418769836
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.03977169468998909
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09330150485038757
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09244626760482788
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0923081636428833
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 51,
+              "tie": 0,
+              "wrong_depth_win": 13,
+              "median_margin": 0.03568985313177109
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 27904,
+          "source_encode_cpu_ms": 20.016244,
+          "score_cpu_ms": 45.11038299999999,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 9,
+              "tie": 44,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3333333134651184
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.33491647243499756
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3250185549259186
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 57,
+              "tie": 1,
+              "wrong_depth_win": 6,
+              "median_margin": 0.2916666716337204
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 27904,
+          "source_encode_cpu_ms": 32.43222,
+          "score_cpu_ms": 90.49173499999999,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4000000059604645
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.39159274101257324
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.37544891238212585
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 49,
+              "tie": 0,
+              "wrong_depth_win": 15,
+              "median_margin": 0.328011691570282
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 27904,
+          "source_encode_cpu_ms": 42.978678,
+          "score_cpu_ms": 44.11193300000002,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 10,
+              "tie": 44,
+              "wrong_depth_win": 10,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.32387489080429077
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31638795137405396
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2921985387802124
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 0,
+              "wrong_depth_win": 8,
+              "median_margin": 0.26805949211120605
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 27904,
+          "source_encode_cpu_ms": 44.004596,
+          "score_cpu_ms": 44.73132299999998,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 20,
+              "tie": 44,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 8,
+              "tie": 44,
+              "wrong_depth_win": 12,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2946631610393524
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.30721142888069153
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.29535263776779175
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 0,
+              "wrong_depth_win": 8,
+              "median_margin": 0.2532152235507965
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 110907,
+      "group_depth": 4,
+      "query_seed": 110907,
+      "available_pairs_by_class": {
+        "same_chain": 134,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__Bathyarchaeales",
+            "f__B24-2"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Bathyarchaeia",
+            "o__Bathyarchaeales",
+            "f__B24-2",
+            "g__B24-2"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01",
+            "f__JACQPN01",
+            "g__JACQPN01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01",
+            "f__JACQPN01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__EX4484-52",
+            "c__EX4484-52"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__EX4484-52",
+            "c__EX4484-52",
+            "o__EX4484-52",
+            "f__EX4484-52"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Hadarchaeota",
+            "c__B88-G9"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Hadarchaeota",
+            "c__B88-G9",
+            "o__B88-G9",
+            "f__B88-G9",
+            "g__B88-G9"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 24832,
+          "source_encode_cpu_ms": 16.133087,
+          "score_cpu_ms": 22.38602700000001,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10882943868637085
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.104704350233078
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.1011490523815155
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 49,
+              "tie": 0,
+              "wrong_depth_win": 15,
+              "median_margin": 0.05107264965772629
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10882946848869324
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10734355449676514
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10801419615745544
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 50,
+              "tie": 0,
+              "wrong_depth_win": 14,
+              "median_margin": 0.03733944892883301
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 24832,
+          "source_encode_cpu_ms": 18.451358,
+          "score_cpu_ms": 54.661649999999995,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 40,
+              "wrong_depth_win": 10,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.375
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.36809349060058594
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34603336453437805
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 0,
+              "wrong_depth_win": 8,
+              "median_margin": 0.2708333283662796
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 24832,
+          "source_encode_cpu_ms": 30.744351,
+          "score_cpu_ms": 111.39808900000011,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.40000002086162567
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.39126767218112946
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3684554249048233
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 0,
+              "wrong_depth_win": 12,
+              "median_margin": 0.23707425594329834
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 24832,
+          "source_encode_cpu_ms": 37.321546,
+          "score_cpu_ms": 45.92166900000002,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 11,
+              "tie": 40,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3745349645614624
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3643563389778137
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34919390082359314
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 0,
+              "wrong_depth_win": 8,
+              "median_margin": 0.27735356986522675
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 24832,
+          "source_encode_cpu_ms": 67.354926,
+          "score_cpu_ms": 53.76904699999996,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 24,
+              "tie": 40,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 13,
+              "tie": 40,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.35262802243232727
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3452655076980591
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3215511441230774
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 0,
+              "wrong_depth_win": 12,
+              "median_margin": 0.26002177596092224
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 110913,
+      "group_depth": 5,
+      "query_seed": 110913,
+      "available_pairs_by_class": {
+        "same_chain": 165,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__EX4484-52"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__EX4484-52",
+            "c__EX4484-52",
+            "o__EX4484-52"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__Woesearchaeales",
+            "f__UBA525"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__Woesearchaeales",
+            "f__UBA525",
+            "g__UBA525"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoplasmatota",
+            "c__SW-10-69-26",
+            "o__JACQPN01",
+            "f__JACQPN01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__QMWL01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__QMWL01",
+            "o__QMWL01",
+            "f__QMWL01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Micrarchaeota",
+            "c__Micrarchaeia",
+            "o__JAKAKT01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Micrarchaeota",
+            "c__Micrarchaeia",
+            "o__JAKAKT01",
+            "f__JAKAKT01",
+            "g__JAKAKT01"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 29184,
+          "source_encode_cpu_ms": 17.9865,
+          "score_cpu_ms": 22.09873699999999,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09818661212921143
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09973686933517456
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09669485688209534
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 35,
+              "tie": 0,
+              "wrong_depth_win": 29,
+              "median_margin": 0.006766274571418762
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09818658232688904
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09866046905517578
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09826314449310303
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.037306636571884155
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 29184,
+          "source_encode_cpu_ms": 19.61467,
+          "score_cpu_ms": 44.68360000000004,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 11,
+              "tie": 42,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2916666865348816
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3016854524612427
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.27992427349090576
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 57,
+              "tie": 0,
+              "wrong_depth_win": 7,
+              "median_margin": 0.2583066374063492
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 29184,
+          "source_encode_cpu_ms": 32.488453,
+          "score_cpu_ms": 89.2700960000001,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3999999612569809
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.38261979818344116
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3517484962940216
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 55,
+              "tie": 0,
+              "wrong_depth_win": 9,
+              "median_margin": 0.24399107694625854
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 29184,
+          "source_encode_cpu_ms": 56.953461,
+          "score_cpu_ms": 46.225446,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 8,
+              "tie": 42,
+              "wrong_depth_win": 14,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.319236695766449
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.30211734771728516
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.28041747212409973
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.2741025239229202
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 29184,
+          "source_encode_cpu_ms": 42.16895,
+          "score_cpu_ms": 42.36883199999995,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 22,
+              "tie": 42,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 9,
+              "tie": 42,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3287745416164398
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3214675784111023
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.293264776468277
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 54,
+              "tie": 0,
+              "wrong_depth_win": 10,
+              "median_margin": 0.2897101789712906
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 110913,
+      "group_depth": 4,
+      "query_seed": 110913,
+      "available_pairs_by_class": {
+        "same_chain": 179,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Halobacteriota",
+            "c__UBA148",
+            "o__UBA148"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Halobacteriota",
+            "c__UBA148",
+            "o__UBA148",
+            "f__UBA148",
+            "g__UBA148"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__UBA10117",
+            "f__JAFCGI01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__UBA10117",
+            "f__JAFCGI01",
+            "g__JAFCGI01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__QMWL01",
+            "o__QMWL01",
+            "f__QMWL01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__QMWL01",
+            "o__QMWL01",
+            "f__QMWL01",
+            "g__QMWL01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__SCGC-AAA011-G17",
+            "f__VGLX01"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Nanoarchaeota",
+            "c__Nanoarchaeia",
+            "o__SCGC-AAA011-G17",
+            "f__VGLX01",
+            "g__VGLX01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Thermoprotei_A",
+            "o__EX4484-217-1"
+          ],
+          "longer": [
+            "d__Archaea",
+            "p__Thermoproteota",
+            "c__Thermoprotei_A",
+            "o__EX4484-217-1",
+            "f__EX4484-217-1"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 28416,
+          "source_encode_cpu_ms": 17.756059,
+          "score_cpu_ms": 21.246357000000014,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10101467370986938
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09692898392677307
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09283193945884705
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 0,
+              "wrong_depth_win": 12,
+              "median_margin": 0.03829360008239746
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.101014643907547
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0972265899181366
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09497344493865967
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 51,
+              "tie": 0,
+              "wrong_depth_win": 13,
+              "median_margin": 0.040605269372463226
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 28416,
+          "source_encode_cpu_ms": 19.602622,
+          "score_cpu_ms": 49.18972100000004,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 13,
+              "tie": 45,
+              "wrong_depth_win": 6,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3541666567325592
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34619826078414917
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3193078935146332
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 1,
+              "wrong_depth_win": 7,
+              "median_margin": 0.30870459973812103
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 28416,
+          "source_encode_cpu_ms": 16.376587,
+          "score_cpu_ms": 84.64766500000005,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4000000059604645
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.38410988450050354
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.34984922409057617
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 58,
+              "tie": 0,
+              "wrong_depth_win": 6,
+              "median_margin": 0.28907883167266846
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 28416,
+          "source_encode_cpu_ms": 42.893352,
+          "score_cpu_ms": 45.548633,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 9,
+              "tie": 45,
+              "wrong_depth_win": 10,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3435434401035309
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.33344563841819763
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3106496036052704
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 56,
+              "tie": 0,
+              "wrong_depth_win": 8,
+              "median_margin": 0.29765522480010986
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 28416,
+          "source_encode_cpu_ms": 40.027761,
+          "score_cpu_ms": 42.683053000000015,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 19,
+              "tie": 45,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 4,
+              "tie": 45,
+              "wrong_depth_win": 15,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3264401853084564
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31518667936325073
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.28604063391685486
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 59,
+              "tie": 0,
+              "wrong_depth_win": 5,
+              "median_margin": 0.2967551648616791
+            }
+          }
+        }
+      }
+    }
+  ],
+  "external_by_seed": {
+    "110901": {
+      "seed": 110901,
+      "group_depth": 5,
+      "query_seed": 110947,
+      "available_pairs_by_class": {
+        "same_chain": 1956,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01",
+            "f__JAGLTZ01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033",
+            "o__BSN033"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01",
+            "f__SLGR01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976",
+            "g__UBA5976"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__QNDG01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__QNDG01",
+            "c__QNDG01",
+            "o__QNDG01"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 20.122011,
+          "score_cpu_ms": 21.520670000000013,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.1045331060886383
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10254701972007751
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09403404593467712
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 50,
+              "tie": 0,
+              "wrong_depth_win": 14,
+              "median_margin": 0.03762510418891907
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10453307628631592
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10042113065719604
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09505912661552429
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 49,
+              "tie": 0,
+              "wrong_depth_win": 15,
+              "median_margin": 0.04735910892486572
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 22.060069,
+          "score_cpu_ms": 44.04430900000002,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 6,
+              "tie": 39,
+              "wrong_depth_win": 19,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3541666567325592
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3429071605205536
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.32002705335617065
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 55,
+              "tie": 0,
+              "wrong_depth_win": 9,
+              "median_margin": 0.24583669751882553
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 36.830149,
+          "score_cpu_ms": 89.176581,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4000000059604645
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3893948793411255
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3716207444667816
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.24056875705718994
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 53.081281,
+          "score_cpu_ms": 43.50510899999996,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 12,
+              "tie": 39,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3538460433483124
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3424234390258789
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.322509765625
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 53,
+              "tie": 0,
+              "wrong_depth_win": 11,
+              "median_margin": 0.26127123832702637
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 50.903638,
+          "score_cpu_ms": 43.629922000000036,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 12,
+              "tie": 39,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.348108172416687
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3366393744945526
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31592002511024475
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 50,
+              "tie": 0,
+              "wrong_depth_win": 14,
+              "median_margin": 0.26168249547481537
+            }
+          }
+        }
+      }
+    },
+    "110907": {
+      "seed": 110907,
+      "group_depth": 5,
+      "query_seed": 110947,
+      "available_pairs_by_class": {
+        "same_chain": 1956,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01",
+            "f__JAGLTZ01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033",
+            "o__BSN033"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01",
+            "f__SLGR01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976",
+            "g__UBA5976"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__QNDG01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__QNDG01",
+            "c__QNDG01",
+            "o__QNDG01"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 19.117454,
+          "score_cpu_ms": 19.247204,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10747015476226807
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10379958152770996
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09448403120040894
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 51,
+              "tie": 0,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0402190126478672
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10747015476226807
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10233086347579956
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.09900647401809692
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 0,
+              "wrong_depth_win": 12,
+              "median_margin": 0.03401068598031998
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 20.262689,
+          "score_cpu_ms": 42.083386999999995,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 12,
+              "tie": 39,
+              "wrong_depth_win": 13,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3333333134651184
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3300858736038208
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.30422061681747437
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 52,
+              "tie": 1,
+              "wrong_depth_win": 11,
+              "median_margin": 0.25635242462158203
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 38.406722,
+          "score_cpu_ms": 93.30143500000003,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.40000002086162567
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3918940871953964
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.37118248641490936
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 54,
+              "tie": 0,
+              "wrong_depth_win": 10,
+              "median_margin": 0.25326818227767944
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 52.376748,
+          "score_cpu_ms": 48.58496799999998,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 11,
+              "tie": 39,
+              "wrong_depth_win": 14,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.350333034992218
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.32787761092185974
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.29626980423927307
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 48,
+              "tie": 0,
+              "wrong_depth_win": 16,
+              "median_margin": 0.24164962768554688
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 51.012538,
+          "score_cpu_ms": 42.982578999999966,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 39,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3633541464805603
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3325199484825134
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2933650612831116
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 45,
+              "tie": 0,
+              "wrong_depth_win": 19,
+              "median_margin": 0.19693607091903687
+            }
+          }
+        }
+      }
+    },
+    "110913": {
+      "seed": 110913,
+      "group_depth": 5,
+      "query_seed": 110947,
+      "available_pairs_by_class": {
+        "same_chain": 1956,
+        "different_chain": 0
+      },
+      "sampled_pairs": 64,
+      "directed_tests": 128,
+      "wrong_depth_authority_refusals": 128,
+      "source_examples": [
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__JAGLTZ01",
+            "c__JAGLTZ01",
+            "o__JAGLTZ01",
+            "f__JAGLTZ01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Desulfobacterota",
+            "c__BSN033",
+            "o__BSN033"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__CG03",
+            "c__SLGR01",
+            "o__SLGR01",
+            "f__SLGR01"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__Actinomycetota",
+            "c__Actinomycetes",
+            "o__S36-B12",
+            "f__UBA5976",
+            "g__UBA5976"
+          ]
+        },
+        {
+          "group": "same_chain",
+          "shorter": [
+            "d__Bacteria",
+            "p__QNDG01"
+          ],
+          "longer": [
+            "d__Bacteria",
+            "p__QNDG01",
+            "c__QNDG01",
+            "o__QNDG01"
+          ]
+        }
+      ],
+      "methods": {
+        "global_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 21.48603,
+          "score_cpu_ms": 21.11970600000001,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10798406600952148
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.1102689802646637
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.1042177677154541
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 51,
+              "tie": 0,
+              "wrong_depth_win": 13,
+              "median_margin": 0.051739245653152466
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10798406600952148
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.1139620840549469
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.10743233561515808
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 48,
+              "tie": 0,
+              "wrong_depth_win": 16,
+              "median_margin": 0.03949104622006416
+            }
+          }
+        },
+        "role_hdc": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 21.841786,
+          "score_cpu_ms": 44.86127200000001,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 39,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3333333134651184
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.31053414940834045
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2878504991531372
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 49,
+              "tie": 0,
+              "wrong_depth_win": 15,
+              "median_margin": 0.25
+            }
+          }
+        },
+        "rank_slots": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 38.415094,
+          "score_cpu_ms": 87.17889200000005,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 0,
+              "tie": 64,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.4000000059604645
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3882133811712265
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3648805618286133
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 54,
+              "tie": 0,
+              "wrong_depth_win": 10,
+              "median_margin": 0.24453693628311157
+            }
+          }
+        },
+        "fpe_role_half": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 49.02678,
+          "score_cpu_ms": 46.01051800000001,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 16,
+              "tie": 39,
+              "wrong_depth_win": 9,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.36432763934135437
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3607978820800781
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3376966118812561
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 48,
+              "tie": 0,
+              "wrong_depth_win": 16,
+              "median_margin": 0.241705060005188
+            }
+          }
+        },
+        "fpe_role_one": {
+          "source_code_bytes": 32512,
+          "source_encode_cpu_ms": 49.658334,
+          "score_cpu_ms": 53.08690800000007,
+          "stats": {
+            "same_chain/shorter_target/noise:0.0": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.25": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/noise:0.5": {
+              "count": 64,
+              "target_win": 25,
+              "tie": 39,
+              "wrong_depth_win": 0,
+              "median_margin": 0.0
+            },
+            "same_chain/shorter_target/swap_roles": {
+              "count": 64,
+              "target_win": 14,
+              "tie": 39,
+              "wrong_depth_win": 11,
+              "median_margin": 0.0
+            },
+            "same_chain/longer_target/noise:0.0": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.33484208583831787
+            },
+            "same_chain/longer_target/noise:0.25": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.3141271770000458
+            },
+            "same_chain/longer_target/noise:0.5": {
+              "count": 64,
+              "target_win": 64,
+              "tie": 0,
+              "wrong_depth_win": 0,
+              "median_margin": 0.2848881483078003
+            },
+            "same_chain/longer_target/swap_roles": {
+              "count": 64,
+              "target_win": 50,
+              "tie": 0,
+              "wrong_depth_win": 14,
+              "median_margin": 0.22417765855789185
+            }
+          }
+        }
+      }
+    }
+  }
+}

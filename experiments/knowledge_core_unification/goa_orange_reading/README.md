@@ -502,3 +502,172 @@ boundary. No automatic dispatch, no physical native activation and no
 semantic-learning claim. 68 targeted reading tests including 2 new locked
 policy/budget/revision fixture checks; all outputs and per-CAL/HELD/per-scope
 metrics in `MHEALTH_CONSOLIDATION_RESULTS.json`.
+
+## R17 · observed typed GTDB C64 navigation: hierarchical phase binding versus strong source-prefix controls
+
+This is separate from R01–R16 source score transport and GEO11 rank-distance
+geometry. It encodes only *directly supplied* GTDB R220 typed lineage prefixes
+into actual canonical `HarmonicCode` FP32 64D (24/24/16), preserving C/ZAP
+separation: the requested rank/role read scope is an explicit task parameter,
+not an activation plan minted by geometry. There is no graph traversal,
+taxonomy inference, sequence/phylogenetic evidence, live HKB write, native
+carrier authority or semantic/language claim. Source truth remains exact
+literal typed prefix, pinned archive/inventory provenance and audited GEO11
+7×uint64 (56-byte) source fingerprint. A noisy C candidate cannot mint that
+authority. No default, no runtime changes.
+
+Locked R17 protocol before outcomes (d73b197, file SHA256
+b0a3608f1e06075563044f8eb5d57b69282d0b0fa847b6883274efed9a75c806) pins
+official [GTDB R220 source](https://data.gtdb.ecogenomic.org/releases/release220/220.0/),
+same gzip and decompressed source SHA and exact sorted deduplicated full
+lineages as GEO11: 12,477 archaeal accessions /5,869 unique fully specified
+lineages, 584,382 bacterial accessions /107,235 unique. Audit 146,379 literal
+typed prefix identities with zero fingerprint collisions in these observed
+archives (not universal collision-free assertion). Same three 50/25/25
+family/order-group-disjoint splits with seeds110901/110907/110913, fixed
+external 12,000 bacterial lineage sample seed110947. Higher ranks can overlap
+between partitions by design; repeated folds and the external chart evaluations
+are **not independent sample counts**. Deterministic encoders no FIT learned
+entity parameters, CAL only selects predeclared variants.
+
+Each requested rank2–7 inventory includes **all** directly observed prefixes
+of that rank in current CAL/HELD/external source set; up to60 fixed queries
+per depth (not limited to a small candidate list). Two tasks: full lineage
+C64 read to requested observed prefix without re-encoding/decomposing query
+labels during scoring; direct prefix C64 read to same known prefix. All
+methods use actual retained C256-byte code plus separate56-byte source
+identity and same reserved64 B global numeric metadata per chart:
+
+- Global signed HDC prefix sum: 64D signed hash of each explicit prefix,
+  additive superposition and canonical role normalization, global cosine.
+- Role-separated HDC: 24D/24D/16D separate signed prefix sums for
+  (domain,phylum,class)/(order,family)/(genus,species), rank-conditioned
+  role read, no later roles.
+- Strong explicit raw Euclidean rank-slot control: Gaussian direction of
+  each literal typed prefix in rank slots8/8/8/12/12/8/8, same C64;
+  requested-rank unit-slot squared Euclidean order (cosine-equivalent),
+  no deeper rank slots read. This is intentionally a strong *flat typed
+  source* baseline, not a geometric novelty claim.
+- Hierarchical FPE role phase binding: each local role complex-plane state
+  cumulative multiply `exp(i*alpha*phi(typed_token))` across literal
+  observed prefix; deterministic depth-phase `exp(i*omega*(rank+1))`,
+  superpose only rank components belonging to active role groups,
+  canonical role normalize. Compare alpha .5 and1. No learned basis or
+  per-entity parameters; no claim noncommutative operation.
+
+Predeclared common deterministic relative L2 additive query noise
+0/.05/.10/.25/.5 (source unchanged), first two 24D role swaps, first-role
+complex plane pi and2pi rotations (same orthogonal perturbation across
+methods). Exact expected prefix identity remains external to C.
+Conservative tie-aware rank/top1/top5 and MRR, actual stable top5 exact
+qualification/abstention, wrong candidates rejected, source numeric code
+duplicate audit, score dimensions and logical bytes/CPU. CAL chooses
+best FPE variant versus strongest simpler control using top1 across noise
+.1/.25 and both modes, no held/external tune; FPE requires >2 percentage point
+CAL advantage and no top5 loss, consistent held/external, before any candidate
+promotion. Explicit exact indexed prefix lookup also measured as practical
+source control when literal identity is already supplied; no C navigation is
+necessary for that narrower task.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_gtdb_navigation experiments.knowledge_core_unification.goa_orange_reading.test_gtdb_alias_stress
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_gtdb_navigation --archaea /path/to/ar53_taxonomy_r220.tsv.gz --bacteria /path/to/bac120_taxonomy_r220.tsv.gz --output /tmp/R17_GTDB_NAVIGATION_RESULTS.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_gtdb_alias_stress --archaea /path/to/ar53_taxonomy_r220.tsv.gz --bacteria /path/to/bac120_taxonomy_r220.tsv.gz --output /tmp/R17_GTDB_ALIAS_STRESS_RESULTS.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_gtdb_authority --archaea /path/to/ar53_taxonomy_r220.tsv.gz --bacteria /path/to/bac120_taxonomy_r220.tsv.gz --output /tmp/R17_GTDB_AUTHORITY_TIMING.json
+python -m experiments.knowledge_core_unification.goa_orange_reading.summarize_gtdb_navigation --main /tmp/R17_GTDB_NAVIGATION_RESULTS.json --alias /tmp/R17_GTDB_ALIAS_STRESS_RESULTS.json --authority /tmp/R17_GTDB_AUTHORITY_TIMING.json --output /tmp/R17_GTDB_NAVIGATION_SUMMARY.json
+```
+
+Actual source alias addendum separately locked ccd3d116 (file SHA256
+0a118f0addf605cb87d0c8e50787320d27d340b7edda949a7c37c90795fe595f)
+before its outcome: **443 archaeal and3886 bacterial** literal terminal
+names repeat across typed ranks, **zero** same-depth distinct-prefix same-name
+groups. In sampled held/external inventories all actual cross-rank namesakes
+are nested same-chain; no different-chain pair exists there. Directed stress
+384 held +192 external unordered pairs, intentionally INVALID two-candidate
+mixed-rank list. All1152 wrong-depth exact source-pin requests refused.
+Clean/.25/.5 noise shorter-target geometry: rank-slot read ties all576
+deeper namesakes (it deliberately ignores deeper rank), role HDC and both
+FPE tie384/576 and distinguish192/576 (same active role), global HDC
+distinguishes all576. Longer-target all methods576/576. Under numerical
+role swap, wrong-depth distractors sometimes outrank correct (e.g. FPE1
+104/576 shorter and92/576 longer); exact rank/source authority still
+refuses every wrong depth. This illustrates explicit scope/role distinction
+and the legitimate ambiguity of projected ancestor geometry, not a valid
+rank-scoped navigation failure or biological inference. No method is selected
+from this addendum.
+
+### R17 locked navigation outcome: do not promote FPE over simpler controls
+
+5/5 new targeted tests, full reading package **73/73**. CAL selects rank slots
+in five folds and role HDC in one; FPE alpha1 in all six FPE comparisons,
+but FPE top1 is **8585/8640** vs selected simpler **8639/8640**, 0/6 CAL
+promotion gates pass. No HELD/external selection change. Across all predeclared
+methods and perturbations, **302,400** candidate query evaluations
+(43,200 CAL /172,800 HELD /86,400 external), actual top5 exact qualification
+257,879, abstain44,521, **1,254,121 incorrect candidate checks rejected and
+0 false source acceptances**. This high abstention deliberately includes severe
+numeric role swaps and pi rotations. Not a claim that pure C recovered all
+facts. Exact prefix oracle5400/5400 on source, independent direct indexed
+identity lookup+qualification5400/5400. Retagged unobserved aliases5392/5392
+refused and5392 forged pin refusals; known wrong observed pins5400/5400,
+malformed rank order5400/5400, foreign inventories90/90, eight degenerate
+retags unchanged. One numeric role-HDC source code duplicate row on external
+inventory, no audited exact fingerprint collisions and no false qualified
+source.
+
+Full C64 → requested literal ancestor prefix (strict top1, query only noise;
+six HELD folds2160 queries per regime, three frozen chart seeds on same
+external1080 queries per regime):
+
+| Equal retained C64 method | HELD clean | HELD .25 | HELD .5 | External clean | External .25 | External .5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Global HDC prefix sum | 2141/2160 | 2128 | 2096 | 1013/1080 | 999 | 965 |
+| Role HDC prefix sum | 2126 | 2139 | 2113 | 1047 | 1051 | 1015 |
+| Explicit Euclidean rank slots | **2160** | **2160** | **2151** | **1080** | **1079** | **1053** |
+| Hierarchical FPE alpha .5 | 2070 | 2031 | 1939 | 988 | 967 | 879 |
+| Hierarchical FPE alpha 1 | 2110 | 2104 | 2067 | 1065 | 1060 | 1011 |
+
+Rank slots win additive disturbance in this explicit typed hierarchy. FPE1
+sometimes better than role HDC on clean/moderate external full queries but
+not .5, still worse than rank slots; alpha .5 compressed phases increase
+confusion. Top5 exact-source qualification at .5 full HELD rank slots
+2160/2160, FPE1 2155/2160; external1080/1080 vs1077/1080. Direct prefix-C
+query is mostly trivial when identity representation unchanged: all methods
+clean strict top1 perfect; at .5 FPE half external1047/1080 (96.9%), role HDC
+and FPE1 ~99.9%. No C-only source authority.
+
+**Adverse role disturbance:** full HELD first two roles swapped strict top1:
+global HDC525/2160, rank slots309, role HDC307, FPE half292, FPE1 372;
+external 67/1080,32,63,63,46 respectively. A pi rotation of first role
+makes external rank slots0/1080 (top5 also0), FPE half179, FPE1 117,
+role HDC145, global HDC15. Role separation is useful as a scope constraint,
+not a learned correction for corrupted roles. Numeric 2pi wrap returns
+all method rankings to their exact clean outcome; periodic equivalence of C
+does not identify a changed typed source rank. Every rejected candidate remains
+a rejection: source fingerprint/authority guard, not noisy geometry, prevents
+false fact acceptance.
+
+**Equal storage, actual work:** per observed prefix C256-byte, separate
+authority56-byte. Largest external rank inventory12000, each C matrix
+3,072,000 B, exact fingerprint array672,000 B, exact Python source index
+structure589,912 B (source tuples/references already exist; not total RSS).
+Mean external full .25 logical score coordinate bytes/query global HDC
+915,584, role HDC/FPE872,229, rank slots831,864. Mean batched score CPU/query
+37.4/71.0/59.3/223.1µs (global/role HDC/FPE1/rank slots), plus stable ranking
+and source qualification. Exact literal source index available when query
+identity already known: **14.5µs/query external**,12.6µs held including
+owner pin issue/qualification, no scan needed. Exact identity and noisy cue
+navigation are different tasks; do not sell C as a speedup over the former.
+FPE1 source encoding summed across external chart/depth panels31.7s CPU vs
+role HDC12.6s, raw slots22.3s, with no additive robustness advantage over raw
+slots. Logical coordinate traffic is not measured physical memory bus/energy.
+
+No runtime activation or new fact authority. R17 demonstrates that even when
+continuous phase composition adds a legitimate geometric operator and modest
+tradeoffs, explicit typed prefix structure and simple controls can be stronger
+on this task. Keep role-separated exact provenance/rank identity and optional
+geometry only where a genuinely continuous task demonstrates additional
+benefit. Raw aggregate details are compressed
+`R17_GTDB_NAVIGATION_RESULTS.json.gz`; readable summary
+`R17_GTDB_NAVIGATION_SUMMARY.json`, exact index timings and actual alias
+stress results adjacent. All predeclared positive/negative controls preserved.
