@@ -12,6 +12,7 @@ class FastDirectedBounds:
     box_lower:tuple
     box_upper:tuple
     logical_bits:tuple
+    facet_width:tuple
     execution_permitted:bool=field(default=False,init=False)
 
 def fast_bounds(prepared,envelopes):
@@ -53,4 +54,4 @@ def fast_bounds(prepared,envelopes):
     if not np.isfinite(np.r_[lower,upper,box_lower,box_upper]).all():raise ValueError('unbounded directed score interval')
     # Never make the triangle control *weaker* than its own conservative box.
     lower=np.maximum(lower,box_lower);upper=np.minimum(upper,box_upper)
-    return FastDirectedBounds(tuple(map(float,lower)),tuple(map(float,upper)),tuple(map(float,box_lower)),tuple(map(float,box_upper)),tuple(c.logical_bits for c in envelopes))
+    return FastDirectedBounds(tuple(map(float,lower)),tuple(map(float,upper)),tuple(map(float,box_lower)),tuple(map(float,box_upper)),tuple(c.logical_bits for c in envelopes),tuple(tuple(map(float,row))for row in np.maximum(0.,H-L)/D))
