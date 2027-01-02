@@ -32,6 +32,7 @@ from .qualified_repair_questions import read_repair_questions
 from .navigation_screen import read_screened_navigation
 from .observed_conjunctive import PatternIntent,PatternBudget,read_observed_patterns
 from .observed_factorized import FactorizedIntent,FactorizedBudget,read_factorized_patterns
+from .observed_treewidth import TreewidthIntent,TreewidthBudget,read_treewidth_count
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
@@ -411,6 +412,20 @@ class ScreenedNavigationIntent:
 
 
 @dataclass(frozen=True)
+class ObservedTreewidthCountIntent:
+    """Explicit named finite count with caller order, no automatic planner."""
+    task:TreewidthIntent
+    method:str='bucket'
+    limits:TreewidthBudget=TreewidthBudget()
+
+    def __post_init__(self):
+        if (type(self.task) is not TreewidthIntent or type(self.limits) is not TreewidthBudget
+                or type(self.method) is not str or self.method not in ('bucket','stream_hash')
+                or self.method=='stream_hash' and self.task.include_tables):
+            raise ValueError('explicit finite observed width-two count/order required')
+
+
+@dataclass(frozen=True)
 class ObservedFactorizedIntent:
     """Explicit finite observed count/blocks, not a ranked/proof result."""
     task:FactorizedIntent
@@ -754,6 +769,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,PerspectiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='conditioned_local_repair_hypotheses'
+    elif type(intent) is ObservedTreewidthCountIntent:
+        p=intent.task.pattern;owner,generation,context=p.owner,p.generation,p.context
+        purpose='finite_observed_width2_count'
     elif type(intent) is ObservedFactorizedIntent:
         p=intent.task.pattern;owner,generation,context=p.owner,p.generation,p.context
         purpose='finite_observed_factorized_count'
@@ -938,6 +956,16 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if type(intent) is ObservedTreewidthCountIntent:
+        if navigation is not None:raise ValueError('observed width-two count requires explicit named finite domains')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .law_catalog import MAX_WORK
+        if cap>MAX_WORK:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_count_cap_required')
+        r=read_treewidth_count(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_scoped_slots_width2_decomposition_and_independent_count_tables')
     if type(intent) is ObservedFactorizedIntent:
         if navigation is not None:raise ValueError('observed count requires explicit named finite domains')
         if type(hkb_binding) is not HKBReadBinding:
