@@ -202,3 +202,17 @@ and matrix MACs reduced sharply, but fixed setup and long preflight
 overhead still prevented general latency/traffic promotion. Prefer
 R20/R22 or strong prepared R13/R18 for general sources. No default.
 See REQUEST_PATTERN_INVENTORY_CERTIFICATE.md and R25 locked results.
+
+## R26 fused setup (preferred only inside optional R25 research arm)
+
+R26 replaces the R25 joint pattern build kernel with one nominal
+clipped stock quotient and signed incidence, uniform certified
+outward error. Same actual pattern inventory/source arrays/metadata
+and exact final scorer; independent oracle and held parity.
+The isolated setup kernel is demonstrably leaner in allocated work,
+MACs and audited logical operation bytes. Full reader CPU is noisy
+and real source performance still does not justify joint geometry
+default; use R26 instead of its old reference builder only when
+explicitly experimenting with R25. No automatic dispatch or source
+authority change. See FUSED_SIGNED_BUILD_CERTIFICATE.md and R26
+locked results.

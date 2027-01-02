@@ -1320,3 +1320,77 @@ another learned geometry. No default. Raw locked protocol/results/
 summary and runner:
 R25_REQUEST_PATTERN_INVENTORY_{PROTOCOL,RESULTS,SUMMARY}.json,
 benchmark_request_pattern_inventory.py.
+
+## R26 — fused exact signed-nominal setup kernel
+
+Targeted optimization of R25/R24 setup only. Use one nominal
+clipped FP64 literal stock anchor quotient per block and a signed
+incidence matrix (-1/0/+1), with a conservative bounded
+clipped-division error and FP64 accumulation margin applied after
+actual same-row group maximum, then outward FP32. Reuse
+quotient/denominator buffers; preserve source ratio/Xmax/validity
+bitwise. Same actual pattern digest/metadata, source, role/phase/
+activation, threshold, R24 transfer and R23/R22 refinement, and
+original exact stock final score. Old interval/binary builder
+remains independent reference. See FUSED_SIGNED_BUILD_CERTIFICATE.md.
+
+Independent alternating-order setup microbench (three seeds, 512/2048
+source rows, five repeated build timings each, 16,080 exact
+longdouble same-row group-pattern oracle maxima, old/fused stored
+outward maxima bitwise identical):
+
+| Actual pattern count | Fused CPU | Traced peak | Audited build operation bytes | Matrix MAC count |
+|---|---:|---:|---:|---:|
+| 1 | 60.7% | 33.6% | 61.0% | 50% |
+| 5 | 59.9% | 41.1% | 62.1% | 50% |
+| 8 | 74.9% | 45.8% | 63.0% | 50% |
+| 26 | 64.1% | 63.2% | 67.3% | 50% |
+| 94 | 70.8% | 83.0% | 77.3% | 50% |
+
+Same retained metadata. Matched array pass audit counts old/fused
+312/210 B per row/block plus row assembly/input48/8B, matrix and
+group output costs; older logical proxy retained independently for
+comparability. No physical memory-bus or system RSS inference.
+
+23,040/23,040 exact held short12/long48 reads (2,880 direct,
+20,160 comparisons), 150 matched old/fused actual serialized
+pattern inventories with exact digest/metadata/requests, every
+source score byte and local screen byte unchanged. Complete
+threshold sets and source/activation/role/phase pins matched.
+6,432 further independent longdouble test oracle maxima;
+full101/101 tests and 504/504 sampled working envelope checks.
+Each of8 arms350 full actual pin-group censuses vs2,880 individual
+diagnostics, qualifier hashes3,993,600B vs43,805,696B source receipt
+hash volume. No source qualification shortcut.
+
+Median across seven panels relative to exact R25 old builder,
+cold full logical proxy uses audited joint build operation bytes
+for both variants (legacy-style proxy ratio separately retained):
+
+| Regime | Fused build CPU | Cold audited proxy | Cold legacy proxy | Cold total CPU |
+|---|---:|---:|---:|---:|
+| Short nearby broad | 78.8% | 84.3% | 88.3% | 114.2% |
+| Short nearby .6 | 65.7% | 83.5% | 87.5% | 96.5% |
+| Short fragmented .6 | 86.0% | 81.1% | 85.3% | 93.7% |
+| Short generic drift | 67.9% | 89.4% | 92.6% | 98.5% |
+| Short mixed-role reversal | 89.2% | 80.5% | 84.7% | 95.7% |
+| Long nearby .6 | 73.7% | 92.5% | 95.0% | 104.6% |
+| Long generic drift | 63.3% | 96.4% | 97.7% | 98.2% |
+| Long mixed-role reversal | 42.7% | 85.9% | 89.7% | 58.8% |
+
+Local fixed-order full-sequence CPU is noisy. In long mixed-role
+MHEALTH, fused measured196/188ms vs old483/675ms and won equal-cap
+cold4/7 panels (warm2/7), but actual setup mean2.18→.93ms and
+5.7→.8ms explains only a tiny portion of those differences;
+the unchanged group/row path also varied greatly. Do not attribute
+whole-reader 2.5–3.6× samples to the setup kernel. The alternating-order microbench is the meaningful isolated CPU evidence.
+HAPT real nearby and drift still favors R20 or prepared R13/R18,
+and fused joint setup-inclusive audited logical bytes often exceed
+simpler R23 (e.g. HAPT long nearby1.46×, long mixed2.0×).
+R26 is the preferred *experimental setup kernel when R25 inventory
+is explicitly selected*, not a reason to default-dispatch joint
+group geometry, or claim semantic/physical benefit.
+
+Raw locked protocol/results/summary/runner:
+R26_FUSED_SIGNED_BUILD_{PROTOCOL,RESULTS,SUMMARY}.json,
+benchmark_fused_signed_build.py.
