@@ -19,6 +19,9 @@ class PartialConstraintDecision:
     certified_lower:float|None=None
     pair_checks:int=0
     dual_calls:int=0
+    pair_evals:int=0
+    pair_scratch_bytes:int=0
+    pair_engine:str='not_requested'
     execution_permitted:bool=field(default=False,init=False)
 
 def _problem(region,weights,tolerance):
@@ -84,6 +87,31 @@ def _pair_proposal(a,b,oa,ob):
     score=ob+t*(oa-ob)+np.min(c,axis=-1).sum(-1)
     return float(t[int(np.argmax(score))])
 
+def _pair_chunk_bytes(nu):
+    # Conservative named-array proxy per pair: two/three broadcast
+    # coefficient-sized intermediates, vertex minima, t and masks, plus
+    # operands/scratch. Not a process RSS or hardware allocation bound.
+    t=2+3*nu
+    return 3*t*nu*3*8+2*t*nu*8+4*t*8+4*nu*3*8+1024
+
+def _pair_proposals(a,b,oa,ob):
+    # Shape (pairs, missing_facets,3). Same per-row breakpoint order as
+    # scalar: endpoints then vertex pairs, each facet in declared order.
+    slopes=a-b;P,U=a.shape[:2]
+    t=np.zeros((P,2+3*U));t[:,1]=1.
+    valid=np.ones_like(t,dtype=bool)
+    for k,(i,j)in enumerate(((0,1),(0,2),(1,2))):
+        den=slopes[:,:,i]-slopes[:,:,j];num=b[:,:,j]-b[:,:,i]
+        with np.errstate(divide='ignore',invalid='ignore'):
+            v=np.divide(num,den,out=np.full_like(num,np.nan),where=den!=0)
+        ok=np.isfinite(v)&(v>0)&(v<1)
+        t[:,2+k*U:2+(k+1)*U]=np.where(ok,v,0.)
+        valid[:,2+k*U:2+(k+1)*U]=ok
+    c=b[:,None]+t[:,:,None,None]*slopes[:,None]
+    score=ob[:,None]+t*(oa-ob)[:,None]+np.min(c,axis=-1).sum(-1)
+    score=np.where(valid,score,-np.inf)
+    return t[np.arange(P),np.argmax(score,axis=-1)]
+
 def _dual_proposal(offset,coeff):
     from scipy.optimize import linprog
     nr,nu=coeff.shape[:2]
@@ -97,8 +125,9 @@ def _dual_proposal(offset,coeff):
     out=linprog(obj,A_ub=A,b_ub=np.zeros(nu*3),A_eq=eq,b_eq=[1.],bounds=[(0.,1.)]*nr+[(None,None)]*nu,method='highs',options={'maxiter':2048,'time_limit':1.})
     return out.x[:nr]if out.success and out.x is not None else None
 
-def partial_membership(region,weights,*,mode='independent',max_pairs=28,top_rows=8,tolerance=1e-10):
-    if mode not in ('independent','pair','dual')or type(max_pairs)is not int or not 0<=max_pairs<=256 or type(top_rows)is not int or not 2<=top_rows<=16:raise ValueError('bounded joint certificate policy')
+def partial_membership(region,weights,*,mode='independent',max_pairs=28,top_rows=8,tolerance=1e-10,max_pair_scratch=2<<20):
+    if mode not in ('independent','pair','pair_batched','dual')or type(max_pairs)is not int or not 0<=max_pairs<=256 or type(top_rows)is not int or not 2<=top_rows<=16:raise ValueError('bounded joint certificate policy')
+    if type(max_pair_scratch)is not int or not 0<=max_pair_scratch<=8<<20:raise ValueError('bounded pair scratch cap')
     offset,c,margin=_problem(region,weights,tolerance)
     if c.shape[1]==0:
         # Exact stock complete behavior, including asymmetric large bounds
@@ -114,23 +143,35 @@ def partial_membership(region,weights,*,mode='independent',max_pairs=28,top_rows
         return PartialConstraintDecision(-1,'independent_outside',tuple(w.tolist()),float(low[i]-margin[i]))
     if np.all(high < -margin):return PartialConstraintDecision(1,'all_completions_inside')
     if mode=='independent'or c.shape[1]==0:return PartialConstraintDecision(0,'unresolved')
-    if mode=='pair':
-        order=np.argsort(-(low-margin),kind='stable')[:top_rows];checks=0
-        for a,j in enumerate(order):
-            for k in order[a+1:]:
-                if checks>=max_pairs:return PartialConstraintDecision(0,'pair_budget_unresolved',pair_checks=checks)
-                checks+=1;t=_pair_proposal(c[j],c[k],offset[j],offset[k])
-                w=np.zeros(len(low));w[j]=t;w[k]=1-t
+    if mode in ('pair','pair_batched'):
+        order=np.argsort(-(low-margin),kind='stable')[:top_rows];checks=evals=peak=0
+        all_pairs=[(int(j),int(k))for a,j in enumerate(order)for k in order[a+1:]]
+        pairs=all_pairs[:max_pairs]
+        per=_pair_chunk_bytes(c.shape[1]);chunk=max_pair_scratch//per
+        engine='batched'if mode=='pair_batched'and chunk>=1 else 'scalar_cap_fallback'if mode=='pair_batched'else 'scalar'
+        chunk=min(32,chunk)if engine=='batched'else 1
+        for start in range(0,len(pairs),chunk):
+            block=pairs[start:start+chunk]
+            if engine=='batched':
+                j,k=np.asarray(block).T
+                tt=_pair_proposals(c[j],c[k],offset[j],offset[k])
+                peak=max(peak,per*len(block))
+            else:
+                j,k=block[0];tt=(_pair_proposal(c[j],c[k],offset[j],offset[k]),)
+            evals+=len(block)
+            for (j,k),t in zip(block,tt,strict=True):
+                checks+=1;w=np.zeros(len(low));w[j]=t;w[k]=1-t
                 proof=_certificate(offset,c,margin,w)
                 if proof is not None:
-                    return PartialConstraintDecision(-1,'joint_pair_outside',proof[0],proof[1],checks)
-        return PartialConstraintDecision(0,'unresolved',pair_checks=checks)
+                    return PartialConstraintDecision(-1,'joint_pair_outside',proof[0],proof[1],checks,0,evals,peak,engine)
+        reason='pair_budget_unresolved'if len(pairs)<len(all_pairs)else 'unresolved'
+        return PartialConstraintDecision(0,reason,pair_checks=checks,pair_evals=evals,pair_scratch_bytes=peak,pair_engine=engine)
     w=_dual_proposal(offset,c)
     proof=None if w is None else _certificate(offset,c,margin,w)
     if proof is not None:return PartialConstraintDecision(-1,'joint_dual_outside',proof[0],proof[1],dual_calls=1)
     return PartialConstraintDecision(0,'unresolved',dual_calls=1)
 
-def partial_query_membership(query,weights,*,chart,source_versions,mode='independent',max_pairs=28,top_rows=8,tolerance=1e-10):
+def partial_query_membership(query,weights,*,chart,source_versions,mode='independent',max_pairs=28,top_rows=8,tolerance=1e-10,max_pair_scratch=2<<20):
     """Pure tri-state positive intersection and explicit exclusions.
     Caller-supplied pin dict does not establish HKB current source truth.
     """
@@ -139,6 +180,6 @@ def partial_query_membership(query,weights,*,chart,source_versions,mode='indepen
     regions=(query.positive,*query.exclusions)
     if len(regions)>9 or sum(len(r.lo)for r in regions)>32:raise ValueError('bounded aggregate region inventory')
     if any(type(r)is not Region or r.dim%2 or not 1<=r.dim//2<=64 or not 1<=len(r.lo)<=32 or np.max(np.abs(r.a))>1e6 or np.max(np.abs(r.lo))>1e6 or np.max(np.abs(r.hi))>1e6 for r in regions):raise ValueError('bounded aggregate region coefficients')
-    decisions=tuple(partial_membership(r,weights,mode=mode,max_pairs=max_pairs,top_rows=top_rows,tolerance=tolerance)for r in regions)
+    decisions=tuple(partial_membership(r,weights,mode=mode,max_pairs=max_pairs,top_rows=top_rows,tolerance=tolerance,max_pair_scratch=max_pair_scratch)for r in regions)
     state=min((decisions[0].state,*(-d.state for d in decisions[1:])))
     return state,decisions

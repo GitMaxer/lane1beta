@@ -39,17 +39,19 @@ class ObservedConstraintResult:
     source_bytes:int
     pair_checks:int
     dual_calls:int
+    pair_evals:int=0
+    pair_scratch_bytes:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 def observed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,
-                          mode='independent',max_reads=4096,max_pair_checks=4096,max_dual_calls=256):
+                          mode='independent',max_reads=4096,max_pair_checks=4096,max_dual_calls=256,max_pair_scratch=2<<20):
     if type(body)is not KnowledgeBody or type(spec)is not RegionSpec:raise ValueError('explicit current local chart/owner')
     _bounded_name(namespace)
     if type(positive)is not tuple or not 1<=len(positive)<=16 or type(exclusions)is not tuple or len(exclusions)>8 or any(type(g)is not tuple or not 1<=len(g)<=16 for g in exclusions):raise ValueError('bounded positive/exclusion groups')
     groups=(positive,*exclusions)
     if sum(map(len,groups))>32 or any(type(c)is not AnchorComparison for g in groups for c in g):raise ValueError('bounded explicit anchor comparisons')
     if type(candidates)is not tuple or not 1<=len(candidates)<=256:raise ValueError('bounded explicit candidate inventory')
-    if mode not in ('independent','pair','dual')or type(max_reads)is not int or not 1<=max_reads<=4096 or type(max_pair_checks)is not int or not 0<=max_pair_checks<=65536 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=256:
+    if mode not in ('independent','pair','pair_batched','dual')or type(max_reads)is not int or not 1<=max_reads<=4096 or type(max_pair_checks)is not int or not 0<=max_pair_checks<=65536 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=256 or type(max_pair_scratch)is not int or not 0<=max_pair_scratch<=8<<20:
         raise ValueError('bounded source and numerical work cap')
     refs=tuple(r for g in groups for c in g for r in(c.near,c.far))
     all_refs=(*refs,*candidates)
@@ -70,14 +72,14 @@ def observed_intersection(body,*,namespace,spec,positive,exclusions=(),candidate
     def ref_wire(r):return r.anchor,r.identity,sha256(packets[r]).hexdigest()
     recipe=sha256(encode(dict(version='goa.observed-constraint.v1',namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels,
         groups=[[(ref_wire(c.near),ref_wire(c.far),float(c.slack))for c in g]for g in groups],candidates=[ref_wire(r)for r in candidates]))).hexdigest()
-    cache={};proofs={};positions={};rows=[];pair_used=dual_used=0
+    cache={};proofs={};positions={};rows=[];pair_used=dual_used=pair_actual=pair_peak=0
     def finish(status,complete=False):
         # Raw JSON aliases may refer to exactly one canonical current frame.
         # Preserve its first observed proof once, not duplicate witnesses.
         anchor_proofs={}
         for r in refs:
             if r in proofs:anchor_proofs.setdefault(packets[r],proofs[r])
-        return ObservedConstraintResult(namespace,recipe,status,complete,tuple(anchor_proofs.values()),tuple(rows),len(cache),sum(r.frame.inspected for r in cache.values()),sum(len(p)+len(v.frame.wire())for p,v in cache.items()),pair_used,dual_used)
+        return ObservedConstraintResult(namespace,recipe,status,complete,tuple(anchor_proofs.values()),tuple(rows),len(cache),sum(r.frame.inspected for r in cache.values()),sum(len(p)+len(v.frame.wire())for p,v in cache.items()),pair_used,dual_used,pair_actual,pair_peak)
     if body._owner.namespace!=namespace:return finish('foreign_namespace')
     if len(expect)>max_reads:return finish('insufficient_read_budget')
     def current(r):
@@ -110,10 +112,10 @@ def observed_intersection(body,*,namespace,spec,positive,exclusions=(),candidate
         decisions=[]
         for region in regions:
             method=mode
-            if mode=='pair' and pair_used>=max_pair_checks:method='independent'
+            if mode in ('pair','pair_batched')and pair_actual>=max_pair_checks:method='independent'
             if mode=='dual' and dual_used>=max_dual_calls:method='independent'
-            d=partial_membership(region,v,mode=method,max_pairs=min(28,max_pair_checks-pair_used))
-            pair_used+=d.pair_checks;dual_used+=d.dual_calls;decisions.append(d)
+            d=partial_membership(region,v,mode=method,max_pairs=min(28,max_pair_checks-pair_actual),max_pair_scratch=max_pair_scratch)
+            pair_used+=d.pair_checks;pair_actual+=d.pair_evals;pair_peak=max(pair_peak,d.pair_scratch_bytes);dual_used+=d.dual_calls;decisions.append(d)
         state=min((decisions[0].state,*(-d.state for d in decisions[1:])))
         rows.append(ConstraintCandidate(r.anchor,r.identity,state,('inside_geometry'if state==1 else 'outside_geometry'if state==-1 else 'ambiguous_geometry'),tuple(decisions),p))
     complete=all(r.state is not None for r in rows)
