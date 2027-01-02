@@ -67,7 +67,9 @@ def controller(lab, events):
 def issue(book, version, path, model, method, signals, choices, observe):
     if version is None:
         return dict(values=[0.]*STEPS, risk=[], states=[None]*STEPS, checks=[])
+    method, _, suffix = method.partition("_")
     monitor = Foresight(book, version.key, path, Source("telemetry"), policy=method,
+                        targeted=suffix == "targeted",
                         model=model if method in ("learned", "delayed") else None)
     values, risks, states, checks = [], [], [], []
     for t in range(STEPS):
@@ -84,10 +86,10 @@ def issue(book, version, path, model, method, signals, choices, observe):
     return dict(values=values, risk=risks, states=states, checks=checks)
 
 
-def run():
+def run(seeds=SEEDS, methods=METHODS):
     model = learn_hazard(training())
     rows, setups = [], []
-    for seed in SEEDS:
+    for seed in seeds:
         book, keys, logs = donors(seed)
         lab = Circuit(seed, "coupled", 2)
         log, version = research(lab, book=book, parents=keys, policy="modules", budget=18)
@@ -97,7 +99,7 @@ def run():
             signals, changes = environment(seed, case)
             observe = controller(lab, changes)
             runs = {m: issue(book, version, locations(lab.future), model, m, signals,
-                             choices, observe) for m in METHODS}
+                             choices, observe) for m in methods}
             rows.append(dict(seed=seed, case=case, runs=runs))
     return dict(setups=setups, paired=rows)
 

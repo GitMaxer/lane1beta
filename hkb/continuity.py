@@ -6,6 +6,7 @@ from .composition import ports
 from .core import digest
 from .decomposition import propagate
 from .experimental import setting
+from .diagnostics import sentinel, confirmations
 from .formation import TOLERANCE, Verdict
 from .living import Ruling, features
 from .feedback import Edition, projected
@@ -90,9 +91,13 @@ class Decision:
 
 class LiveMonitor:
     """Commit each decision before the next block. Never takes a test reader."""
-    def __init__(self, book, key, path, *, reserve=4, distinguish=False, evidence=None):
+    def __init__(self, book, key, path, *, reserve=4, distinguish=False, evidence=None,
+                 targeted=False):
         if type(reserve) is not int or reserve < 0 or type(distinguish) is not bool:
             raise ValueError("invalid adaptive policy")
+        if type(targeted) is not bool or (targeted and not distinguish):
+            raise ValueError("targeted checks require discrimination")
+        self.targeted = targeted
         self.distinguish = distinguish
         self.book, self.key = book, key
         self.path = tuple(map(tuple, ports(path).tolist()))
@@ -147,12 +152,17 @@ class LiveMonitor:
         previous = self.history[-1] if self.history else None
         prior = previous.selected if previous else "base"
         offset = previous.offset if previous else 0.
+        if self.targeted and adaptive and prior is not None:
+            current = names.index(prior) if prior in names else 0
+            indices[0] = sentinel(table, current, offset)
         read(0)
         if adaptive:
             prior_ix = names.index(prior) if prior in names else 0
             surprise = prior is None or abs(readings[0]-table[indices[0], prior_ix]-offset) > TOLERANCE
             if not surprise or self._reserve < 2:
                 indices = indices[:1]
+            elif self.targeted:
+                indices[1:] = confirmations(table, indices[0], readings[0])
             elif self.distinguish:
                 # The first response defines an offset rival. Only held-out
                 # controls can reject or corroborate this new parameter.

@@ -94,7 +94,7 @@ class Appointment:
 class Foresight:
     """Plan, act, then ingest this tick's telemetry. No future tape is passed in."""
     def __init__(self, book, key, path, source, *, policy="learned", model=None,
-                 inspections=8, reserve=4, threshold=.35):
+                 inspections=8, reserve=4, threshold=.35, targeted=False):
         if policy not in ("uniform", "paced", "learned", "delayed"):
             raise ValueError("unknown schedule")
         if (not isinstance(source, Source) or type(inspections) is not int
@@ -106,7 +106,7 @@ class Foresight:
         if model is not None:
             origin = origin.separate(model.origin)
         self.monitor = LiveMonitor(book, key, path, distinguish=True, reserve=reserve,
-                                   evidence=origin)
+                                   evidence=origin, targeted=targeted)
         self.policy, self.model, self.threshold = policy, model, threshold
         self.limit, self._ticks, self._past = inspections, (), ()
         self._plans = ()
