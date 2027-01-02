@@ -20,7 +20,7 @@ def _static(region,centers,w):
     rr=np.concatenate((lr,br),axis=0);rr/=np.maximum(rr.sum(-1,keepdims=True),1e-12)
     return rr.sum(0),A
 
-def choose_triangle_refinement(region,centers,w,cell,depths,decision,*,policy,count):
+def choose_triangle_refinement(region,centers,w,cell,depths,decision,*,policy,count,available=None):
     k=np.asarray(depths,dtype=np.int64)
     if type(cell)is not TriangleEnvelope or tuple(k)!=cell.depths or type(count)is not int or not 1<=count<=len(k)or policy not in ('uniform','static','active'):raise ValueError('bounded triangle refinement')
     static,A=_static(region,centers,w)
@@ -41,8 +41,10 @@ def choose_triangle_refinement(region,centers,w,cell,depths,decision,*,policy,co
         fraction=np.clip(upper/np.maximum(upper-lower,1e-15),0.,1.)
         impact=widths/np.maximum(widths.sum(-1,keepdims=True),1e-12)
         score=np.sum(impact*(active*(.1+fraction))[:,None],axis=0)+1e-9*static*2.**(-k)
-    score=np.where(k<16,score,-np.inf)
-    return tuple(int(i)for i in np.argsort(-score,kind='stable')[:count]if k[i]<16)
+    mask=np.ones(len(k),dtype=bool)if available is None else np.asarray(available)
+    if mask.shape!=k.shape or mask.dtype.kind!='b':raise ValueError('explicit available facet mask')
+    score=np.where((k<16)&mask,score,-np.inf)
+    return tuple(int(i)for i in np.argsort(-score,kind='stable')[:count]if k[i]<16 and mask[i])
 
 def progressive_triangle_read(read,region,centers,radii,*,budgets,weights=None,policy='uniform',round_facets=3):
     d=region.dim//2
