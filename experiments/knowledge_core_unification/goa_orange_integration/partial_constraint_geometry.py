@@ -29,7 +29,12 @@ def _problem(region,weights,tolerance):
     if p.shape!=(region.dim//2,3):raise ValueError('one explicit triadic facet per chart plane')
     known,p=_validate(p)
     A=region.a.reshape(len(region.lo),-1,2)@_SIMPLEX.T
-    base=np.sum(A[:,known,:]*p[None,known,:],axis=(1,2))
+    # Compute known coordinates in the actual chart first, just as
+    # stock cross_space does. Expanding A·vertices before multiplying
+    # a symmetric probability vector can lose a tiny cancelled coordinate
+    # with large normals; then falsely classify a near-zero constraint.
+    coords=p@_SIMPLEX # missing rows already zero, not a completion
+    base=(coords.reshape(1,-1)@region.a.T)[0]
     offset=np.r_[base-region.hi,region.lo-base]
     coeff=np.concatenate((A[:,~known,:],-A[:,~known,:]),axis=0)
     # Bound the existing stock Region.membership tolerance on EVERY
@@ -37,11 +42,19 @@ def _problem(region,weights,tolerance):
     # use its actual chart coordinate; on a missing simplex plane the
     # convex weighted absolute-coordinate sum is maximized at a vertex.
     Aabs=np.abs(region.a.reshape(len(region.lo),-1,2))
-    coords=p@_SIMPLEX
     known_scale=np.sum(Aabs[:,known,:]*np.abs(coords[None,known,:]),axis=(1,2))
     missing_scale=np.max(Aabs[:,~known,:]@np.abs(_SIMPLEX).T,axis=-1).sum(-1)
-    scale=np.maximum(1.,known_scale+missing_scale+np.maximum(np.abs(region.lo),np.abs(region.hi)))
-    margin=(tolerance+128*np.finfo(np.float64).eps)*np.r_[scale,scale]
+    bounds=np.maximum(np.abs(region.lo),np.abs(region.hi))
+    stock_scale=np.maximum(1.,known_scale+missing_scale+bounds)
+    # Separate arithmetic pad uses absolute projection operands for known
+    # rows even when their actual coordinate cancels. Missing worst-case
+    # vertex operands already charged. This covers the full coordinate
+    # and weighted dual-row summation at the bounded shapes.
+    known_operand=p[known]@np.abs(_SIMPLEX)
+    arithmetic_known=np.sum(Aabs[:,known,:]*known_operand[None,:,:],axis=(1,2))
+    arithmetic_scale=np.maximum(1.,arithmetic_known+missing_scale+bounds)
+    pad=tolerance*stock_scale+1024*np.finfo(np.float64).eps*arithmetic_scale
+    margin=np.r_[pad,pad]
     return offset,coeff,margin
 
 def _certificate(offset,coeff,margin,weights):

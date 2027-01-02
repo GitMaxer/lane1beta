@@ -51,3 +51,15 @@ def test_asymmetric_bounds_exact_stock_complete_and_conservative_partial():
     base=region([[1,0]],[-1.],[1.])
     q=QueryRegion(base,tuple(base for _ in range(9)))
     with pytest.raises(ValueError,match='bounded aggregate region'):partial_query_membership(q,[[np.nan]*3],chart='chart',source_versions={'s':'v'},mode='dual')
+
+def test_partial_known_coordinate_cancellation_is_never_false_outside():
+    # N29: expanded A·vertices cancels differently from the actual
+    # computed stock simplex coordinate when normal is large.
+    partial=np.array([[1/3]*3,[np.nan]*3])
+    full=np.array([[1/3]*3,[.2,.3,.5]])
+    A=np.array([[1e6,1e6,0.,0.]])
+    z=float(((full@_SIMPLEX).ravel()[None]@A.T)[0,0])
+    r=region(A,[z-1e-13],[z+1e-13])
+    assert r.membership((full@_SIMPLEX).reshape(1,-1),tolerance=0)[0]==1
+    for mode in ('independent','pair','dual'):
+        assert partial_membership(r,partial,mode=mode,tolerance=0).state!=-1

@@ -39,3 +39,14 @@ completions plus FP margin. Aggregate query exclusions/constraints now
 bounded, finite dual-weight sum, solver proposal maxiter/time_limit
 (not an actual guaranteed wall bound). Repeat identical external held
 masks; retain first diagnostic separately, no outcome tuning.
+
+Second independent N29 tolerance-zero cancellation counterexample:
+known symmetric facet, very large A coefficients; expanding A·vertices
+before multiplying the known probability row rounded a tiny coordinate
+differently than stock, producing false outside. Compute known product
+coordinates first exactly as stock and use flattened stock dot with
+missing terms zero (not completion). Separate stock tolerance scale from
+absolute projection-operand arithmetic scale, add conservative 1024eps
+margin at bounded dimensions/rows; full known still delegates stock.
+Retest tolerance0 and repeat identical external masks with final corrected
+band; no post-outcome method tuning.
