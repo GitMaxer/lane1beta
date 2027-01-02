@@ -738,3 +738,33 @@ Full GEO19_LOWRANK_UNCERTAINTY_RESULTS.json, four tests: compact score/logdet/re
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_lowrank_uncertainty --descriptors /path/to/verified/atlas-descriptors.json
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_lowrank_predictive_covariance
+
+## GEO20 — source-only residual rank admission (negative adaptive duty cycle; direction-specific refusal)
+
+GEO19 compact rank2 tradeoff motivated prospective selection under explicit retained uncertainty geometry cap, not reinterpretation of HELD. GEO20_PROTOCOL.md: same raw-bitwise-verified WISDM descriptor inventory, other-device activity-average measured target from source-device two-window mean, separate clocks not joined, never observed source truth or causal/native effect. Six fresh actor permutations and six remaining previously not-omitted whole activities D/I/J/M/O/R;19 FIT/20 CAL/12 HELD disjoint groups per panel, both directions, repeated corpus actors. 2,542 HELD repeated rows incl144 omitted. Primary shape cap288B rank1/2, secondary192B rank1 only, radius8B and point/scale metadata separate. No runtime default.
+
+Strict nested FIT leave-one-participant-out covariance selection: each outer validation actor excluded from *all* point/standardizer/covariance fitting. Inner18 actors each have inner leave-one-group-out ridge selection and OOF residuals, fit same GEO19 fixed residual covariance and EM with positive floor; evaluate held outer FIT actor Gaussian normalized NLL = (logdetΣ+mean squared normalized Mahalanobis norm)/(2d), omit common constant. Comparable within actor fold, fixed target units per fold, no distribution-free likelihood claim. Average actor-level validation scores. Smallest candidate rank under cap admissible iff all FIT folds converge, nested mean NLL ≤full +.05 nats/dim and ≤block3 +.01. No eligible rank => no qualified inference; best FIT candidate kept as explicitly unqualified audit only. Freeze selection before final CAL/HELD evaluation; full19 FIT point/covariance fitted then all arms group-max CAL rank19/20 independently, unchanged known-support marginal group exchangeability caveat, omitted not calibrated. Final FIT convergence also required. Research gate≥10/12 qualified, ≥10/12 all-panel noninferiority versus fixed rank2 known coverage and logvolume, ≤.9×288 mean qualified bytes.
+
+| Scope | Nested mean ΔNLL to full rank1 | Nested mean ΔNLL to full rank2 | ≤192B qualified | ≤288B qualified |
+|---|---:|---:|---:|---:|
+| Phone→watch |+.10941|+.07034|0/6|0/6|
+| Watch→phone |+.12145|+.02438|0/6|6/6 rank2|
+| Overall |—|—|0/12|6/12 rank2|
+
+Both factor ranks strongly beat block3 FIT NLL (rank1 −.16593/−.14057, rank2 −.20499/−.23765 nats/dim phone/watch respectively); all228/228 outer FIT folds converged per rank. Refusal comes from fixed full covariance proximity threshold, not optimizer incapacity. All six admitted are rank2, no rank1 or reduced average selected byte count versus fixed rank2. Their HELD group coverage62/72, same fixed rank2 by definition;6/12 noninferiority counting refusals as not usable; no policy promotion. Mean nested source-only selection time1.265s/panel, no repeated inference selection or CAL cost advantage.
+
+| Fixed controls on all panels | Numeric shape bytes | HELD known actor groups /144 | Known rows | Omitted rows | Mean log volume |
+|---|---:|---:|---:|---:|---:|
+| Block3 |192|126|99.211%|99.306%|19.697|
+| Factor1 |192|126|99.210%|100%|17.615|
+| Factor2 |288|123|99.086%|100%|15.672|
+| Full |624|125|99.087%|99.306%|15.355|
+
+Fixed rank2 still strong memory tradeoff (53.8% smaller than full, exp(.317)≈1.37× wider mean volume) but no demonstrated automatic allocation advantage, and strict FIT detects directional mismatch. Unknown activity coverage high on these particular panels only, no OOD guarantee. No selecting fixed arm after reviewing HELD. Terminate covariance variant exploration; source-direction conditional admission can be explicit resource/quality constraint in future research, but neither a general adaptive rank mechanism nor actual missing target source truth established. Independent external cohort needed.
+
+Full GEO20_ADAPTIVE_RANK_RESULTS.json contains all nested source-group folds, mean NLL comparison, selected/refused policy, calibrated fixed controls and held outcomes; three new tests for fixed caps/smallest rank, convergence/block comparator gates, and actual outer validation actor excluded from all inner point fits. **103/103 combined geometry tests**.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_adaptive_residual_rank --descriptors /path/to/verified/atlas-descriptors.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_adaptive_residual_rank
+
+All source/calibration qualification here is experiment-local; no HKB/native authorization or mutation.
