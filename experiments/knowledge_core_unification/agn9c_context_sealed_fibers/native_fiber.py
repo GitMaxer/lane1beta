@@ -14,7 +14,7 @@ from native_shared_state import (WideSource,scaled_owner,_checkpoint,_native_sha
 from receptor import Receiver
 from eligibility import permute_delta
 from sealed_fiber import FiberMap,pack
-from contrast_credit import acquire_zone
+from sealed_contrast_credit import acquire_zone
 
 ARMS=("base","learned","shuffled","static","unlocked")
 

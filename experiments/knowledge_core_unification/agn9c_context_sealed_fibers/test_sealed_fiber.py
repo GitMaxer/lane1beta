@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from sealed_fiber import Fiber,FiberMap,pack,TURNS
-from contrast_credit import acquire_zone
+from sealed_contrast_credit import acquire_zone
 from receptor import Receiver,DIM
 from geometry import centered,unit
 
