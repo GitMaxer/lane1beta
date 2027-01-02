@@ -423,7 +423,7 @@ def _check_groups(s,result,states,direct):
 
 def verify_multi_root_source_sensitivity(binding,world,pin,queries,laws,result,*,labels,policy,total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),source_budget=SourceSensitivityBudget(),verification_mode='plain'):
     if type(total_work_units) is not int or not 0<=total_work_units<=MAX_WORK:raise ValueError('bounded source verification required')
-    if type(verification_mode) is not str or verification_mode not in ('plain','quotient'):raise ValueError('explicit source verification mode required')
+    if type(verification_mode) is not str or verification_mode not in ('plain','quotient','quotient_gated'):raise ValueError('explicit source verification mode required')
     m=_Meter(total_work_units);bw=0;e=None;stats=None
     def out(ok,reason):return MultiRootSourceVerification(ok,reason,m.work+bw+(e.engine.work if e is not None else 0),verification_mode,stats if ok else None)
     try:
@@ -434,9 +434,9 @@ def verify_multi_root_source_sensitivity(binding,world,pin,queries,laws,result,*
         e=_Multi(binding,world,pin,queries,laws,replace(budget,max_work_units=min(total_work_units-m.work-bw,budget.max_work_units)),catalog_budget);e.preflight_multi();s=_Source(e,labels,policy,source_budget)
         e.charge(len(result.base.link_groups));states=dict.fromkeys(g.link.state for g in result.base.link_groups)
         accept,trans,direct=_independent_graph(s,states)
-        if verification_mode=='quotient':
+        if verification_mode in ('quotient','quotient_gated'):
             from .source_scenario_quotient import independent_forward_quotient
-            expected,stats=independent_forward_quotient(s,states,accept,trans,direct)
+            expected,stats=independent_forward_quotient(s,states,accept,trans,direct,gated=verification_mode=='quotient_gated')
         else:expected=_independent_forward(s,states,accept,trans,direct)
         for x in result.outcomes:
             s.charge()
@@ -452,7 +452,7 @@ def verify_multi_root_source_sensitivity(binding,world,pin,queries,laws,result,*
 
 def certified_multi_root_source_sensitivity(binding,world,pin,queries,laws,*,labels,policy,method,total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),source_budget=SourceSensitivityBudget(),verification_mode='plain'):
     if type(total_work_units) is not int or not 0<=total_work_units<=MAX_WORK:raise ValueError('bounded source-sensitivity work required')
-    if type(verification_mode) is not str or verification_mode not in ('plain','quotient'):raise ValueError('explicit source verification mode required')
+    if type(verification_mode) is not str or verification_mode not in ('plain','quotient','quotient_gated'):raise ValueError('explicit source verification mode required')
     if type(method) is not str or method not in ('reverse','scenario_reverse','scenario_forward','root_scalar'):raise ValueError('explicit source sensitivity method required')
     e=_Multi(binding,world,pin,queries,laws,replace(budget,max_work_units=min(total_work_units,budget.max_work_units)),catalog_budget);bw=0
     try:

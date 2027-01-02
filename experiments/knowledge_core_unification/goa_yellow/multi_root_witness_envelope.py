@@ -204,8 +204,8 @@ def _payload(snapshot,pin,cues,facts,decls,nodes,roots):
                    tuple((a.object,a.status,a.rank)for a in r.alternatives),r.missing_guards,r.cue_index,r.root_node,r.acceptance_group,
                    r.terminal_to_root_link_groups,tuple((u.ordinal,u.kind,u.node,u.receipt_ordinal,u.fact_index)for u in r.receipt_uses))for r in roots))
 
-def build_multi_root_envelope(binding,world,pin,queries,laws,result,*,expected_world,selections,total_work_units,
-        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget()):
+def _build_multi_root_envelope(binding,world,pin,queries,laws,result,*,expected_world,selections,total_work_units,
+        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget(),_streaming=False):
     if type(total_work_units)is not int or not 0<=total_work_units<=MAX_WORK:raise ValueError('bounded aggregate multi-root envelope work required')
     if type(budget)is not RecursiveBudget or type(catalog_budget)is not CatalogBudget or type(envelope_budget)is not MultiRootEnvelopeBudget:
         raise ValueError('explicit bounded multi-root verifier and envelope caps required')
@@ -402,7 +402,11 @@ def build_multi_root_envelope(binding,world,pin,queries,laws,result,*,expected_w
         # Seal exact selected typed metadata only, not full compact closure
         # result. Current independent batch replay required every call.
         selected_work=m.work-vw-iw;start=m.work
-        try:seal,nbytes=_seal(_payload(snap,pin,cues,facts,decls,nodes,roots),m,o.max_payload_bytes)
+        try:
+            if _streaming:
+                from .multi_root_streaming_seal import _streaming_seal
+                seal,nbytes,_=_streaming_seal(snap,pin,cues,facts,decls,nodes,roots,m,o.max_payload_bytes)
+            else:seal,nbytes=_seal(_payload(snap,pin,cues,facts,decls,nodes,roots),m,o.max_payload_bytes)
         finally:sealwork=m.work-start
         _exact(_current(binding,world,expected_world,pin),'current_map_changed_at_seal')
         env=MultiRootWitnessEnvelope(snap,pin,tuple(cues),tuple(facts),tuple(decls),tuple(nodes),tuple(roots),
@@ -410,6 +414,12 @@ def build_multi_root_envelope(binding,world,pin,queries,laws,result,*,expected_w
         return out('qualified_nonexecuting_multi_root_envelope','current_root_specific_conditional_metadata_only',env)
     except (_Cap,_Refuse,ValueError,TypeError,KeyError,AttributeError,IndexError,AssertionError,UnicodeError)as e:
         return out('refused',str(e)[:MAX_TEXT])
+
+def build_multi_root_envelope(binding,world,pin,queries,laws,result,*,expected_world,selections,total_work_units,
+        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget()):
+    """Original exact v1 builder; default seal implementation unchanged."""
+    return _build_multi_root_envelope(binding,world,pin,queries,laws,result,expected_world=expected_world,selections=selections,
+        total_work_units=total_work_units,budget=budget,catalog_budget=catalog_budget,envelope_budget=envelope_budget)
 
 def _shape_check(e,m,o):
     """Bounded exact typed shell before replay/equality (not proof)."""
@@ -477,18 +487,25 @@ def _shape_check(e,m,o):
             st(u.kind);_exact(u.ordinal==j and u.node<len(e.nodes) and u.fact_index<len(e.facts),'envelope_use_reference')
     return True
 
-def verify_multi_root_envelope(binding,world,pin,queries,laws,result,envelope,*,expected_world,selections,total_work_units,
-        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget()):
+def _verify_multi_root_envelope(binding,world,pin,queries,laws,result,envelope,*,expected_world,selections,total_work_units,
+        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget(),_streaming=False):
     if type(total_work_units)is not int or not 0<=total_work_units<=MAX_WORK or type(envelope_budget)is not MultiRootEnvelopeBudget:
         raise ValueError('explicit bounded multi-root envelope check caps required')
     pre=_Meter(total_work_units)
     try:_shape_check(envelope,pre,envelope_budget)
     except (_Cap,_Refuse,ValueError,TypeError,KeyError,AttributeError,IndexError)as e:
         return MultiRootEnvelopeCheck(False,str(e)[:MAX_TEXT],pre.work)
-    a=build_multi_root_envelope(binding,world,pin,queries,laws,result,expected_world=expected_world,selections=selections,total_work_units=pre.remaining,
-                                budget=budget,catalog_budget=catalog_budget,envelope_budget=envelope_budget)
+    a=_build_multi_root_envelope(binding,world,pin,queries,laws,result,expected_world=expected_world,selections=selections,total_work_units=pre.remaining,
+                                budget=budget,catalog_budget=catalog_budget,envelope_budget=envelope_budget,_streaming=_streaming)
     if a.envelope is None:return MultiRootEnvelopeCheck(False,a.reason,pre.work+a.work)
     quote=a.envelope.sealed_payload_bytes+64
     if quote>pre.remaining-a.work:return MultiRootEnvelopeCheck(False,'multi_root_envelope_comparison_budget',pre.work+a.work)
     ok=a.envelope==envelope and _current(binding,world,expected_world,pin)
     return MultiRootEnvelopeCheck(ok,'exact_current_multi_root_envelope_reissued'if ok else 'current_multi_root_envelope_mismatch',pre.work+a.work+quote)
+
+
+def verify_multi_root_envelope(binding,world,pin,queries,laws,result,envelope,*,expected_world,selections,total_work_units,
+        budget=RecursiveBudget(),catalog_budget=CatalogBudget(),envelope_budget=MultiRootEnvelopeBudget()):
+    """Original v1 independent current reissue; default seal unchanged."""
+    return _verify_multi_root_envelope(binding,world,pin,queries,laws,result,envelope,expected_world=expected_world,selections=selections,
+        total_work_units=total_work_units,budget=budget,catalog_budget=catalog_budget,envelope_budget=envelope_budget)
