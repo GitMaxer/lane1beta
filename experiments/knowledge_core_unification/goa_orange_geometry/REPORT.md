@@ -543,3 +543,50 @@ Results `GEO14_MHEALTH_RESULTS.json`, `GEO14_WORKSPACE_RESULTS.json`; six new te
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_local_topology --mhealth /path/to/verified/mhealth.zip
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_topology_workspace --mhealth /path/to/verified/mhealth.zip
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_local_persistent_topology
+
+## GEO15 — bounded ordered SO(3) operators, real observed transfer and strict future signal forecasting (negative task default)
+
+Separate local operator geometry from graph/path algorithms, full Clifford or native/HKB claims. [Kabsch, proper least-squares rotation](https://doi.org/10.1107/S0567739476001873), [Solà et al., micro Lie theory for robotics](https://www.iri.upc-csic.es/publications/show/2089) motivate bounded SO(3) exp/log and composition; not a pose-estimation/robotics task. Accelerometer signal includes gravity plus linear acceleration; proper fitted rotations are numerical correspondences, **not measured body rotations** or causal physical laws. NumPy Rodrigues matrix/vector exp, proper SVD with determinant correction, principal log refuses near π singular cut, zero mean/antipodal directions refused, no full Clifford. Explicit source correspondences in order, no graph paths. Frozen GEO15_PROTOCOL.md.
+
+### Controlled exact noncommutation is not an artificial task win
+
+Two proper rotations Rx(60°), Ry(45°) on supplied probe vectors: Frobenius commutator1.0624, ordered exact target RMSE0, reverse .4989, abelian exp(logR1+logR2) .2635. But strong direct proper Kabsch and linear fit on separate observed support rows recover same held probes to 5.8e−16 and 2.9e−16; ordered rotation not uniquely superior when direct target support available. Exact local observed affine-centered rotation product relative RMSE4.8e−16, direct Procrustes3.6e−16, direct affine6.8e−16, reversed .5498 and abelian .2934. Norm/inverse error≤2.3e−16, determinant1; controlled geometry demonstration only. Unit tests proper reflection correction, near-antipodal/cut refusal, rank guard, and independent held target row changes do not affect support-fitted rotations.
+
+### Task A — MHEALTH explicitly observed relative geometry, not forecast
+
+Reuse pinned official acceleration-only GEO14 archive/700 windows/10 actors. Three sensors per window, 2,100 local cases; segments [0:80],[85:165],[170:250], support even offsets40 in **all three including target C**, held odd offsets40. Pairing equal temporal segment offsets is explicit observational pairing, not proof of physical rigidity. Same support means A/B/C for all arms, centered AB/BC proper Kabsch product vs direct proper AC, abelian log-sum and reverse same-rotors, additive mean shift, direct/ordered affine-ridge. Local rank2/excitation/proper determinant uniqueness/log cut common gate; **2098/2100** cases qualified, two rotation-log cuts refused (not body motion validation). All models same 27-float/216B reserved local state; active additive72B, direct144B, ordered216B. Same support, λ0/.01/.1/1 relative covariance ridge. FIT descriptive, independent two-actor CAL chooses λ/mode, omitted activity absent FIT/CAL; HELD3 actors per seed, repeated folds. Local chart uses target support, so held result is within-observed correspondence transfer, not prediction of an entirely unobserved temporal target.
+
+| Method (CAL-only λ selected) | HELD relative vector RMSE | HELD physical vector RMSE m/s² |
+|---|---:|---:|
+| Ordered proper rotations | 1.3540 | 9.8154 |
+| Direct proper Procrustes | 1.2450 | 8.3301 |
+| Same rotors reverse diagnostic | 1.3794 | 9.9309 |
+| Same rotors abelian log-sum diagnostic | 1.4010 | 10.1572 |
+| Additive mean shift | 1.4685 | 10.7344 |
+| Ordered affine | .9616 | 6.9724 |
+| **Direct affine (CAL selects in all six)** | **.9274** | **6.4451** |
+
+Relative error sqrt(mean held case squared residual normalized by support C centered RMS²), repeated cases3,775/3,780 qualified HELD (151,000 vector offsets; 306 omitted-activity cases all qualified). Actual 2 unique log-cut refusals, five repeated HELD refusals; direct affine/additive diagnostic preserved on rejected cases, no forced geometry. Ordered vs strongest E relative error ~46% worse, **0/6 CAL promotions and 0/6 HELD wins**. Median fitted-product commutator norm averaged panels1.8846, all3,775 >.001, so strong numerical noncommutation **does not imply** useful transfer across these physical segments; ordered modestly better than its swapped or abelian same-rotor diagnostic, but weaker than direct Procrustes and affine. Omitted activity ordered1.338 vs direct affine .920. Local CPU mean common gate1.405ms/case, rotor family fitting .487ms, linear family .143ms (all per λ family fits, not one isolated arm, actual source windows), held query tens of microseconds; no energy/RSS/HKB/native claim. Direct flat/affine preferred here.
+
+### Task B — strict prefix-only actual future direction (HAPT)
+
+Official [Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI](https://doi.org/10.24432/C54G7M), CC BY4.0, pinned archive SHA256 4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09. Acceleration text files only, no gyro read; same source boundary rule yields174/174 direction-qualified actual events/29 participants, six transition labels. Input before64 mean unit signal direction and first motion16 only (two8 means), target after64 unit mean, no overlap, no future duration/transition label in input. Minimal local direction-log u1/u2 from these known early vectors, not true body rotations. Held type omitted **both FIT and CAL**, only HELD contains that transition; twelve FIT, seven CAL, ten HELD participants per split. Six seeds/omitted types, FIT60/CAL35/HELD60 events per panel; repeated held360 (known300/omitted60), not independent cohorts. Fit two bounded affine Lie rotor mappings from observed log increments, each principal radius <π by tanh, order R2R1; same24-parameter abelian applies exp(sum of bounded log increments), reverse diagnostic same fitted H parameters. Strong Euclidean additive residual, direct affine on raw directions, affine on **same Lie features without ordered composition**, global proper Procrustes v2→target. Equal32-float256B reserved state, active H/abelian192B, E affine240B, additive168B, Procrustes72B; deterministic FIT nonlinear solver (optional detached SciPy 1.17.0, CAL λ=.01/.1/1/10), normalize all E outputs. Prefix continuation diagnostic no trained weights. Forecast actual after-window mean signal direction, **not full trajectory prediction, causally identified intervention or body rotation**.
+
+| Method | HELD unit-component RMSE | Mean angle error degrees | Omitted transition RMSE |
+|---|---:|---:|---:|
+| Ordered Lie | .4190 | 38.08 | .5097 |
+| Abelian same-capacity fit | .4178 | 37.91 | .5046 |
+| Reverse same learned rotors | .4663 | 44.20 | .5340 |
+| Direct Procrustes | .4204 | 38.09 | .4679 |
+| Euclidean additive | .6377 | 62.63 | .6431 |
+| Affine raw directions | .3804 | 32.50 | .5054 |
+| Affine Lie features | .3865 | 33.13 | .5121 |
+| **CAL-selected strongest control** (raw affine4/6, Lie affine2/6) | **.3832** | **32.71** | .5167 |
+| Prefix continuation v2 | .6908 | 69.84 | .6388 |
+
+**0/6 ordered CAL promotions and 0/6 HELD wins** including best noncommutative control; no forecast fallback. Ordered helps versus swapped same rotors, not versus same-capacity abelian fit or stronger simple affine models. Omitted subgroup .5097 versus selected flat .5167 small favorable mean but direct global Procrustes .4679 better on that subgroup; no robust order selection. All24 fitted nonlinear candidates per Lie arm converged, no optimizer failure explanation. Local CPU mean selected ordered fit312.8ms, abelian250.2ms, raw affine0.152ms, affine Lie .112ms; held60-row query ordered .399ms vs raw affine .146ms, no speed benefit; active state bytes above, optimizer scratch not RSS. Source forecast can learn useful signal direction (strong affine improves prefix continuation), but explicit order composition does not add demonstrated task utility at equal reserved budget. No default, no further tuning of this variant, retain math operators only for independently verified supplied transformation semantics, not inferred native cognition.
+
+Full reproducible GEO15_ORDERED_SO3_RESULTS.json; 6 new tests incl controlled order vs direct exact controls, norm/cut/rank safeguards, actual target support/held distinction, HAPT accel-only source fixture without gyro and changed after-target preserving prefix, equal state/deterministic fit; **82/82 combined geometry suite**. SciPy optional only nonlinear forecast; corresponding test explicitly skips if absent, local SO(3) NumPy only. No raw sensor data copied, no native/HKB or graph changes.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_ordered_so3 --mhealth /path/to/verified/mhealth.zip --hapt /path/to/verified/hapt.zip
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_ordered_so3_geometry
