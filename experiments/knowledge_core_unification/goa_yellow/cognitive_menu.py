@@ -6,8 +6,9 @@ HKB remains the only facts/typed-lifetime authority. Navigation is an optional
 existing 64D owner batch, not a second geometry. All graph work is query-local.
 """
 from dataclasses import dataclass, replace
-from typing import Any
-from .adaptive_routing import resource_cap
+from .resource_math import resource_cap
+from .cognitive_types import ResourceHint, RelationIntent, ObservationIntent, GraphWork, CognitiveResult
+from .fast_menu import _dispatch_current_explicit
 from .extraction import (ExtractionBudget, GraphRequest, NavigationBatch,
                          extract_view, verify_current_view, StaleSnapshot)
 from .fact_compatibility import fact_graph
@@ -41,6 +42,9 @@ from .focus_topk import qualified_focus_topk,MODES as FOCUS_MODES
 from .source_set_topk import qualified_source_set_topk,MODES as SOURCE_SET_MODES
 from .navigation_multirole import MultiRoleNavigationIntent,MultiRoleBudget,read_multirole_navigation
 from .nested_source_cuts import CutBudget,minimal_source_cuts
+from .recursive_source_cuts import RecursiveSourceBudget,recursive_source_cuts
+from .context_comparison import ContextComparisonIntent,ContextComparisonBudget,read_context_comparison
+from .context_comparison_groups import ContextPairRequest,read_context_comparison_groups,read_context_requested_pairs
 from .evidence_source_sequence import EvidenceOffer,plan_evidence_sequence
 from .clarification_depth_sequence import DepthOffer,clarify_depth_sequence
 from .hypothesis_refinement import RefinementBudget,Refinement,refine
@@ -70,37 +74,6 @@ from .obligation_read import read_obligations
 from .budget_audit import (worst_case_audit_reserve, audit_search_result, audit_hybrid_result,
                            audit_relaxed_core, audit_enumeration_result,
                            audit_component_enumeration, audit_root_certificate)
-
-
-@dataclass(frozen=True)
-class ResourceHint:
-    """Explicit caller hint, not an authenticated native chemistry receipt."""
-    owner: str
-    generation: str
-    atp_q8: int
-    ado_q8: int
-
-    def limit(self,base:int,owner:str,generation:str):
-        if self.owner!=owner or self.generation!=generation:
-            raise ValueError('foreign or stale resource hint')
-        return resource_cap(base,atp_q8=self.atp_q8,ado_q8=self.ado_q8)
-
-
-@dataclass(frozen=True)
-class RelationIntent:
-    owner: str
-    generation: str
-    context: str
-    query: Query
-    laws: tuple=()
-    audit_laws: bool=False
-    mode: str='strict_path'
-
-    def __post_init__(self):
-        if self.mode not in ('strict_path','hkb_visible','support_scalar','support_masked','support_blockers','obligation_plan') or type(self.audit_laws) is not bool:
-            raise ValueError('invalid relation mode')
-        if self.mode!='strict_path' and (not self.laws or self.query.object is not None):
-            raise ValueError('HKB/source-support read requires declared laws and unfiltered head')
 
 
 @dataclass(frozen=True)
@@ -226,6 +199,56 @@ class MultiRoleReadIntent:
     def __post_init__(self):
         if type(self.task) is not MultiRoleNavigationIntent or type(self.limits) is not MultiRoleBudget or self.method not in ('union','per_role'):
             raise ValueError('explicit bounded multi-role current read required')
+
+
+@dataclass(frozen=True)
+class ContextReadIntent:
+    """Explicit named subjects and independently pinned scopes; no merge."""
+    task:ContextComparisonIntent
+    mode:str='full_pairs'
+    method:str='scope_union'
+    limits:ContextComparisonBudget=ContextComparisonBudget()
+    pair_requests:tuple|None=None
+    expand_all:bool=False
+
+    def __post_init__(self):
+        if (type(self.task) is not ContextComparisonIntent or type(self.limits) is not ContextComparisonBudget
+                or self.mode not in ('full_pairs','groups','requested_pairs')
+                or self.method not in ('scope_union','scope_union_reserved','role_batch','per_slot')
+                or type(self.expand_all) is not bool
+                or self.pair_requests is not None and (type(self.pair_requests) is not tuple
+                    or any(type(x) is not ContextPairRequest for x in self.pair_requests))
+                or self.mode=='full_pairs' and (self.pair_requests is not None or self.expand_all)
+                or self.mode=='requested_pairs' and self.pair_requests is None and not self.expand_all
+                or self.expand_all and self.pair_requests is not None):
+            raise ValueError('explicit bounded current context comparison output required')
+
+
+@dataclass(frozen=True)
+class RecursiveSourceCutsIntent:
+    """Bounded diagnostic exclusion of current positively grounded recursive support."""
+    pin:CatalogPin
+    laws:tuple
+    query:Query
+    target:str
+    exclusions:tuple=()
+    protected_groups:tuple=()
+    head_group:str|None=None
+    pairwise:bool=False
+    limits:CutBudget=CutBudget()
+    source_limits:RecursiveSourceBudget=RecursiveSourceBudget()
+    method:str='symbolic'
+    linear_mode:str='none'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple or type(self.query) is not Query
+                or self.query.object is not None or type(self.target) is not str or not self.target
+                or type(self.exclusions) is not tuple or type(self.protected_groups) is not tuple
+                or self.head_group is not None and (type(self.head_group) is not str or not self.head_group)
+                or type(self.pairwise) is not bool or type(self.limits) is not CutBudget
+                or type(self.source_limits) is not RecursiveSourceBudget
+                or self.method not in ('symbolic','exhaustive','implicit') or self.linear_mode not in ('none','auto')):
+            raise ValueError('explicit bounded positive recursive source-cut diagnostic required')
 
 
 @dataclass(frozen=True)
@@ -468,22 +491,6 @@ class SourceBatchIntent:
 
 
 @dataclass(frozen=True)
-class ObservationIntent:
-    """Explicit observed current slot. Never audits or derives logical laws."""
-    pin: CatalogPin
-    catalog: LawCatalog
-    query: FactOnlyQuery
-    raw_audit: bool=False
-    laws: tuple|None=None
-
-    def __post_init__(self):
-        if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog
-                or type(self.query) is not FactOnlyQuery or self.query.intent!='observed_fact_only'
-                or type(self.raw_audit) is not bool or (self.raw_audit and type(self.laws) is not tuple)):
-            raise ValueError('explicit current observation intent required')
-
-
-@dataclass(frozen=True)
 class SourceDiverseIntent:
     """Explicit caller nonnegative group utilities, not factual trust."""
     request: GraphRequest
@@ -578,52 +585,6 @@ class GraphIntent:
             raise ValueError('pruned QC not qualified for this parameter')
 
 
-@dataclass(frozen=True)
-class GraphWork:
-    extraction: int=0
-    verification: int=0
-    record_pair: int=0
-    graph_build_reserved: int=0
-    graph_build_work: int=0
-    grouping_work: int=0
-    group_verification_work: int=0
-    search: int=0
-    witness_audit_reserved: int=0
-    witness_audit_work: int=0
-
-    @property
-    def total(self):
-        return self.extraction+self.verification+self.record_pair+self.graph_build_work+self.grouping_work+self.group_verification_work+self.search+self.witness_audit_work
-
-
-@dataclass(frozen=True)
-class CognitiveResult:
-    purpose: str
-    owner: str
-    generation: str
-    context: str
-    base_budget: int
-    effective_budget: int
-    status: str
-    reason: str
-    result: Any=None
-    view_digest: str|None=None
-    work: GraphWork|None=None
-    relation_work: int=0
-    independently_certified: bool=False
-    # No GOA result can directly create knowledge or authorize physical readout.
-    execution_permitted: bool=False
-    query_view: Any=None
-    pair_evidence: Any=None
-    view_verification: Any=None
-    cost_scope: str='pooled_declared'
-    audit_receipt: Any=None
-    group_audit_receipt: Any=None
-
-    @property
-    def charged(self):return self.relation_work if self.work is None else self.work.total
-
-
 def _limit(cap):
     if type(cap) is not int or cap<0:raise ValueError('nonnegative work cap required')
     return cap
@@ -667,6 +628,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,MultiRoleReadIntent):
         req=intent.task.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='observed_selected_multirole_alternatives'
+    elif isinstance(intent,ContextReadIntent):
+        owner,generation,context=intent.task.owner,intent.task.generation,'multiple_scopes'
+        purpose='current_context_comparison'
+    elif isinstance(intent,RecursiveSourceCutsIntent):
+        p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='recursive_conditional_source_exclusion_cuts'
     elif isinstance(intent,SourceCutsIntent):
         p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
         purpose='minimal_conditional_source_exclusion_cuts'
@@ -749,13 +716,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     except ValueError:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
     if isinstance(intent,ObservationIntent):
-        if navigation is not None:raise ValueError('observation requires explicit identity')
-        if intent.raw_audit and not isinstance(hkb_binding,HKBReadBinding):
-            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
-        r=read_qualified_fact(world,intent.query,catalog=intent.catalog,pin=intent.pin,
-                              total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
-        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
-                               relation_work=r.work_units)
+        return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)
     if isinstance(intent,LogicalReuseIntent):
         if navigation is not None:raise ValueError('logical reuse requires explicit current identity')
         if not isinstance(hkb_binding,HKBReadBinding):
@@ -775,6 +736,30 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         r=read_multirole_navigation(hkb_binding,world,intent.task,navigation,budget=cap,method=intent.method,limits=intent.limits)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units,cost_scope='pooled_current_complete_geometry_and_independent_role_slots')
+    if isinstance(intent,ContextReadIntent):
+        if navigation is not None:raise ValueError('context comparison requires explicit named subjects')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        if intent.mode=='full_pairs':
+            r=read_context_comparison(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+        else:
+            op=read_context_comparison_groups if intent.mode=='groups' else read_context_requested_pairs
+            r=op(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits,
+                 pair_requests=intent.pair_requests,expand_all=intent.expand_all)
+        # Multiple scopes is descriptive; individual actual scope pins in
+        # the output remain separate and never establish a combined scope.
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_independently_verified_scopes_and_requested_comparisons')
+    if isinstance(intent,RecursiveSourceCutsIntent):
+        if navigation is not None:raise ValueError('recursive source diagnostic requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=recursive_source_cuts(hkb_binding,world,intent.pin,intent.query,intent.laws,target=intent.target,
+                              total_work_units=cap,source_budget=intent.source_limits,cut_budget=intent.limits,
+                              caller_exclusions=intent.exclusions,protected_groups=intent.protected_groups,
+                              head_group=intent.head_group,pairwise=intent.pairwise,method=intent.method,linear_mode=intent.linear_mode)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work,cost_scope='pooled_current_recursive_cut_and_independent_grounded_requalification')
     if isinstance(intent,SourceCutsIntent):
         if navigation is not None:raise ValueError('source exclusion diagnostic requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):
@@ -929,17 +914,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             r=read_support(world,owner=owner,context=context,query=intent.query,laws=intent.laws,budget=cap,method=method)
             return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
         if intent.mode=='hkb_visible':
-            if not isinstance(hkb_binding,HKBReadBinding) or any(l.head!=intent.query.predicate for l in intent.laws):
-                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_or_mismatched_upstream_binding',cost_scope='visible_hkb_only')
-            try:
-                r=direct_hkb_read(hkb_binding,world,intent.laws,context,intent.query.subject,
-                                  DirectBudget(max_visible_units=cap),owner=owner,generation=generation,
-                                  expected_scope_version=world.scope_versions.get(context,''))
-            except (ValueError,TypeError,StaleSnapshot):
-                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','invalid_upstream_binding',cost_scope='visible_hkb_only')
-            status='hkb_'+r.answer.status if r.answer is not None else r.status
-            return CognitiveResult(purpose,owner,generation,context,budget,cap,status,r.reason,r,
-                                   relation_work=r.cost.visible_units,cost_scope='visible_hkb_only')
+            return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)
         r=read_path(world,owner=owner,context=context,query=intent.query,laws=intent.laws,
                     budget=cap,audit_laws=intent.audit_laws,independent_plan=True)
         status=r.result.status if r.result is not None else 'unresolved'

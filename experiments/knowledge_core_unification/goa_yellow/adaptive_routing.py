@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from enum import IntEnum
 from math import ceil, isfinite, sqrt
 from typing import Callable, Generic, Iterable, Mapping, TypeVar
+try:
+    from .resource_math import resource_cap
+except ImportError:
+    from resource_math import resource_cap
 
 
 class Mode(IntEnum):
@@ -104,18 +108,6 @@ class Observation:
         )
 
 
-def resource_cap(base_cap: int, *, atp_q8: int, ado_q8: int) -> int:
-    """Optional *resource-only* modulation; caller must validate chemistry receipt.
-
-    This monotone integer map never enlarges the original cap. It is not a
-    physiological model and must not be used as evidence for a conclusion.
-    """
-    _integer(base_cap, "base_cap")
-    for value, name in ((atp_q8, "atp_q8"), (ado_q8, "ado_q8")):
-        _integer(value, name)
-        if value > 256:
-            raise ValueError(f"{name} exceeds Q8 unit interval")
-    return base_cap * atp_q8 * (256 - ado_q8) // (256 * 256)
 
 
 class BudgetExceeded(RuntimeError):
