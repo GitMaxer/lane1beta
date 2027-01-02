@@ -1,0 +1,116 @@
+{
+  "seed": 19383,
+  "device": "cpu",
+  "actual_ticks": 4274,
+  "sealed": [],
+  "receipt_verified": true,
+  "max_realized_margin_error": 1.71661376953125e-05,
+  "stages": [
+    {
+      "stage": "A",
+      "cal_candidates": 0,
+      "chosen": "residual_grad50",
+      "cal_gain": 0.0,
+      "cal_phases": 0,
+      "cal_context": [
+        10,
+        10
+      ],
+      "confirm_gain": 7.653236389160156e-05,
+      "confirm_phases": 1,
+      "confirm_context": [
+        41,
+        41
+      ],
+      "sham_gain": -0.00016117095947265625,
+      "admitted": false,
+      "actual_update_norm": 0.0
+    },
+    {
+      "stage": "B",
+      "cal_candidates": 0,
+      "chosen": "residual_grad50",
+      "cal_gain": 0.0,
+      "cal_phases": 0,
+      "cal_context": [
+        6,
+        6
+      ],
+      "confirm_gain": 0.0,
+      "confirm_phases": 0,
+      "confirm_context": [
+        51,
+        51
+      ],
+      "sham_gain": -0.00037097930908203125,
+      "admitted": false,
+      "actual_update_norm": 0.0
+    },
+    {
+      "stage": "C",
+      "cal_candidates": 0,
+      "chosen": "residual_grad50",
+      "cal_gain": 0.0,
+      "cal_phases": 0,
+      "cal_context": [
+        9,
+        9
+      ],
+      "confirm_gain": 6.604194641113281e-05,
+      "confirm_phases": 1,
+      "confirm_context": [
+        50,
+        52
+      ],
+      "sham_gain": 6.270408630371094e-05,
+      "admitted": false,
+      "actual_update_norm": 0.0
+    }
+  ],
+  "held": {
+    "A": {
+      "gain": 0.0,
+      "acquired": false,
+      "retained": false
+    },
+    "B": {
+      "gain": 0.0,
+      "acquired": false,
+      "retained": false
+    },
+    "C": {
+      "gain": 0.0,
+      "acquired": false,
+      "retained": false
+    }
+  },
+  "three_skill_retention": false,
+  "memory_bytes": 0,
+  "fit_summary": [
+    {
+      "stage": "A",
+      "initial_loss": 0.08276656474984831,
+      "rank_loss": 0.016429060897224672,
+      "examples": 40,
+      "active_cells": 240,
+      "one_gradient_rank_loss": 0.02425627164123368
+    },
+    {
+      "stage": "B",
+      "initial_loss": 0.07154667184965874,
+      "rank_loss": 0.01573275844527582,
+      "examples": 44,
+      "active_cells": 260,
+      "one_gradient_rank_loss": 0.024852174087496424
+    },
+    {
+      "stage": "C",
+      "initial_loss": 0.07268376442955936,
+      "rank_loss": 0.01883476139675969,
+      "examples": 32,
+      "active_cells": 220,
+      "one_gradient_rank_loss": 0.02971697147990539
+    }
+  ],
+  "method": "residual"
+}
