@@ -234,7 +234,8 @@ class RepeatedInteractionSession(LocalReadingSession):
             a=len(pages);pages.extend(p);offsets.append((z,a,len(pages)))
         pages=tuple(pages);offsets=tuple(offsets);ids,_=_ids(first.active);slices=self.bank.layout.slices
         needed=sum(len(pages)*16+(slices[i].stop-slices[i].start)*4+ANCHOR_METADATA_BYTES for i in ids)if pages else 0
-        if needed>self.max_anchor_bytes:raise MemoryError('explicit anchor numeric cap exceeded')
+        extra=self._extra_anchor_bytes(offsets,ids)
+        if needed+extra>self.max_anchor_bytes:raise MemoryError('explicit anchor numeric cap exceeded')
         validation=(time.process_time_ns()-start)/1e6;out=[];blocks={}
         st=time.process_time_ns()
         q,ids,pairs,calls=self._queries(first,bool(pages));payload=0
@@ -246,6 +247,7 @@ class RepeatedInteractionSession(LocalReadingSession):
                 rows=tuple(p.payload[sl]for p in pages);b=build_anchor_block(i,q[i],rows);blocks[i]=b;payload+=sum(v.nbytes for v in rows)
             del rows
         if sum(b.logical_bytes for b in blocks.values())!=needed:raise RuntimeError('anchor retained budget mismatch')
+        if self._prepare_anchor_extra(blocks,offsets)!=extra:raise RuntimeError('extra anchor retained budget mismatch')
         admitted=[]
         for j,p in enumerate(pages):
             fs=[0.]*3;ps=[0.]*3
@@ -283,7 +285,15 @@ class RepeatedInteractionSession(LocalReadingSession):
         self._guard()
         # Anchor arrays, vectors and context are not returned or stored on
         # self. Any later read_sequence must build a fresh source-current anchor.
-        return SequenceBatch(tuple(out),needed,validation,qcount,"grouped" if grouped_qualification else "per_item",qused,qbytes)
+        return SequenceBatch(tuple(out),needed+extra,validation,qcount,"grouped" if grouped_qualification else "per_item",qused,qbytes)
+    def _extra_anchor_bytes(self,offsets,ids):
+        return 0
+    def _prepare_anchor_extra(self,blocks,offsets):
+        return 0
+    def _selected_subruns(self,ctx,offsets,anchors,contexts):
+        return tuple(authorized_runs(offsets,ctx.selection)),0,0
+    def _observe_row_screen(self,a,e,upper,threshold):
+        pass
     def _query_certificate(self,anchor,query):
         return delta_query(anchor,query)
     def _anchor_bound(self,anchor,context,a,e):
@@ -296,9 +306,11 @@ class RepeatedInteractionSession(LocalReadingSession):
         contexts=tuple({i:self._query_certificate(b[i],query[i])for i in ids}if has else {} for b in anchors)
         qbytes=sum(b[i].query_bytes for b,c in zip(anchors,contexts)for i in c)
         maxdelta=min(max((d.relative_delta for d in c.values()),default=0.)for c in contexts)
-        pages=[];ranks=[];ws=[];pair_arrays=[];rows=pth=local=0
-        for run in authorized_runs(offsets,ctx.selection):
-            a,e=run[0][1],run[-1][2];ps=source_pages[a:e];w=run_weights(run,ctx.weights);rows+=len(ps);upper=np.zeros(len(ps),np.float64);pair_uppers=[]
+        pages=[];ranks=[];ws=[];pair_arrays=[]
+        rows=sum(e-a for z,a,e in offsets if z in ctx.selection)
+        runs,pth,local=self._selected_subruns(ctx,offsets,anchors,contexts)
+        for run in runs:
+            a,e=run[0][1],run[-1][2];ps=source_pages[a:e];w=run_weights(run,ctx.weights);upper=np.zeros(len(ps),np.float64);pair_uppers=[]
             for i in ids:
                 u=None
                 for b,c in zip(anchors,contexts):
@@ -306,7 +318,7 @@ class RepeatedInteractionSession(LocalReadingSession):
                     u=ub if u is None else np.minimum(u,ub)
                 upper+=u
                 if i>=3:pair_uppers.append(u)
-            upper=np.minimum(1.,upper/total+8e-15);keep=np.flatnonzero(upper>=ctx.threshold);pth+=len(ps)-len(keep)
+            upper=np.minimum(1.,upper/total+8e-15);self._observe_row_screen(a,e,upper,ctx.threshold);keep=np.flatnonzero(upper>=ctx.threshold);pth+=len(ps)-len(keep)
             pages.extend(ps[int(i)]for i in keep);ranks.append(np.nextafter(upper[keep]*w[keep],np.inf));ws.append(w[keep])
             if pairs:pair_arrays.append(np.stack(pair_uppers,axis=1)[keep])
         rank=np.concatenate(ranks)if ranks else np.empty(0,np.float64);wvals=np.concatenate(ws)if ws else np.empty(0,np.float64);pair_upper_rows=np.concatenate(pair_arrays)if pair_arrays else np.empty((len(rank),len(pairs)))
