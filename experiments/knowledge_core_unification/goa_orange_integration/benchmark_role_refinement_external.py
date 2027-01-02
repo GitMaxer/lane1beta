@@ -7,9 +7,10 @@ import numpy as np
 from .benchmark_mhealth_context import load,SOURCE_SHA,DEVICES
 from .benchmark_observed_facet_bounds import simplex
 
-def refine(q,x,base,cap,policy):
+def refine(q,x,base,cap,policy,priority=None):
     """No unrequested block value used by the policy; q is already read."""
     n,B=x.shape[:2];pad=3e-8
+    if priority is not None and (np.shape(priority)!=(n,B)or not np.isfinite(priority).all()):raise ValueError('finite read-order priority only')
     # Lower from known distances, upper missing candidate simplex per block.
     high0=np.sum(1+np.sum(q*q,axis=-1)-2*q.min(-1),axis=-1)+pad
     low=np.zeros((n,B));high=np.broadcast_to(high0,(n,B)).copy();seen=np.zeros((n,B),bool)
@@ -35,7 +36,7 @@ def refine(q,x,base,cap,policy):
             if best is not None:break
             incumbent=min(h[done],default=np.inf);todo=np.flatnonzero(~done&(l<=incumbent))
             if not len(todo):break
-            i=int(min(todo,key=lambda i:(l[i],i)));j=int(min(np.flatnonzero(~seen[i]),key=lambda j:(-(high[i,j]-low[i,j]),j)))
+            i=int(min(todo,key=lambda i:(l[i],i)));j=int(min(np.flatnonzero(~seen[i]),key=lambda j:(-(high[i,j]-low[i,j])if priority is None else -float(priority[i,j]),j)))
             read(i,j);calls+=1
     l,h,done,best=state()
     return calls,best,int(np.sum(l<=h.min()))
