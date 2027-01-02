@@ -89,6 +89,11 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     The initial base block is caller-declared, never selected on held truth.
     Caller must serialize the current owner against writers for this call.
     """
+    plan=_prepare_role_plan(body,namespace=namespace,blocks=blocks,budget=budget,policy=policy,engine=engine,shared_query=shared_query,star_byte_cap=star_byte_cap,star_comparison_cap=star_comparison_cap,star_engine=star_engine)
+    return _run_role_plan(body,plan)
+
+def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh'):
+    """Private, no source I/O. Validates an entire explicit logical request."""
     if type(shared_query)is not bool:raise ValueError('explicit shared-query flag required')
     if star_engine not in ('fresh','incremental'):raise ValueError('known star computation engine required')
     if type(star_byte_cap)is not int or not 0<=star_byte_cap<=4<<20 or type(star_comparison_cap)is not int or not 0<=star_comparison_cap<=65536:raise ValueError('bounded star memory/work budget required')
@@ -151,13 +156,53 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     recipe=sha256(encode(dict(version='goa.role-refinement.v1',namespace=namespace,blocks=[dict(key=b.spec.key,scope=b.spec.scope,context=b.spec.context,time=b.spec.time,labels=b.spec.labels,weights=tuple(map(float,b.weights)),requests=[(request[j,i].anchor,request[j,i].identity,packet_hash(canonical[j,i]))for i in range(N+1)])for j,b in enumerate(blocks)]))).hexdigest()
     mandatory={canonical[j,0]for j in range(B)}|{canonical[0,i]for i in range(1,N+1)}
     if budget<len(mandatory) or budget>len(expect):raise ValueError('budget must cover current query and base; no surplus inventory')
+    return _RolePlan(namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine,B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe)
+
+@dataclass(frozen=True)
+class _RolePlan:
+    namespace:str
+    blocks:tuple
+    budget:int
+    policy:str
+    engine:str
+    shared_query:bool
+    star_byte_cap:int
+    star_comparison_cap:int
+    star_engine:str
+    B:int
+    N:int
+    expect:dict
+    canonical:dict
+    request:dict
+    cells:dict
+    keys:tuple
+    query_identity:tuple
+    roles:dict
+    hashes:dict
+    recipe:str
+
+
+def _run_role_plan(body,plan,*,shared_frames=None):
+    # Shared frames is allocated internally by the bounded batch wrapper,
+    # never exposed by the public single-plan interface. Same live owner,
+    # one caller-serialized call; no detached source result is accepted.
+    namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine=(plan.namespace,plan.blocks,plan.budget,plan.policy,plan.engine,plan.shared_query,plan.star_byte_cap,plan.star_comparison_cap,plan.star_engine)
+    B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe=(plan.B,plan.N,plan.expect,plan.canonical,plan.request,plan.cells,plan.keys,plan.query_identity,plan.roles,plan.hashes,plan.recipe)
+    prepared=engine=='prepared'
+    def packet_hash(p):
+        if not prepared:return sha256(p).hexdigest()
+        if p not in hashes:hashes[p]=sha256(p).hexdigest()
+        return hashes[p]
     if body._owner.namespace!=namespace:return RoleRefinement('foreign_namespace',total_inventory_packets=len(expect),recipe_sha=recipe)
     cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_cache_bytes=0;star_reused=0;active_star_engine='not_requested'if not shared_query else 'not_needed';star_method='not_needed'if shared_query else 'not_requested'
     def read(j,i):
         p=canonical[j,i]
         if p not in cache:
             if len(cache)>=budget:return False
-            cache[p]=Receipt(p,body.read(p))
+            if shared_frames is None:cache[p]=Receipt(p,body.read(p))
+            else:
+                if p not in shared_frames:shared_frames[p]=Receipt(p,body.read(p))
+                cache[p]=shared_frames[p]
             if prepared:
                 raw=cache[p].frame.wire();metadata[p]=(packet_hash(p),sha256(raw).hexdigest(),len(raw),roles[p])
             order.append((blocks[j].spec.key,request[j,i].anchor,packet_hash(p)if prepared else cache[p].key))
