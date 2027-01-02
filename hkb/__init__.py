@@ -38,3 +38,7 @@ from .offspring import (Archive as ExceptionArchive, Evidence as ExceptionEviden
 from .sampling import Review as DomainReview, screen as screen_domain
 from .evolution import Vocabulary as ResponseVocabulary, generalize, evolve_family
 from .regimes import Diagnosis as RegimeDiagnosis, recheck as recheck_regime
+from .compound import Program as CompoundProgram, synthesize as synthesize_response
+from .strategy import ExperienceBook, options as research_options, select_strategy, train_episode
+from .watch import Sentinel
+from .promotion import promote as promote_revision
