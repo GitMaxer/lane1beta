@@ -77,7 +77,10 @@ class Decision:
 
 class LiveMonitor:
     """Commit each decision before the next block. Never takes a test reader."""
-    def __init__(self, book, key, path):
+    def __init__(self, book, key, path, *, reserve=4, distinguish=False):
+        if type(reserve) is not int or reserve < 0 or type(distinguish) is not bool:
+            raise ValueError("invalid adaptive policy")
+        self.distinguish = distinguish
         self.book, self.key = book, key
         self.path = tuple(map(tuple, ports(path).tolist()))
         ruling = book.active(key)
@@ -89,7 +92,7 @@ class LiveMonitor:
         self._origin = ruling.origin
         self._history = ()
         self._position = 0
-        self._reserve = 4
+        self._reserve = reserve
         self._adaptive = None
 
     @property
@@ -133,6 +136,14 @@ class LiveMonitor:
             surprise = prior is None or abs(readings[0]-table[indices[0], prior_ix]-offset) > TOLERANCE
             if not surprise or self._reserve < 2:
                 indices = indices[:1]
+            elif self.distinguish:
+                # The first response defines an offset rival. Only held-out
+                # controls can reject or corroborate this new parameter.
+                delta = readings[0]-table[indices[0], 0]
+                enhanced = np.column_stack((table, table[:, 0]+delta))
+                rest = np.delete(np.arange(len(table)), indices[0])
+                chosen = _choose(enhanced[rest], 2)
+                indices[1:] = rest[chosen].tolist()
         for j in range(1, len(indices)):
             read(j)
         matches = (abs(table[indices]-np.array(readings)[:, None]) <= TOLERANCE).sum(axis=0)
