@@ -92,7 +92,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     plan=_prepare_role_plan(body,namespace=namespace,blocks=blocks,budget=budget,policy=policy,engine=engine,shared_query=shared_query,star_byte_cap=star_byte_cap,star_comparison_cap=star_comparison_cap,star_engine=star_engine)
     return _run_role_plan(body,plan)
 
-def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh'):
+def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh',batch_parse=None,batch_hash=None,batch_roles=None):
     """Private, no source I/O. Validates an entire explicit logical request."""
     if type(shared_query)is not bool:raise ValueError('explicit shared-query flag required')
     if star_engine not in ('fresh','incremental'):raise ValueError('known star computation engine required')
@@ -120,15 +120,21 @@ def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine
     if sum(len(p)for b in blocks for p in b.spec.packets)>16<<20:raise ValueError('scope packet byte cap')
     if type(budget)is not int or not 1<=budget<=4096:raise ValueError('explicit total current-read budget')
     expect={};canonical={};request={};cells={};keys=None;query_identity=None;volume=0
-    parsed={};hashes={};roles={}
+    coalesced=batch_parse is not None
+    # Pure packet metadata only, privately allocated by the batch. All
+    # distinct raw aliases still parse separately; every plan still checks
+    # its own typed expectation and scope before any source access.
+    parsed={}if batch_parse is None else batch_parse
+    hashes={}if batch_hash is None else batch_hash
+    roles={}if batch_roles is None else batch_roles
     def parse(p):
-        if not prepared:
+        if not prepared and not coalesced:
             q=Query.parse(p);return q,q.wire()
         if p not in parsed:
             q=Query.parse(p);parsed[p]=(q,q.wire())
         return parsed[p]
     def packet_hash(p):
-        if not prepared:return sha256(p).hexdigest()
+        if not prepared and not coalesced:return sha256(p).hexdigest()
         if p not in hashes:hashes[p]=sha256(p).hexdigest()
         return hashes[p]
     for j,b in enumerate(blocks):
@@ -150,7 +156,10 @@ def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine
             o=q.orientations[0];rr=(o.predicate,o.from_role,o.to_role)
             if role is not None and role!=rr:raise ValueError('inconsistent directional role within block')
             role=rr;current=(r.anchor,r.identity)
-            if prepared:roles[p]=(q.scope,q.context,q.time,o.predicate,o.from_role,o.identity,o.to_role)
+            if prepared or coalesced:
+                exact_role=(q.scope,q.context,q.time,o.predicate,o.from_role,o.identity,o.to_role)
+                if p in roles and roles[p]!=exact_role:raise ValueError('canonical packet role mismatch')
+                roles[p]=exact_role
             if p in expect and expect[p]!=current:raise ValueError('contradictory canonical expectation')
             expect[p]=current;canonical[j,i]=p;request[j,i]=r;cells.setdefault(p,[]).append((j,i))
     recipe=sha256(encode(dict(version='goa.role-refinement.v1',namespace=namespace,blocks=[dict(key=b.spec.key,scope=b.spec.scope,context=b.spec.context,time=b.spec.time,labels=b.spec.labels,weights=tuple(map(float,b.weights)),requests=[(request[j,i].anchor,request[j,i].identity,packet_hash(canonical[j,i]))for i in range(N+1)])for j,b in enumerate(blocks)]))).hexdigest()
@@ -182,15 +191,16 @@ class _RolePlan:
     recipe:str
 
 
-def _run_role_plan(body,plan,*,shared_frames=None):
+def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
     # Shared frames is allocated internally by the bounded batch wrapper,
     # never exposed by the public single-plan interface. Same live owner,
     # one caller-serialized call; no detached source result is accepted.
     namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine=(plan.namespace,plan.blocks,plan.budget,plan.policy,plan.engine,plan.shared_query,plan.star_byte_cap,plan.star_comparison_cap,plan.star_engine)
     B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe=(plan.B,plan.N,plan.expect,plan.canonical,plan.request,plan.cells,plan.keys,plan.query_identity,plan.roles,plan.hashes,plan.recipe)
     prepared=engine=='prepared'
+    coalesced=shared_metadata is not None
     def packet_hash(p):
-        if not prepared:return sha256(p).hexdigest()
+        if not prepared and not coalesced:return sha256(p).hexdigest()
         if p not in hashes:hashes[p]=sha256(p).hexdigest()
         return hashes[p]
     if body._owner.namespace!=namespace:return RoleRefinement('foreign_namespace',total_inventory_packets=len(expect),recipe_sha=recipe)
@@ -203,15 +213,21 @@ def _run_role_plan(body,plan,*,shared_frames=None):
             else:
                 if p not in shared_frames:shared_frames[p]=Receipt(p,body.read(p))
                 cache[p]=shared_frames[p]
-            if prepared:
+            if coalesced:
+                if p not in shared_metadata:
+                    raw=cache[p].frame.wire()
+                    shared_metadata[p]=(packet_hash(p),sha256(raw).hexdigest(),len(raw),roles[p])
+                if shared_metadata[p][3]!=roles[p]:raise ValueError('canonical frame role mismatch')
+                metadata[p]=shared_metadata[p]
+            elif prepared:
                 raw=cache[p].frame.wire();metadata[p]=(packet_hash(p),sha256(raw).hexdigest(),len(raw),roles[p])
-            order.append((blocks[j].spec.key,request[j,i].anchor,packet_hash(p)if prepared else cache[p].key))
+            order.append((blocks[j].spec.key,request[j,i].anchor,packet_hash(p)if prepared or coalesced else cache[p].key))
         return True
     def resolve(j,i):
         r=cache[canonical[j,i]];b=blocks[j]
         return _field(r.frame,r,request[j,i],b.spec.labels,b.spec.key,metadata.get(canonical[j,i]))
     def finish(status,rows=(),possible=(),winner=None,query_evidence=()):
-        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes,active_star_engine,star_cache_bytes,star_reused)
+        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared or coalesced else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes,active_star_engine,star_cache_bytes,star_reused)
     qvalues=[];qe=[]
     for j in range(B):
         assert read(j,0)

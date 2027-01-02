@@ -31,11 +31,13 @@ class RoleBatchResult:
     actual_order:tuple
     execution_permitted:bool=field(default=False,init=False)
 
-def refine_role_batch(body,*,namespace,requests):
+def refine_role_batch(body,*,namespace,requests,engine='reference'):
     """Validate all bounded typed plans, then share only current exact Frames
     within the single caller-serialized body read. Per-plan logical counters
     are unchanged; actual physical HKB calls are accounted separately.
     """
+    if engine not in ('reference','prepared_union'):raise ValueError('known batch preparation engine required')
+    coalesced=engine=='prepared_union'
     if type(body)is not KnowledgeBody or type(requests)is not tuple or not 1<=len(requests)<=64 or any(type(r)is not RoleBatchRequest for r in requests):
         raise ValueError('bounded explicit role batch required')
     _bounded_name(namespace)
@@ -53,10 +55,11 @@ def refine_role_batch(body,*,namespace,requests):
             scope+=sum(len(p)for p in block.spec.packets)
             if scope>16<<20:raise ValueError('aggregate role scope byte cap')
     plans=[];union=set()
+    pure=dict(batch_parse={},batch_hash={},batch_roles={})if coalesced else {}
     for r in requests:
-        p=_prepare_role_plan(body,namespace=namespace,blocks=r.blocks,budget=r.budget,policy=r.policy,engine=r.engine,shared_query=r.shared_query,star_byte_cap=r.star_byte_cap,star_comparison_cap=r.star_comparison_cap,star_engine=r.star_engine)
+        p=_prepare_role_plan(body,namespace=namespace,blocks=r.blocks,budget=r.budget,policy=r.policy,engine=r.engine,shared_query=r.shared_query,star_byte_cap=r.star_byte_cap,star_comparison_cap=r.star_comparison_cap,star_engine=r.star_engine,**pure)
         plans.append(p);union.update(p.expect)
         if len(union)>4096:raise ValueError('canonical source union cap')
     # Never returned, never saved, never shared across body instances.
-    frames={};results=tuple(_run_role_plan(body,p,shared_frames=frames)for p in plans)
-    return RoleBatchResult(namespace,results,len(frames),sum(r.frame.inspected for r in frames.values()),sum(len(p)+len(r.frame.wire())for p,r in frames.items()),sum(r.hkb_calls for r in results),sum(r.hkb_inspected for r in results),sum(r.receipt_bytes for r in results),len(union),tuple(sha256(p).hexdigest()for p in frames))
+    frames={};meta={}if coalesced else None;results=tuple(_run_role_plan(body,p,shared_frames=frames,shared_metadata=meta)for p in plans)
+    return RoleBatchResult(namespace,results,len(frames),sum(r.frame.inspected for r in frames.values()),sum(len(p)+(meta[p][2]if coalesced else len(r.frame.wire()))for p,r in frames.items()),sum(r.hkb_calls for r in results),sum(r.hkb_inspected for r in results),sum(r.receipt_bytes for r in results),len(union),tuple(sha256(p).hexdigest()for p in frames))
