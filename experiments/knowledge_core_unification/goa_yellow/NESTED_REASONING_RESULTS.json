@@ -1,0 +1,1359 @@
+{
+  "actual_witness_verifications": 146,
+  "budget_boundary": {
+    "all_lower_no_qualified_values": 98,
+    "exact": 98
+  },
+  "hkb_blob_git_sha1": "c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31",
+  "mismatches": [],
+  "named_cases": {
+    "competing_inner": {
+      "conditional_nodes": 2,
+      "nested": "refused",
+      "observed_nodes": 3,
+      "oracle": "refused",
+      "reason": "functional_or_competing_path_conflict",
+      "values": 0
+    },
+    "corroborating_leaf_sources": {
+      "conditional_nodes": 2,
+      "nested": "conditional_derived",
+      "observed_nodes": 3,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "derived_guard_does_not_activate": {
+      "conditional_nodes": 0,
+      "nested": "unknown",
+      "observed_nodes": 0,
+      "oracle": "unknown",
+      "reason": "no_complete_conditional_or_observed_path",
+      "values": 0
+    },
+    "guard_active": {
+      "conditional_nodes": 2,
+      "nested": "conditional_derived",
+      "observed_nodes": 4,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "guard_conflict": {
+      "conditional_nodes": 0,
+      "nested": "refused",
+      "observed_nodes": 2,
+      "oracle": "refused",
+      "reason": "functional_or_competing_path_conflict",
+      "values": 0
+    },
+    "guard_false": {
+      "conditional_nodes": 0,
+      "nested": "unknown",
+      "observed_nodes": 1,
+      "oracle": "unknown",
+      "reason": "no_complete_conditional_or_observed_path",
+      "values": 0
+    },
+    "guard_missing": {
+      "conditional_nodes": 0,
+      "nested": "unknown",
+      "observed_nodes": 0,
+      "oracle": "unknown",
+      "reason": "no_complete_conditional_or_observed_path",
+      "values": 0
+    },
+    "ill_typed_inner": {
+      "conditional_nodes": 0,
+      "nested": "refused",
+      "observed_nodes": 0,
+      "oracle": "refused",
+      "reason": "ill_typed_law_chain",
+      "values": 0
+    },
+    "missing_leaf": {
+      "conditional_nodes": 1,
+      "nested": "unknown",
+      "observed_nodes": 2,
+      "oracle": "unknown",
+      "reason": "no_complete_conditional_or_observed_path",
+      "values": 0
+    },
+    "nested_conditional": {
+      "conditional_nodes": 2,
+      "nested": "conditional_derived",
+      "observed_nodes": 3,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "nonfunctional_inner_converges": {
+      "conditional_nodes": 3,
+      "nested": "conditional_derived",
+      "observed_nodes": 5,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "nonfunctional_inner_outer_conflict": {
+      "conditional_nodes": 4,
+      "nested": "refused",
+      "observed_nodes": 5,
+      "oracle": "refused",
+      "reason": "functional_or_competing_path_conflict",
+      "values": 0
+    },
+    "nonfunctional_nested_values": {
+      "conditional_nodes": 4,
+      "nested": "conditional_derived",
+      "observed_nodes": 5,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 2
+    },
+    "observed_intermediate_agrees": {
+      "conditional_nodes": 2,
+      "nested": "conditional_derived",
+      "observed_nodes": 4,
+      "oracle": "conditional_derived",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "observed_intermediate_conflict": {
+      "conditional_nodes": 1,
+      "nested": "refused",
+      "observed_nodes": 3,
+      "oracle": "refused",
+      "reason": "functional_or_competing_path_conflict",
+      "values": 0
+    },
+    "outer_observed_agrees": {
+      "conditional_nodes": 2,
+      "nested": "fact",
+      "observed_nodes": 4,
+      "oracle": "fact",
+      "reason": "explicit_acyclic_law_dag",
+      "values": 1
+    },
+    "outer_observed_conflict": {
+      "conditional_nodes": 2,
+      "nested": "refused",
+      "observed_nodes": 4,
+      "oracle": "refused",
+      "reason": "functional_or_competing_path_conflict",
+      "values": 0
+    },
+    "recursive_cycle": {
+      "conditional_nodes": 0,
+      "nested": "refused",
+      "observed_nodes": 0,
+      "oracle": "refused",
+      "reason": "recursive_role_cycle",
+      "values": 0
+    },
+    "stale_nested": {
+      "conditional_nodes": 0,
+      "nested": "refused",
+      "observed_nodes": 0,
+      "oracle": "refused",
+      "reason": "stale_declared_law",
+      "values": 0
+    }
+  },
+  "oracle_bound_retained": 0,
+  "oracle_comparisons": 550,
+  "oracle_worlds": 275,
+  "ordinary_outer_hkb_no_inserted_mid_or_head": true,
+  "ordinary_outer_hkb_status": "unknown",
+  "scaling": {
+    "1-1-121401": {
+      "dag_nodes": 2,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        }
+      ],
+      "memo_hits": 1,
+      "memo_relation_states": 2,
+      "memo_work": 45,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 3,
+      "static_status": "conditional_derived",
+      "static_work": 51,
+      "unrolled_tree_occurrences": 3
+    },
+    "1-1-121409": {
+      "dag_nodes": 2,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 11,
+          "memo_status": "conditional_derived",
+          "memo_work": 45,
+          "static_status": "conditional_derived",
+          "static_work": 51
+        }
+      ],
+      "memo_hits": 1,
+      "memo_relation_states": 2,
+      "memo_work": 45,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 3,
+      "static_status": "conditional_derived",
+      "static_work": 51,
+      "unrolled_tree_occurrences": 3
+    },
+    "1-4-121401": {
+      "dag_nodes": 11,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 29,
+          "memo_status": "conditional_derived",
+          "memo_work": 112,
+          "static_status": "conditional_derived",
+          "static_work": 122
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 29,
+          "memo_status": "conditional_derived",
+          "memo_work": 112,
+          "static_status": "conditional_derived",
+          "static_work": 122
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 29,
+          "memo_status": "conditional_derived",
+          "memo_work": 112,
+          "static_status": "conditional_derived",
+          "static_work": 122
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 29,
+          "memo_status": "conditional_derived",
+          "memo_work": 112,
+          "static_status": "conditional_derived",
+          "static_work": 122
+        }
+      ],
+      "memo_hits": 1,
+      "memo_relation_states": 4,
+      "memo_work": 112,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 5,
+      "static_status": "conditional_derived",
+      "static_work": 122,
+      "unrolled_tree_occurrences": 12
+    },
+    "1-4-121409": {
+      "dag_nodes": 13,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 33,
+          "memo_status": "conditional_derived",
+          "memo_work": 124,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 33,
+          "memo_status": "conditional_derived",
+          "memo_work": 124,
+          "static_status": "conditional_derived",
+          "static_work": 134
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 33,
+          "memo_status": "conditional_derived",
+          "memo_work": 124,
+          "static_status": "conditional_derived",
+          "static_work": 134
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 33,
+          "memo_status": "conditional_derived",
+          "memo_work": 124,
+          "static_status": "conditional_derived",
+          "static_work": 134
+        }
+      ],
+      "memo_hits": 1,
+      "memo_relation_states": 4,
+      "memo_work": 124,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 5,
+      "static_status": "conditional_derived",
+      "static_work": 134,
+      "unrolled_tree_occurrences": 12
+    },
+    "10-1-121401": {
+      "dag_nodes": 11,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2048,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 6143,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 10,
+      "memo_relation_states": 11,
+      "memo_work": 324,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 2047,
+      "static_status": "conditional_derived",
+      "static_work": 23683,
+      "unrolled_tree_occurrences": 2047
+    },
+    "10-1-121409": {
+      "dag_nodes": 11,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2048,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 6143,
+          "memo_status": "conditional_derived",
+          "memo_work": 324,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 10,
+      "memo_relation_states": 11,
+      "memo_work": 324,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 2047,
+      "static_status": "conditional_derived",
+      "static_work": 23683,
+      "unrolled_tree_occurrences": 2047
+    },
+    "10-4-121401": {
+      "dag_nodes": 120,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "budget_exhausted",
+          "memo_work": 510,
+          "static_status": "budget_exhausted",
+          "static_work": 511
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2048,
+          "memo_status": "conditional_derived",
+          "memo_work": 1776,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": false,
+          "flat_work": 8191,
+          "memo_status": "conditional_derived",
+          "memo_work": 1776,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 105,
+      "memo_relation_states": 41,
+      "memo_work": 1776,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 35345,
+      "static_status": "budget_exhausted",
+      "static_work": 500000,
+      "unrolled_tree_occurrences": 8188
+    },
+    "10-4-121409": {
+      "dag_nodes": 160,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 126,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 510,
+          "memo_status": "budget_exhausted",
+          "memo_work": 512,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2048,
+          "memo_status": "budget_exhausted",
+          "memo_work": 2048,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": false,
+          "flat_work": 8192,
+          "memo_status": "conditional_derived",
+          "memo_work": 2364,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 141,
+      "memo_relation_states": 41,
+      "memo_work": 2364,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 29558,
+      "static_status": "budget_exhausted",
+      "static_work": 500000,
+      "unrolled_tree_occurrences": 8188
+    },
+    "2-1-121401": {
+      "dag_nodes": 3,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        }
+      ],
+      "memo_hits": 2,
+      "memo_relation_states": 3,
+      "memo_work": 76,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 7,
+      "static_status": "conditional_derived",
+      "static_work": 111,
+      "unrolled_tree_occurrences": 7
+    },
+    "2-1-121409": {
+      "dag_nodes": 3,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 23,
+          "memo_status": "conditional_derived",
+          "memo_work": 76,
+          "static_status": "conditional_derived",
+          "static_work": 111
+        }
+      ],
+      "memo_hits": 2,
+      "memo_relation_states": 3,
+      "memo_work": 76,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 7,
+      "static_status": "conditional_derived",
+      "static_work": 111,
+      "unrolled_tree_occurrences": 7
+    },
+    "2-4-121401": {
+      "dag_nodes": 24,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 66,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 66,
+          "memo_status": "conditional_derived",
+          "memo_work": 294,
+          "static_status": "conditional_derived",
+          "static_work": 441
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 66,
+          "memo_status": "conditional_derived",
+          "memo_work": 294,
+          "static_status": "conditional_derived",
+          "static_work": 441
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 66,
+          "memo_status": "conditional_derived",
+          "memo_work": 294,
+          "static_status": "conditional_derived",
+          "static_work": 441
+        }
+      ],
+      "memo_hits": 10,
+      "memo_relation_states": 9,
+      "memo_work": 294,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 23,
+      "static_status": "conditional_derived",
+      "static_work": 441,
+      "unrolled_tree_occurrences": 28
+    },
+    "2-4-121409": {
+      "dag_nodes": 32,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 77,
+          "memo_status": "budget_exhausted",
+          "memo_work": 126,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 77,
+          "memo_status": "conditional_derived",
+          "memo_work": 364,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 77,
+          "memo_status": "conditional_derived",
+          "memo_work": 364,
+          "static_status": "conditional_derived",
+          "static_work": 561
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 77,
+          "memo_status": "conditional_derived",
+          "memo_work": 364,
+          "static_status": "conditional_derived",
+          "static_work": 561
+        }
+      ],
+      "memo_hits": 13,
+      "memo_relation_states": 9,
+      "memo_work": 364,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 26,
+      "static_status": "conditional_derived",
+      "static_work": 561,
+      "unrolled_tree_occurrences": 28
+    },
+    "4-1-121401": {
+      "dag_nodes": 5,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        }
+      ],
+      "memo_hits": 4,
+      "memo_relation_states": 5,
+      "memo_work": 138,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 31,
+      "static_status": "conditional_derived",
+      "static_work": 415,
+      "unrolled_tree_occurrences": 31
+    },
+    "4-1-121409": {
+      "dag_nodes": 5,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 95,
+          "memo_status": "conditional_derived",
+          "memo_work": 138,
+          "static_status": "conditional_derived",
+          "static_work": 415
+        }
+      ],
+      "memo_hits": 4,
+      "memo_relation_states": 5,
+      "memo_work": 138,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 31,
+      "static_status": "conditional_derived",
+      "static_work": 415,
+      "unrolled_tree_occurrences": 31
+    },
+    "4-4-121401": {
+      "dag_nodes": 48,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 270,
+          "memo_status": "budget_exhausted",
+          "memo_work": 512,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 270,
+          "memo_status": "conditional_derived",
+          "memo_work": 660,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 270,
+          "memo_status": "conditional_derived",
+          "memo_work": 660,
+          "static_status": "conditional_derived",
+          "static_work": 5231
+        }
+      ],
+      "memo_hits": 33,
+      "memo_relation_states": 17,
+      "memo_work": 660,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 349,
+      "static_status": "conditional_derived",
+      "static_work": 5231,
+      "unrolled_tree_occurrences": 124
+    },
+    "4-4-121409": {
+      "dag_nodes": 64,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 317,
+          "memo_status": "budget_exhausted",
+          "memo_work": 512,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 317,
+          "memo_status": "conditional_derived",
+          "memo_work": 864,
+          "static_status": "budget_exhausted",
+          "static_work": 2047
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 317,
+          "memo_status": "conditional_derived",
+          "memo_work": 864,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 45,
+      "memo_relation_states": 17,
+      "memo_work": 864,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 656,
+      "static_status": "conditional_derived",
+      "static_work": 11335,
+      "unrolled_tree_occurrences": 124
+    },
+    "6-1-121401": {
+      "dag_nodes": 7,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "conditional_derived",
+          "static_work": 1547
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "conditional_derived",
+          "static_work": 1547
+        }
+      ],
+      "memo_hits": 6,
+      "memo_relation_states": 7,
+      "memo_work": 200,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 127,
+      "static_status": "conditional_derived",
+      "static_work": 1547,
+      "unrolled_tree_occurrences": 127
+    },
+    "6-1-121409": {
+      "dag_nodes": 7,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "conditional_derived",
+          "static_work": 1547
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 383,
+          "memo_status": "conditional_derived",
+          "memo_work": 200,
+          "static_status": "conditional_derived",
+          "static_work": 1547
+        }
+      ],
+      "memo_hits": 6,
+      "memo_relation_states": 7,
+      "memo_work": 200,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 127,
+      "static_status": "conditional_derived",
+      "static_work": 1547,
+      "unrolled_tree_occurrences": 127
+    },
+    "6-4-121401": {
+      "dag_nodes": 72,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 127,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "budget_exhausted",
+          "memo_work": 510,
+          "static_status": "budget_exhausted",
+          "static_work": 511
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1086,
+          "memo_status": "conditional_derived",
+          "memo_work": 1032,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1086,
+          "memo_status": "conditional_derived",
+          "memo_work": 1032,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 57,
+      "memo_relation_states": 25,
+      "memo_work": 1032,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 4579,
+      "static_status": "conditional_derived",
+      "static_work": 65253,
+      "unrolled_tree_occurrences": 508
+    },
+    "6-4-121409": {
+      "dag_nodes": 96,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 126,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 511,
+          "memo_status": "budget_exhausted",
+          "memo_work": 511,
+          "static_status": "budget_exhausted",
+          "static_work": 510
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1277,
+          "memo_status": "conditional_derived",
+          "memo_work": 1364,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1277,
+          "memo_status": "conditional_derived",
+          "memo_work": 1364,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 77,
+      "memo_relation_states": 25,
+      "memo_work": 1364,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 16406,
+      "static_status": "conditional_derived",
+      "static_work": 277709,
+      "unrolled_tree_occurrences": 508
+    },
+    "8-1-121401": {
+      "dag_nodes": 9,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1535,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1535,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "conditional_derived",
+          "static_work": 5991
+        }
+      ],
+      "memo_hits": 8,
+      "memo_relation_states": 9,
+      "memo_work": 262,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 511,
+      "static_status": "conditional_derived",
+      "static_work": 5991,
+      "unrolled_tree_occurrences": 511
+    },
+    "8-1-121409": {
+      "dag_nodes": 9,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1535,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 1535,
+          "memo_status": "conditional_derived",
+          "memo_work": 262,
+          "static_status": "conditional_derived",
+          "static_work": 5991
+        }
+      ],
+      "memo_hits": 8,
+      "memo_relation_states": 9,
+      "memo_work": 262,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 511,
+      "static_status": "conditional_derived",
+      "static_work": 5991,
+      "unrolled_tree_occurrences": 511
+    },
+    "8-4-121401": {
+      "dag_nodes": 96,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 127,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "budget_exhausted",
+          "memo_work": 511,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2048,
+          "memo_status": "conditional_derived",
+          "memo_work": 1404,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 4350,
+          "memo_status": "conditional_derived",
+          "memo_work": 1404,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 81,
+      "memo_relation_states": 33,
+      "memo_work": 1404,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 35347,
+      "static_status": "budget_exhausted",
+      "static_work": 500000,
+      "unrolled_tree_occurrences": 2044
+    },
+    "8-4-121409": {
+      "dag_nodes": 128,
+      "equal_cap_rows": [
+        {
+          "cap": 128,
+          "flat_leaf_only_complete": false,
+          "flat_work": 128,
+          "memo_status": "budget_exhausted",
+          "memo_work": 128,
+          "static_status": "budget_exhausted",
+          "static_work": 128
+        },
+        {
+          "cap": 512,
+          "flat_leaf_only_complete": false,
+          "flat_work": 512,
+          "memo_status": "budget_exhausted",
+          "memo_work": 512,
+          "static_status": "budget_exhausted",
+          "static_work": 512
+        },
+        {
+          "cap": 2048,
+          "flat_leaf_only_complete": false,
+          "flat_work": 2046,
+          "memo_status": "conditional_derived",
+          "memo_work": 1864,
+          "static_status": "budget_exhausted",
+          "static_work": 2048
+        },
+        {
+          "cap": 8192,
+          "flat_leaf_only_complete": true,
+          "flat_work": 5117,
+          "memo_status": "conditional_derived",
+          "memo_work": 1864,
+          "static_status": "budget_exhausted",
+          "static_work": 8192
+        }
+      ],
+      "memo_hits": 109,
+      "memo_relation_states": 33,
+      "memo_work": 1864,
+      "oracle_status": "conditional_derived",
+      "static_relation_states": 29558,
+      "static_status": "budget_exhausted",
+      "static_work": 500000,
+      "unrolled_tree_occurrences": 2044
+    }
+  },
+  "scope": "actual pinned HKB synthetic facts; independent finite bottom-up closure oracle; nested Law DAG conditional only, no HKB support/fact promotion, no native execution; flattened control leaf reachability only",
+  "stale_refused": true,
+  "status_pairs": {
+    "conditional_derived->conditional_derived": 112,
+    "fact->fact": 34,
+    "refused->refused": 196,
+    "unknown->unknown": 208
+  },
+  "truncated_conflict_no_value": true,
+  "witness_verify_boundary": {
+    "all_lower_refused": 84,
+    "exact": 84
+  }
+}

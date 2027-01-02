@@ -13,6 +13,9 @@ from .extraction import (ExtractionBudget, GraphRequest, NavigationBatch,
 from .fact_compatibility import fact_graph
 from .grouped_fact_masks import grouped_fact_graph, verify_group_certificate
 from .view_representation_selector import select_verified_view_representation
+from .anytime_cover import audited_cover_escrow
+from .qualified_catalog_read import read_qualified_catalog
+from .law_catalog import CatalogPin, LawCatalog
 from .operators import (max_clique, maximal_cliques, max_kplex, max_quasiclique,
                         verify_search_result, verify_enumeration_result)
 from .hybrid_clique import hybrid_max_clique, verify_hybrid_result
@@ -62,6 +65,22 @@ class RelationIntent:
 
 
 @dataclass(frozen=True)
+class NestedIntent:
+    """Explicit caller-complete declared catalog, not global HKB registry."""
+    pin: CatalogPin
+    catalog: LawCatalog
+    laws: tuple
+    query: Query
+    shared_prefix: bool=False
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog
+                or type(self.laws) is not tuple or not isinstance(self.query,Query)
+                or self.query.object is not None or type(self.shared_prefix) is not bool):
+            raise ValueError('exact issued catalog and open typed query required')
+
+
+@dataclass(frozen=True)
 class GraphIntent:
     request: GraphRequest
     # The task asks for compatibility or hypothesis, never a new evidence fact.
@@ -76,6 +95,7 @@ class GraphIntent:
         if not isinstance(self.request,GraphRequest):raise ValueError('current graph request required')
         eligible={
             'maximum_compatibility':{'reference_color','reference_plain','static_color','independent_certificate'},
+            'compatibility_interval':{'escrow_cover'},
             'maximal_compatibility':{'pivot','degeneracy_pivot','component'},
             'kplex_hypothesis':{'reference','pruned'},
             'quasiclique_hypothesis':{'reference','pruned'}}
@@ -169,6 +189,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,NestedIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='nested_conditional_relation'
     elif isinstance(intent,NavigationIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='navigation_alternatives'
@@ -184,6 +207,15 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         cap=budget if resources is None else resources.limit(budget,owner,generation)
     except ValueError:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
+    if isinstance(intent,NestedIntent):
+        if navigation is not None:raise ValueError('nested relation requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=read_qualified_catalog(world,intent.query,binding=hkb_binding,catalog=intent.catalog,
+                                 pin=intent.pin,laws=intent.laws,total_work_units=cap,
+                                 shared_prefix=intent.shared_prefix)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units)
     if isinstance(intent,NavigationIntent):
         if not isinstance(navigation,NavigationBatch):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_navigation_batch')
@@ -297,6 +329,18 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     n=f.graph.size
     if not n:return finish('unresolved','no_current_fact_candidates')
     g=f.graph
+    if purpose=='compatibility_interval':
+        if audit_mode!='metered':
+            return finish('unresolved','interval_requires_independent_metered_audit')
+        # Combined solver/audit cap, exact online escrow. A verified interval
+        # never claims an optimum unless the independently checked bounds meet.
+        out=audited_cover_escrow(g,cap-work.total)
+        work=replace(work,search=out.result.work if out.result is not None else 0,
+                     witness_audit_work=out.audit.work)
+        audit_receipt=out.audit
+        if not out.ok:return finish('unresolved','interval_audit_budget')
+        return finish('compatibility_interval','equal_certified_bounds' if out.audit.lower==out.audit.upper
+                      else 'bounded_certified_gap',out,cert=out.audit.lower==out.audit.upper)
     # Reserve enough for the new independent precharged verifier when
     # affordable. If a valid-receipt bound exceeds available work, allocate a
     # capped audit share and fail closed on incomplete validation. Distinct from

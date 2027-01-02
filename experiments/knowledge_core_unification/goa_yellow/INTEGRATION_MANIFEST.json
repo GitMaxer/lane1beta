@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "branch": "GOA-yellow",
   "authority": {
     "repository": "GitMaxer/lane1beta",
@@ -11,14 +11,85 @@
     "runtime_activation_permitted": false
   },
   "entrypoints": [
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "strict_path", "qualification": "detached_current_HKB", "notes": "Explicit subject identity required; declared laws yield conditional not observed facts; independent closure before derived output."},
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "support_masked", "qualification": "detached_current_HKB", "notes": "Separate source independence, not new fact."},
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "hkb_visible", "qualification": "actual_HKB_visible_accounting_only", "notes": "Exact upstream read; internal HKB work unmetered; do not compare visible units to pooled budgets."},
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "NavigationIntent", "qualification": "detached_alternative_preserving", "notes": "64D cue and zone select a bounded candidate batch; no global identity authority or full HKB completeness."},
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "GraphIntent", "qualification": "detached_local_compatibility", "notes": "Current complete view and typed pair evidence required. Exact clique witnesses are compatibility only. k-plex/QC always hypotheses. view_selected opt-in; use fixed simple control for many small queries."},
-    {"module": "cognitive_menu", "function": "dispatch", "mode": "obligation_plan", "qualification": "detached_conditional_evidence_planning", "notes": "No external observation or HKB write; cost/utility explicitly supplied."},
-    {"module": "evidence_schedule", "function": "schedule_evidence", "mode": "factored_components", "qualification": "experimental_exact_emitted_AND_set_optimization", "notes": "Conditional plan utility only. Strong greedy often cheaper."},
-    {"module": "conflict_refusal", "function": "admit_current_conflict", "qualification": "optional_local_conditional_refusal", "notes": "Independent current slot/guard/directed prefix; no global conflict completeness or positive shortcut."}
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "strict_path",
+      "qualification": "detached_current_HKB",
+      "notes": "Explicit subject identity required; declared laws yield conditional not observed facts; independent closure before derived output."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "support_masked",
+      "qualification": "detached_current_HKB",
+      "notes": "Separate source independence, not new fact."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "hkb_visible",
+      "qualification": "actual_HKB_visible_accounting_only",
+      "notes": "Exact upstream read; internal HKB work unmetered; do not compare visible units to pooled budgets."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "NavigationIntent",
+      "qualification": "detached_alternative_preserving",
+      "notes": "64D cue and zone select a bounded candidate batch; no global identity authority or full HKB completeness."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "GraphIntent",
+      "qualification": "detached_local_compatibility",
+      "notes": "Current complete view and typed pair evidence required. Exact clique witnesses are compatibility only. k-plex/QC always hypotheses. view_selected opt-in; use fixed simple control for many small queries."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "obligation_plan",
+      "qualification": "detached_conditional_evidence_planning",
+      "notes": "No external observation or HKB write; cost/utility explicitly supplied."
+    },
+    {
+      "module": "evidence_schedule",
+      "function": "schedule_evidence",
+      "mode": "factored_components",
+      "qualification": "experimental_exact_emitted_AND_set_optimization",
+      "notes": "Conditional plan utility only. Strong greedy often cheaper."
+    },
+    {
+      "module": "conflict_refusal",
+      "function": "admit_current_conflict",
+      "qualification": "optional_local_conditional_refusal",
+      "notes": "Independent current slot/guard/directed prefix; no global conflict completeness or positive shortcut."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "NestedIntent",
+      "qualification": "opt_in_detached_explicit_caller_catalog",
+      "notes": "Process-local issued declaration handle plus complete caller law tuple; raw independent catalog closure, current witness DAG verification and exact replay required before qualified output. No global registry authority, empirical law support or native execution. Fresh issue cost additional."
+    },
+    {
+      "module": "cognitive_menu",
+      "function": "dispatch",
+      "mode": "compatibility_interval",
+      "qualification": "detached_independently_certified_structural_interval",
+      "notes": "Lower clique witness, upper proper independent color cover; only equal bounds establish local optimum. No factual claim."
+    },
+    {
+      "module": "navigation_continuation",
+      "qualification": "optional_explicit_multistage_navigation",
+      "notes": "Current query-local verified scores/slots, final combined verification; no identity proof, single exact read remains cheap."
+    },
+    {
+      "module": "source_association",
+      "qualification": "native_integration_contract_only",
+      "notes": "External actual acquired-event producer and source authority required; validates all leaves and current cut; native fixture does not establish production association."
+    }
   ],
   "integration_boundaries": {
     "HKB": "HKB owns facts, current slots, versions, contradictions, law evidence and source groups. GOA holds only query-local receipts or explicitly bounded immutable lease.",
@@ -31,7 +102,10 @@
   "verification": {
     "demo": "python -m experiments.knowledge_core_unification.goa_yellow.integration_demo",
     "tests": "python -m pytest -q experiments/knowledge_core_unification/goa_yellow",
-    "required_env": ["GOA_HKB_CORE_PATH", "GOA_HKB_ULTIMATE_CORE"],
+    "required_env": [
+      "GOA_HKB_CORE_PATH",
+      "GOA_HKB_ULTIMATE_CORE"
+    ],
     "workflow": ".github/workflows/goa-yellow-contracts.yml",
     "physical_ticks": 0
   }

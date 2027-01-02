@@ -1,0 +1,23 @@
+# GOA-YELLOW: certified anytime clique interval (experimental)
+Disjoint independent classes C_i (size >=2) certify upper U=n-sum(|C_i|-1), since every clique intersects each class at most once and uncovered vertices are implicit singleton classes. A separately checked compatible clique is lower L. Thus L<=omega(G)<=U, and only L=U independently certifies optimal cardinality. Interrupted classes are valid after each precharged addition. Unknown nonedges are not assertions of factual conflict, and no structural result becomes an HKB fact.
+
+First fixed reserve protocol 79c4929affbdcbe168360a1a0cd8f275fa11d56169161fbd264f9a0e86e85ce0: 504 graph/cap rows (288 synthetic,216 actual Map), 7 methods. Fixed cover verified336, gap10419, witness sum4732, independent maxima238. Strongest old root optimistic gap13739, direct static lower5674, verification462. Fixed candidate fails joint gate; preserved.
+
+Second panel escrow protocol 3c73ee38f75a4bcd96a8f3a081a6c5438b9a591ea93d215e42a511b5daaae18d, fresh seeds, unchanged families/sizes/caps, exact online audit escrow. Header/footer 28+5w, each witness/color member 3+5w, each committed color class 3+4w, w=max(1,ceil(n/64)). First member provisional, second reserves two rows+class, later members reserve a row. Solver work and audit escrow jointly prepaid before mutation; final independent verifier spends exactly escrow. Tiny budgets below header refuse; other budgets can return trivial verified [0,n]. Verifier checks supplied immutable graph rows, not solver flags. It is not a solver execution trace, so mathematical bounds can be independently verified but solver work is not independently replayed.
+
+| Method | verified/504 | gap sum (refusal=n) | lower sum | independent maxima | exact solver completion* | total work |
+|---|---:|---:|---:|---:|---:|---:|
+|direct color safe reserve|462|22537|5687|48|262|907775|
+|direct color optimistic|297|23857|4367|48|284|1140028|
+|hybrid core+color safe reserve|420|22632|5592|48|278|717870|
+|hybrid optimistic|346|23633|4591|48|346|924461|
+|old root cert safe reserve|252|18466|3365|144|154|525363|
+|old root cert optimistic|286|13767|4229|270|286|1075314|
+|fixed partial cover|336|10376|4748|242|0|581903|
+|online escrow cover|504|4049|6954|284|0|908302|
+
+*Local exhaustive search completion separate from independently checked upper certificates; for direct/hybrid independent upper is trivial n, and root solver completion isn't replayed. Cover is interval-only. Exact maxima require independently validated equal bounds. Optimistic controls run whole cap then audit with remaining work; never count unaudited receipts. Safe reserve controls use own established audit schedule; all overhead charged. Refusals included in quality.
+
+Escrow reduces aggregate independently measured gap 70.59% vs strongest prior fixed/optimistic method and 60.98% vs fixed cover, increases lower sum 22.28% vs strongest direct. Actual HKB alone all216 verified, gap1483 vs prior5261, lower2712 vs2218, independent maxima139 vs129. Actual common classification+construction work recorded per row, identical between algorithms; comparison concerns post-construction remaining budget only. n*20/50/150 matched cap, charged logical units not ATP/wall time. Not uniformly better: direct total lower still higher on mixed (139 vs132) and sparse (112 vs108). No branch optimization, unnecessary coloring possible on complete graphs. Keep static exact search for proof-seeking workloads. No native RACR/global geometry change.
+
+Validation: 1100 exhaustive simple graphs n<=5, independent subset oracle, eight solver cutoffs each and exact audit acceptance boundary. All simple graphs n<=4 across 200 joint budget cutoffs verified escrow or refusal below header. Tampered upper/lower, invalid clique, overlapping/nonindependent/foreign classes refuse. Known structured truth checked in 1623+1947 verified receipt rows independently (empty, complete, disconnected cliques, multipartite; actual dense/sparse/functional/duplicates/chain). 72 actual HKB fixtures per panel n<=128 six families, current pinned Map classification via prior exact selector. Benchmark retention includes negative and refused rows. API audited_cover_escrow(graph,total_budget) accepts validated immutable explicit compatibility graph, gives AuditedInterval.result masks, independently verified audit lower/upper, actual work/budget. Caller must check .ok; no authority across graphs/owners. audit_cover independently checks masks against supplied same current graph within explicit budget. Default-off candidate for tight-budget interval, no replacement of exact solver or semantic promotion.
