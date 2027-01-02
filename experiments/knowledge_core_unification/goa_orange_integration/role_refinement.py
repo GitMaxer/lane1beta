@@ -63,6 +63,8 @@ class RoleRefinement:
     pairwise_engine:str='not_requested'
     pairwise_cache_bytes:int=0
     pairwise_reused:int=0
+    pairwise_ceiling_bytes:int=0
+    pairwise_ceiling_skipped:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 def _field(frame,receipt,request,labels,block,meta=None):
@@ -82,19 +84,19 @@ def _field(frame,receipt,request,labels,block,meta=None):
         elif status!='insufficient_evidence':return None,'unknown_facet_status',proof
     return out,None,proof
 
-def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh'):
+def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh',star_ceiling=False):
     """All calls including query/base qualification count toward budget.
     Fixed-order control reads the same explicit inventory under same budget.
     Full budget in fixed mode is the strong current full-product baseline.
     The initial base block is caller-declared, never selected on held truth.
     Caller must serialize the current owner against writers for this call.
     """
-    plan=_prepare_role_plan(body,namespace=namespace,blocks=blocks,budget=budget,policy=policy,engine=engine,shared_query=shared_query,star_byte_cap=star_byte_cap,star_comparison_cap=star_comparison_cap,star_engine=star_engine)
+    plan=_prepare_role_plan(body,namespace=namespace,blocks=blocks,budget=budget,policy=policy,engine=engine,shared_query=shared_query,star_byte_cap=star_byte_cap,star_comparison_cap=star_comparison_cap,star_engine=star_engine,star_ceiling=star_ceiling)
     return _run_role_plan(body,plan)
 
-def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh',batch_parse=None,batch_hash=None,batch_roles=None):
+def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh',star_ceiling=False,batch_parse=None,batch_hash=None,batch_roles=None):
     """Private, no source I/O. Validates an entire explicit logical request."""
-    if type(shared_query)is not bool:raise ValueError('explicit shared-query flag required')
+    if type(shared_query)is not bool or type(star_ceiling)is not bool:raise ValueError('explicit shared-query/ceiling flags required')
     if star_engine not in ('fresh','incremental'):raise ValueError('known star computation engine required')
     if type(star_byte_cap)is not int or not 0<=star_byte_cap<=4<<20 or type(star_comparison_cap)is not int or not 0<=star_comparison_cap<=65536:raise ValueError('bounded star memory/work budget required')
     if engine not in ('reference','prepared'):raise ValueError('explicit known numerical engine required')
@@ -165,7 +167,7 @@ def _prepare_role_plan(body,*,namespace,blocks,budget,policy='best_first',engine
     recipe=sha256(encode(dict(version='goa.role-refinement.v1',namespace=namespace,blocks=[dict(key=b.spec.key,scope=b.spec.scope,context=b.spec.context,time=b.spec.time,labels=b.spec.labels,weights=tuple(map(float,b.weights)),requests=[(request[j,i].anchor,request[j,i].identity,packet_hash(canonical[j,i]))for i in range(N+1)])for j,b in enumerate(blocks)]))).hexdigest()
     mandatory={canonical[j,0]for j in range(B)}|{canonical[0,i]for i in range(1,N+1)}
     if budget<len(mandatory) or budget>len(expect):raise ValueError('budget must cover current query and base; no surplus inventory')
-    return _RolePlan(namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine,B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe)
+    return _RolePlan(namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine,star_ceiling,B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe)
 
 @dataclass(frozen=True)
 class _RolePlan:
@@ -178,6 +180,7 @@ class _RolePlan:
     star_byte_cap:int
     star_comparison_cap:int
     star_engine:str
+    star_ceiling:bool
     B:int
     N:int
     expect:dict
@@ -195,7 +198,7 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
     # Shared frames is allocated internally by the bounded batch wrapper,
     # never exposed by the public single-plan interface. Same live owner,
     # one caller-serialized call; no detached source result is accepted.
-    namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine=(plan.namespace,plan.blocks,plan.budget,plan.policy,plan.engine,plan.shared_query,plan.star_byte_cap,plan.star_comparison_cap,plan.star_engine)
+    namespace,blocks,budget,policy,engine,shared_query,star_byte_cap,star_comparison_cap,star_engine,star_ceiling=(plan.namespace,plan.blocks,plan.budget,plan.policy,plan.engine,plan.shared_query,plan.star_byte_cap,plan.star_comparison_cap,plan.star_engine,plan.star_ceiling)
     B,N,expect,canonical,request,cells,keys,query_identity,roles,hashes,recipe=(plan.B,plan.N,plan.expect,plan.canonical,plan.request,plan.cells,plan.keys,plan.query_identity,plan.roles,plan.hashes,plan.recipe)
     prepared=engine=='prepared'
     coalesced=shared_metadata is not None
@@ -204,7 +207,7 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
         if p not in hashes:hashes[p]=sha256(p).hexdigest()
         return hashes[p]
     if body._owner.namespace!=namespace:return RoleRefinement('foreign_namespace',total_inventory_packets=len(expect),recipe_sha=recipe)
-    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_cache_bytes=0;star_reused=0;active_star_engine='not_requested'if not shared_query else 'not_needed';star_method='not_needed'if shared_query else 'not_requested'
+    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_cache_bytes=0;star_reused=0;ceiling_bytes=0;ceiling_skipped=0;active_star_engine='not_requested'if not shared_query else 'not_needed';star_method='not_needed'if shared_query else 'not_requested'
     def read(j,i):
         p=canonical[j,i]
         if p not in cache:
@@ -227,7 +230,7 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
         r=cache[canonical[j,i]];b=blocks[j]
         return _field(r.frame,r,request[j,i],b.spec.labels,b.spec.key,metadata.get(canonical[j,i]))
     def finish(status,rows=(),possible=(),winner=None,query_evidence=()):
-        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared or coalesced else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes,active_star_engine,star_cache_bytes,star_reused)
+        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared or coalesced else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes,active_star_engine,star_cache_bytes,star_reused,ceiling_bytes,ceiling_skipped)
     qvalues=[];qe=[]
     for j in range(B):
         assert read(j,0)
@@ -243,10 +246,19 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
     values=[np.full((N,len(b.spec.labels),3),np.nan)for b in blocks]if star_enabled else []
     star_bytes=sum(x.nbytes for x in values)
     if star_enabled:star_method='shared_query_star_unseparated';active_star_engine=star_engine
+    potential=None;query_missing=[];block_weights=[];ceiling_margin=0.
+    if star_enabled and star_ceiling and required+N*8<=star_byte_cap:
+        potential=np.zeros(N,dtype=np.float64);ceiling_bytes=potential.nbytes
+        query_missing=[np.isnan(x).all(-1)for x in qvalues]
+        block_weights=[np.asarray(b.weights,dtype=np.float64)for b in blocks]
+        # Independent h-l can include two outward facet pads, shared star
+        # adds one. 4e-8 times total weight conservatively covers their
+        # difference and the finite row/role-sum arithmetic.
+        ceiling_margin=4e-8*sum(float(w.sum())for w in block_weights)
     star_cache=None;star_cached_read=None;star_incumbent=None
     if star_enabled and star_engine=='incremental':
         needed=N*B*(np.dtype(np.float64).itemsize+np.dtype(bool).itemsize)
-        if required+needed<=star_byte_cap:
+        if required+ceiling_bytes+needed<=star_byte_cap:
             star_cache=np.full((N,B),np.nan);star_cached_read=np.zeros((N,B),bool);star_cache_bytes=star_cache.nbytes+star_cached_read.nbytes
         else:active_star_engine='fresh_value_cap_fallback'
     last_star=None
@@ -276,6 +288,9 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
             idx=np.array([i for i,_ in rows]);xx=np.stack([x for _,x in rows])
             l,h,_=score(j,xx)
             low[idx,j]=l;high[idx,j]=h
+            if potential is not None:
+                from .star_improvement_ceiling import observed_ceiling
+                potential[idx]+=observed_ceiling(query_missing[j],xx,block_weights[j])
     for i in range(1,N+1):assert read(0,i)
     consume_packets(tuple(cache))
     def state():
@@ -287,7 +302,7 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
             if not all(h[best]<l[i]for i in valid if i!=best):best=None
         return l,h,complete,valid,done,best
     def star_state(l,h,valid,done,best,*,final=False):
-        nonlocal star_count,star_proofs,star_method,last_star,star_incumbent,star_reused
+        nonlocal star_count,star_proofs,star_method,last_star,star_incumbent,star_reused,ceiling_skipped
         # One complete incumbent, smallest independent upper. All its
         # verified current role frames already exist. Only ambiguous rivals
         # need shared-query geometry; independent exclusions remain valid.
@@ -299,6 +314,14 @@ def _run_role_plan(body,plan,*,shared_frames=None,shared_metadata=None):
         rival=[int(k)for k in valid if k!=i]
         ambiguous=[k for k in rival if l[k]<=h[i]]
         u={k:float(h[i]-l[k])for k in rival if k not in ambiguous}
+        if potential is not None and ambiguous:
+            # Nonnegative independent upper remains an admissible bound
+            # for skipped rivals. No geometric dominance proof is supplied.
+            skipped=[k for k in ambiguous if h[i]-l[k]>potential[k]+ceiling_margin]
+            if skipped:
+                u.update((k,float(h[i]-l[k]))for k in skipped)
+                excluded=set(skipped);ambiguous=[k for k in ambiguous if k not in excluded]
+                ceiling_skipped+=len(skipped)*B
         if ambiguous:
             # Reserve one final complete-incumbent star even if early
             # advisory scheduling exhausted its allocation. A finite work

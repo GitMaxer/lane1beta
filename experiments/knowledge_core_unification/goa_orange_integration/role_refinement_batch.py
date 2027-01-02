@@ -16,6 +16,7 @@ class RoleBatchRequest:
     star_byte_cap:int=1<<20
     star_comparison_cap:int=4096
     star_engine:str='fresh'
+    star_ceiling:bool=False
 
 @dataclass(frozen=True)
 class RoleBatchResult:
@@ -57,7 +58,7 @@ def refine_role_batch(body,*,namespace,requests,engine='reference'):
     plans=[];union=set()
     pure=dict(batch_parse={},batch_hash={},batch_roles={})if coalesced else {}
     for r in requests:
-        p=_prepare_role_plan(body,namespace=namespace,blocks=r.blocks,budget=r.budget,policy=r.policy,engine=r.engine,shared_query=r.shared_query,star_byte_cap=r.star_byte_cap,star_comparison_cap=r.star_comparison_cap,star_engine=r.star_engine,**pure)
+        p=_prepare_role_plan(body,namespace=namespace,blocks=r.blocks,budget=r.budget,policy=r.policy,engine=r.engine,shared_query=r.shared_query,star_byte_cap=r.star_byte_cap,star_comparison_cap=r.star_comparison_cap,star_engine=r.star_engine,star_ceiling=r.star_ceiling,**pure)
         plans.append(p);union.update(p.expect)
         if len(union)>4096:raise ValueError('canonical source union cap')
     # Never returned, never saved, never shared across body instances.
