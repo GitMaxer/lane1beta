@@ -92,28 +92,9 @@ def fit_current_contrastive(body,*,namespace,specs,fit,select,mode='cross_diagon
     try:
         scopes=tuple(_CurrentFacetScope(body,namespace,s,(),tuple(getattr(p,k)for p in rows),max_reads,pool)for s,k in zip(specs,('left','right')))
         def out(status,proof=None):return ContrastiveAtlasFit(status,proof,pool.source_calls,pool.source_bytes)
-        support=[];xs=[];ys=[];seen={}
-        for p in rows:
-            x,why,px=scopes[0].current(p.left);y,why2,py=scopes[1].current(p.right)
-            if why is not None or why2 is not None or not np.isfinite(x).all()or not np.isfinite(y).all():return out('unqualified_support')
-            for pin in (*px.pins,*py.pins):
-                gid=pin[2]
-                if gid in seen and seen[gid]!=p.group:return out('dependent_declared_groups')
-                seen[gid]=p.group
-            xs.append((x@_SIMPLEX).ravel());ys.append((y@_SIMPLEX).ravel())
-            support.append((scopes[0].ref_wire(p.left),scopes[1].ref_wire(p.right),px,py))
-        X,Y=np.stack(xs),np.stack(ys);g=np.asarray([p.group for p in rows]);n=len(fit);gfit=g[:n]
-        xm,xs=_standard(X[:n],gfit);ym,ys=_standard(Y[:n],gfit);X=(X-xm)/xs;Y=(Y-ym)/ys
-        norm=tuple(tuple(map(float,v))for v in (xm,xs,ym,ys))
-        prepared=dataset(X[:n],Y[:n],gfit,mode);options=[]
-        for reg in regs:
-            model=fit_contrastive(X[:n],Y[:n],gfit,mode=mode,source_view=specs[0].key,target_view=specs[1].key,reg=reg,maxiter=maxiter,_prepared=prepared)
-            score=_mrr(model,X[n:],Y[n:],g[n:],specs[0].key,specs[1].key);options.append((score,reg,model))
-        score,reg,model=max(options,key=lambda z:(z[0],z[1]))
-        digest=sha256(encode(dict(version='goa.current-contrastive-atlas.v1',namespace=namespace,charts=tuple((s.key,s.scope,s.context,s.time,s.labels)for s in specs),mode=mode,regs=regs,maxiter=maxiter,
-            groups=tuple(map(int,g)),support=tuple((l,r,px.frame_sha,py.frame_sha,px.pins,py.pins,px.role,py.role)for l,r,px,py in support),
-            normalization=norm,parameters=model.coefficients,selected_reg=reg,selection_mrr=score,converged=model.converged,steps=model.steps))).hexdigest()
-        proof=ContrastiveAtlasProof(namespace,specs,fit,select,mode,regs,maxiter,tuple(support),norm,model,score,digest)
+        status,prepared=_collect_orientation_support(rows,scopes,fit)
+        if prepared is None:return out(status)
+        proof=_derive_orientation(namespace,specs,fit,select,mode,regs,maxiter,prepared)
         pool.guard();return out('candidate_orientation_only',proof)
     finally:pool.close()
 
@@ -184,3 +165,34 @@ def _rank_from_scopes(r,query,candidates,ss,ts,pool,fit):
     pool.guard()
     return out('numeric_ranking_only'if len(order)==len(rows)else'partial_numeric_ranking_only',px,tuple(rows),order,matches,bind)
 
+
+
+def _collect_orientation_support(rows,scopes,fit):
+    support=[];xs=[];ys=[];seen={}
+    for p in rows:
+        x,why,px=scopes[0].current(p.left);y,why2,py=scopes[1].current(p.right)
+        if why is not None or why2 is not None or not np.isfinite(x).all()or not np.isfinite(y).all():return 'unqualified_support',None
+        for pin in (*px.pins,*py.pins):
+            gid=pin[2]
+            if gid in seen and seen[gid]!=p.group:return 'dependent_declared_groups',None
+            seen[gid]=p.group
+        xs.append((x@_SIMPLEX).ravel());ys.append((y@_SIMPLEX).ravel())
+        support.append((scopes[0].ref_wire(p.left),scopes[1].ref_wire(p.right),px,py))
+    X,Y=np.stack(xs),np.stack(ys);g=np.asarray([p.group for p in rows]);n=len(fit);gfit=g[:n]
+    xm,xs=_standard(X[:n],gfit);ym,ys=_standard(Y[:n],gfit);X=(X-xm)/xs;Y=(Y-ym)/ys
+    norm=tuple(tuple(map(float,v))for v in (xm,xs,ym,ys))
+    return 'ready',(tuple(support),X,Y,g,n,gfit,norm)
+
+
+def _derive_orientation(namespace,specs,fit,select,mode,regs,maxiter,collected):
+    support,X,Y,g,n,gfit,norm=collected
+    prepared=dataset(X[:n],Y[:n],gfit,mode);options=[]
+    for reg in regs:
+        model=fit_contrastive(X[:n],Y[:n],gfit,mode=mode,source_view=specs[0].key,target_view=specs[1].key,reg=reg,maxiter=maxiter,_prepared=prepared)
+        score=_mrr(model,X[n:],Y[n:],g[n:],specs[0].key,specs[1].key);options.append((score,reg,model))
+    score,reg,model=max(options,key=lambda z:(z[0],z[1]))
+    digest=sha256(encode(dict(version='goa.current-contrastive-atlas.v1',namespace=namespace,charts=tuple((s.key,s.scope,s.context,s.time,s.labels)for s in specs),mode=mode,regs=regs,maxiter=maxiter,
+        groups=tuple(map(int,g)),support=tuple((l,r,px.frame_sha,py.frame_sha,px.pins,py.pins,px.role,py.role)for l,r,px,py in support),
+        normalization=norm,parameters=model.coefficients,selected_reg=reg,selection_mrr=score,converged=model.converged,steps=model.steps))).hexdigest()
+    proof=ContrastiveAtlasProof(namespace,specs,fit,select,mode,regs,maxiter,tuple(support),norm,model,score,digest)
+    return proof
