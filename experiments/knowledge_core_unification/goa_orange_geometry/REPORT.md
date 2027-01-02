@@ -302,3 +302,25 @@ No actual HKB/native calls, no graph, no free-language inference. The readout is
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_geometry --hapt /path/to/verified/hapt.zip --output GEO09_HAPT_RESULTS.json
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_geometry --hapt /path/to/verified/hapt.zip --strict-prediction-only --output GEO09_HAPT_STRICT_PREDICTION_RESULTS.json
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_retiming --hapt /path/to/verified/hapt.zip
+
+### GEO09 external WISDM device transfer — no geometry promotion
+
+Independent archive pinned at SHA256 `1cf32e8d3a0ecc101bd299fba22545273dcb7de1c9565e0b7844abdfbc6b1695` ([UCI WISDM smartphone and smartwatch activity dataset](https://archive.ics.uci.edu/dataset/507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset)). Prior read-only source loader yields 51 actors, 899 paired actor-activities, 19 unavailable pairs, 3,596 actual nonoverlapping 200-frame windows (two per device/activity/actor); acceleration/gyro magnitude plus gravity-relative parallel/perpendicular channels are common to every descriptor. Phone and watch recording windows are not synchronized and are not separate witnesses to an independent fact. Sensor positions differ. Each panel is actor-disjoint (21 FIT source device, 15 CAL target device, 15 HELD target device), six fixed seeds and omitted activities per direction, 14D and 32D, 24 panels; activity omitted from FIT but represented in CAL for refusal calibration. This is transfer of physical activity classification, not a linguistic or native outcome. Two repeated windows per actor/activity are not independent participants.
+
+| Transfer/width | Ordered vs control held utility | Ordered vs control known top1 (of 2,980) | Correct known admissions | Unknown refused (of 180) | Primary promotions |
+|---|---:|---:|---:|---:|---:|
+| Phone→watch 14D | .4762 / .4989 | 370 / 522 | 90 / 159 | 166 / 170 | 0/6 |
+| Phone→watch 32D | .4845 / .5245 | 329 / 866 | 73 / 245 | 170 / 174 | 0/6 |
+| Watch→phone 14D | .4894 / .4876 | 331 / 429 | 86 / 75 | 171 / 171 | 0/6 |
+| Watch→phone 32D | .4828 / .4945 | 295 / 412 | 96 / 83 | 168 / 173 | 0/6 |
+
+Across 12,640 repeated held evaluations, 11,920 known and 720 unknown: family-selected geometry admitted 345 correct known and refused 675 unknown, versus 562 and 688 for simple control family. Mean balanced utility .4832 vs .5014, and 5/24 ordered held wins, none on phone→watch. **Even simple selected controls are near the always-refuse utility .5** (only 12/24 panels exceed it), so neither family is a dependable cross-device cognition system. For example phone→watch32D geometry's .4845 against shuffled-extra .4846 is not evidence that local order survives this device shift. Keep refusal and explicitly request better evidence of cross-device alignment rather than promoting richer geometry. This is a challenging sensor-location transfer, not proof all temporal geometry is unhelpful.
+
+Centroid-specific external test as frozen in `GEO09_CENTROID_EXTENSION.md` following HAPT pilot: no centroid passed >.02 independent CAL advantage in 24 panels. Mean held balanced utility by direction/width .5088/.4919/.4887/.4921, compared with control .4989/.5245/.4876/.4945; 6/24 held wins. Minor phone→watch14D improvement not anticipated by independent CAL (.5231 vs .5243), not a promoted model. This independently rejects claiming the exploratory HAPT32D arc-centroid result generalizes.
+
+Equal per-panel feature bank widths; mean 77,989 bytes at 14D or 178,261 bytes at 32D, 690–700 FIT rows. Selected analytic geometry encoder 48 bytes; selected control 48 bytes except phone→watch14D average 1,584 bytes (one projection). Reader width and fitted whitening budget equal, numeric payload only, not RSS. Median held query batch latency averaged across six panels (522–530 queries/batch) ordered/control 24.99/23.54, 28.61/24.52, 28.22/20.68 and 34.87/27.82 ms on local CPU; no measured latency benefit here, no HKB/native calls, no energy claim. Full machine-readable combined run and frozen centroid selection results:
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_geometry --hapt /path/to/verified/hapt.zip --wisdm /path/to/verified/wisdm-dataset.zip
+    OPENBLAS_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_centroid_extension --results experiments/knowledge_core_unification/goa_orange_geometry/GEO09_TRAJECTORY_RESULTS.json
+
+Results: `GEO09_TRAJECTORY_RESULTS.json`, `GEO09_WISDM_CENTROID_RESULTS.json`. No production default, no graph, no HKB/native changes.
