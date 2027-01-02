@@ -401,3 +401,25 @@ Primary reproducible data `GEO11_GTDB_RESULTS.json`; 6 new geometry/collision/lo
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_taxonomy_lineage_geometry
 
 Secondary predeclared tests of code noise and true weighted product metric in progress (`GEO11_NOISE_PLAN.md`, `GEO11_PRODUCT_PLAN.md`), not included in primary selection.
+
+### GEO11 secondary results — true product and severe angular precision barrier
+
+**True positively weighted product metric.** Frozen before primary outcome inspection, `GEO11_PRODUCT_PLAN.md` substitutes genuine product geodesic `a sqrt(λ d_H² + (1−λ) d_E²)` on same half-H/half-E code. Strict positive λ=.01.. .99 FIT-only grid plus scalar, same three radial variants chosen on CAL, exact primary FIT/CAL/HELD/external source inventory replays. 18/18 >2% CAL advantage vs frozen E family, 18/18 held and external rank-step RMSE wins; however pure full-width H remains better on average. True product vs original pure/mixed family mean held RMSE: family16 .3321/.2430, family64 .2008/.1811, family256 .1709/.1654; order16 .3382/.2396, order64 .1987/.1772, order256 .1695/.1659. External true product vs E RMSE .3267/1.3647, .2060/.7182, .1736/.3599 (family), .3257/1.3971, .2061/.7262, .1736/.3558 (order), weaker than original H. λ=.99 in **16/18**, remaining .94 and .88. This hierarchy task strongly favors negative curvature in the product; no extra mixed default, no retroactive main family changes. Product metric valid positive factors, numerical symmetry/self/triangle checks, no per-entity parameters.
+
+**Precision barrier: exact source geometry must not be a noisy C/ZAP carrier.** Frozen `GEO11_NOISE_PLAN.md`, all 36 selected chart state digests and direct source inventories replayed exactly, zero perturbation score/rank receipts **exact** to primary. Add relative L2 noise per direct prefix, same deterministic unit perturbation across every occurrence and compared geometry/control coordinate at same width. No source changes/no retraining/no clipping/no radial refusals. This is numeric synthetic perturbation, not physiological noise in Lane 1. At σ1%, primary curved advantage disappears in **all 18 panels**, including both independent group schemes. Rank-step RMSE and ancestor correct retrieval (all panels combined) degrade strongly:
+
+| Relative code noise | Curved vs E held RMSE wins (of 18) | Curved / E ancestor top1 of 5,400 |
+|---|---:|---:|
+| 0 | 18 | 5,400 / 4,778 |
+| .01 | 0 | 4,616 / 4,974 |
+| .05 | 0 | 3,860 / 4,964 |
+| .10 | 0 | 3,528 / 4,917 |
+
+At64D family RMSE .181→1.794/3.241/3.985, E .709→.709/.709/.717; order .177→1.809/3.259/4.004, E .699→.699/.699/.705. At256D family curved .165→1.798 at 1%, E .339 unchanged. Nested exponential angular separation, which conveys explicit deep rank distinctions, magnifies small code perturbations. Some exact E rank-slot ties are accidentally broken by noise, so E top1 improvement here is not an authoritative new ancestry fact, and RMSE remains comparator. **Do not pass noisy 64D C, physiological ZAP or unqualified projected vectors as exact hyperbolic chart coordinates.** Source-qualified GOA could build exact geometry from verified explicit local prefix identities and use independent coarse latent navigation to acquire it; uncertainty-aware interval certification should refuse/re-read when precision is insufficient. Neither geometry nor noisy readout is source identity. No runtime default or native claim.
+
+Reproduce secondary:
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_taxonomy_lineage_product --archaea /path/to/verified/ar53_taxonomy_r220.tsv.gz --bacteria /path/to/verified/bac120_taxonomy_r220.tsv.gz --results experiments/knowledge_core_unification/goa_orange_geometry/GEO11_GTDB_RESULTS.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_taxonomy_lineage_noise --archaea /path/to/verified/ar53_taxonomy_r220.tsv.gz --results experiments/knowledge_core_unification/goa_orange_geometry/GEO11_GTDB_RESULTS.json
+
+Results: `GEO11_PRODUCT_RESULTS.json`, `GEO11_NOISE_RESULTS.json`. 60/60 combined suite still green.
