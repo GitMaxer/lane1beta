@@ -21,7 +21,7 @@ def upper_star(query,incumbent,candidates,*,weights=None,self_index=None):
     # Unknown query: cancel its quadratic term using common vertices.
     both=np.max(av[None,:,:]-bv,axis=-1)
     unknown=np.where(ak[None,:]&bk,both,np.where(ak[None,:],av.max(-1)[None,:],np.where(bk,2-bv.min(-1),2.)))
-    out=np.where(qk[None,:],known,unknown)@w+1e-8*np.sum(w)
+    out=np.sum(np.where(qk[None,:],known,unknown)*w,axis=-1)+1e-8*np.sum(w)
     if self_index is not None:
         if type(self_index)is not int or not 0<=self_index<len(b)or not np.array_equal(a,b[self_index],equal_nan=False):
             # a and b already have missing cells mapped to zero; separately

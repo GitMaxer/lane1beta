@@ -60,6 +60,9 @@ class RoleRefinement:
     pairwise_proofs:tuple=()
     pairwise_comparisons:int=0
     pairwise_value_bytes:int=0
+    pairwise_engine:str='not_requested'
+    pairwise_cache_bytes:int=0
+    pairwise_reused:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 def _field(frame,receipt,request,labels,block,meta=None):
@@ -79,7 +82,7 @@ def _field(frame,receipt,request,labels,block,meta=None):
         elif status!='insufficient_evidence':return None,'unknown_facet_status',proof
     return out,None,proof
 
-def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096):
+def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096,star_engine='fresh'):
     """All calls including query/base qualification count toward budget.
     Fixed-order control reads the same explicit inventory under same budget.
     Full budget in fixed mode is the strong current full-product baseline.
@@ -87,6 +90,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     Caller must serialize the current owner against writers for this call.
     """
     if type(shared_query)is not bool:raise ValueError('explicit shared-query flag required')
+    if star_engine not in ('fresh','incremental'):raise ValueError('known star computation engine required')
     if type(star_byte_cap)is not int or not 0<=star_byte_cap<=4<<20 or type(star_comparison_cap)is not int or not 0<=star_comparison_cap<=65536:raise ValueError('bounded star memory/work budget required')
     if engine not in ('reference','prepared'):raise ValueError('explicit known numerical engine required')
     prepared=engine=='prepared'
@@ -148,7 +152,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     mandatory={canonical[j,0]for j in range(B)}|{canonical[0,i]for i in range(1,N+1)}
     if budget<len(mandatory) or budget>len(expect):raise ValueError('budget must cover current query and base; no surplus inventory')
     if body._owner.namespace!=namespace:return RoleRefinement('foreign_namespace',total_inventory_packets=len(expect),recipe_sha=recipe)
-    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_method='not_needed'if shared_query else 'not_requested'
+    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_cache_bytes=0;star_reused=0;active_star_engine='not_requested'if not shared_query else 'not_needed';star_method='not_needed'if shared_query else 'not_requested'
     def read(j,i):
         p=canonical[j,i]
         if p not in cache:
@@ -162,7 +166,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
         r=cache[canonical[j,i]];b=blocks[j]
         return _field(r.frame,r,request[j,i],b.spec.labels,b.spec.key,metadata.get(canonical[j,i]))
     def finish(status,rows=(),possible=(),winner=None,query_evidence=()):
-        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes)
+        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes,active_star_engine,star_cache_bytes,star_reused)
     qvalues=[];qe=[]
     for j in range(B):
         assert read(j,0)
@@ -177,7 +181,13 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     if star_enabled and required>star_byte_cap:star_enabled=False;star_method='shared_query_value_cap'
     values=[np.full((N,len(b.spec.labels),3),np.nan)for b in blocks]if star_enabled else []
     star_bytes=sum(x.nbytes for x in values)
-    if star_enabled:star_method='shared_query_star_unseparated'
+    if star_enabled:star_method='shared_query_star_unseparated';active_star_engine=star_engine
+    star_cache=None;star_cached_read=None;star_incumbent=None
+    if star_enabled and star_engine=='incremental':
+        needed=N*B*(np.dtype(np.float64).itemsize+np.dtype(bool).itemsize)
+        if required+needed<=star_byte_cap:
+            star_cache=np.full((N,B),np.nan);star_cached_read=np.zeros((N,B),bool);star_cache_bytes=star_cache.nbytes+star_cached_read.nbytes
+        else:active_star_engine='fresh_value_cap_fallback'
     last_star=None
     plans=[]
     if prepared:
@@ -216,7 +226,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             if not all(h[best]<l[i]for i in valid if i!=best):best=None
         return l,h,complete,valid,done,best
     def star_state(l,h,valid,done,best,*,final=False):
-        nonlocal star_count,star_proofs,star_method,last_star
+        nonlocal star_count,star_proofs,star_method,last_star,star_incumbent,star_reused
         # One complete incumbent, smallest independent upper. All its
         # verified current role frames already exist. Only ambiguous rivals
         # need shared-query geometry; independent exclusions remain valid.
@@ -233,13 +243,35 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             # advisory scheduling exhausted its allocation. A finite work
             # cap must not be consumed by redundant intermediate checks.
             limit=star_comparison_cap if final else max(0,star_comparison_cap-(N-1)*B)
-            if star_count+len(ambiguous)*B>limit:
+            changed=None
+            if star_cache is not None:
+                if star_incumbent!=i:
+                    star_cache.fill(np.nan);star_cached_read.fill(False);star_incumbent=i
+                # A candidate role can only transition from unread to one
+                # actual frame within this serialized call. The complete
+                # incumbent and query never change. Cache just these exact
+                # numeric upper terms; reset when the incumbent changes.
+                changed=[]
+                for j in range(B):
+                    changed.append([k for k in ambiguous if not np.isfinite(star_cache[k,j])or star_cached_read[k,j]!=((j,k+1)in seen)])
+                cost=sum(map(len,changed))
+            else:cost=len(ambiguous)*B
+            if star_count+cost>limit:
                 star_method='shared_query_work_cap'
                 return best,set()
             accum=np.zeros(len(ambiguous))
             for j,b in enumerate(blocks):
-                accum+=upper_star(qvalues[j],values[j][i],values[j][ambiguous],weights=b.weights)
-            star_count+=len(ambiguous)*B
+                if star_cache is None:
+                    accum+=upper_star(qvalues[j],values[j][i],values[j][ambiguous],weights=b.weights)
+                else:
+                    idx=changed[j]
+                    if idx:
+                        star_cache[idx,j]=upper_star(qvalues[j],values[j][i],values[j][idx],weights=b.weights)
+                        star_cached_read[idx,j]=[(j,k+1)in seen for k in idx]
+                    # Deterministic fixed block summation even when some
+                    # terms reused, others newly computed.
+                    accum+=star_cache[ambiguous,j]
+            star_count+=cost;star_reused+=len(ambiguous)*B-cost
             u.update(zip(ambiguous,map(float,accum),strict=True))
         dominated={k for k in rival if u[k]<0}
         if len(dominated)==len(rival):
