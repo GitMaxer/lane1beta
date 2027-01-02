@@ -32,7 +32,7 @@ def main():
                 proof=item.proof;seen[0]=0
                 rank=batch_rank_current_contrastive(b,proof=proof,requests=requests)
                 assert rank.status=='complete' and seen[0]==rank.source_calls
-                ranks=[v.order.index(y[i].anchor)+1 for i,v in enumerate(rank.rankings)]
+                ranks=[v.numeric_order.index(y[i].anchor)+1 for i,v in enumerate(rank.rankings)]
                 held.append(dict(key=item.key,serving_bytes=proof.model.model_bytes,cal_mrr=proof.selection_mrr,converged=proof.model.converged,
                     proof_sha=proof.binding_sha,held_mrr=sum(1/z for z in ranks)/len(ranks),held_top1=sum(z==1 for z in ranks),held_n=len(ranks),held_calls=rank.source_calls,held_bytes=rank.source_bytes))
             rows.append(dict(seed=a.seed,facets=d,exact_proofs=len(arms),family_calls=family.source_calls,family_source_bytes=family.source_bytes,family_ms=fms,
