@@ -382,3 +382,30 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 | Energy32 | 1.03× | 3.77→3.17 ms (paired1.17×) | 3.11→2.74 ms (paired1.11×) |
 
 HAPT total query-side contexts and projections alternating **2,124→531** (−75%), changing **1,311→531** (−59.5%); index/gather bytes cut in same ratio. Logical score-byte proxy including query gather reduces 4.7–5.6% for alternating and2.4–2.8% changing HAPT. On a single contiguous all-zone run there is no query reuse opportunity; same bytes, context overhead may harm latency. Synthetic paired CPU speed alternating1.02–1.15× and changing0.85–1.28× (not universal), small allocation peak change (HAPT alternating +~0.9KB). Reuse changes neither setup nor retained view. It is an optional low-risk within-call acceleration mainly for fragmented authorized selections, not broad default or physical memory-bus/energy claim. Detailed paired CPU/wall/gather/index/authority/peak/one-off results in `QUERY_RESIDUAL_CONTEXT_RESULTS.json`.
+
+## R15 · certified canonical threshold before compact interaction screen
+
+`read_residual_C(..., lazy_pair_threshold=True)` is an explicit opt-in. Before any pair query operator or pair matrix run, reject only rows satisfying
+
+```
+min(1, (sum(canonical role cosine upper bounds) + number_of_native_pairs)
+       / number_of_total_blocks + outward_roundoff_margin) < actual_threshold
+```
+
+This is the actual user threshold, **never** a guessed top-k incumbent. Every not-yet-read native pair cosine contributes at most one. Remaining eligible rows retain original source addresses, order, ZAP weights and interval math. Contiguous eligible rows use views; noncontiguous eligible rows are copied exactly to private scratch, only from already-authorized source matrix rows (no dormant rows, no source changes). Count copied prepared numerical bytes separately and also charge subsequent kernel read and scratch write in logical proxy. If no eligible rows in any selected run, stock query CountSketch pair operations never run. R14 call-local query norm/gather reuse remains compatible. Native exact scorer, conservative query bounds, threshold/tie/rank, source-current owner and qualification unchanged. Default false.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_lazy_residual_threshold
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_lazy_residual_threshold --hapt /path/to/HAPT.zip --output experiments/knowledge_core_unification/goa_orange_reading/LAZY_RESIDUAL_THRESHOLD_RESULTS.json
+```
+
+2/2 new tests (66 including prior64): actual contiguous/gathered source row arrays, 360 exact masks/phase/threshold/top-k/all/changing/empty scopes against direct and R14, threshold−1 exhaustive rejects no rows, threshold1 random unknown rejects all canonical and runs no pair operators, stale source guard. **3408/3408 exact** component results against current direct oracle: three synthetic source banks and HAPT181 FIT/177 actor-held, broad0.2/high0.85/very-high0.96, changing half zones. Same session/source/cap, FP32 canonical slabs and energy residual32 C256 or64 C512; R10 uses only canonical arrays (residual resident for all arms, untouched by R10), R12 eager, R14 eager call reuse, R15 lazy+reuse. Rotating arm order, actual stock pair operator, local/copy/receipt/qualification bytes tracked; no stale source shortcut.
+
+| HAPT threshold/scope | R14 → R15 pair rows screened | Pair query operations | R15 logical byte proxy / R14 | Median CPU R10 / R14 / R15 |
+|---|---:|---:|---:|---:|
+| Broad .2 all | 96,111→96,111 | 531→531 | 100% | 1.77 /1.45 /1.52ms |
+| High .85 all | 96,111→14,910 | 531→501 | 67.4% | 1.42 /1.50 /1.58ms |
+| High .85 changing | 48,042→7,482 | 531→495 | 67.4% | 1.57 /2.23 /2.29ms |
+| Very-high .96 all | 96,111→792 | 531→192 | 39.1% | .78 /1.53 /.76ms |
+
+HAPT .85 all 88/177 queries still have hits (89 empty); .96 only6/177 have hits, 113/177 avoid all stock query pair ops, 171 empty. Exact source rescoring payload identical to R14 in these panels. Noncontiguous scratch copies2.21MB for HAPT .85 all are charged; despite reducing pair rows, this makes .85 slower than canonical hybrid and slightly slower than eager residual. **R15 is not a broad accelerator.** High synthetic .85 arms returned no hits, so negative exact rejections only; very-high .96 synthetic all rows canonical-rejected and all pair query ops skipped, local proxy24.4–37.6% eager. Broad .2 rejects no canonical rows and adds filter overhead. Thus keep R12/R13 for ordinary prepared rank, R14 only fragmented runs, R15 only an explicit very-selective threshold path if a residual view already exists; R10 canonical-only remains a strong lower-memory alternative for many high/refusal queries. No automatic/default policy, physical memory-bus or novelty/semantic improvement claim. Detailed exact source, scratch, operator and timing controls in `LAZY_RESIDUAL_THRESHOLD_RESULTS.json`.

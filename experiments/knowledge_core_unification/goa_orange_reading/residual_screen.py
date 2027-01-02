@@ -60,6 +60,9 @@ class ResidualStats:
     query_context_builds:int
     query_projection_builds:int
     query_context_reuses:int
+    canonical_threshold_rejected:int
+    interaction_rows_screened:int
+    prepared_pair_gather_bytes:int
 
 @dataclass(frozen=True,eq=False)
 class ResidualRead:
@@ -78,6 +81,17 @@ def pack_residual(pair,source,coords):
 
 def sliced_residual(block,a,b):
     return ResidualBlock(block.pair,block.coords,block.remaining,block.width,block.matrix[a:b],block.norm32[a:b],block.norm64[a:b],block.residual64[a:b])
+
+def selected_residual(block,keep):
+    """View contiguous eligible rows, otherwise copy only eligible rows.
+    Return actual source-to-scratch numerical bytes (zero for a view).
+    Coordinate arrays remain the original immutable shared indices.
+    """
+    if len(keep)==0:raise ValueError('empty pair subset is not a matrix read')
+    if int(keep[-1])-int(keep[0])+1==len(keep):
+        return sliced_residual(block,int(keep[0]),int(keep[-1])+1),0
+    b=ResidualBlock(block.pair,block.coords,block.remaining,block.width,block.matrix[keep],block.norm32[keep],block.norm64[keep],block.residual64[keep])
+    return b,b.array_bytes
 
 @dataclass(frozen=True,eq=False)
 class _ResidualQuery:
@@ -176,12 +190,12 @@ class ResidualScreenSession(HybridScreenSession):
         if p.logical_bytes!=needed:raise RuntimeError('residual accounting mismatch')
         self._guard();self._residual.add(p);return p
     def read_residual_C(self,screens,residual,code,activation,*,chart=None,delta=None,
-                      phase_roles=ROLES,zones=None,threshold=.2,limit=2,adaptive_order=False,reuse_query_context=False):
+                      phase_roles=ROLES,zones=None,threshold=.2,limit=2,adaptive_order=False,reuse_query_context=False,lazy_pair_threshold=False):
         screens=tuple(screens)
         if not 1<=len(screens)<=3:raise ValueError('one to three distinct prepared canonical roles')
         for p in screens:self._screen_guard(p)
         if not isinstance(residual,ResidualView) or residual not in self._residual or residual.owner is not self._issuer or residual.revision!=self.revision:raise ValueError("foreign or stale residual screen")
-        if type(adaptive_order) is not bool or type(reuse_query_context) is not bool:raise ValueError('typed adaptive/reuse flags')
+        if any(type(x) is not bool for x in (adaptive_order,reuse_query_context,lazy_pair_threshold)):raise ValueError('typed adaptive/reuse/lazy flags')
         active=tuple(p.role for p in screens)
         if active!=residual.active:raise ValueError('residual role mask mismatch')
         if len(set(active))!=len(active):raise ValueError('duplicate prepared role')
@@ -198,8 +212,8 @@ class ResidualScreenSession(HybridScreenSession):
         # prepared path, never a hidden gather over dormant role matrices.
         if any((p.slab is None and residual.pages) or p.offsets!=residual.offsets or p.zones!=residual.zones for p in screens):raise ValueError('canonical slab scopes must exactly match residual screen')
         if residual.pages and any(p.slab.pages!=residual.pages for p in screens):raise RuntimeError('residual source census mismatch')
-        matrix_calls=0;radius_max=0.;qpair={};pair_norm={};pair_arrays=[];query_gather=query_indices=context_builds=projection_builds=context_reuses=0;contexts={}
-        if any(z in sel for z,_,_ in residual.offsets):
+        matrix_calls=0;radius_max=0.;qpair={};pair_norm={};pair_arrays=[];query_gather=query_indices=context_builds=projection_builds=context_reuses=canonical_rejected=pair_rows=pair_gather=0;contexts={}
+        if not lazy_pair_threshold and any(z in sel for z,_,_ in residual.offsets):
             for k in pairs:
                 i,j=PAIRS[k];qpair[k]=self.bank.operator.pair(q[i],q[j],k);pair_norm[k]=np.linalg.norm(qpair[k])
         for run in authorized_runs(residual.offsets,sel):
@@ -210,9 +224,24 @@ class ResidualScreenSession(HybridScreenSession):
                 _,_,u,err=role_bounds(b,q[i]);upper+=u;local+=b.logical_bytes
                 if b.storage in ('int16','int8'):
                     pb=b.matrix.size*4;promotion+=pb;promotion_peak=max(promotion_peak,pb)
+            # This is solely a certified threshold filter. No guessed
+            # incumbent/top-k cutoff; every omitted pair cosine is <=1.
+            eligible=None
+            if lazy_pair_threshold:
+                keep=np.flatnonzero(np.minimum(1.,(upper+len(pairs))/total+8e-15)>=threshold)
+                rejected=len(ps)-len(keep);canonical_rejected+=rejected;pth+=rejected
+                if not len(keep):continue
+                if rejected:
+                    eligible=keep;ps=tuple(ps[int(i)] for i in keep);w=w[keep];upper=upper[keep]
             pair_uppers=[]
             for block in residual.blocks:
-                b=sliced_residual(block,a,e);u,rad,lb,mm,pc,built,gathered=_pair_upper(b,qpair[b.pair],contexts.get(b.pair) if reuse_query_context else None)
+                b=sliced_residual(block,a,e)
+                if eligible is not None:
+                    b,copied=selected_residual(b,eligible);pair_gather+=copied;local+=copied
+                if b.pair not in qpair:
+                    i,j=PAIRS[b.pair];qpair[b.pair]=self.bank.operator.pair(q[i],q[j],b.pair);pair_norm[b.pair]=np.linalg.norm(qpair[b.pair])
+                pair_rows+=len(b.matrix)
+                u,rad,lb,mm,pc,built,gathered=_pair_upper(b,qpair[b.pair],contexts.get(b.pair) if reuse_query_context else None)
                 if reuse_query_context:contexts[b.pair]=pc
                 upper+=u;pair_uppers.append(u);radius_max=max(radius_max,rad);local+=lb;matrix_calls+=mm;query_gather+=gathered*b.width*4;query_indices+=gathered*b.index_bytes
                 context_builds+=built;projection_builds+=gathered;context_reuses+=1-built
@@ -259,4 +288,4 @@ class ResidualScreenSession(HybridScreenSession):
         self._reads+=1;covered=set(sel)==set(ctx.activation_zones);certificate=covered or self._unseen_certificate(sel,ctx.activation_zones,ctx.activation_weights,hits,limit)
         r=ReadResult(ctx.origin_sha,ctx.oriented_sha,ctx.orientation_sha,self.revision,ctx.activation_zones,ctx.activation_weights,sel,active,threshold,limit,hits,counts,covered and not truncated,not truncated,certificate,self._issuer,ctx.activation_pin)
         self._issued.add(r)
-        return ResidualRead(r,ResidualStats(sum(p.logical_bytes for p in screens)+residual.logical_bytes,sum(p.build_source_bytes for p in screens)+residual.build_source_bytes,local,promotion,promotion_peak,rows,role_rows,fully,matrix_calls,radius_max,pair_upper_rows.nbytes,query_gather,query_indices,context_builds,projection_builds,context_reuses))
+        return ResidualRead(r,ResidualStats(sum(p.logical_bytes for p in screens)+residual.logical_bytes,sum(p.build_source_bytes for p in screens)+residual.build_source_bytes,local,promotion,promotion_peak,rows,role_rows,fully,matrix_calls,radius_max,pair_upper_rows.nbytes,query_gather,query_indices,context_builds,projection_builds,context_reuses,canonical_rejected,pair_rows,pair_gather))
