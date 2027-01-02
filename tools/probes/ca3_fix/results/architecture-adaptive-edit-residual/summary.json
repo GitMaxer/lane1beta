@@ -1,0 +1,2139 @@
+{
+  "2293-prototype": {
+    "free": 32,
+    "eval_ticks": 230,
+    "train_ticks": 360,
+    "updates": 69,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "carry",
+          "carrying"
+        ],
+        [
+          "create",
+          "creating"
+        ]
+      ],
+      "stems": [
+        "carry",
+        "creat"
+      ],
+      "bases": [
+        "carry",
+        "create"
+      ],
+      "prototypes": [
+        "93b6f0b9b7f8f838b2616a8b926b8a029b5750a9166c573f0387ccb6a4d56c7d",
+        "681bb37ce0c843c0c0d952be69d0868d7163080a8c8d2accfc50a0bbafbe495f"
+      ],
+      "dictionary": {
+        "carry": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carrying": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carried": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "carries": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "create": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "creating": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "created": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "creates": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "carrier",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            11920
+          ]
+        },
+        {
+          "word": "carriage",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            25739
+          ]
+        },
+        {
+          "word": "creative",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            7325
+          ]
+        },
+        {
+          "word": "creation",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            6282
+          ]
+        },
+        {
+          "word": "carryover",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3283,
+            2502
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 778.2 exit 0\n"
+  },
+  "2293-residual": {
+    "free": 32,
+    "eval_ticks": 237,
+    "train_ticks": 360,
+    "updates": 71,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "carry",
+          "carrying"
+        ],
+        [
+          "create",
+          "creating"
+        ]
+      ],
+      "stems": [
+        "carry",
+        "creat"
+      ],
+      "bases": [
+        "carry",
+        "create"
+      ],
+      "prototypes": [
+        "93b6f0b9b7f8f838b2616a8b926b8a029b5750a9166c573f0387ccb6a4d56c7d",
+        "681bb37ce0c843c0c0d952be69d0868d7163080a8c8d2accfc50a0bbafbe495f"
+      ],
+      "dictionary": {
+        "carry": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carrying": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carried": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "carries": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "create": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "creating": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "created": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "creates": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "carrier",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            11920
+          ]
+        },
+        {
+          "word": "carriage",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            25739
+          ]
+        },
+        {
+          "word": "creative",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            7325
+          ]
+        },
+        {
+          "word": "creation",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            6282
+          ]
+        },
+        {
+          "word": "carryover",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3283,
+            2502
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 759.2 exit 0\n",
+    "matched_source_residual_norm": 32
+  },
+  "2293-sham": {
+    "free": 32,
+    "eval_ticks": 223,
+    "train_ticks": 360,
+    "updates": 69,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "carry",
+          "carrying"
+        ],
+        [
+          "create",
+          "creating"
+        ]
+      ],
+      "stems": [
+        "carry",
+        "creat"
+      ],
+      "bases": [
+        "carry",
+        "create"
+      ],
+      "prototypes": [
+        "93b6f0b9b7f8f838b2616a8b926b8a029b5750a9166c573f0387ccb6a4d56c7d",
+        "681bb37ce0c843c0c0d952be69d0868d7163080a8c8d2accfc50a0bbafbe495f"
+      ],
+      "dictionary": {
+        "carry": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carrying": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "carry",
+            "source": "observed train"
+          }
+        ],
+        "carried": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "carries": [
+          {
+            "family": 0,
+            "base": "carry",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "create": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "creating": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "create",
+            "source": "observed train"
+          }
+        ],
+        "created": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "creates": [
+          {
+            "family": 1,
+            "base": "create",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "carrier",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            11920
+          ]
+        },
+        {
+          "word": "carriage",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            25739
+          ]
+        },
+        {
+          "word": "creative",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            7325
+          ]
+        },
+        {
+          "word": "creation",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            6282
+          ]
+        },
+        {
+          "word": "carryover",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3283,
+            2502
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 0,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 778.2 exit 0\n",
+    "matched_source_residual_norm": 32
+  },
+  "2297-prototype": {
+    "free": 32,
+    "eval_ticks": 232,
+    "train_ticks": 360,
+    "updates": 68,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "study",
+          "studying"
+        ],
+        [
+          "close",
+          "closing"
+        ]
+      ],
+      "stems": [
+        "study",
+        "clos"
+      ],
+      "bases": [
+        "study",
+        "close"
+      ],
+      "prototypes": [
+        "7c546c52d27b003210f05b94290061a9030c1d6332f1e638f7bee29899da8652",
+        "9722a98a324e1b3cd1d529d82354db46efba49bbc0fc02a5a44cf8fa5f9a6212"
+      ],
+      "dictionary": {
+        "study": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studying": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studied": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "studies": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "close": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closing": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closed": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "closes": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "student",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3710
+          ]
+        },
+        {
+          "word": "studious",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            941,
+            699
+          ]
+        },
+        {
+          "word": "closure",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            16512
+          ]
+        },
+        {
+          "word": "closet",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            21615
+          ]
+        },
+        {
+          "word": "studyroom",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            2050,
+            3823
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 779.2 exit 0\n"
+  },
+  "2297-residual": {
+    "free": 32,
+    "eval_ticks": 224,
+    "train_ticks": 360,
+    "updates": 67,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "study",
+          "studying"
+        ],
+        [
+          "close",
+          "closing"
+        ]
+      ],
+      "stems": [
+        "study",
+        "clos"
+      ],
+      "bases": [
+        "study",
+        "close"
+      ],
+      "prototypes": [
+        "7c546c52d27b003210f05b94290061a9030c1d6332f1e638f7bee29899da8652",
+        "9722a98a324e1b3cd1d529d82354db46efba49bbc0fc02a5a44cf8fa5f9a6212"
+      ],
+      "dictionary": {
+        "study": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studying": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studied": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "studies": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "close": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closing": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closed": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "closes": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "student",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3710
+          ]
+        },
+        {
+          "word": "studious",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            941,
+            699
+          ]
+        },
+        {
+          "word": "closure",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            16512
+          ]
+        },
+        {
+          "word": "closet",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            21615
+          ]
+        },
+        {
+          "word": "studyroom",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            2050,
+            3823
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 2,
+          "available": 2,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 2,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 760.5 exit 0\n",
+    "matched_source_residual_norm": 32
+  },
+  "2297-sham": {
+    "free": 32,
+    "eval_ticks": 228,
+    "train_ticks": 360,
+    "updates": 69,
+    "source_fit": {
+      "calibration": [
+        [
+          "try",
+          "trying",
+          "tried",
+          "tries"
+        ],
+        [
+          "save",
+          "saving",
+          "saved",
+          "saves"
+        ],
+        [
+          "pack",
+          "packing",
+          "packed",
+          "packs"
+        ]
+      ],
+      "rules": [
+        [
+          0,
+          "e",
+          "",
+          ""
+        ],
+        [
+          0,
+          "k",
+          "",
+          ""
+        ],
+        [
+          0,
+          "y",
+          "",
+          ""
+        ],
+        [
+          1,
+          "e",
+          "e",
+          "ing"
+        ],
+        [
+          1,
+          "k",
+          "",
+          "ing"
+        ],
+        [
+          1,
+          "y",
+          "",
+          "ing"
+        ],
+        [
+          2,
+          "e",
+          "",
+          "d"
+        ],
+        [
+          2,
+          "k",
+          "",
+          "ed"
+        ],
+        [
+          2,
+          "y",
+          "y",
+          "ied"
+        ],
+        [
+          3,
+          "e",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "k",
+          "",
+          "s"
+        ],
+        [
+          3,
+          "y",
+          "y",
+          "ies"
+        ]
+      ],
+      "suffixes": [
+        "",
+        "e",
+        "ed",
+        "es",
+        "ied",
+        "ies",
+        "ing",
+        "s",
+        "y",
+        "ying"
+      ],
+      "training_sources": [
+        [
+          "study",
+          "studying"
+        ],
+        [
+          "close",
+          "closing"
+        ]
+      ],
+      "stems": [
+        "study",
+        "clos"
+      ],
+      "bases": [
+        "study",
+        "close"
+      ],
+      "prototypes": [
+        "7c546c52d27b003210f05b94290061a9030c1d6332f1e638f7bee29899da8652",
+        "9722a98a324e1b3cd1d529d82354db46efba49bbc0fc02a5a44cf8fa5f9a6212"
+      ],
+      "dictionary": {
+        "study": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studying": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "",
+            "append": "ing"
+          },
+          {
+            "family": 0,
+            "base": "study",
+            "source": "observed train"
+          }
+        ],
+        "studied": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ied"
+          }
+        ],
+        "studies": [
+          {
+            "family": 0,
+            "base": "study",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "y",
+            "append": "ies"
+          }
+        ],
+        "close": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 0,
+            "ending_support": true,
+            "remove": "",
+            "append": ""
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closing": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 1,
+            "ending_support": true,
+            "remove": "e",
+            "append": "ing"
+          },
+          {
+            "family": 1,
+            "base": "close",
+            "source": "observed train"
+          }
+        ],
+        "closed": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 2,
+            "ending_support": true,
+            "remove": "",
+            "append": "d"
+          }
+        ],
+        "closes": [
+          {
+            "family": 1,
+            "base": "close",
+            "source_slot": 3,
+            "ending_support": true,
+            "remove": "",
+            "append": "s"
+          }
+        ]
+      },
+      "negative_preflight": [
+        {
+          "word": "student",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            3710
+          ]
+        },
+        {
+          "word": "studious",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            941,
+            699
+          ]
+        },
+        {
+          "word": "closure",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            16512
+          ]
+        },
+        {
+          "word": "closet",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            21615
+          ]
+        },
+        {
+          "word": "studyroom",
+          "prefix": null,
+          "transducer": null,
+          "bpe": [
+            2050,
+            3823
+          ]
+        }
+      ]
+    },
+    "reverse_rule_receipts": 8,
+    "observed_surface_receipts": 4,
+    "ambiguous_generated_surfaces": 0,
+    "panels": {
+      "initial": {
+        "train": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 0,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      },
+      "after_training": {
+        "train": {
+          "n": 4,
+          "exact": 2,
+          "available": 2,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-wording": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 4,
+          "transducer_support": 4
+        },
+        "heldout-form": {
+          "n": 4,
+          "exact": 3,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        },
+        "heldout-both": {
+          "n": 4,
+          "exact": 4,
+          "available": 4,
+          "qualified": 4,
+          "prefix_support": 2,
+          "transducer_support": 4
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 690.0 exit 0\n",
+    "matched_source_residual_norm": 32
+  }
+}

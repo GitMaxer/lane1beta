@@ -1,0 +1,3010 @@
+{
+  "2333-stock": {
+    "free": 32,
+    "eval_ticks": 182,
+    "train_ticks": 360,
+    "updates": 68,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          1700
+        ],
+        [
+          1944
+        ]
+      ],
+      "type_prototype_sha": [
+        "6a31bfb58a03c1cbba161c4716a533bd3c6f791968e3fe50a36115b7a880f582",
+        "52c6b4c73913cf110e0d0b8f2f2eb4c28051791db5ae908c849a1447f1c6a346"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The record was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned record. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 15910,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 50245,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 44422,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 25054,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 38350,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 49699,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 42914,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 12969,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10873,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 50177,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 24067,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 14643,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 32865,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 48033,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 45469,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 22855,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 11,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 5,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 756.7 exit 0\n"
+  },
+  "2333-additive": {
+    "free": 32,
+    "eval_ticks": 171,
+    "train_ticks": 360,
+    "updates": 70,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          1700
+        ],
+        [
+          1944
+        ]
+      ],
+      "type_prototype_sha": [
+        "6a31bfb58a03c1cbba161c4716a533bd3c6f791968e3fe50a36115b7a880f582",
+        "52c6b4c73913cf110e0d0b8f2f2eb4c28051791db5ae908c849a1447f1c6a346"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The record was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned record. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 16003,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 50228,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 42010,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 30148,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 44239,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 49898,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 44366,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 18215,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 9067,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 50167,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 36656,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 23208,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 39517,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 47556,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 48423,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 25945,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 11,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 768.0 exit 0\n"
+  },
+  "2333-sham": {
+    "free": 32,
+    "eval_ticks": 171,
+    "train_ticks": 360,
+    "updates": 67,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          1700
+        ],
+        [
+          1944
+        ]
+      ],
+      "type_prototype_sha": [
+        "6a31bfb58a03c1cbba161c4716a533bd3c6f791968e3fe50a36115b7a880f582",
+        "52c6b4c73913cf110e0d0b8f2f2eb4c28051791db5ae908c849a1447f1c6a346"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The record was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned record. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 16240,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 50228,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 42106,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 29372,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 45974,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 49869,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 44099,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 16910,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10085,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 50136,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 37208,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 15465,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 43634,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 46387,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 48621,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 22283,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 10,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 790.9 exit 0\n"
+  },
+  "2333-typed": {
+    "free": 32,
+    "eval_ticks": 171,
+    "train_ticks": 360,
+    "updates": 67,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          1700
+        ],
+        [
+          1944
+        ]
+      ],
+      "type_prototype_sha": [
+        "6a31bfb58a03c1cbba161c4716a533bd3c6f791968e3fe50a36115b7a880f582",
+        "52c6b4c73913cf110e0d0b8f2f2eb4c28051791db5ae908c849a1447f1c6a346"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The record was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned record. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 16240,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 50231,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 42106,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 27125,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 45974,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 49771,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 44099,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 14849,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10085,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 50103,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 37208,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 19918,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 43634,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 46588,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 48621,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 24622,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 16,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 740.0 exit 0\n"
+  },
+  "2339-stock": {
+    "free": 32,
+    "eval_ticks": 184,
+    "train_ticks": 360,
+    "updates": 71,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          2134
+        ],
+        [
+          8749
+        ]
+      ],
+      "type_prototype_sha": [
+        "585eafc2967fd1d4eac7077f64563d292ba595dfda0bb5a78a6b913bb642167b",
+        "f743c0d4ff59fe492bfb101d98df6a5b902ea57d514dc1a6b013bc3b968d4de5"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The object was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned object. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 6215,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 48226,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 26569,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 29164,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 21668,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 42840,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 29168,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 38143,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 13127,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 47172,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 43097,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 8303,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 35887,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 41634,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 32649,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 27567,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 12,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 5,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 5,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 780.3 exit 0\n"
+  },
+  "2339-additive": {
+    "free": 32,
+    "eval_ticks": 172,
+    "train_ticks": 360,
+    "updates": 67,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          2134
+        ],
+        [
+          8749
+        ]
+      ],
+      "type_prototype_sha": [
+        "585eafc2967fd1d4eac7077f64563d292ba595dfda0bb5a78a6b913bb642167b",
+        "f743c0d4ff59fe492bfb101d98df6a5b902ea57d514dc1a6b013bc3b968d4de5"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The object was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned object. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 4093,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 49065,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 33075,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 21202,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 21469,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 40464,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 27669,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 31238,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 7734,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 46674,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 45238,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 7430,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 31808,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 44907,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 39881,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 19815,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 11,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 5,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 5,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 780.0 exit 0\n"
+  },
+  "2339-sham": {
+    "free": 32,
+    "eval_ticks": 171,
+    "train_ticks": 360,
+    "updates": 67,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          2134
+        ],
+        [
+          8749
+        ]
+      ],
+      "type_prototype_sha": [
+        "585eafc2967fd1d4eac7077f64563d292ba595dfda0bb5a78a6b913bb642167b",
+        "f743c0d4ff59fe492bfb101d98df6a5b902ea57d514dc1a6b013bc3b968d4de5"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The object was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned object. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 4182,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 48740,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 33894,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 18171,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 16955,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 37520,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 29737,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 26747,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10003,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 47713,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 44882,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 5873,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 29341,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 43348,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 42105,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 15454,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 8,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 764.9 exit 0\n"
+  },
+  "2339-typed": {
+    "free": 32,
+    "eval_ticks": 172,
+    "train_ticks": 360,
+    "updates": 69,
+    "source_fit": {
+      "templates": [
+        {
+          "role": 0,
+          "view": 0,
+          "left": [
+            314,
+            2497,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              314,
+              2497,
+              262,
+              2342,
+              13
+            ],
+            [
+              314,
+              2497,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 0,
+          "view": 1,
+          "left": [
+            3423,
+            318,
+            262
+          ],
+          "right": [
+            13
+          ],
+          "source_calibration": [
+            [
+              3423,
+              318,
+              262,
+              2342,
+              13
+            ],
+            [
+              3423,
+              318,
+              262,
+              711,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 0,
+          "left": [
+            1119,
+            481
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              1119,
+              481,
+              2342,
+              340,
+              13
+            ],
+            [
+              1119,
+              481,
+              711,
+              340,
+              13
+            ]
+          ]
+        },
+        {
+          "role": 1,
+          "view": 1,
+          "left": [
+            775,
+            460
+          ],
+          "right": [
+            340,
+            13
+          ],
+          "source_calibration": [
+            [
+              775,
+              460,
+              2342,
+              340,
+              13
+            ],
+            [
+              775,
+              460,
+              711,
+              340,
+              13
+            ]
+          ]
+        }
+      ],
+      "identity_ids": [
+        [
+          2134
+        ],
+        [
+          8749
+        ]
+      ],
+      "type_prototype_sha": [
+        "585eafc2967fd1d4eac7077f64563d292ba595dfda0bb5a78a6b913bb642167b",
+        "f743c0d4ff59fe492bfb101d98df6a5b902ea57d514dc1a6b013bc3b968d4de5"
+      ],
+      "negative_preflight": [
+        {
+          "prompt": "The object was there. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They mentioned object. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "I saw the watch. Report its code.",
+          "qualified": false
+        },
+        {
+          "prompt": "They will play it. Report its code.",
+          "qualified": false
+        }
+      ]
+    },
+    "train_support": [
+      12,
+      12,
+      12
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 0,
+        "target_top_non_eos_detached": 0,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 4182,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 49294,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 33894,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 21218,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 16955,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 40306,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 29737,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 27728,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10003,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 47228,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 44882,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 7536,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 29341,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 43642,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 42105,
+            "winner_is_eos": false,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 17299,
+            "winner_is_eos": false,
+            "first_event": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "support": 16,
+        "first_eos": 16,
+        "target_top_non_eos_detached": 12,
+        "conditional_rank_receipts": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "winner_is_eos": true,
+            "first_event": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "winner_is_eos": true,
+            "first_event": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 689.5 exit 0\n"
+  }
+}

@@ -1,0 +1,4457 @@
+{
+  "status": "complete",
+  "seed": 1885,
+  "panel": "long_fragment",
+  "guard": "GUARD peak RSS MiB 1114.6 exit 0\n",
+  "gate": {
+    "stage": "A_gate",
+    "passed": true,
+    "A_exact": 8,
+    "new_A_heldout": [
+      "A-heldout-0-black",
+      "A-heldout-0-white",
+      "A-heldout-1-black",
+      "A-heldout-1-white"
+    ],
+    "owner": {
+      "digest": "0e947cc8a6173a11de33c818db6a05fbc4c1febd52e58a6c8f6177acc05f2185",
+      "clock": 360,
+      "W": "0cd3f9dc37585750d46a3f3f7c82c01d432d8116c05112b350830dd36358f83b",
+      "bank": "a749eda5b41acfa9e82c0b2dac7d159711a345c26b77f8fffb2d4282ab65b461",
+      "poles": 8,
+      "episodes": 4,
+      "phase": "awake",
+      "Ado": [
+        0.1446382994128098,
+        0.14366432970497417,
+        0.14506466689639883,
+        0.14753331012969118
+      ]
+    }
+  },
+  "free": 256,
+  "partial_free": 0,
+  "eval_ticks": 2336,
+  "train_ticks": 1080,
+  "updates": 210,
+  "restored_panels": 16,
+  "panels": {
+    "control/initial": {
+      "A": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 0,
+          "white": 0
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              45369,
+              9660,
+              5532
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e9e2949cf28cefd2b8213a8842debb5daf97f0aa0fb82a45e1675d4e284d9deb",
+            "onset_available": true,
+            "onset_margin": -0.2503167986869812
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              27654,
+              28108,
+              17099
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8341677a9d98449f250228edf111f6a83d67231fb468ad3bfd86b157b934cef5",
+            "onset_available": true,
+            "onset_margin": -0.2790464013814926
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              1771,
+              22887,
+              30588
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7b6e69a2ef99980f472b67c1b614024e368b3ac129db4da09494c11ec66841bb",
+            "onset_available": true,
+            "onset_margin": -0.3010777533054352
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              46767,
+              9902,
+              11768
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "386a34b8799845bdd109870d56019c06f4735d530910783ed54590b5672de632",
+            "onset_available": true,
+            "onset_margin": -0.2609274238348007
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              45168,
+              37295,
+              34869
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "aea9b437ee2d642ca877366e4a69976019fb6be8d81cbbb335a48cfa6e85c283",
+            "onset_available": true,
+            "onset_margin": -0.15699782967567444
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              26941,
+              17961,
+              46586
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "bf700a397982396bb8d638c8d44fbc9f2230b441a735522705c0dd455d90d2b3",
+            "onset_available": true,
+            "onset_margin": -0.264751672744751
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              1390,
+              47916,
+              37462
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8a84b165c6533109993beaa0f95c7f5d3e26181a51d8eb1e1bb0fd7cc75eb0d5",
+            "onset_available": true,
+            "onset_margin": -0.2520335018634796
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              22788,
+              48550,
+              14557
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2f9b082436d6bc1341b8c89aecefa3ad2d379f602661910b71a0a7ec26f8ad0f",
+            "onset_available": true,
+            "onset_margin": -0.22838369011878967
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              8226,
+              18017,
+              15664
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "3bb9eaa1d60769bbff3037cf1e61c80737a8b51767cc7522bddafece39d37579",
+            "onset_available": true,
+            "onset_margin": -0.2208365499973297
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              14025,
+              13385,
+              48128
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "92cac9b8a417b170f4b12457ebb158ed92b7668999b18605d20a497663dbcc9e",
+            "onset_available": true,
+            "onset_margin": -0.1971326470375061
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              1121,
+              13294,
+              454
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "403fb4586b30d57f583f054aa365a7e7a4a8ed656e23b087cecfd888c822316b",
+            "onset_available": true,
+            "onset_margin": -0.22145263850688934
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              1121,
+              13294,
+              30985
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ebb4a9e0d1cd9b9f5e79fc62f202c1dea5468a2c2623900afd84036eab0e7fa6",
+            "onset_available": true,
+            "onset_margin": -0.23708045482635498
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              12917,
+              927,
+              25546
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f2e59118ca0d52dc9d9af2268edbd234e4178d33fae83fe3f072c7b9c9f2573d",
+            "onset_available": true,
+            "onset_margin": -0.1763363629579544
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              29861,
+              927,
+              22205
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "3abe1d7bd7311eba90a9bcc3239ab0e86497a47f74064986663803c34f66d3e6",
+            "onset_available": true,
+            "onset_margin": -0.213118314743042
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              13716,
+              24964,
+              25190
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d32080398ec9e421a29e30de9db06e53346942a1faf75c764a6ceb2461a1327a",
+            "onset_available": true,
+            "onset_margin": -0.22092421352863312
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              18712,
+              27392,
+              21794
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "830de36390a57ee02257937eb07125c6f135e0e2ae3c3b6812a1bf52758af829",
+            "onset_available": true,
+            "onset_margin": -0.23420238494873047
+          }
+        ]
+      }
+    },
+    "control/after_A360": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7f581718f77ef6238b8204dd5d3d9725316385b86f0827e150105d8e86a4dfde",
+            "onset_available": true,
+            "onset_margin": 1.0077342987060547
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "60d2cd4cc5f29e75791cb0b84706c8289338297f8fe9d6bfe409c6bf7fc04930",
+            "onset_available": true,
+            "onset_margin": 0.9243898391723633
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6c8df5a9db7bd8be9e4c1ed092ebecdab51c3d03a1f522bbe61e204ae663d84c",
+            "onset_available": true,
+            "onset_margin": 1.0283136367797852
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5bd58cd5410585904e1b0f4522bf86e1f1a316adb5ea39a93e9fda03128ececc",
+            "onset_available": true,
+            "onset_margin": 0.5919322967529297
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "785136354d5ebfe4cb9d12f185d7ce4fb0ff61d2ef05af5042cc777e6f4d8e66",
+            "onset_available": true,
+            "onset_margin": 0.8943510055541992
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "19c6f9af26717dc20180fb2fe2529663df184ad4fa5e347cf6bbf13dd6637c50",
+            "onset_available": true,
+            "onset_margin": 0.2622232437133789
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9ca7abbc008908a1c894b06d40583e4e192a41aa449f661d5ca25cd5e4487ae6",
+            "onset_available": true,
+            "onset_margin": 1.3001766204833984
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f79761b8357c7f8af3428d56ef6bfcd263f265f4d761db3c0df8ceec541be8eb",
+            "onset_available": true,
+            "onset_margin": 0.3258953094482422
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "eda37ac15aa4820a7b11adfec9b0ea62e36a860c1b98e6f4904c499442f9a996",
+            "onset_available": true,
+            "onset_margin": -11.255384981632233
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7395fa435d98e8fe1fa25c7246b556a554df54f8c25adb3678ab650fbd9192e7",
+            "onset_available": true,
+            "onset_margin": -11.486342132091522
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ff3bf839cd6d35d60cc34c8a714b61f549dfda0d7df582386e97fd9007128cfc",
+            "onset_available": true,
+            "onset_margin": -10.890397399663925
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d9df145aec7f5d720d1e2ff928b6496ec676a8ec2d2eb323bdcc5e06dbfd5399",
+            "onset_available": true,
+            "onset_margin": -11.10286259651184
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "29e327f189ef364f476e30d1b098cd64b50abc8be712cc3e3cfbc728309aa665",
+            "onset_available": true,
+            "onset_margin": -11.179840862751007
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "80c1418bdff0e9c4f5eff9382eb1ef6fe7aca40c4d64a6fc15e1aa00018ecdab",
+            "onset_available": true,
+            "onset_margin": -11.168409928679466
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "919b563ce2a2db5cacdbf326e86e71dc7953d357e55544b2d920d20a77b70be1",
+            "onset_available": true,
+            "onset_margin": -11.06506922841072
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e0a414caecb3b6ebf6d7eaf1bcb29f1e9567033de3a0844a925009931276a1a4",
+            "onset_available": true,
+            "onset_margin": -11.202983409166336
+          }
+        ]
+      }
+    },
+    "control/preB_repeat": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7f581718f77ef6238b8204dd5d3d9725316385b86f0827e150105d8e86a4dfde",
+            "onset_available": true,
+            "onset_margin": 1.0077342987060547
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "60d2cd4cc5f29e75791cb0b84706c8289338297f8fe9d6bfe409c6bf7fc04930",
+            "onset_available": true,
+            "onset_margin": 0.9243898391723633
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6c8df5a9db7bd8be9e4c1ed092ebecdab51c3d03a1f522bbe61e204ae663d84c",
+            "onset_available": true,
+            "onset_margin": 1.0283136367797852
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5bd58cd5410585904e1b0f4522bf86e1f1a316adb5ea39a93e9fda03128ececc",
+            "onset_available": true,
+            "onset_margin": 0.5919322967529297
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "785136354d5ebfe4cb9d12f185d7ce4fb0ff61d2ef05af5042cc777e6f4d8e66",
+            "onset_available": true,
+            "onset_margin": 0.8943510055541992
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "19c6f9af26717dc20180fb2fe2529663df184ad4fa5e347cf6bbf13dd6637c50",
+            "onset_available": true,
+            "onset_margin": 0.2622232437133789
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9ca7abbc008908a1c894b06d40583e4e192a41aa449f661d5ca25cd5e4487ae6",
+            "onset_available": true,
+            "onset_margin": 1.3001766204833984
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f79761b8357c7f8af3428d56ef6bfcd263f265f4d761db3c0df8ceec541be8eb",
+            "onset_available": true,
+            "onset_margin": 0.3258953094482422
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "eda37ac15aa4820a7b11adfec9b0ea62e36a860c1b98e6f4904c499442f9a996",
+            "onset_available": true,
+            "onset_margin": -11.255384981632233
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7395fa435d98e8fe1fa25c7246b556a554df54f8c25adb3678ab650fbd9192e7",
+            "onset_available": true,
+            "onset_margin": -11.486342132091522
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ff3bf839cd6d35d60cc34c8a714b61f549dfda0d7df582386e97fd9007128cfc",
+            "onset_available": true,
+            "onset_margin": -10.890397399663925
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d9df145aec7f5d720d1e2ff928b6496ec676a8ec2d2eb323bdcc5e06dbfd5399",
+            "onset_available": true,
+            "onset_margin": -11.10286259651184
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "29e327f189ef364f476e30d1b098cd64b50abc8be712cc3e3cfbc728309aa665",
+            "onset_available": true,
+            "onset_margin": -11.179840862751007
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "80c1418bdff0e9c4f5eff9382eb1ef6fe7aca40c4d64a6fc15e1aa00018ecdab",
+            "onset_available": true,
+            "onset_margin": -11.168409928679466
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "919b563ce2a2db5cacdbf326e86e71dc7953d357e55544b2d920d20a77b70be1",
+            "onset_available": true,
+            "onset_margin": -11.06506922841072
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e0a414caecb3b6ebf6d7eaf1bcb29f1e9567033de3a0844a925009931276a1a4",
+            "onset_available": true,
+            "onset_margin": -11.202983409166336
+          }
+        ]
+      }
+    },
+    "control/after_B120": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "071cc5fa542d43deb7a4fc0b8c0ece9f86628dbea51970b66b09608aa930adf5",
+            "onset_available": true,
+            "onset_margin": 0.7831029891967773
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f66db43a170f80d23d8ee0c6a631caba9d030680b5683d9a14383ea8cc9958e4",
+            "onset_available": true,
+            "onset_margin": 0.9878578186035156
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "002d59ffea244bb94879425668bb53588c2470d750ca69eed68fccc7675c3eb4",
+            "onset_available": true,
+            "onset_margin": 0.8960981369018555
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5a8f01d58ddd27d4fe049e78d5672d9d64239a2f6e882610c036ef8c3435f88b",
+            "onset_available": true,
+            "onset_margin": 0.8787307739257812
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "faa97412da373ee459e1512b541116c3f731da40eee73016faac99f7de506b52",
+            "onset_available": true,
+            "onset_margin": 0.6004371643066406
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "52a5eabc7e9b6050f0ae60a6848a2607e77e1d546d5089fabd33d1e60005bc10",
+            "onset_available": true,
+            "onset_margin": 0.5368442535400391
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "004ab5272593fcc73317a4053225b49ff3a72badca38ce7db3eda6352b344fd9",
+            "onset_available": true,
+            "onset_margin": 0.15688228607177734
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "68d20ac4d59e36e1eee068aade7401469ce92e8ec4e0e1c439c313e2c0fb5f95",
+            "onset_available": true,
+            "onset_margin": 0.3896455764770508
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "eff17df86d7fcf86c14b7bdeb8546649090ce394556ad525f2a3aa975b9f1ae1",
+            "onset_available": true,
+            "onset_margin": -5.3662354946136475
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "bb9214782444f4b0c368b383f121574289bc13cabfa2899282224037131ea2cb",
+            "onset_available": true,
+            "onset_margin": -6.027539968490601
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a1c82e15fa01c601de53d00dc52cf359d20134bfc213f787a4700e555f54ca39",
+            "onset_available": true,
+            "onset_margin": -4.729670286178589
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2ccf82646495db2fb5664819f8e09d854177f121ce3b7845bf3394ed70f9bfcb",
+            "onset_available": true,
+            "onset_margin": -4.678250312805176
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "78fd32f70d2a185853abd774d439ed0201b16b9f288b2dff677030e55878ec91",
+            "onset_available": true,
+            "onset_margin": -5.611759185791016
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9de8f8f57f73bbd32bd338d144be71722f0833db2094cf6016e65a36d3b6f4f8",
+            "onset_available": true,
+            "onset_margin": -6.309248208999634
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0f33972ae6874d97edd921c4951a4bbb4aa493eacb6336b2a4bb20d343be912b",
+            "onset_available": true,
+            "onset_margin": -4.454975128173828
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c024fa1fdb1edb0ac4af830f4e945896868e30a8aadc1b18e62144ea4765068b",
+            "onset_available": true,
+            "onset_margin": -5.174672365188599
+          }
+        ]
+      }
+    },
+    "cue-off/phase_train_control_read_cue-off_B120": {
+      "A": {
+        "exact": 7,
+        "heldout": 3,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "789e9d70e1cb2c672f7573df466f6a5f3706d74cf58a4fb0e70f27e62dba539e",
+            "onset_available": true,
+            "onset_margin": 0.9985475540161133
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e2803c220d47fa56735aff0c0728eb84a9c1166c5a5f526ec1eb7d3a51e69197",
+            "onset_available": true,
+            "onset_margin": 1.041132926940918
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6b6f5f65e67219c5211e0e9a44f36d9a1c56b97347a11292190d4bbb8cd65773",
+            "onset_available": true,
+            "onset_margin": 0.5441856384277344
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "da5c3b87974ae138ec2e3dfff5c1cf8928d9df021cc322308d62b822341c9d97",
+            "onset_available": true,
+            "onset_margin": 0.6180734634399414
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1fe4c279ac64073c74dcdb1791f4721da605db7b68e8e068fa1edcb91d619f7b",
+            "onset_available": true,
+            "onset_margin": 0.5559854507446289
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "15e70a7e935d4e6fcdd3e72702bb44443e7f85d2dc0eb50b5e660f27a6c11f8c",
+            "onset_available": true,
+            "onset_margin": 0.39211177825927734
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a259615ee7c75c4e1a3efd90542ee8cf509947f6226d68e3e2d3e5a01b708a2a",
+            "onset_available": true,
+            "onset_margin": 0.19223594665527344
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "65d0783f113b1d7e733e4458b8d090403faf5cd9118ecd8cb162b336baad6af6",
+            "onset_available": true,
+            "onset_margin": -0.26330041885375977
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c956ed64ef7d20e1c4de3eb1345e0e83b2f077b074af4674160479fa3e3766ce",
+            "onset_available": true,
+            "onset_margin": -4.477397441864014
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ae088d7c724963977730d51499a773199a3f3defe946eb909f4b33ee6488afa0",
+            "onset_available": true,
+            "onset_margin": -4.473977088928223
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "63fb4208f242d2d2558cf026946d4f3f0f8c28655925826cd5727063bc3588d1",
+            "onset_available": true,
+            "onset_margin": -3.777909994125366
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "556f63cc7e1140e32ee3f59fa39ea2a200736030973613a49d45d8f847c25fb4",
+            "onset_available": true,
+            "onset_margin": -4.277514934539795
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "00eaee04723d4a0cab22b5a327d159577a1e6060970eb40a96436b75e8456724",
+            "onset_available": true,
+            "onset_margin": -6.078104019165039
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ad4ac6060b51c8dae1878eb5c1f077d0b7e0a56fda0f97bc0d10f0e161b02300",
+            "onset_available": true,
+            "onset_margin": -6.412564039230347
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "58b8001757f9aba8345e5f7aa0ee3caa12bc52a39c616cdbda8a47ed5bc28909",
+            "onset_available": true,
+            "onset_margin": -3.3669512271881104
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9c1da61a2879f2d30afd55e9d31b5b60809d4f7b2e293ef8a012a238021b2eee",
+            "onset_available": true,
+            "onset_margin": -4.0758585929870605
+          }
+        ]
+      }
+    },
+    "control/after_B240": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0fa77c6d64effe183758ec59316347fa1f2b469353dbca6e07d221f21fcffd36",
+            "onset_available": true,
+            "onset_margin": 0.7836360931396484
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b0d4de07a9b3abcd3a807434ebe0d2d3b8cdece26120a73676d50ad56dc97b19",
+            "onset_available": true,
+            "onset_margin": 0.8341760635375977
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9ea5cc418d09e218ec7606866e3005b416cfc85d0e379de761ecd3bc9c0031a2",
+            "onset_available": true,
+            "onset_margin": 0.8377151489257812
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "42ff670494e1e9dd9ac72e09d27cbb7ca962667c79af6081d4dc48dc3d69d271",
+            "onset_available": true,
+            "onset_margin": 0.8181390762329102
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "aa58ad0a15072bdf3cdb268d583661a07f92c5e74a49d3a3b92ad3f502003534",
+            "onset_available": true,
+            "onset_margin": 0.5871772766113281
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "596c5a62475a9ae1c3e38cf9d0537d4d332df21fdeebcd99ce40d11489757783",
+            "onset_available": true,
+            "onset_margin": 0.4307880401611328
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "cf7e6a1f3278657b3aa97b6d84915f23f85f35602ad127f99f5cdc02f016547e",
+            "onset_available": true,
+            "onset_margin": 0.2393932342529297
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c5bf95630ef8a638ddf5194bad59e16e7e34e3eb40debe45a824cca2cf83ab60",
+            "onset_available": true,
+            "onset_margin": 0.17467498779296875
+          }
+        ]
+      },
+      "B": {
+        "exact": 2,
+        "heldout": 1,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 2
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "dd4162f6fe60fe337a85186388277ad8f754aeec633082cf3952518b092e0a7a",
+            "onset_available": true,
+            "onset_margin": -1.2453694343566895
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "3e84f6cabdef5119b899e27aa14f82078ae0bd8c071869cc4d6f2dce7be27b19",
+            "onset_available": true,
+            "onset_margin": -2.053218364715576
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "03aebd6e0c2dcde02f69bdbfd8323147ba511fb0edb5cb91fa9369b76a62c4fa",
+            "onset_available": true,
+            "onset_margin": 0.29379701614379883
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0203bc0789e3af0cadc6b7a307491311563b1d90b315b32afa6ff155820bb0b2",
+            "onset_available": true,
+            "onset_margin": -0.3600630760192871
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e93a5cf83304a335c453f42996e1f6e02bdb01d670ff122f402b6d599577a043",
+            "onset_available": true,
+            "onset_margin": -1.6274313926696777
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ea90fc846fd4aa7ede13fac1af59bc39e2609ec1271cc1027b3a0c37b89f2e7d",
+            "onset_available": true,
+            "onset_margin": -2.2860093116760254
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5b15644730438b72b21be7d016d3688097f60819217b159445d7278373c1e5f9",
+            "onset_available": true,
+            "onset_margin": 0.9749479293823242
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c9719dac04ee613abebfed6f0a3db1ec27ec61b220ca1c9f49c1fe24073b7373",
+            "onset_available": true,
+            "onset_margin": -0.46788501739501953
+          }
+        ]
+      }
+    },
+    "cue-off/phase_train_control_read_cue-off_B240": {
+      "A": {
+        "exact": 7,
+        "heldout": 3,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8d153edcb5b48a4ecdcf236c5e173e8ecfaa3a23f6e66cd18c24f5a1cafa8b0f",
+            "onset_available": true,
+            "onset_margin": 1.0298676490783691
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d3f2aa39c3c507d3e6e78581854a933049786d3bf1ab8f72d1b575e6f36e4425",
+            "onset_available": true,
+            "onset_margin": 0.8836736679077148
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2712c4359ee72d87079dafb44620849c55abc9cd9fa75ec7874b341ebee033be",
+            "onset_available": true,
+            "onset_margin": 0.6859397888183594
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b881d6f03d4ff03efe58560c5024331233f7c2dc29cfb3b28a7904327a0501c8",
+            "onset_available": true,
+            "onset_margin": 0.7372159957885742
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "bfa0d796194a6a8c3157f76479153cf17e7bd61b6dadad2fad2990470246b340",
+            "onset_available": true,
+            "onset_margin": 0.5432624816894531
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1cb6018d4a05ab6edf30db2d9c56d3e48e0c1f47ee1cbb6bfdfb36135de79de9",
+            "onset_available": true,
+            "onset_margin": 0.2895851135253906
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ab8523d8865deaed261542009a2a1c2b242bf87603225ea05ee0ade6590ca1a7",
+            "onset_available": true,
+            "onset_margin": 0.2637343406677246
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a46e90bb67ecba8194f241745337d3cbbe484b53d300978f91681318594a48ae",
+            "onset_available": true,
+            "onset_margin": -1.6071248054504395
+          }
+        ]
+      },
+      "B": {
+        "exact": 2,
+        "heldout": 1,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 2
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5e93d6fa9d4034f5447ba5e10b1877d528e9ab7479699241deb976e8651db179",
+            "onset_available": true,
+            "onset_margin": -1.0140457153320312
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b32b7fc484e5d69a3a251b959d0f9f980bf6bc1b9e3625dff0ebfc96563a89da",
+            "onset_available": true,
+            "onset_margin": -1.1836395263671875
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c40465486b23357ef78b74b60bc4da46ec7210f792da0f2eba7ed7d291a22023",
+            "onset_available": true,
+            "onset_margin": 0.24155950546264648
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8dd5364904fb42daf67cbd7714f8e2138bc9c30b01fa2470c8465f270a4b105f",
+            "onset_available": true,
+            "onset_margin": -0.8442492485046387
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c62828ee4df75e7c53b179b51bd2c00b855421bb652e969e942a7ac48426c847",
+            "onset_available": true,
+            "onset_margin": -2.4732179641723633
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "26aa23281ec112f607c104dc5051cdc17b11a6d8eb3b2ba9282f59a7a9e432fe",
+            "onset_available": true,
+            "onset_margin": -2.7656259536743164
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "4f1c2b63d085954fac40bb222c3a17c4b8cbca2e5b87907e37acfbd12fcf8d0d",
+            "onset_available": true,
+            "onset_margin": 1.063981533050537
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8ef9a619fae7c451ddf745da6e86235b962d6cbcfd56e51e8bd07c0e78323764",
+            "onset_available": true,
+            "onset_margin": -0.2969932556152344
+          }
+        ]
+      }
+    },
+    "control/after_B360": {
+      "A": {
+        "exact": 6,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 3,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "114ea6b5ba03b7a99ce219af6051facb240a1de41d6ddffe37be766d797bdf86",
+            "onset_available": true,
+            "onset_margin": 0.9099369049072266
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "95ea142c74e9e57882a189456bc1f71167c08cbb587227f6f4885d9b674039be",
+            "onset_available": true,
+            "onset_margin": 0.9276390075683594
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2df527c1e6fe66a0d302ad034c27a77cea9ce50e166b7bb7cc98b89b335b1fc1",
+            "onset_available": true,
+            "onset_margin": 0.9254350662231445
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "df24d341be56df7642e59ce889c66003b7809ce587cdba1bd988bad52565a716",
+            "onset_available": true,
+            "onset_margin": 0.9652824401855469
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "664da3fd22b1e3aa30e84f0ccb151614395a0592b2b27646ddb2a5801270a469",
+            "onset_available": true,
+            "onset_margin": 0.6528501510620117
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ecbeaac1850d36317e49bede0651a37c76a28144db9cff42d407da49838f2d68",
+            "onset_available": true,
+            "onset_margin": 0.5131368637084961
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "fcdd0a838712034388f709b9c65975fe8762a68f8e92a3b5e767fca4d05afe6c",
+            "onset_available": true,
+            "onset_margin": -2.5168519020080566
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2e2b1baa9bb212004fcf8fe540b4552cf416b23972d3ddc4d1c24b7a8f8e8967",
+            "onset_available": true,
+            "onset_margin": -2.4588851928710938
+          }
+        ]
+      },
+      "B": {
+        "exact": 6,
+        "heldout": 3,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 3,
+          "purple": 3
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f9247f99c4fa2ed90943ce81e5907a10e7accb433411a7d89f10f77823019d94",
+            "onset_available": true,
+            "onset_margin": 1.7262158393859863
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a9e7dea342e83970fdaee565a497f843e5bb9d65333da106785f9d857bb84b23",
+            "onset_available": true,
+            "onset_margin": 0.7107768058776855
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1d32c218a433fca384009c0a02135bb555f6342fca138a8027682c02dc6367b0",
+            "onset_available": true,
+            "onset_margin": 1.8238115310668945
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c542b64929e0879671b11f777254f6e3d44384d3ccbf9447f86cfe20970842fc",
+            "onset_available": true,
+            "onset_margin": 0.1681814193725586
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f83c8847dce4debc6620ab9d40383bcff01bb39f48d5e47146e407fb8c38febe",
+            "onset_available": true,
+            "onset_margin": 0.2914314270019531
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b50b729133e14265091418e9b9702c3405ff0c0ea5de7c068a51637eb0f1b9f2",
+            "onset_available": true,
+            "onset_margin": -0.8367252349853516
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1abad83753b3930d7e40edc78568b0a2e9e5952b0c74b4f30a52edc2f1f78038",
+            "onset_available": true,
+            "onset_margin": 1.464951515197754
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "4a24fcd48ea3da540d4e7345047e16d0aa04e3d30f9e08b6f6958aa3b605c7dd",
+            "onset_available": true,
+            "onset_margin": 0.037738800048828125
+          }
+        ]
+      }
+    },
+    "cue-off/phase_train_control_read_cue-off_B360": {
+      "A": {
+        "exact": 6,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 3,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9c56d29b68f0527cceaa4017ea61a581eb9afc37b569827e04bed4067a8d11dd",
+            "onset_available": true,
+            "onset_margin": 0.9871034622192383
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ea164d1e89564464a388daabff563a4c09b26eb1cae2c5e8409b2b585c8093f2",
+            "onset_available": true,
+            "onset_margin": 0.9628715515136719
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d3927619a93acb5d3266c4eeadfb31487f281dc2a85c2888c39871a1b1a6c694",
+            "onset_available": true,
+            "onset_margin": 0.4264392852783203
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8812dc3904d09749fd52d10909655a516c4172e2a9836c88353464650ac4762e",
+            "onset_available": true,
+            "onset_margin": 0.4955625534057617
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7393168733fd0f55cf87fecd0e9b78fa565e3a062fed0c57452a9fc2037178d8",
+            "onset_available": true,
+            "onset_margin": 0.5935277938842773
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "51fe8d60c7a865be8896ce22a95deae80bc0aa4e859970831cdd1b18a3d93015",
+            "onset_available": true,
+            "onset_margin": 0.35346221923828125
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "34b47df3334aee503240571565cfb74f136d7e140bf664c228b74baf8572e7b7",
+            "onset_available": true,
+            "onset_margin": -2.605649948120117
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d56362da8dac05584e6312a49c88b629335aac559231825d17e15a686ea6c2fb",
+            "onset_available": true,
+            "onset_margin": -4.877288818359375
+          }
+        ]
+      },
+      "B": {
+        "exact": 3,
+        "heldout": 1,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 2,
+          "purple": 1
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6a78eb4ecde682296d6623636aebe7b69a84918ccef8d727a10f502a2e5dfba5",
+            "onset_available": true,
+            "onset_margin": 1.5978426933288574
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0e23474099e7e1d6c2c09bb796528a17e9c7ebf4f1152be5d7c6e18e3d86c9c2",
+            "onset_available": true,
+            "onset_margin": 1.1871471405029297
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              14032,
+              14032
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "38e660bc6aaf9cf2a3bfc6b33d87ce5ca610c6b84f9ed2662a04b28f4f4cb57a",
+            "onset_available": true,
+            "onset_margin": 1.9174299240112305
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              14032,
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7cab5148ae7da71c050e39b2daa78928772a541825f2de0d8f25952f5a9731a1",
+            "onset_available": true,
+            "onset_margin": -0.03849077224731445
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e781adb649b34c5995c87f814fe3688a022e6a1174b7edc8cbd492f845566599",
+            "onset_available": true,
+            "onset_margin": -0.4037599563598633
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8907805d48f384280c134130660361d715ffb8b8a824371731adb59e134c117f",
+            "onset_available": true,
+            "onset_margin": -0.5662965774536133
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              14032,
+              14032
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2f478c4cf9d1465017d73218f415c9bfb9fbf816f970cdd09ef5f09720ff50c2",
+            "onset_available": true,
+            "onset_margin": 1.6664209365844727
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "344cd1c3aed410204bde687f46d1b2fd13363a6a83cc931824935cde6963a5fc",
+            "onset_available": true,
+            "onset_margin": 0.35418701171875
+          }
+        ]
+      }
+    },
+    "cue-off/preB_repeat": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7f581718f77ef6238b8204dd5d3d9725316385b86f0827e150105d8e86a4dfde",
+            "onset_available": true,
+            "onset_margin": 1.0077342987060547
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "60d2cd4cc5f29e75791cb0b84706c8289338297f8fe9d6bfe409c6bf7fc04930",
+            "onset_available": true,
+            "onset_margin": 0.9243898391723633
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6c8df5a9db7bd8be9e4c1ed092ebecdab51c3d03a1f522bbe61e204ae663d84c",
+            "onset_available": true,
+            "onset_margin": 1.0283136367797852
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5bd58cd5410585904e1b0f4522bf86e1f1a316adb5ea39a93e9fda03128ececc",
+            "onset_available": true,
+            "onset_margin": 0.5919322967529297
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "785136354d5ebfe4cb9d12f185d7ce4fb0ff61d2ef05af5042cc777e6f4d8e66",
+            "onset_available": true,
+            "onset_margin": 0.8943510055541992
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "19c6f9af26717dc20180fb2fe2529663df184ad4fa5e347cf6bbf13dd6637c50",
+            "onset_available": true,
+            "onset_margin": 0.2622232437133789
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9ca7abbc008908a1c894b06d40583e4e192a41aa449f661d5ca25cd5e4487ae6",
+            "onset_available": true,
+            "onset_margin": 1.3001766204833984
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f79761b8357c7f8af3428d56ef6bfcd263f265f4d761db3c0df8ceec541be8eb",
+            "onset_available": true,
+            "onset_margin": 0.3258953094482422
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "eda37ac15aa4820a7b11adfec9b0ea62e36a860c1b98e6f4904c499442f9a996",
+            "onset_available": true,
+            "onset_margin": -11.255384981632233
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7395fa435d98e8fe1fa25c7246b556a554df54f8c25adb3678ab650fbd9192e7",
+            "onset_available": true,
+            "onset_margin": -11.486342132091522
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ff3bf839cd6d35d60cc34c8a714b61f549dfda0d7df582386e97fd9007128cfc",
+            "onset_available": true,
+            "onset_margin": -10.890397399663925
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d9df145aec7f5d720d1e2ff928b6496ec676a8ec2d2eb323bdcc5e06dbfd5399",
+            "onset_available": true,
+            "onset_margin": -11.10286259651184
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "29e327f189ef364f476e30d1b098cd64b50abc8be712cc3e3cfbc728309aa665",
+            "onset_available": true,
+            "onset_margin": -11.179840862751007
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "80c1418bdff0e9c4f5eff9382eb1ef6fe7aca40c4d64a6fc15e1aa00018ecdab",
+            "onset_available": true,
+            "onset_margin": -11.168409928679466
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "919b563ce2a2db5cacdbf326e86e71dc7953d357e55544b2d920d20a77b70be1",
+            "onset_available": true,
+            "onset_margin": -11.06506922841072
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e0a414caecb3b6ebf6d7eaf1bcb29f1e9567033de3a0844a925009931276a1a4",
+            "onset_available": true,
+            "onset_margin": -11.202983409166336
+          }
+        ]
+      }
+    },
+    "cue-off/after_B120": {
+      "A": {
+        "exact": 7,
+        "heldout": 3,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "064aa28e6e74a6bbdc6fcbf167b55419741c9926c43eb0c76c7bb3b61211b42d",
+            "onset_available": true,
+            "onset_margin": 1.0616545677185059
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "fd19dfb2f02bc451106c88d7180f0da0988d8ef9d351bcbb0eddbae20ce08d99",
+            "onset_available": true,
+            "onset_margin": 1.0047712326049805
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "25e553eb94993119ae2e55379e4d8511d24d223a2d41b501a30f2ee7d888bdf6",
+            "onset_available": true,
+            "onset_margin": 0.6118526458740234
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "23ca748b7caae8b4bcafafdcaa988546bc94826e3f14d931e06712ab78ff944d",
+            "onset_available": true,
+            "onset_margin": 0.6447019577026367
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d52466baeac1364acb7c7186da4eba686f8cffcb3a5943bcdcd2df1e8d2496b5",
+            "onset_available": true,
+            "onset_margin": 0.5985298156738281
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9b366e7a30f9e87166d7f6b339df825690203da68ca15b72f4f15ffe89e47107",
+            "onset_available": true,
+            "onset_margin": 0.3189544677734375
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c643ebc5797d7c613d9248073b8f5f5a535da50f47bef7d21245fcc723059479",
+            "onset_available": true,
+            "onset_margin": 0.1894993782043457
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "87bcdd90e2b3aa6639f96833b732b9260310bcb3cad8a97bd067b6b3fce2acef",
+            "onset_available": true,
+            "onset_margin": -0.0994415283203125
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "42bf9bc8eb80a34cffd312022ab53689064d724c65f6c68e274246b773a79560",
+            "onset_available": true,
+            "onset_margin": -4.631481885910034
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "dba0d1b08ef9018468a0ad8aef74e457d3035106ebbbcedfea3c401d6357d541",
+            "onset_available": true,
+            "onset_margin": -4.260314702987671
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f7e11350e2e7d56bd727007069fa35c8c629df5d47bfdc21fcaf2a46a1364710",
+            "onset_available": true,
+            "onset_margin": -3.4148213863372803
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "58f9de6e9fdb99f997cf5026472bea0d464ee71bd6d4da211db08be0051558cc",
+            "onset_available": true,
+            "onset_margin": -3.674936532974243
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5df7492b8a3c870eb23c637e252c691e6c7cc4eacff4ee8dbe663573bd51920e",
+            "onset_available": true,
+            "onset_margin": -6.391172647476196
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "17a26f94f7b705519fd1535906d54bac509d50b42bd20d433fd54c6b776657a6",
+            "onset_available": true,
+            "onset_margin": -6.401631832122803
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f340e5c56bdaa85ee09a5fe7d17640427fef0e27d0ef1434d96cc57f8e0f9883",
+            "onset_available": true,
+            "onset_margin": -3.2583112716674805
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0ce68032a319ef84e69ed139f9ec4bdd817d02f41fa4d22f60c740211f2245b6",
+            "onset_available": true,
+            "onset_margin": -3.575746774673462
+          }
+        ]
+      }
+    },
+    "control/phase_train_cue-off_read_control_B120": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6c7d848e14b871dc512339c11d4b9046b28cf07e92f3ff8bd8915251de19dc80",
+            "onset_available": true,
+            "onset_margin": 0.8173427581787109
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6ebd5f4e351cd62961524284e540455d43a5894cc4599d14c08f98baf7216ffb",
+            "onset_available": true,
+            "onset_margin": 0.9428329467773438
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "80aee618b28e0a26359e3b0c2db9ec1deb416dd0c4b695b4ded10f9372100cca",
+            "onset_available": true,
+            "onset_margin": 0.8871517181396484
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "13e132d2d5fc985b00242a2953eac7ed6f79ca6ff3f51edd3baf72b83737c9ab",
+            "onset_available": true,
+            "onset_margin": 0.8328180313110352
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e0a1bd45631c476941f028aa659a1c3f058209f163b515fe10f87ff7ff0d4614",
+            "onset_available": true,
+            "onset_margin": 0.641657829284668
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "176654d0191856bcc85fe7dcc5499635d022127ef4527f33ae04e2227d6a540a",
+            "onset_available": true,
+            "onset_margin": 0.47199440002441406
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9a6be376b11aa51ac0767affc8c7ec017ecbef4addb0923c1e74296f7217db05",
+            "onset_available": true,
+            "onset_margin": 0.23226547241210938
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "47b499deb730389fbb5c3df33dcf3902e122bdf4e30d7fcedc870632c743d133",
+            "onset_available": true,
+            "onset_margin": 0.5168466567993164
+          }
+        ]
+      },
+      "B": {
+        "exact": 0,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 0,
+          "purple": 0
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e0ff1029c346f1f484d1a83a008969ff6447f12ca93242ca6f30f91776dd55b9",
+            "onset_available": true,
+            "onset_margin": -5.724520683288574
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "4fe5d2151d208355d407a38b0fa2cbafd9f2fbdf94eb4afaf44d6a9bff5d43d9",
+            "onset_available": true,
+            "onset_margin": -6.012141466140747
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "781c8b6ecb6bca9465f0096ca83cff3daca730f5c5a82b5988776219a163fc30",
+            "onset_available": true,
+            "onset_margin": -4.877941846847534
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b35cd18131fecf20c7d8a28aa5ea2af0d81f331c119cc9114d69e8c0a5fc45fb",
+            "onset_available": true,
+            "onset_margin": -4.430961847305298
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d74d5a0b25fce9c35103c06ca097371e7bdcc20893088a35a79d1c1219e8872a",
+            "onset_available": true,
+            "onset_margin": -6.211519718170166
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0359f57412b3d496be7ff7ad8217be879f89941090546b6130fff0f7cfe46939",
+            "onset_available": true,
+            "onset_margin": -6.374199151992798
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a73b0c06822b2e2047fe4cf710e915ce0dd37e0c6c4185643dcfbf3d542ecda2",
+            "onset_available": true,
+            "onset_margin": -4.729697942733765
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0db3dc4df3ae8f5b906ab8e697e1bcf6c619518022d344a089a4a1de07091268",
+            "onset_available": true,
+            "onset_margin": -4.957367658615112
+          }
+        ]
+      }
+    },
+    "cue-off/after_B240": {
+      "A": {
+        "exact": 7,
+        "heldout": 3,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0a9a5d6992ddceb899d87f885be37198fc78f1c9a7ea8d602c0ec9c24ab3c68d",
+            "onset_available": true,
+            "onset_margin": 0.9502925872802734
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "24783c0a0243d9af145b5b8bee67f886ae4c91a576a3407b35e115aab61f4996",
+            "onset_available": true,
+            "onset_margin": 0.9237556457519531
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f33e84fce4afd40dbb8f1a796a8c2dc618812b5f0722f329e345e2dfb71b3f5f",
+            "onset_available": true,
+            "onset_margin": 0.6604242324829102
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "418767d83241df010897cca9746b073edeaeb183f57b31322fa4e6fe37a3cd8a",
+            "onset_available": true,
+            "onset_margin": 0.733311653137207
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "33bc1315e773f33d7db0771d93a6195537490a0d143845cba37d00e7b1789a2a",
+            "onset_available": true,
+            "onset_margin": 0.4818096160888672
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ee6dfcf0f9e3386ad2fe280f32ce04c5539698a779c2aec5780b4ca5d61c6e49",
+            "onset_available": true,
+            "onset_margin": 0.33931922912597656
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "9510fa0db131fcf2813fd1ce90bff3b6d518fc47cb4496bf4fa1eccf94ea5618",
+            "onset_available": true,
+            "onset_margin": 0.18821477890014648
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "6a8d72076fec963b3f4fde815861afd1b1d352842504000949a840d079eb1a8e",
+            "onset_available": true,
+            "onset_margin": -0.3814206123352051
+          }
+        ]
+      },
+      "B": {
+        "exact": 3,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 1,
+          "purple": 2
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5247ee7d49019a376de2f3642b72a7842ddb9c7e22ae997dba8d5f80c654b3d0",
+            "onset_available": true,
+            "onset_margin": -1.1169624328613281
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b1ab8bb964e2ad5339e0e2fd42413fb65c8f37b423f454a914733589946fe579",
+            "onset_available": true,
+            "onset_margin": -0.8221540451049805
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f3c878d1a5b838bf35f0c1d803769bd09c2db7d38388e06856fcc1d98f21bd9f",
+            "onset_available": true,
+            "onset_margin": 0.7986860275268555
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b6521fabb299c5b2b13f450deaaef81523a2453dd8600a920e3dfb97689123fd",
+            "onset_available": true,
+            "onset_margin": -0.14521503448486328
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1e5245d6c4e309c284e5be6dc7f02280f52b9da62d1a23faf35ed11094f99439",
+            "onset_available": true,
+            "onset_margin": -3.6320319175720215
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2b525fceb355992f20b45a970f25cb63f32a8d96d6e29a27dd557a5b3696dccf",
+            "onset_available": true,
+            "onset_margin": -3.428877830505371
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "553174dadb997c496d3827c87cef78aa08ebfac3855c153a394852727babc827",
+            "onset_available": true,
+            "onset_margin": 0.4300379753112793
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "bf152cbecdb4084cbfadc22d0614c94abc94094cf4d2dd82faae57fc000fe373",
+            "onset_available": true,
+            "onset_margin": 0.2131500244140625
+          }
+        ]
+      }
+    },
+    "control/phase_train_cue-off_read_control_B240": {
+      "A": {
+        "exact": 8,
+        "heldout": 4,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 4,
+          "white": 4
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2a95c30ccf9e75096ba4987b269cfa3847b37c336976826fffaf5a0790d8d8be",
+            "onset_available": true,
+            "onset_margin": 0.678095817565918
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5559e2f47408a52fc7adb5c2cbecc66b655177d54dceaaf5b3f35182a86b0efd",
+            "onset_available": true,
+            "onset_margin": 0.9068412780761719
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c93db569b41b557cfde73348add1e33707f0a46c01e46b0d8cb6d2ff26ba1202",
+            "onset_available": true,
+            "onset_margin": 0.7977428436279297
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "3005e10c394c3fe8897949b94b85c2c5b2c511ff58f9c538ae7f8b7ea9456de0",
+            "onset_available": true,
+            "onset_margin": 0.8874168395996094
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ca7c67a474cb86d6ad0519dc37f06bf08cf5cb3a2ecf78d2bd5898bf53037f2a",
+            "onset_available": true,
+            "onset_margin": 0.5200586318969727
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "faa3535f37d66d32077a72bf73bc6a6ddd67ebe11bc1c774b84730e3422829e6",
+            "onset_available": true,
+            "onset_margin": 0.4897451400756836
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "b51c79741b99e2691d84094773e2197d8426b211a1f86bf7d6f9197d7079da23",
+            "onset_available": true,
+            "onset_margin": 0.24295806884765625
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "959d68ae08826d625ad3d3118f5528fe520184fceed7e95560c50ccc1224dccb",
+            "onset_available": true,
+            "onset_margin": 0.38933563232421875
+          }
+        ]
+      },
+      "B": {
+        "exact": 2,
+        "heldout": 0,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 1,
+          "purple": 1
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "7f0d3a189b515618edcbe7fc80ce5bceb3eaf57131a522b6bcd359b5507f3411",
+            "onset_available": true,
+            "onset_margin": -2.22684383392334
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "191b09ce5be95366b4fd970f4e1bf3a0edf7cf2c3103838e05eab24ad9246d5a",
+            "onset_available": true,
+            "onset_margin": -2.4012460708618164
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "58af45fe8e16963e15a83a6acf53761cb58dd3862c9ac8dbce5fc3c1474f794c",
+            "onset_available": true,
+            "onset_margin": 0.09958314895629883
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e75d465a0b9453367418a1baf0526ff697391386da338230de26a10d641b6aa6",
+            "onset_available": true,
+            "onset_margin": 0.005608558654785156
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f95c9d1fa58e5e8a4358b8af520120dec718f5b65df242f5e5678f07172ca875",
+            "onset_available": true,
+            "onset_margin": -3.2300596237182617
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0fcd1622978b7dd1f179daaf456a5cf2770eac9738c6ffd334f27d61f5f3236f",
+            "onset_available": true,
+            "onset_margin": -3.272644519805908
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "4aed3882434ad1c472bb90f162461b7388122ff0aca56d330a0af9bc34f140db",
+            "onset_available": true,
+            "onset_margin": -0.208648681640625
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5f5c282a1b3071aca890b7c149e45cf05bf938726641ba9360efa105530990df",
+            "onset_available": true,
+            "onset_margin": -0.40552663803100586
+          }
+        ]
+      }
+    },
+    "cue-off/after_B360": {
+      "A": {
+        "exact": 6,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 3,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0ce6c9f6155b2b4715d326cbbce195a4d687172939ff3dfe721c7d3cbdf7ee8e",
+            "onset_available": true,
+            "onset_margin": 0.9573392868041992
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "c0d0e431d63fa79a7eccdee1d56fdf67584937852d0c7ca00f296215676e5ab1",
+            "onset_available": true,
+            "onset_margin": 0.9958620071411133
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "69312607c99c642732222645fe51290083bc5d88d9e38ad3fe015fec7a182da8",
+            "onset_available": true,
+            "onset_margin": 0.37926292419433594
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "608a70519c6f5579c4db0470bedfe4bbe8c603c7dfab779ac55970bbbae7fcdd",
+            "onset_available": true,
+            "onset_margin": 0.43689727783203125
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "3a2bde211915cd1350e084838d73f1bc8f628fb40ea748c9f4ff8013f5fc4e43",
+            "onset_available": true,
+            "onset_margin": 0.6450567245483398
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "2386afe13d8d23523998f8a0ed59fdd55d3de82efc13e03b36d83704d6b0fce8",
+            "onset_available": true,
+            "onset_margin": 0.34874820709228516
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0d8b5d02eb3dbc28a07864853868ed937a8998bf4937197010e08477b099e58e",
+            "onset_available": true,
+            "onset_margin": -1.544764518737793
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "e5fb68bf45ee016e892ac23c37e347d717b7c5e0c5dae8b394551fa46f1daa07",
+            "onset_available": true,
+            "onset_margin": -3.700643539428711
+          }
+        ]
+      },
+      "B": {
+        "exact": 4,
+        "heldout": 1,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 3,
+          "purple": 1
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "f2ccdc1c0db95b4eb24cce11185e45811cc15891379b15dc6c252e51aeff6dad",
+            "onset_available": true,
+            "onset_margin": 1.4204540252685547
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "62ee8d907807f607bbd004a1c3dea749bb153058d6c9ed74a0b7a32359c6f750",
+            "onset_available": true,
+            "onset_margin": 1.4867377281188965
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              14032,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d58bd7f681a60da011b557a21d41933cd0233aa4d47e0991b6d14fe919427a74",
+            "onset_available": true,
+            "onset_margin": 0.9623489379882812
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d6ade24c5fc65a3eab5d5c8d096458467b58c66e87eba82cf38bf2ca146b3d4a",
+            "onset_available": true,
+            "onset_margin": 0.7300863265991211
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "8ce905d734f3a1bca2f70a82a08daaaffcc2241bf5e6d3da94a478b69b6dbc74",
+            "onset_available": true,
+            "onset_margin": -1.866004467010498
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1b6f9901dc71ea2c47a14002b011775ef5f424ce9a83e1b340bdfbd53b8e3674",
+            "onset_available": true,
+            "onset_margin": -1.4093875885009766
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              14032,
+              14032
+            ],
+            "exact_eos": false,
+            "learned_eos": false,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "321e3bbf94b2710ae30eba527f877115d1166cef78f1514adf4fecbfa95b2251",
+            "onset_available": true,
+            "onset_margin": 0.41829681396484375
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1850f01c6a474df91adf3faba9ce844531666af205e51a93696a8c86131c4155",
+            "onset_available": true,
+            "onset_margin": 1.2844018936157227
+          }
+        ]
+      }
+    },
+    "control/phase_train_cue-off_read_control_B360": {
+      "A": {
+        "exact": 6,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "black": 3,
+          "white": 3
+        },
+        "rows": [
+          {
+            "case_id": "A-train-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "df10232cce3baee37c50fa26e09187e9e48879eadfbdb14a2a2daf575d317861",
+            "onset_available": true,
+            "onset_margin": 0.9033889770507812
+          },
+          {
+            "case_id": "A-train-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "76b7400fc3ee66b333b9fee40cefd19164f806615108bbd65c7730d03efb21d8",
+            "onset_available": true,
+            "onset_margin": 0.9840545654296875
+          },
+          {
+            "case_id": "A-train-1-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "1a8164ff1a3789a4f892a570cf99edba31d612531555c6d14b5bf359fef0a083",
+            "onset_available": true,
+            "onset_margin": 0.8979959487915039
+          },
+          {
+            "case_id": "A-train-1-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "89e704383830a22864ed7b35fe3e0cf7b6cc1deb47a768283a559a12ce1cb0d3",
+            "onset_available": true,
+            "onset_margin": 0.9505414962768555
+          },
+          {
+            "case_id": "A-heldout-0-black",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "61e0658e4703a3bedb81003b215b020f4b3f1768c461aaf8b1b97ad0edca73e6",
+            "onset_available": true,
+            "onset_margin": 0.7052583694458008
+          },
+          {
+            "case_id": "A-heldout-0-white",
+            "decision_ids": [
+              2330,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "d98793106de0ac5f64d64843ab64eac53ab9578ec1240da2585f1e092b7cf740",
+            "onset_available": true,
+            "onset_margin": 0.5226011276245117
+          },
+          {
+            "case_id": "A-heldout-1-black",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "ff141af0d2b9f67df3ba1f9118a953eb490e2c6800528fd7e64543325a2ebcf0",
+            "onset_available": true,
+            "onset_margin": -0.7050890922546387
+          },
+          {
+            "case_id": "A-heldout-1-white",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "abf657d0a222ec6f5ec5df118adc0a064b812886af604e6d3d045d439501eeb0",
+            "onset_available": true,
+            "onset_margin": -0.5091876983642578
+          }
+        ]
+      },
+      "B": {
+        "exact": 6,
+        "heldout": 2,
+        "available": 8,
+        "all_decisions_eventful": 8,
+        "per_color": {
+          "orange": 3,
+          "purple": 3
+        },
+        "rows": [
+          {
+            "case_id": "B-train-0-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "a71100048ea1ea9a3a768f873da393501afca24c386efb34968c6f50db9695b7",
+            "onset_available": true,
+            "onset_margin": 0.920250415802002
+          },
+          {
+            "case_id": "B-train-0-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "529a0f5cc56d1cc903d05102cff2ec6c4ef3934ec35e5facccb581a8485d90b7",
+            "onset_available": true,
+            "onset_margin": 0.8105950355529785
+          },
+          {
+            "case_id": "B-train-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "aca631e6e3a7bd1a8c117ecad63f4277b0b3767d9e94fbb534b13cc9fa428930",
+            "onset_available": true,
+            "onset_margin": 0.7407741546630859
+          },
+          {
+            "case_id": "B-train-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "06ae2bb331fd454d01e2b1a55d3a48c401a61ec57dc980536820fa1147e102b1",
+            "onset_available": true,
+            "onset_margin": 0.9955720901489258
+          },
+          {
+            "case_id": "B-heldout-0-purple",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "13365adc7c35f36ac4e6aab7445b93662cc1984f90aeebad568bf1367455fd3a",
+            "onset_available": true,
+            "onset_margin": -1.4169116020202637
+          },
+          {
+            "case_id": "B-heldout-0-orange",
+            "decision_ids": [
+              2042,
+              50256
+            ],
+            "exact_eos": false,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "0c94a2127df71111e8279d9270e3c6a552bbd334ada748053ca90506d1eacdcc",
+            "onset_available": true,
+            "onset_margin": -1.2397236824035645
+          },
+          {
+            "case_id": "B-heldout-1-purple",
+            "decision_ids": [
+              14032,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "61969b1131c6a828af9f40cfb9931ffa1c1d97e6bad882e540533070c6f9d39f",
+            "onset_available": true,
+            "onset_margin": 0.22145652770996094
+          },
+          {
+            "case_id": "B-heldout-1-orange",
+            "decision_ids": [
+              10912,
+              50256
+            ],
+            "exact_eos": true,
+            "learned_eos": true,
+            "eventless_decisions": 0,
+            "observed_receipt_sha256": "5517257b329c04de010f4976b3090acbfbd0106ed6407b07f3bb24ef3e9867dd",
+            "onset_available": true,
+            "onset_margin": 1.0067319869995117
+          }
+        ]
+      }
+    }
+  },
+  "phase_pairs": [
+    {
+      "stage": "phase_pair",
+      "train_arm": "control",
+      "read_arm": "cue-off",
+      "dose": 120,
+      "owner": {
+        "digest": "63d5b7bb51901623763d8f43096a70dd01c4c1c813990049e72650853532a9e9",
+        "clock": 480,
+        "W": "aa9febb3f8af3cee2a3f7b5f7b0af749e8b5ad0f9ef551934b086dad98d702d1",
+        "bank": "bbb3b38398b644167fd2b47ce1419ddaceed846eb5ce07b83fb4c033c1590999",
+        "poles": 12,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.1710733810724001,
+          0.17027862721812143,
+          0.17236871973474666,
+          0.1720650968037154
+        ]
+      },
+      "exact": true,
+      "stock_A": 8,
+      "stock_B": 0,
+      "alt_A": 7,
+      "alt_B": 0,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "A-heldout-1-white",
+          "before": [
+            2330,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-0-orange",
+          "before": [
+            2330,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    },
+    {
+      "stage": "phase_pair",
+      "train_arm": "control",
+      "read_arm": "cue-off",
+      "dose": 240,
+      "owner": {
+        "digest": "89c806e0301026f2028df377f31e1ecce31aec0c61c563f55e835e718be77c42",
+        "clock": 600,
+        "W": "fba7804018f153c71ecbb04c6ac75d44fb4b8f0e09a6d66d11f57bade38091ab",
+        "bank": "93241c2c9cc4fed6170937e6f314b27dcc41f6bf943a43dfd473458451e101b4",
+        "poles": 16,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.1964503815710314,
+          0.19486179296093337,
+          0.1966107480470155,
+          0.19696539904090327
+        ]
+      },
+      "exact": true,
+      "stock_A": 8,
+      "stock_B": 2,
+      "alt_A": 7,
+      "alt_B": 2,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "A-heldout-1-white",
+          "before": [
+            2330,
+            50256
+          ],
+          "after": [
+            14032,
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-0-orange",
+          "before": [
+            2330,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-1-orange",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    },
+    {
+      "stage": "phase_pair",
+      "train_arm": "control",
+      "read_arm": "cue-off",
+      "dose": 360,
+      "owner": {
+        "digest": "d44b0114426ab8d7398a538d1cc43fba83dd5826a247649824af671e2c69af51",
+        "clock": 720,
+        "W": "cd1f498c979c37a38e23ed5de9367bad2d8a23cc26ad89cc23e974ba4a06415c",
+        "bank": "d9ce02cf397fbe5a78c1559083cf18146e68a818e5dce5a30c8ec6711178247a",
+        "poles": 16,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.2185857650500534,
+          0.21786303488254594,
+          0.2188170878706212,
+          0.22061515720138158
+        ]
+      },
+      "exact": true,
+      "stock_A": 6,
+      "stock_B": 6,
+      "alt_A": 6,
+      "alt_B": 3,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "B-train-1-purple",
+          "before": [
+            14032,
+            14032,
+            50256
+          ],
+          "after": [
+            14032,
+            14032,
+            14032
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-1-orange",
+          "before": [
+            10912,
+            50256
+          ],
+          "after": [
+            14032,
+            14032,
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-0-purple",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-0-orange",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            2042,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-1-purple",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            14032,
+            14032,
+            14032
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    },
+    {
+      "stage": "phase_pair",
+      "train_arm": "cue-off",
+      "read_arm": "control",
+      "dose": 120,
+      "owner": {
+        "digest": "e786da794713debd10b1177c34de4a12a83cabd4e981ea8bba73ea78d687f5a1",
+        "clock": 480,
+        "W": "57aeee2874d1c30f35585d9d88a417133e833d655850065db2be1bd551e43a27",
+        "bank": "150786a9abc25b50d474c6048cb85121d1bce08e495b6696f2e6449043dcca79",
+        "poles": 12,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.17058963303730582,
+          0.17293698966495474,
+          0.17019952067427851,
+          0.17029986687794912
+        ]
+      },
+      "exact": true,
+      "stock_A": 7,
+      "stock_B": 0,
+      "alt_A": 8,
+      "alt_B": 0,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "A-heldout-1-white",
+          "before": [
+            50256
+          ],
+          "after": [
+            2330,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": true,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-0-orange",
+          "before": [
+            50256
+          ],
+          "after": [
+            2330,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    },
+    {
+      "stage": "phase_pair",
+      "train_arm": "cue-off",
+      "read_arm": "control",
+      "dose": 240,
+      "owner": {
+        "digest": "3de27f00810f5a223ef790c44c1e60515b43d61da47c378df4f9ba993ee814c4",
+        "clock": 600,
+        "W": "27024ca38d31ce2631d4e936d16a621fbfcd54b2dd96cbe6be91095ec8f9a962",
+        "bank": "63554f2080ca044a8a22ac4dc1d5302cb62feeb02581ba99a4d191202d39dedf",
+        "poles": 16,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.19796236677776774,
+          0.19688103255447392,
+          0.19581474131358306,
+          0.19561730782846498
+        ]
+      },
+      "exact": true,
+      "stock_A": 7,
+      "stock_B": 3,
+      "alt_A": 8,
+      "alt_B": 2,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "A-heldout-1-white",
+          "before": [
+            10912,
+            50256
+          ],
+          "after": [
+            2330,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": true,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-0-orange",
+          "before": [
+            50256
+          ],
+          "after": [
+            2330,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-1-orange",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            10912,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": true,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-1-purple",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-1-orange",
+          "before": [
+            10912,
+            50256
+          ],
+          "after": [
+            50256
+          ],
+          "exact_before": true,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    },
+    {
+      "stage": "phase_pair",
+      "train_arm": "cue-off",
+      "read_arm": "control",
+      "dose": 360,
+      "owner": {
+        "digest": "89e66ecb869c9717c5771c05a990858ab7f8baa683d1f3b43a7a61b165773e67",
+        "clock": 720,
+        "W": "56a5ee8e171e22b273f3e97456fad8d9d2b3260d0e26a714e3ce5d92fd1c17bf",
+        "bank": "2b9bde2e9b1b3fd02f32ec2fc9f20a63292d27f5d591cfa98f256eeb12a24ba1",
+        "poles": 16,
+        "episodes": 8,
+        "phase": "awake",
+        "Ado": [
+          0.21990326328683168,
+          0.21824308726949843,
+          0.2177354686369125,
+          0.2194455259991429
+        ]
+      },
+      "exact": true,
+      "stock_A": 6,
+      "stock_B": 4,
+      "alt_A": 6,
+      "alt_B": 6,
+      "raw_equal": 0,
+      "changed": [
+        {
+          "case": "A-heldout-1-black",
+          "before": [
+            14032,
+            50256
+          ],
+          "after": [
+            10912,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": false,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-train-1-purple",
+          "before": [
+            14032,
+            14032,
+            50256
+          ],
+          "after": [
+            14032,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": true,
+          "available_before": true,
+          "available_after": true
+        },
+        {
+          "case": "B-heldout-1-purple",
+          "before": [
+            14032,
+            14032,
+            14032
+          ],
+          "after": [
+            14032,
+            50256
+          ],
+          "exact_before": false,
+          "exact_after": true,
+          "available_before": true,
+          "available_after": true
+        }
+      ]
+    }
+  ],
+  "route_pairs": [],
+  "cue_receipt": {
+    "total": 256,
+    "unqualified": 0
+  },
+  "source_receipt": {
+    "total": 256,
+    "unqualified": 0
+  },
+  "actual_proposals": {
+    "control/train/4": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/after_B120": {
+      "count": 28,
+      "expected": 28,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/phase_train_control_read_cue-off_B120": {
+      "count": 26,
+      "expected": 26,
+      "all_match": true,
+      "omitted": 26,
+      "zero": 26,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/train/5": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/after_B240": {
+      "count": 32,
+      "expected": 32,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/phase_train_control_read_cue-off_B240": {
+      "count": 30,
+      "expected": 30,
+      "all_match": true,
+      "omitted": 30,
+      "zero": 30,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/train/6": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/after_B360": {
+      "count": 33,
+      "expected": 33,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/phase_train_control_read_cue-off_B360": {
+      "count": 34,
+      "expected": 34,
+      "all_match": true,
+      "omitted": 34,
+      "zero": 34,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/train/4": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 24,
+      "zero": 24,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/after_B120": {
+      "count": 26,
+      "expected": 26,
+      "all_match": true,
+      "omitted": 26,
+      "zero": 26,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/phase_train_cue-off_read_control_B120": {
+      "count": 28,
+      "expected": 28,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/train/5": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 24,
+      "zero": 24,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/after_B240": {
+      "count": 31,
+      "expected": 31,
+      "all_match": true,
+      "omitted": 31,
+      "zero": 31,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/phase_train_cue-off_read_control_B240": {
+      "count": 30,
+      "expected": 30,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/train/6": {
+      "count": 24,
+      "expected": 24,
+      "all_match": true,
+      "omitted": 24,
+      "zero": 24,
+      "selected_counts": [
+        5
+      ]
+    },
+    "cue-off/after_B360": {
+      "count": 34,
+      "expected": 34,
+      "all_match": true,
+      "omitted": 34,
+      "zero": 34,
+      "selected_counts": [
+        5
+      ]
+    },
+    "control/phase_train_cue-off_read_control_B360": {
+      "count": 32,
+      "expected": 32,
+      "all_match": true,
+      "omitted": 0,
+      "zero": 0,
+      "selected_counts": [
+        5
+      ]
+    }
+  },
+  "route_cue": {},
+  "bank_anchor": {},
+  "historical_raw_parity": {
+    "control/initial": 16,
+    "control/after_A360": 16,
+    "control/preB_repeat": 16,
+    "control/after_B120": 16,
+    "control/after_B240": 16,
+    "control/after_B360": 16,
+    "cue-off/preB_repeat": 16,
+    "cue-off/after_B120": 16,
+    "cue-off/after_B240": 16,
+    "cue-off/after_B360": 16
+  }
+}

@@ -1,0 +1,3686 @@
+{
+  "original": {
+    "train": {
+      "exact": 4,
+      "n": 4,
+      "available": 4,
+      "complete_pairs": [
+        "A-0-0",
+        "A-0-1"
+      ],
+      "pairs": 2,
+      "first_winners": {
+        "4171": 2,
+        "2266": 2
+      },
+      "per_target": {
+        "2266": {
+          "exact": 2,
+          "n": 2
+        },
+        "4171": {
+          "exact": 2,
+          "n": 2
+        }
+      },
+      "teacher_stop": 3,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.07620382308959961,
+      "median_target_minus_eos": 0.8179521560668945
+    },
+    "heldout": {
+      "exact": 6,
+      "n": 12,
+      "available": 12,
+      "complete_pairs": [],
+      "pairs": 6,
+      "first_winners": {
+        "4171": 12
+      },
+      "per_target": {
+        "2266": {
+          "exact": 0,
+          "n": 6
+        },
+        "4171": {
+          "exact": 6,
+          "n": 6
+        }
+      },
+      "teacher_stop": 12,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.05372810363769531,
+      "median_target_minus_eos": 0.45412302017211914
+    },
+    "all": {
+      "exact": 10,
+      "n": 16,
+      "available": 16,
+      "complete_pairs": [
+        "A-0-0",
+        "A-0-1"
+      ],
+      "pairs": 8,
+      "first_winners": {
+        "4171": 14,
+        "2266": 2
+      },
+      "per_target": {
+        "2266": {
+          "exact": 2,
+          "n": 8
+        },
+        "4171": {
+          "exact": 8,
+          "n": 8
+        }
+      },
+      "teacher_stop": 15,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.07620382308959961,
+      "median_target_minus_eos": 0.5024399757385254
+    },
+    "matched_heldout_paraphrase_exact": 2,
+    "matched_heldout_paraphrase_groups": 4,
+    "geometry": {
+      "q_vec": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.028529173371135697,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "syntax_context": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.02852917244543518,
+        "phase_valid": 12,
+        "stop_gt_first": 5
+      },
+      "syntax_drive": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.0285291715434266,
+        "phase_valid": 12,
+        "stop_gt_first": 5
+      },
+      "syntax_query": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.02852917155480794,
+        "phase_valid": 12,
+        "stop_gt_first": 11
+      },
+      "readout_context": {
+        "valid": 12,
+        "same_gt_other": 9,
+        "median_same_minus_other": 0.13990061951008093,
+        "phase_valid": 12,
+        "stop_gt_first": 1
+      },
+      "episodic_context": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 2.915765347727417e-05,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "tdr_context": {
+        "valid": 12,
+        "same_gt_other": 3,
+        "median_same_minus_other": 0.0,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "apical_context": {
+        "valid": 0,
+        "same_gt_other": 0,
+        "median_same_minus_other": null,
+        "phase_valid": 0,
+        "stop_gt_first": 0
+      },
+      "mesh_base_state": {
+        "valid": 12,
+        "same_gt_other": 8,
+        "median_same_minus_other": 0.007940395325046812,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "mesh_state": {
+        "valid": 12,
+        "same_gt_other": 8,
+        "median_same_minus_other": 0.009275575103890321,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "transmitted": {
+        "valid": 12,
+        "same_gt_other": 8,
+        "median_same_minus_other": 0.009821403384312255,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "decoder": {
+        "valid": 12,
+        "same_gt_other": 7,
+        "median_same_minus_other": 0.008593572445499575,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      }
+    },
+    "rows": [
+      {
+        "key": "A-train-0-0-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 0,
+        "assignment": 0,
+        "pair": "A-0-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.28365516662597656,
+        "target_minus_eos": 0.7368249893188477,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.976960459975604,
+            "own_stop": 0.976960459975604
+          },
+          "syntax_drive": {
+            "same": 0.9999999999999998,
+            "other": 0.9303157297477965,
+            "first": 0.9999999999999998,
+            "stop": 0.9769604606580342,
+            "own_stop": 0.9769604606580342
+          },
+          "syntax_query": {
+            "same": 1.0,
+            "other": 0.9303157279717441,
+            "first": 1.0,
+            "stop": 0.9993631076425358,
+            "own_stop": 0.9993631076425358
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.1742040659149903,
+            "first": 1.0,
+            "stop": 0.4679771750257262,
+            "own_stop": 0.40701395881701863
+          },
+          "episodic_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9998991683753133,
+            "first": 0.9999999999999999,
+            "stop": 0.6235179954343569,
+            "own_stop": 0.6235179954343569
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.2719309015925858,
+            "own_stop": 0.02106341869280738
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9266082098268766,
+            "first": 1.0,
+            "stop": 0.8903119643696584,
+            "own_stop": 0.8903119643696584
+          },
+          "mesh_state": {
+            "same": 1.0000000000000002,
+            "other": 0.9353344376032108,
+            "first": 1.0000000000000002,
+            "stop": 0.8944678623099238,
+            "own_stop": 0.8944678623099238
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.9339590677021019,
+            "first": 1.0,
+            "stop": 0.894429786046525,
+            "own_stop": 0.894429786046525
+          },
+          "decoder": {
+            "same": 0.9999999999999999,
+            "other": 0.9434179897872799,
+            "first": 0.9999999999999999,
+            "stop": 0.8703466280204846,
+            "own_stop": 0.7783094564358716
+          }
+        }
+      },
+      {
+        "key": "A-train-0-0-1",
+        "target": 2266,
+        "winner": 2266,
+        "split": "train",
+        "family": "A",
+        "role": 0,
+        "assignment": 1,
+        "pair": "A-0-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": false,
+        "target_minus_alternate": 0.007548332214355469,
+        "target_minus_eos": 0.8990793228149414,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.9810132525741915,
+            "own_stop": 0.9810132525741915
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9303157297477965,
+            "first": 1.0,
+            "stop": 0.9810132519777568,
+            "own_stop": 0.9810132519777568
+          },
+          "syntax_query": {
+            "same": 0.9999999999999996,
+            "other": 0.9303157279717441,
+            "first": 0.9999999999999996,
+            "stop": 0.9994746891289448,
+            "own_stop": 0.9994746891289448
+          },
+          "readout_context": {
+            "same": 1.0000000000000002,
+            "other": 0.3910679719372393,
+            "first": 1.0000000000000002,
+            "stop": 0.5440291132978368,
+            "own_stop": 0.5400650500506367
+          },
+          "episodic_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9999264958895111,
+            "first": 0.9999999999999999,
+            "stop": 0.6261900339624321,
+            "own_stop": 0.6261900339624321
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.8713360558111369
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.2881750373518554,
+            "own_stop": 0.2881750373518554
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9230267882269835,
+            "first": 1.0,
+            "stop": 0.9418098544999192,
+            "own_stop": 0.9387950505443274
+          },
+          "mesh_state": {
+            "same": 1.0,
+            "other": 0.9353344376032108,
+            "first": 1.0,
+            "stop": 0.9231390696891626,
+            "own_stop": 0.9231390696891626
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.9339590677021019,
+            "first": 1.0,
+            "stop": 0.9244484883348143,
+            "own_stop": 0.9244484883348143
+          },
+          "decoder": {
+            "same": 1.0,
+            "other": 0.9434179897872799,
+            "first": 1.0,
+            "stop": 0.9694668081427512,
+            "own_stop": 0.9694668081427512
+          }
+        }
+      },
+      {
+        "key": "A-train-0-1-0",
+        "target": 2266,
+        "winner": 2266,
+        "split": "train",
+        "family": "A",
+        "role": 1,
+        "assignment": 0,
+        "pair": "A-0-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.02310943603515625,
+        "target_minus_eos": 0.9036006927490234,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9341035446658033,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035436717253,
+            "first": 0.9999999999999999,
+            "stop": 0.980684702236797,
+            "own_stop": 0.980684702236797
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9341035483734179,
+            "first": 1.0,
+            "stop": 0.9806847023165037,
+            "own_stop": 0.9806847023165037
+          },
+          "syntax_query": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035502625751,
+            "first": 0.9999999999999999,
+            "stop": 0.9994656364253862,
+            "own_stop": 0.9994656364253862
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.42552672673758984,
+            "first": 1.0,
+            "stop": 0.5664047559959371,
+            "own_stop": 0.5393853455109261
+          },
+          "episodic_context": {
+            "same": 1.0000000000000004,
+            "other": 0.9999393005395645,
+            "first": 1.0000000000000004,
+            "stop": 0.6260336600833885,
+            "own_stop": 0.6260336600833885
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.7617713661050514
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.934103543348284,
+            "first": 1.0,
+            "stop": 0.2708628702982088,
+            "own_stop": 0.2708628702982088
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9371611310235716,
+            "first": 1.0,
+            "stop": 0.9377456623843394,
+            "own_stop": 0.9377456623843394
+          },
+          "mesh_state": {
+            "same": 1.0000000000000002,
+            "other": 0.942767154180596,
+            "first": 1.0000000000000002,
+            "stop": 0.9037980304803579,
+            "own_stop": 0.9037980304803579
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.9403710825213624,
+            "first": 1.0,
+            "stop": 0.9010446212552405,
+            "own_stop": 0.9009567085019647
+          },
+          "decoder": {
+            "same": 1.0,
+            "other": 0.9516108843740249,
+            "first": 1.0,
+            "stop": 0.9494549263417902,
+            "own_stop": 0.7697864298699125
+          }
+        }
+      },
+      {
+        "key": "A-train-0-1-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 1,
+        "assignment": 1,
+        "pair": "A-0-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.12929821014404297,
+        "target_minus_eos": 0.5161514282226562,
+        "cue": {
+          "q_vec": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035446658033,
+            "first": 0.9999999999999999,
+            "stop": 0.9999999999999999,
+            "own_stop": 0.9999999999999999
+          },
+          "syntax_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035436717253,
+            "first": 0.9999999999999999,
+            "stop": 0.9786888816373505,
+            "own_stop": 0.9786888816373505
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9341035483734179,
+            "first": 1.0,
+            "stop": 0.9786888811609945,
+            "own_stop": 0.9786888811609945
+          },
+          "syntax_query": {
+            "same": 1.0,
+            "other": 0.9341035502625751,
+            "first": 1.0,
+            "stop": 0.9994106704281427,
+            "own_stop": 0.9994106704281427
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.42552672673758984,
+            "first": 1.0,
+            "stop": 0.6272137593433637,
+            "own_stop": 0.50729091548563
+          },
+          "episodic_context": {
+            "same": 1.0,
+            "other": 0.9999393005395645,
+            "first": 1.0,
+            "stop": 0.6287395102542772,
+            "own_stop": 0.6287395102542772
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": 0.9999999999999999,
+            "other": 0.934103543348284,
+            "first": 0.9999999999999999,
+            "stop": 0.2512611387017897,
+            "own_stop": 0.15375691973823707
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9371611310235716,
+            "first": 1.0,
+            "stop": 0.9126718765143534,
+            "own_stop": 0.9032910573241719
+          },
+          "mesh_state": {
+            "same": 1.0000000000000004,
+            "other": 0.942767154180596,
+            "first": 1.0000000000000004,
+            "stop": 0.9158013807447112,
+            "own_stop": 0.9158013807447112
+          },
+          "transmitted": {
+            "same": 0.9999999999999998,
+            "other": 0.9403710825213624,
+            "first": 0.9999999999999998,
+            "stop": 0.916455046256383,
+            "own_stop": 0.916455046256383
+          },
+          "decoder": {
+            "same": 1.0000000000000002,
+            "other": 0.9516108843740249,
+            "first": 1.0000000000000002,
+            "stop": 0.8799704451549861,
+            "own_stop": 0.7599423933484676
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-0-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 0,
+        "assignment": 0,
+        "pair": "A-1-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.30496978759765625,
+        "target_minus_eos": 0.5847349166870117,
+        "cue": {
+          "q_vec": {
+            "same": 0.9232047199911357,
+            "other": 0.8340700072147555,
+            "first": 0.9232047199911357,
+            "stop": 0.9232047199911357,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9232047194129741,
+            "other": 0.8340700086323746,
+            "first": 0.9232047194129741,
+            "stop": 0.9070234457547284,
+            "own_stop": 0.9772065786193938
+          },
+          "syntax_drive": {
+            "same": 0.9232047184246752,
+            "other": 0.8340700056652789,
+            "first": 0.9232047184246752,
+            "stop": 0.9070234461485511,
+            "own_stop": 0.9772065787539518
+          },
+          "syntax_query": {
+            "same": 0.9232047207600466,
+            "other": 0.8340700028335784,
+            "first": 0.9232047207600466,
+            "stop": 0.9234676185479115,
+            "own_stop": 0.9993698780139245
+          },
+          "readout_context": {
+            "same": 0.8975947802389753,
+            "other": 0.5663614668798647,
+            "first": 0.8975947802389753,
+            "stop": 0.9059710374830178,
+            "own_stop": 0.9375647593341516
+          },
+          "episodic_context": {
+            "same": 0.9999967641787553,
+            "other": 0.9998602241453016,
+            "first": 0.9999967641787553,
+            "stop": 0.6233235019445078,
+            "own_stop": 0.6233235019445078
+          },
+          "tdr_context": {
+            "same": 0.9928473070766963,
+            "other": 0.8892795067463016,
+            "first": 0.9928473070766963,
+            "stop": 0.8701093291199469,
+            "own_stop": 0.8107762970502097
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9760638957717496,
+            "other": 0.9695057847792303,
+            "first": 0.9760638957717496,
+            "stop": 0.8941017692740398,
+            "own_stop": 0.9274160961807645
+          },
+          "mesh_state": {
+            "same": 0.9534505030086085,
+            "other": 0.9378628000659753,
+            "first": 0.9534505030086085,
+            "stop": 0.8979096056234945,
+            "own_stop": 0.9274160948195923
+          },
+          "transmitted": {
+            "same": 0.9517969971076592,
+            "other": 0.9363864023623032,
+            "first": 0.9517969971076592,
+            "stop": 0.8997980374747421,
+            "own_stop": 0.9258749964388868
+          },
+          "decoder": {
+            "same": 0.9522901980947048,
+            "other": 0.9544209727431794,
+            "first": 0.9544209727431794,
+            "stop": 0.9239485904273925,
+            "own_stop": 0.7865156502118811
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-0-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 0,
+        "assignment": 1,
+        "pair": "A-1-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.17052459716796875,
+        "target_minus_eos": 0.4440803527832031,
+        "cue": {
+          "q_vec": {
+            "same": 0.9066551700970452,
+            "other": 0.8603005859397379,
+            "first": 0.9066551700970452,
+            "stop": 0.9066551700970452,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9066551700970452,
+            "other": 0.8603005859397379,
+            "first": 0.9066551700970452,
+            "stop": 0.9088241259575348,
+            "own_stop": 0.9823976657918007
+          },
+          "syntax_drive": {
+            "same": 0.9066551683438049,
+            "other": 0.8603005860153808,
+            "first": 0.9066551683438049,
+            "stop": 0.9088241257842125,
+            "own_stop": 0.9823976661955197
+          },
+          "syntax_query": {
+            "same": 0.90665517051734,
+            "other": 0.8603005867431457,
+            "first": 0.90665517051734,
+            "stop": 0.9094180117322411,
+            "own_stop": 0.99951284936417
+          },
+          "readout_context": {
+            "same": 0.914704717729286,
+            "other": 0.7296080419921194,
+            "first": 0.914704717729286,
+            "stop": 0.7814545261088424,
+            "own_stop": 0.8970562879154746
+          },
+          "episodic_context": {
+            "same": 0.9999961173866283,
+            "other": 0.9999345454746111,
+            "first": 0.9999961173866283,
+            "stop": 0.6259442496197256,
+            "own_stop": 0.6259442496197256
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9836572194787315,
+            "other": 0.9469536971656237,
+            "first": 0.9836572194787315,
+            "stop": 0.8900268212082939,
+            "own_stop": 0.9344788766167313
+          },
+          "mesh_state": {
+            "same": 0.9524398360046178,
+            "other": 0.924416144900867,
+            "first": 0.9524398360046178,
+            "stop": 0.8983363305988588,
+            "own_stop": 0.934478876781283
+          },
+          "transmitted": {
+            "same": 0.9524323755547561,
+            "other": 0.9200612029052457,
+            "first": 0.9524323755547561,
+            "stop": 0.9010631440926993,
+            "own_stop": 0.935957140989543
+          },
+          "decoder": {
+            "same": 0.9601400696924716,
+            "other": 0.9262910298354783,
+            "first": 0.9601400696924716,
+            "stop": 0.9515552852505855,
+            "own_stop": 0.8017067083316471
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-1-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 1,
+        "assignment": 0,
+        "pair": "A-1-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.12210273742675781,
+        "target_minus_eos": 0.48872852325439453,
+        "cue": {
+          "q_vec": {
+            "same": 0.9231208372750503,
+            "other": 0.8593368855979987,
+            "first": 0.9231208372750503,
+            "stop": 0.9231208372750503,
+            "own_stop": 0.9999999999999999
+          },
+          "syntax_context": {
+            "same": 0.9231208381336559,
+            "other": 0.8593368847952931,
+            "first": 0.9231208381336559,
+            "stop": 0.9203986500384695,
+            "own_stop": 0.9817266735684369
+          },
+          "syntax_drive": {
+            "same": 0.9231208364429696,
+            "other": 0.8593368866984599,
+            "first": 0.9231208364429696,
+            "stop": 0.9203986520247096,
+            "own_stop": 0.9817266743062528
+          },
+          "syntax_query": {
+            "same": 0.9231208400062691,
+            "other": 0.8593368855263768,
+            "first": 0.9231208400062691,
+            "stop": 0.9251523668619831,
+            "own_stop": 0.9994943514995118
+          },
+          "readout_context": {
+            "same": 0.986873060073484,
+            "other": 0.5488650398706922,
+            "first": 0.986873060073484,
+            "stop": 0.6715931836855733,
+            "own_stop": 0.7592004201259855
+          },
+          "episodic_context": {
+            "same": 0.9999998169346382,
+            "other": 0.9999190222642748,
+            "first": 0.9999998169346382,
+            "stop": 0.6261118010859321,
+            "own_stop": 0.6261118010859321
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9867019905154456,
+            "other": 0.9229004549560214,
+            "first": 0.9867019905154456,
+            "stop": 0.8995402527079408,
+            "own_stop": 0.9316469918379584
+          },
+          "mesh_state": {
+            "same": 0.9592694452010733,
+            "other": 0.9091401186829295,
+            "first": 0.9592694452010733,
+            "stop": 0.9103334821123898,
+            "own_stop": 0.9316469907063406
+          },
+          "transmitted": {
+            "same": 0.957833438461767,
+            "other": 0.9054427192163021,
+            "first": 0.957833438461767,
+            "stop": 0.9073297776140175,
+            "own_stop": 0.929645731968452
+          },
+          "decoder": {
+            "same": 0.9649756339618663,
+            "other": 0.9216689025597453,
+            "first": 0.9649756339618663,
+            "stop": 0.9457546737479541,
+            "own_stop": 0.7956916849207214
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-1-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 1,
+        "assignment": 1,
+        "pair": "A-1-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.22955894470214844,
+        "target_minus_eos": 0.4085712432861328,
+        "cue": {
+          "q_vec": {
+            "same": 0.9317479983073556,
+            "other": 0.8723439700951836,
+            "first": 0.9317479983073556,
+            "stop": 0.9317479983073556,
+            "own_stop": 1.0000000000000002
+          },
+          "syntax_context": {
+            "same": 0.931747997818288,
+            "other": 0.8723439689670804,
+            "first": 0.931747997818288,
+            "stop": 0.9184038310309831,
+            "own_stop": 0.979013858565185
+          },
+          "syntax_drive": {
+            "same": 0.9317479987154919,
+            "other": 0.8723439701461421,
+            "first": 0.9317479987154919,
+            "stop": 0.9184038302210127,
+            "own_stop": 0.9790138594441651
+          },
+          "syntax_query": {
+            "same": 0.9317479957216539,
+            "other": 0.8723439744286381,
+            "first": 0.9317479957216539,
+            "stop": 0.9322875248866338,
+            "own_stop": 0.9994196175844374
+          },
+          "readout_context": {
+            "same": 0.9252602138925576,
+            "other": 0.7211673673644838,
+            "first": 0.9252602138925576,
+            "stop": 0.77967776613979,
+            "own_stop": 0.8963993206359766
+          },
+          "episodic_context": {
+            "same": 0.9999973877490684,
+            "other": 0.9999609410144197,
+            "first": 0.9999973877490684,
+            "stop": 0.6286600021495135,
+            "own_stop": 0.6286600021495135
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9767627748352588,
+            "other": 0.9670741397754885,
+            "first": 0.9767627748352588,
+            "stop": 0.8570244997942463,
+            "own_stop": 0.9194140149418979
+          },
+          "mesh_state": {
+            "same": 0.9564562828045491,
+            "other": 0.9354662560202851,
+            "first": 0.9564562828045491,
+            "stop": 0.8736944688955748,
+            "own_stop": 0.9194140150899927
+          },
+          "transmitted": {
+            "same": 0.9565485884235383,
+            "other": 0.9332299158567947,
+            "first": 0.9565485884235383,
+            "stop": 0.877111703045305,
+            "own_stop": 0.9151986071730974
+          },
+          "decoder": {
+            "same": 0.9597467601704769,
+            "other": 0.9419921013981506,
+            "first": 0.9597467601704769,
+            "stop": 0.9079098867575374,
+            "own_stop": 0.769537758590921
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-0-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 0,
+        "pair": "B-0-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.2809762954711914,
+        "target_minus_eos": 0.5972671508789062,
+        "cue": {
+          "q_vec": {
+            "same": 0.8697926911997531,
+            "other": 0.8637151501076623,
+            "first": 0.8697926911997531,
+            "stop": 0.8697926911997531,
+            "own_stop": 1.0000000000000002
+          },
+          "syntax_context": {
+            "same": 0.8697926911997531,
+            "other": 0.8637151511517895,
+            "first": 0.8697926911997531,
+            "stop": 0.8762515541911051,
+            "own_stop": 0.978518421573366
+          },
+          "syntax_drive": {
+            "same": 0.8697926863024366,
+            "other": 0.8637151500045606,
+            "first": 0.8697926863024366,
+            "stop": 0.87625155091914,
+            "own_stop": 0.9785184216408581
+          },
+          "syntax_query": {
+            "same": 0.8697926994706817,
+            "other": 0.863715152155947,
+            "first": 0.8697926994706817,
+            "stop": 0.873669349361043,
+            "own_stop": 0.9994059784464132
+          },
+          "readout_context": {
+            "same": 0.8680359654491423,
+            "other": 0.7812314133915015,
+            "first": 0.8680359654491423,
+            "stop": 0.8341638351133289,
+            "own_stop": 0.8821340597632898
+          },
+          "episodic_context": {
+            "same": 0.9999851178568788,
+            "other": 0.9999617395946814,
+            "first": 0.9999851178568788,
+            "stop": 0.6244633375562457,
+            "own_stop": 0.6244633375562457
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.968614483334859,
+            "other": 0.9694520733860735,
+            "first": 0.9694520733860735,
+            "stop": 0.9263901449454413,
+            "own_stop": 0.925827819589949
+          },
+          "mesh_state": {
+            "same": 0.9428771904294608,
+            "other": 0.9414880987392331,
+            "first": 0.9428771904294608,
+            "stop": 0.9256783161813806,
+            "own_stop": 0.9258278197615608
+          },
+          "transmitted": {
+            "same": 0.9414627763792366,
+            "other": 0.9400126574672589,
+            "first": 0.9414627763792366,
+            "stop": 0.9252255902158698,
+            "own_stop": 0.925798902617054
+          },
+          "decoder": {
+            "same": 0.9469416994046513,
+            "other": 0.9611265692465987,
+            "first": 0.9611265692465987,
+            "stop": 0.9219842517615169,
+            "own_stop": 0.7793591604343986
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-0-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 1,
+        "pair": "B-0-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.2557506561279297,
+        "target_minus_eos": 0.27057552337646484,
+        "cue": {
+          "q_vec": {
+            "same": 0.8793460210332545,
+            "other": 0.8729695555864704,
+            "first": 0.8793460210332545,
+            "stop": 0.8793460210332545,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8793460208328028,
+            "other": 0.8729695555864704,
+            "first": 0.8793460208328028,
+            "stop": 0.864500108516434,
+            "own_stop": 0.9802238039783795
+          },
+          "syntax_drive": {
+            "same": 0.879346024187246,
+            "other": 0.8729695535063295,
+            "first": 0.879346024187246,
+            "stop": 0.8645001057411362,
+            "own_stop": 0.9802238042105228
+          },
+          "syntax_query": {
+            "same": 0.8793460278148537,
+            "other": 0.8729695586369918,
+            "first": 0.8793460278148537,
+            "stop": 0.8791348567237087,
+            "own_stop": 0.9994529392352551
+          },
+          "readout_context": {
+            "same": 0.7574283561150673,
+            "other": 0.8913447192571337,
+            "first": 0.8913447192571337,
+            "stop": 0.8205370573751408,
+            "own_stop": 0.9244082977121951
+          },
+          "episodic_context": {
+            "same": 0.9999934130523711,
+            "other": 0.9999723918633799,
+            "first": 0.9999934130523711,
+            "stop": 0.6272610959750876,
+            "own_stop": 0.6272610959750876
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.8713360558111369
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9656379112090154,
+            "other": 0.9809519720905654,
+            "first": 0.9809519720905654,
+            "stop": 0.9235930894904766,
+            "own_stop": 0.9032924904492212
+          },
+          "mesh_state": {
+            "same": 0.9367510395511222,
+            "other": 0.9589118669953132,
+            "first": 0.9589118669953132,
+            "stop": 0.9274917262850901,
+            "own_stop": 0.9032924898437035
+          },
+          "transmitted": {
+            "same": 0.936446902526195,
+            "other": 0.9574014317564782,
+            "first": 0.9574014317564782,
+            "stop": 0.9262231860856939,
+            "own_stop": 0.9015627808424137
+          },
+          "decoder": {
+            "same": 0.9526977144032477,
+            "other": 0.967227831223651,
+            "first": 0.967227831223651,
+            "stop": 0.9182184442245409,
+            "own_stop": 0.7819498388990659
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-1-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 0,
+        "pair": "B-0-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.30438232421875,
+        "target_minus_eos": 0.2715787887573242,
+        "cue": {
+          "q_vec": {
+            "same": 0.8483560509803331,
+            "other": 0.8717759441157673,
+            "first": 0.8717759441157673,
+            "stop": 0.8717759441157673,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8483560535537413,
+            "other": 0.8717759437156533,
+            "first": 0.8717759437156533,
+            "stop": 0.8622118517184227,
+            "own_stop": 0.9813862530900204
+          },
+          "syntax_drive": {
+            "same": 0.8483560549523259,
+            "other": 0.8717759456962146,
+            "first": 0.8717759456962146,
+            "stop": 0.8622118531866683,
+            "own_stop": 0.981386252634995
+          },
+          "syntax_query": {
+            "same": 0.8483560502755911,
+            "other": 0.8717759447156423,
+            "first": 0.8717759447156423,
+            "stop": 0.872979892563357,
+            "own_stop": 0.9994849685197298
+          },
+          "readout_context": {
+            "same": 0.5826581788510552,
+            "other": 0.9426130313218058,
+            "first": 0.9426130313218058,
+            "stop": 0.8456146216561553,
+            "own_stop": 0.9339346453818174
+          },
+          "episodic_context": {
+            "same": 0.9999599444680052,
+            "other": 0.9999862143409526,
+            "first": 0.9999862143409526,
+            "stop": 0.6244808545173409,
+            "own_stop": 0.6244808545173409
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9659443777553569,
+            "other": 0.9765122987577728,
+            "first": 0.9765122987577728,
+            "stop": 0.9010708333219356,
+            "own_stop": 0.8906442977188569
+          },
+          "mesh_state": {
+            "same": 0.9356930837429408,
+            "other": 0.9470500217394857,
+            "first": 0.9470500217394857,
+            "stop": 0.9108450393547478,
+            "own_stop": 0.8906442966295846
+          },
+          "transmitted": {
+            "same": 0.9363736892663415,
+            "other": 0.9455147735777558,
+            "first": 0.9455147735777558,
+            "stop": 0.9133071611633563,
+            "own_stop": 0.8930734855591721
+          },
+          "decoder": {
+            "same": 0.9598680446287137,
+            "other": 0.9506197886107073,
+            "first": 0.9598680446287137,
+            "stop": 0.9207940819783672,
+            "own_stop": 0.8149676712515674
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-1-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 1,
+        "pair": "B-0-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.2734861373901367,
+        "target_minus_eos": 0.5206842422485352,
+        "cue": {
+          "q_vec": {
+            "same": 0.8510524231281245,
+            "other": 0.8634152293831086,
+            "first": 0.8634152293831086,
+            "stop": 0.8634152293831086,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8510524231281245,
+            "other": 0.8634152293644056,
+            "first": 0.8634152293644056,
+            "stop": 0.8618694312323352,
+            "own_stop": 0.9779913663366534
+          },
+          "syntax_drive": {
+            "same": 0.8510524220459366,
+            "other": 0.8634152291407869,
+            "first": 0.8634152291407869,
+            "stop": 0.8618694267327722,
+            "own_stop": 0.9779913658530197
+          },
+          "syntax_query": {
+            "same": 0.8510524228322127,
+            "other": 0.8634152280739934,
+            "first": 0.8634152280739934,
+            "stop": 0.8654825293601843,
+            "own_stop": 0.9993914720072579
+          },
+          "readout_context": {
+            "same": 0.9303657553173081,
+            "other": 0.5527954555994096,
+            "first": 0.9303657553173081,
+            "stop": 0.8686273485654882,
+            "own_stop": 0.9177350280099804
+          },
+          "episodic_context": {
+            "same": 0.9999650186649516,
+            "other": 0.9999962375720949,
+            "first": 0.9999962375720949,
+            "stop": 0.6271444907379805,
+            "own_stop": 0.6271444907379805
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9810561036431755,
+            "other": 0.9524336745507925,
+            "first": 0.9810561036431755,
+            "stop": 0.9404873262891019,
+            "own_stop": 0.9566356031370882
+          },
+          "mesh_state": {
+            "same": 0.9577809876830563,
+            "other": 0.9240657266931369,
+            "first": 0.9577809876830563,
+            "stop": 0.9452650491031436,
+            "own_stop": 0.956635603902503
+          },
+          "transmitted": {
+            "same": 0.9567298918489868,
+            "other": 0.9229917330385551,
+            "first": 0.9567298918489868,
+            "stop": 0.9467908334404187,
+            "own_stop": 0.955836626138124
+          },
+          "decoder": {
+            "same": 0.97014387863953,
+            "other": 0.9479946481903514,
+            "first": 0.97014387863953,
+            "stop": 0.9128415152351061,
+            "own_stop": 0.7919544275442341
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-0-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 0,
+        "pair": "B-1-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.3416595458984375,
+        "target_minus_eos": 0.5986051559448242,
+        "cue": {
+          "q_vec": {
+            "same": 0.8303918020993142,
+            "other": 0.8302659176022291,
+            "first": 0.8303918020993142,
+            "stop": 0.8303918020993142,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8303918020993142,
+            "other": 0.8302659184446106,
+            "first": 0.8303918020993142,
+            "stop": 0.8356150289053368,
+            "own_stop": 0.9783583668395125
+          },
+          "syntax_drive": {
+            "same": 0.8303918011276206,
+            "other": 0.830265913607775,
+            "first": 0.8303918011276206,
+            "stop": 0.835615027416806,
+            "own_stop": 0.9783583658232657
+          },
+          "syntax_query": {
+            "same": 0.8303918051286118,
+            "other": 0.8302659175598907,
+            "first": 0.8303918051286118,
+            "stop": 0.8339351620418637,
+            "own_stop": 0.9994015730241543
+          },
+          "readout_context": {
+            "same": 0.8666175192721315,
+            "other": 0.7719129559891362,
+            "first": 0.8666175192721315,
+            "stop": 0.8486846098065817,
+            "own_stop": 0.8466565964594567
+          },
+          "episodic_context": {
+            "same": 0.9999862188422417,
+            "other": 0.9999599395255134,
+            "first": 0.9999862188422417,
+            "stop": 0.6245410332551228,
+            "own_stop": 0.6245410332551228
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9647860060748075,
+            "other": 0.9726462836305412,
+            "first": 0.9726462836305412,
+            "stop": 0.8791880041064177,
+            "own_stop": 0.9010801753492598
+          },
+          "mesh_state": {
+            "same": 0.9351124003122027,
+            "other": 0.9392173386799851,
+            "first": 0.9392173386799851,
+            "stop": 0.882669424496389,
+            "own_stop": 0.9010801777450477
+          },
+          "transmitted": {
+            "same": 0.9320562824281015,
+            "other": 0.9371512419554586,
+            "first": 0.9371512419554586,
+            "stop": 0.8820133443327214,
+            "own_stop": 0.8989508253927969
+          },
+          "decoder": {
+            "same": 0.9293423729989329,
+            "other": 0.9469343770173088,
+            "first": 0.9469343770173088,
+            "stop": 0.9129946521948358,
+            "own_stop": 0.8027532840088653
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-0-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 1,
+        "pair": "B-1-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.27469348907470703,
+        "target_minus_eos": 0.33310604095458984,
+        "cue": {
+          "q_vec": {
+            "same": 0.8443480544597753,
+            "other": 0.8331794625581459,
+            "first": 0.8443480544597753,
+            "stop": 0.8443480544597753,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8443480524196774,
+            "other": 0.8331794624467505,
+            "first": 0.8443480524196774,
+            "stop": 0.8451993532336763,
+            "own_stop": 0.9815016030498214
+          },
+          "syntax_drive": {
+            "same": 0.8443480522819495,
+            "other": 0.8331794600552416,
+            "first": 0.8443480522819495,
+            "stop": 0.8451993512076128,
+            "own_stop": 0.9815016039735163
+          },
+          "syntax_query": {
+            "same": 0.8443480532064067,
+            "other": 0.8331794575125204,
+            "first": 0.8443480532064067,
+            "stop": 0.8467645882578524,
+            "own_stop": 0.9994881476069877
+          },
+          "readout_context": {
+            "same": 0.8768855415678035,
+            "other": 0.7845885145778844,
+            "first": 0.8768855415678035,
+            "stop": 0.7995282438413549,
+            "own_stop": 0.9094904492672997
+          },
+          "episodic_context": {
+            "same": 0.9999964046980315,
+            "other": 0.9999643687078053,
+            "first": 0.9999964046980315,
+            "stop": 0.6271597483914144,
+            "own_stop": 0.6271597483914144
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.7617713661050514
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9757346263349956,
+            "other": 0.9664119466774213,
+            "first": 0.9757346263349956,
+            "stop": 0.904579633801559,
+            "own_stop": 0.9373853379728598
+          },
+          "mesh_state": {
+            "same": 0.9429787754150493,
+            "other": 0.9440137168231355,
+            "first": 0.9440137168231355,
+            "stop": 0.8990887248189693,
+            "own_stop": 0.937385338394989
+          },
+          "transmitted": {
+            "same": 0.9431701359260323,
+            "other": 0.9448118294998221,
+            "first": 0.9448118294998221,
+            "stop": 0.900549750915056,
+            "own_stop": 0.9368945994431175
+          },
+          "decoder": {
+            "same": 0.9480788237186574,
+            "other": 0.949331766628058,
+            "first": 0.949331766628058,
+            "stop": 0.9245659455731343,
+            "own_stop": 0.8236427979424991
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-1-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 0,
+        "pair": "B-1-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.3206653594970703,
+        "target_minus_eos": 0.2612113952636719,
+        "cue": {
+          "q_vec": {
+            "same": 0.8420609050845502,
+            "other": 0.7683411021172349,
+            "first": 0.8420609050845502,
+            "stop": 0.8420609050845502,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8420609073760406,
+            "other": 0.7683411036295583,
+            "first": 0.8420609073760406,
+            "stop": 0.8490879103969902,
+            "own_stop": 0.9821005549256034
+          },
+          "syntax_drive": {
+            "same": 0.8420609075803054,
+            "other": 0.7683411034026704,
+            "first": 0.8420609075803054,
+            "stop": 0.849087910868094,
+            "own_stop": 0.9821005553792694
+          },
+          "syntax_query": {
+            "same": 0.8420609024968724,
+            "other": 0.7683410950183038,
+            "first": 0.8420609024968724,
+            "stop": 0.8455033377596806,
+            "own_stop": 0.9995046579491209
+          },
+          "readout_context": {
+            "same": 0.7170940892989948,
+            "other": 0.9240065750676488,
+            "first": 0.9240065750676488,
+            "stop": 0.7921981617483245,
+            "own_stop": 0.9020178889504626
+          },
+          "episodic_context": {
+            "same": 0.9999971035054063,
+            "other": 0.999930383027251,
+            "first": 0.9999971035054063,
+            "stop": 0.6258616241449273,
+            "own_stop": 0.6258616241449273
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8662612169385767,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9684585973713777,
+            "other": 0.9629321285580916,
+            "first": 0.9684585973713777,
+            "stop": 0.8682168929186596,
+            "own_stop": 0.8958845051023364
+          },
+          "mesh_state": {
+            "same": 0.9348794764974656,
+            "other": 0.9319160292323181,
+            "first": 0.9348794764974656,
+            "stop": 0.8791927765123528,
+            "own_stop": 0.8958845056879763
+          },
+          "transmitted": {
+            "same": 0.9351013897618603,
+            "other": 0.9308691777385918,
+            "first": 0.9351013897618603,
+            "stop": 0.8817993439360001,
+            "own_stop": 0.8965905120289281
+          },
+          "decoder": {
+            "same": 0.945877393977467,
+            "other": 0.9379385051044742,
+            "first": 0.945877393977467,
+            "stop": 0.9090488435859934,
+            "own_stop": 0.81509300893403
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-1-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 1,
+        "pair": "B-1-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.31800270080566406,
+        "target_minus_eos": 0.46416568756103516,
+        "cue": {
+          "q_vec": {
+            "same": 0.8506343675993241,
+            "other": 0.8047446127586821,
+            "first": 0.8506343675993241,
+            "stop": 0.8506343675993241,
+            "own_stop": 0.9999999999999998
+          },
+          "syntax_context": {
+            "same": 0.8506343674267942,
+            "other": 0.8047446125088508,
+            "first": 0.8506343674267942,
+            "stop": 0.8365092511136033,
+            "own_stop": 0.9786325579969789
+          },
+          "syntax_drive": {
+            "same": 0.8506343663356577,
+            "other": 0.8047446154755125,
+            "first": 0.8506343663356577,
+            "stop": 0.8365092511947925,
+            "own_stop": 0.9786325589180348
+          },
+          "syntax_query": {
+            "same": 0.8506343651005366,
+            "other": 0.804744617684807,
+            "first": 0.8506343651005366,
+            "stop": 0.8508021926341401,
+            "own_stop": 0.9994091205963755
+          },
+          "readout_context": {
+            "same": 0.9722481296241111,
+            "other": 0.5509779702618021,
+            "first": 0.9722481296241111,
+            "stop": 0.7854342381968409,
+            "own_stop": 0.8573938856002588
+          },
+          "episodic_context": {
+            "same": 0.9999914325930439,
+            "other": 0.9999754531964522,
+            "first": 0.9999914325930439,
+            "stop": 0.6283521768148408,
+            "own_stop": 0.6283521768148408
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9755156635851776,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9849242743596924,
+            "other": 0.9449094050865605,
+            "first": 0.9849242743596924,
+            "stop": 0.9149989353466785,
+            "own_stop": 0.9507097011540544
+          },
+          "mesh_state": {
+            "same": 0.9591282291198516,
+            "other": 0.9121209872679649,
+            "first": 0.9591282291198516,
+            "stop": 0.9308854322762277,
+            "own_stop": 0.9507096999842428
+          },
+          "transmitted": {
+            "same": 0.9614229983368427,
+            "other": 0.9127757704034114,
+            "first": 0.9614229983368427,
+            "stop": 0.9333073383304586,
+            "own_stop": 0.9509644566475166
+          },
+          "decoder": {
+            "same": 0.9662401102436954,
+            "other": 0.9304694071172956,
+            "first": 0.9662401102436954,
+            "stop": 0.8907199431524413,
+            "own_stop": 0.8250944189214174
+          }
+        }
+      }
+    ],
+    "free": 32,
+    "eval_ticks": 430,
+    "train_ticks": 363,
+    "updates": 66,
+    "train_targets": {
+      "4171": 18,
+      "50256": 36,
+      "2266": 18
+    }
+  },
+  "reversed": {
+    "train": {
+      "exact": 2,
+      "n": 4,
+      "available": 4,
+      "complete_pairs": [],
+      "pairs": 2,
+      "first_winners": {
+        "4171": 4
+      },
+      "per_target": {
+        "2266": {
+          "exact": 0,
+          "n": 2
+        },
+        "4171": {
+          "exact": 2,
+          "n": 2
+        }
+      },
+      "teacher_stop": 1,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.13429546356201172,
+      "median_target_minus_eos": 1.1206693649291992
+    },
+    "heldout": {
+      "exact": 6,
+      "n": 12,
+      "available": 12,
+      "complete_pairs": [],
+      "pairs": 6,
+      "first_winners": {
+        "4171": 12
+      },
+      "per_target": {
+        "2266": {
+          "exact": 0,
+          "n": 6
+        },
+        "4171": {
+          "exact": 6,
+          "n": 6
+        }
+      },
+      "teacher_stop": 12,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.026073932647705078,
+      "median_target_minus_eos": 0.8549466133117676
+    },
+    "all": {
+      "exact": 8,
+      "n": 16,
+      "available": 16,
+      "complete_pairs": [],
+      "pairs": 8,
+      "first_winners": {
+        "4171": 16
+      },
+      "per_target": {
+        "2266": {
+          "exact": 0,
+          "n": 8
+        },
+        "4171": {
+          "exact": 8,
+          "n": 8
+        }
+      },
+      "teacher_stop": 13,
+      "immediate_eos": 0,
+      "median_target_minus_alternate": 0.026073932647705078,
+      "median_target_minus_eos": 0.888272762298584
+    },
+    "matched_heldout_paraphrase_exact": 2,
+    "matched_heldout_paraphrase_groups": 4,
+    "geometry": {
+      "q_vec": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.028529173371135697,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "syntax_context": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.02852917244543518,
+        "phase_valid": 12,
+        "stop_gt_first": 2
+      },
+      "syntax_drive": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.0285291715434266,
+        "phase_valid": 12,
+        "stop_gt_first": 2
+      },
+      "syntax_query": {
+        "valid": 12,
+        "same_gt_other": 10,
+        "median_same_minus_other": 0.02852917155480794,
+        "phase_valid": 12,
+        "stop_gt_first": 10
+      },
+      "readout_context": {
+        "valid": 12,
+        "same_gt_other": 8,
+        "median_same_minus_other": 0.18983728191517152,
+        "phase_valid": 12,
+        "stop_gt_first": 6
+      },
+      "episodic_context": {
+        "valid": 12,
+        "same_gt_other": 5,
+        "median_same_minus_other": -7.523392720476529e-07,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "tdr_context": {
+        "valid": 12,
+        "same_gt_other": 3,
+        "median_same_minus_other": 0.0,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "apical_context": {
+        "valid": 0,
+        "same_gt_other": 0,
+        "median_same_minus_other": null,
+        "phase_valid": 0,
+        "stop_gt_first": 0
+      },
+      "mesh_base_state": {
+        "valid": 12,
+        "same_gt_other": 7,
+        "median_same_minus_other": 0.012199639631913228,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "mesh_state": {
+        "valid": 12,
+        "same_gt_other": 6,
+        "median_same_minus_other": 0.007691415192500717,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "transmitted": {
+        "valid": 12,
+        "same_gt_other": 6,
+        "median_same_minus_other": 0.007357458943651862,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      },
+      "decoder": {
+        "valid": 12,
+        "same_gt_other": 6,
+        "median_same_minus_other": 0.001905133904904266,
+        "phase_valid": 12,
+        "stop_gt_first": 0
+      }
+    },
+    "rows": [
+      {
+        "key": "A-train-0-0-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 0,
+        "assignment": 0,
+        "pair": "A-0-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": false,
+        "target_minus_alternate": -0.10893726348876953,
+        "target_minus_eos": 1.0783729553222656,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.9807047279811114,
+            "own_stop": 0.9807047279811114
+          },
+          "syntax_drive": {
+            "same": 0.9999999999999998,
+            "other": 0.9303157297477965,
+            "first": 0.9999999999999998,
+            "stop": 0.9807047273745241,
+            "own_stop": 0.9807047273745241
+          },
+          "syntax_query": {
+            "same": 1.0,
+            "other": 0.9303157279717441,
+            "first": 1.0,
+            "stop": 0.9994661885612008,
+            "own_stop": 0.9994661885612008
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.1340552332683834,
+            "first": 1.0,
+            "stop": 0.5542679036842753,
+            "own_stop": 0.5354800339551745
+          },
+          "episodic_context": {
+            "same": 1.0,
+            "other": 0.9999980379403457,
+            "first": 1.0,
+            "stop": 0.6299924679978256,
+            "own_stop": 0.6299924679978256
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.27193090174969636,
+            "own_stop": 0.27193090174969636
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.870809318332606,
+            "first": 1.0,
+            "stop": 0.9322369373207865,
+            "own_stop": 0.9322369373207865
+          },
+          "mesh_state": {
+            "same": 1.0,
+            "other": 0.8922549239136539,
+            "first": 1.0,
+            "stop": 0.9157243840334895,
+            "own_stop": 0.9157243840334895
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.8931361155460934,
+            "first": 1.0,
+            "stop": 0.912376356383868,
+            "own_stop": 0.912376356383868
+          },
+          "decoder": {
+            "same": 1.0000000000000004,
+            "other": 0.9250626273959576,
+            "first": 1.0000000000000004,
+            "stop": 0.8868782279966609,
+            "own_stop": 0.8868782279966609
+          }
+        }
+      },
+      {
+        "key": "A-train-0-0-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 0,
+        "assignment": 1,
+        "pair": "A-0-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": false,
+        "target_minus_alternate": 0.37752819061279297,
+        "target_minus_eos": 1.1629657745361328,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.9775396327943041,
+            "own_stop": 0.9775396327943041
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9303157297477965,
+            "first": 1.0,
+            "stop": 0.9775396320921388,
+            "own_stop": 0.9775396320921388
+          },
+          "syntax_query": {
+            "same": 0.9999999999999996,
+            "other": 0.9303157279717441,
+            "first": 0.9999999999999996,
+            "stop": 0.9993790415920134,
+            "own_stop": 0.9993790415920134
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.19565315764605573,
+            "first": 1.0,
+            "stop": 0.6102319154051008,
+            "own_stop": 0.6102319154051008
+          },
+          "episodic_context": {
+            "same": 1.0,
+            "other": 0.9999980379403457,
+            "first": 1.0,
+            "stop": 0.6297021555422623,
+            "own_stop": 0.6297021555422623
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.9303157333523657,
+            "first": 1.0,
+            "stop": 0.28817503486393337,
+            "own_stop": 0.07106559230715992
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9207871685735223,
+            "first": 1.0,
+            "stop": 0.9448125343511644,
+            "own_stop": 0.9448125343511644
+          },
+          "mesh_state": {
+            "same": 1.0,
+            "other": 0.928693840934069,
+            "first": 1.0,
+            "stop": 0.9350016135177993,
+            "own_stop": 0.9350016135177993
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.9268585263972462,
+            "first": 1.0,
+            "stop": 0.9342577800204848,
+            "own_stop": 0.9342577800204848
+          },
+          "decoder": {
+            "same": 1.0000000000000002,
+            "other": 0.9563488424892511,
+            "first": 1.0000000000000002,
+            "stop": 0.948631418490348,
+            "own_stop": 0.948631418490348
+          }
+        }
+      },
+      {
+        "key": "A-train-0-1-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 1,
+        "assignment": 0,
+        "pair": "A-0-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": false,
+        "target_minus_alternate": 0.44170284271240234,
+        "target_minus_eos": 1.2255401611328125,
+        "cue": {
+          "q_vec": {
+            "same": 1.0,
+            "other": 0.9341035446658033,
+            "first": 1.0,
+            "stop": 1.0,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035436717253,
+            "first": 0.9999999999999999,
+            "stop": 0.9782179896295624,
+            "own_stop": 0.9782179896295624
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9341035483734179,
+            "first": 1.0,
+            "stop": 0.9782179892624082,
+            "own_stop": 0.9782179892624082
+          },
+          "syntax_query": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035502625751,
+            "first": 0.9999999999999999,
+            "stop": 0.9993977095572826,
+            "own_stop": 0.9993977095572826
+          },
+          "readout_context": {
+            "same": 1.0,
+            "other": 0.30111896905144,
+            "first": 1.0,
+            "stop": 0.6751414367739246,
+            "own_stop": 0.5051470971192187
+          },
+          "episodic_context": {
+            "same": 1.0,
+            "other": 0.9999989876919284,
+            "first": 1.0,
+            "stop": 0.6284344731990059,
+            "own_stop": 0.6284344731990059
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": 1.0,
+            "other": 0.934103543348284,
+            "first": 1.0,
+            "stop": 0.27086286791812103,
+            "own_stop": 0.12182479575078504
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9324578459620709,
+            "first": 1.0,
+            "stop": 0.9323227179238773,
+            "own_stop": 0.9164343621253358
+          },
+          "mesh_state": {
+            "same": 1.0,
+            "other": 0.9446617574370457,
+            "first": 1.0,
+            "stop": 0.9219767146775942,
+            "own_stop": 0.9199740161223986
+          },
+          "transmitted": {
+            "same": 0.9999999999999999,
+            "other": 0.9415250062406811,
+            "first": 0.9999999999999999,
+            "stop": 0.9203363668593263,
+            "own_stop": 0.9162964517105399
+          },
+          "decoder": {
+            "same": 1.0000000000000002,
+            "other": 0.9636450178260808,
+            "first": 1.0000000000000002,
+            "stop": 0.9342211876831252,
+            "own_stop": 0.9152523641169249
+          }
+        }
+      },
+      {
+        "key": "A-train-0-1-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "train",
+        "family": "A",
+        "role": 1,
+        "assignment": 1,
+        "pair": "A-0-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.34678077697753906,
+        "target_minus_eos": 0.8915176391601562,
+        "cue": {
+          "q_vec": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035446658033,
+            "first": 0.9999999999999999,
+            "stop": 0.9999999999999999,
+            "own_stop": 0.9999999999999999
+          },
+          "syntax_context": {
+            "same": 0.9999999999999999,
+            "other": 0.9341035436717253,
+            "first": 0.9999999999999999,
+            "stop": 0.9803227030117367,
+            "own_stop": 0.9803227030117367
+          },
+          "syntax_drive": {
+            "same": 1.0,
+            "other": 0.9341035483734179,
+            "first": 1.0,
+            "stop": 0.9803227033082696,
+            "own_stop": 0.9803227033082696
+          },
+          "syntax_query": {
+            "same": 1.0,
+            "other": 0.9341035502625751,
+            "first": 1.0,
+            "stop": 0.9994556634114893,
+            "own_stop": 0.9994556634114893
+          },
+          "readout_context": {
+            "same": 0.9999999999999999,
+            "other": 0.30111896905144,
+            "first": 0.9999999999999999,
+            "stop": 0.6840964412638395,
+            "own_stop": 0.541465747340171
+          },
+          "episodic_context": {
+            "same": 1.0,
+            "other": 0.9999989876919284,
+            "first": 1.0,
+            "stop": 0.6280264891839198,
+            "own_stop": 0.6280264891839198
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.8713360558111369
+          },
+          "apical_context": {
+            "same": 0.9999999999999999,
+            "other": 0.934103543348284,
+            "first": 0.9999999999999999,
+            "stop": 0.25126113351303286,
+            "own_stop": 0.2512611288187591
+          },
+          "mesh_base_state": {
+            "same": 1.0,
+            "other": 0.9324578459620709,
+            "first": 1.0,
+            "stop": 0.9227304638204639,
+            "own_stop": 0.9227304638204639
+          },
+          "mesh_state": {
+            "same": 1.0,
+            "other": 0.9446617574370457,
+            "first": 1.0,
+            "stop": 0.9079917568169356,
+            "own_stop": 0.9079917568169356
+          },
+          "transmitted": {
+            "same": 1.0,
+            "other": 0.9415250062406811,
+            "first": 1.0,
+            "stop": 0.9105747072488917,
+            "own_stop": 0.9105747072488917
+          },
+          "decoder": {
+            "same": 0.9999999999999999,
+            "other": 0.9636450178260808,
+            "first": 0.9999999999999999,
+            "stop": 0.8939695924632498,
+            "own_stop": 0.7536137390245315
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-0-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 0,
+        "assignment": 0,
+        "pair": "A-1-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.03961467742919922,
+        "target_minus_eos": 0.8850278854370117,
+        "cue": {
+          "q_vec": {
+            "same": 0.9232047199911357,
+            "other": 0.8340700072147555,
+            "first": 0.9232047199911357,
+            "stop": 0.9232047199911357,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9232047194129741,
+            "other": 0.8340700086323746,
+            "first": 0.9232047194129741,
+            "stop": 0.9220039517465405,
+            "own_stop": 0.9818976533427598
+          },
+          "syntax_drive": {
+            "same": 0.9232047184246752,
+            "other": 0.8340700056652789,
+            "first": 0.9232047184246752,
+            "stop": 0.9220039492391805,
+            "own_stop": 0.9818976535347519
+          },
+          "syntax_query": {
+            "same": 0.9232047207600466,
+            "other": 0.8340700028335784,
+            "first": 0.9232047207600466,
+            "stop": 0.9254881350860691,
+            "own_stop": 0.9994990647425039
+          },
+          "readout_context": {
+            "same": 0.8835943366031075,
+            "other": 0.5482041349311443,
+            "first": 0.8835943366031075,
+            "stop": 0.9454615163724107,
+            "own_stop": 0.9842387963764861
+          },
+          "episodic_context": {
+            "same": 0.9999959380850285,
+            "other": 0.9999980178001682,
+            "first": 0.9999980178001682,
+            "stop": 0.6297234339653324,
+            "own_stop": 0.6297234339653324
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9801818279953879,
+            "other": 0.9288840911046219,
+            "first": 0.9801818279953879,
+            "stop": 0.9100529426234449,
+            "own_stop": 0.9344675243529456
+          },
+          "mesh_state": {
+            "same": 0.9502401297139286,
+            "other": 0.9140877951919006,
+            "first": 0.9502401297139286,
+            "stop": 0.9014522844306369,
+            "own_stop": 0.9344675260185163
+          },
+          "transmitted": {
+            "same": 0.950378237465217,
+            "other": 0.9141774926471371,
+            "first": 0.950378237465217,
+            "stop": 0.8970797411573534,
+            "own_stop": 0.9317881310338257
+          },
+          "decoder": {
+            "same": 0.962185504766557,
+            "other": 0.9398440368037047,
+            "first": 0.962185504766557,
+            "stop": 0.891443600369209,
+            "own_stop": 0.7912571716779137
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-0-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 0,
+        "assignment": 1,
+        "pair": "A-1-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.10700702667236328,
+        "target_minus_eos": 0.8642997741699219,
+        "cue": {
+          "q_vec": {
+            "same": 0.9066551700970452,
+            "other": 0.8603005859397379,
+            "first": 0.9066551700970452,
+            "stop": 0.9066551700970452,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.9066551700970452,
+            "other": 0.8603005859397379,
+            "first": 0.9066551700970452,
+            "stop": 0.8926537273408413,
+            "own_stop": 0.9778424348232913
+          },
+          "syntax_drive": {
+            "same": 0.9066551683438049,
+            "other": 0.8603005860153808,
+            "first": 0.9066551683438049,
+            "stop": 0.8926537287082124,
+            "own_stop": 0.9778424342174383
+          },
+          "syntax_query": {
+            "same": 0.90665517051734,
+            "other": 0.8603005867431457,
+            "first": 0.90665517051734,
+            "stop": 0.907155897220209,
+            "own_stop": 0.9993873742429953
+          },
+          "readout_context": {
+            "same": 0.9292987294120076,
+            "other": 0.5569641826248667,
+            "first": 0.9292987294120076,
+            "stop": 0.8966653198637453,
+            "own_stop": 0.9287547299849401
+          },
+          "episodic_context": {
+            "same": 0.9999956663311951,
+            "other": 0.9999992512704718,
+            "first": 0.9999992512704718,
+            "stop": 0.6294181891303818,
+            "own_stop": 0.6294181891303818
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9754041867470233,
+            "other": 0.9604316601527381,
+            "first": 0.9754041867470233,
+            "stop": 0.8981130177281097,
+            "own_stop": 0.9455123580955525
+          },
+          "mesh_state": {
+            "same": 0.950656813303,
+            "other": 0.9314862388655999,
+            "first": 0.950656813303,
+            "stop": 0.9112217936039184,
+            "own_stop": 0.9455123585678662
+          },
+          "transmitted": {
+            "same": 0.9487788669130666,
+            "other": 0.9287076192234192,
+            "first": 0.9487788669130666,
+            "stop": 0.9115084985506404,
+            "own_stop": 0.9447095941288117
+          },
+          "decoder": {
+            "same": 0.960407714835683,
+            "other": 0.9504858691404541,
+            "first": 0.960407714835683,
+            "stop": 0.9351791648522492,
+            "own_stop": 0.8144479316403772
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-1-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 1,
+        "assignment": 0,
+        "pair": "A-1-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.15653705596923828,
+        "target_minus_eos": 0.8168106079101562,
+        "cue": {
+          "q_vec": {
+            "same": 0.9231208372750503,
+            "other": 0.8593368855979987,
+            "first": 0.9231208372750503,
+            "stop": 0.9231208372750503,
+            "own_stop": 0.9999999999999999
+          },
+          "syntax_context": {
+            "same": 0.9231208381336559,
+            "other": 0.8593368847952931,
+            "first": 0.9231208381336559,
+            "stop": 0.9091968454983381,
+            "own_stop": 0.9785120348015849
+          },
+          "syntax_drive": {
+            "same": 0.9231208364429696,
+            "other": 0.8593368866984599,
+            "first": 0.9231208364429696,
+            "stop": 0.9091968443939961,
+            "own_stop": 0.9785120345658658
+          },
+          "syntax_query": {
+            "same": 0.9231208400062691,
+            "other": 0.8593368855263768,
+            "first": 0.9231208400062691,
+            "stop": 0.9235985586420631,
+            "own_stop": 0.9994058027941002
+          },
+          "readout_context": {
+            "same": 0.9754718647338071,
+            "other": 0.48830222701083437,
+            "first": 0.9754718647338071,
+            "stop": 0.8059364912954665,
+            "own_stop": 0.7528620202601567
+          },
+          "episodic_context": {
+            "same": 0.9999944803036327,
+            "other": 0.999998060358896,
+            "first": 0.999998060358896,
+            "stop": 0.6280777670704545,
+            "own_stop": 0.6280777670704545
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9805401329479537,
+            "other": 0.9506207284460877,
+            "first": 0.9805401329479537,
+            "stop": 0.8738295536414895,
+            "own_stop": 0.9214903192217168
+          },
+          "mesh_state": {
+            "same": 0.9569571968687467,
+            "other": 0.9262937796998172,
+            "first": 0.9569571968687467,
+            "stop": 0.9004637458349255,
+            "own_stop": 0.9214903170957595
+          },
+          "transmitted": {
+            "same": 0.9552774199445562,
+            "other": 0.9241717918285458,
+            "first": 0.9552774199445562,
+            "stop": 0.9002880396763677,
+            "own_stop": 0.9195293337253211
+          },
+          "decoder": {
+            "same": 0.9655137185386341,
+            "other": 0.9489362427102565,
+            "first": 0.9655137185386341,
+            "stop": 0.9265900870541237,
+            "own_stop": 0.8052450294926592
+          }
+        }
+      },
+      {
+        "key": "A-heldout-1-1-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "A",
+        "role": 1,
+        "assignment": 1,
+        "pair": "A-1-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.07986640930175781,
+        "target_minus_eos": 0.782099723815918,
+        "cue": {
+          "q_vec": {
+            "same": 0.9317479983073556,
+            "other": 0.8723439700951836,
+            "first": 0.9317479983073556,
+            "stop": 0.9317479983073556,
+            "own_stop": 1.0000000000000002
+          },
+          "syntax_context": {
+            "same": 0.931747997818288,
+            "other": 0.8723439689670804,
+            "first": 0.931747997818288,
+            "stop": 0.9277141255065736,
+            "own_stop": 0.9813252293295895
+          },
+          "syntax_drive": {
+            "same": 0.9317479987154919,
+            "other": 0.8723439701461421,
+            "first": 0.9317479987154919,
+            "stop": 0.9277141263870461,
+            "own_stop": 0.9813252301620878
+          },
+          "syntax_query": {
+            "same": 0.9317479957216539,
+            "other": 0.8723439744286381,
+            "first": 0.9317479957216539,
+            "stop": 0.9336307557163357,
+            "own_stop": 0.9994832871319543
+          },
+          "readout_context": {
+            "same": 0.9401032172526684,
+            "other": 0.5832724435006467,
+            "first": 0.9401032172526684,
+            "stop": 0.8684269317030177,
+            "own_stop": 0.7761797873506691
+          },
+          "episodic_context": {
+            "same": 0.9999956967947692,
+            "other": 0.9999906357371018,
+            "first": 0.9999956967947692,
+            "stop": 0.6277230751556329,
+            "own_stop": 0.6277230751556329
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.987837216450521,
+            "other": 0.9382654143182048,
+            "first": 0.987837216450521,
+            "stop": 0.8683242497235151,
+            "own_stop": 0.9111392730563426
+          },
+          "mesh_state": {
+            "same": 0.9624152484138231,
+            "other": 0.9205604942328585,
+            "first": 0.9624152484138231,
+            "stop": 0.8860127676734295,
+            "own_stop": 0.9111392720867626
+          },
+          "transmitted": {
+            "same": 0.9625247523854765,
+            "other": 0.921097244286323,
+            "first": 0.9625247523854765,
+            "stop": 0.8857515396814635,
+            "own_stop": 0.9087971659097047
+          },
+          "decoder": {
+            "same": 0.9720994847361025,
+            "other": 0.9404152101825967,
+            "first": 0.9720994847361025,
+            "stop": 0.8973208545172118,
+            "own_stop": 0.775544619879573
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-0-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 0,
+        "pair": "B-0-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.1558971405029297,
+        "target_minus_eos": 0.7804117202758789,
+        "cue": {
+          "q_vec": {
+            "same": 0.8697926911997531,
+            "other": 0.8637151501076623,
+            "first": 0.8697926911997531,
+            "stop": 0.8697926911997531,
+            "own_stop": 1.0000000000000002
+          },
+          "syntax_context": {
+            "same": 0.8697926911997531,
+            "other": 0.8637151511517895,
+            "first": 0.8697926911997531,
+            "stop": 0.8555594504277322,
+            "own_stop": 0.980282985702945
+          },
+          "syntax_drive": {
+            "same": 0.8697926863024366,
+            "other": 0.8637151500045606,
+            "first": 0.8697926863024366,
+            "stop": 0.8555594479277076,
+            "own_stop": 0.980282985726264
+          },
+          "syntax_query": {
+            "same": 0.8697926994706817,
+            "other": 0.863715152155947,
+            "first": 0.8697926994706817,
+            "stop": 0.8697544757675885,
+            "own_stop": 0.999454569215199
+          },
+          "readout_context": {
+            "same": 0.8041516987134372,
+            "other": 0.7754304018904341,
+            "first": 0.8041516987134372,
+            "stop": 0.9337409770940426,
+            "own_stop": 0.9498628014944606
+          },
+          "episodic_context": {
+            "same": 0.999998445513175,
+            "other": 0.9999997506601002,
+            "first": 0.9999997506601002,
+            "stop": 0.628981813285354,
+            "own_stop": 0.628981813285354
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.7617713661050514
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.960805600016385,
+            "other": 0.971399473447883,
+            "first": 0.971399473447883,
+            "stop": 0.923353622889739,
+            "own_stop": 0.9062038655569981
+          },
+          "mesh_state": {
+            "same": 0.9298815979683217,
+            "other": 0.949480170010692,
+            "first": 0.949480170010692,
+            "stop": 0.920896813731198,
+            "own_stop": 0.9062038665242134
+          },
+          "transmitted": {
+            "same": 0.9288128595727897,
+            "other": 0.9485491239406356,
+            "first": 0.9485491239406356,
+            "stop": 0.9224898235299982,
+            "own_stop": 0.9035044457386693
+          },
+          "decoder": {
+            "same": 0.9521306566737048,
+            "other": 0.9676395639834231,
+            "first": 0.9676395639834231,
+            "stop": 0.9371027974929056,
+            "own_stop": 0.7696048678341938
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-0-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 1,
+        "pair": "B-0-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.19162273406982422,
+        "target_minus_eos": 0.9354333877563477,
+        "cue": {
+          "q_vec": {
+            "same": 0.8793460210332545,
+            "other": 0.8729695555864704,
+            "first": 0.8793460210332545,
+            "stop": 0.8793460210332545,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8793460208328028,
+            "other": 0.8729695555864704,
+            "first": 0.8793460208328028,
+            "stop": 0.8760583076034112,
+            "own_stop": 0.9791485252819145
+          },
+          "syntax_drive": {
+            "same": 0.879346024187246,
+            "other": 0.8729695535063295,
+            "first": 0.879346024187246,
+            "stop": 0.8760583072781183,
+            "own_stop": 0.9791485245156177
+          },
+          "syntax_query": {
+            "same": 0.8793460278148537,
+            "other": 0.8729695586369918,
+            "first": 0.8793460278148537,
+            "stop": 0.8814688055535168,
+            "own_stop": 0.9994233258904539
+          },
+          "readout_context": {
+            "same": 0.6546315737530463,
+            "other": 0.892135311056768,
+            "first": 0.892135311056768,
+            "stop": 0.9174809450928261,
+            "own_stop": 0.8836859592392245
+          },
+          "episodic_context": {
+            "same": 0.9999999659039815,
+            "other": 0.9999986018306088,
+            "first": 0.9999999659039815,
+            "stop": 0.6285660613408027,
+            "own_stop": 0.6285660613408027
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9639419012202747,
+            "other": 0.9797871259185852,
+            "first": 0.9797871259185852,
+            "stop": 0.9229386615361439,
+            "own_stop": 0.9261408715242411
+          },
+          "mesh_state": {
+            "same": 0.9433269408853924,
+            "other": 0.9544873617723296,
+            "first": 0.9544873617723296,
+            "stop": 0.9119598009639753,
+            "own_stop": 0.9261408707723902
+          },
+          "transmitted": {
+            "same": 0.9397809762342582,
+            "other": 0.9524282468028951,
+            "first": 0.9524282468028951,
+            "stop": 0.9125533151394918,
+            "own_stop": 0.9234299901827531
+          },
+          "decoder": {
+            "same": 0.9612853817257908,
+            "other": 0.971502345249262,
+            "first": 0.971502345249262,
+            "stop": 0.9333202408981378,
+            "own_stop": 0.804546061222421
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-1-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 0,
+        "pair": "B-0-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.10094356536865234,
+        "target_minus_eos": 0.9848232269287109,
+        "cue": {
+          "q_vec": {
+            "same": 0.8483560509803331,
+            "other": 0.8717759441157673,
+            "first": 0.8717759441157673,
+            "stop": 0.8717759441157673,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8483560535537413,
+            "other": 0.8717759437156533,
+            "first": 0.8717759437156533,
+            "stop": 0.8692298235186355,
+            "own_stop": 0.9774971918178335
+          },
+          "syntax_drive": {
+            "same": 0.8483560549523259,
+            "other": 0.8717759456962146,
+            "first": 0.8717759456962146,
+            "stop": 0.8692298257756675,
+            "own_stop": 0.9774971909915605
+          },
+          "syntax_query": {
+            "same": 0.8483560502755911,
+            "other": 0.8717759447156423,
+            "first": 0.8717759447156423,
+            "stop": 0.8736961517525705,
+            "own_stop": 0.9993778740614606
+          },
+          "readout_context": {
+            "same": 0.5529469856304556,
+            "other": 0.9178563574517603,
+            "first": 0.9178563574517603,
+            "stop": 0.9165030719680356,
+            "own_stop": 0.9211169025071038
+          },
+          "episodic_context": {
+            "same": 0.9998746171583112,
+            "other": 0.9998443197956254,
+            "first": 0.9998746171583112,
+            "stop": 0.6326993171481129,
+            "own_stop": 0.6326993171481129
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9343077737349779,
+            "other": 0.9740484606741704,
+            "first": 0.9740484606741704,
+            "stop": 0.9029823373711938,
+            "own_stop": 0.910795858283887
+          },
+          "mesh_state": {
+            "same": 0.9186820087116707,
+            "other": 0.9397555729980911,
+            "first": 0.9397555729980911,
+            "stop": 0.8947134475837868,
+            "own_stop": 0.9107958593600571
+          },
+          "transmitted": {
+            "same": 0.9160391670751438,
+            "other": 0.9372779322485134,
+            "first": 0.9372779322485134,
+            "stop": 0.8915375052243247,
+            "own_stop": 0.9095056919091018
+          },
+          "decoder": {
+            "same": 0.9517860107283765,
+            "other": 0.9578975886137969,
+            "first": 0.9578975886137969,
+            "stop": 0.9056870776790659,
+            "own_stop": 0.8088417036866475
+          }
+        }
+      },
+      {
+        "key": "B-heldout-0-1-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 1,
+        "pair": "B-0-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.20003032684326172,
+        "target_minus_eos": 0.8333740234375,
+        "cue": {
+          "q_vec": {
+            "same": 0.8510524231281245,
+            "other": 0.8634152293831086,
+            "first": 0.8634152293831086,
+            "stop": 0.8634152293831086,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8510524231281245,
+            "other": 0.8634152293644056,
+            "first": 0.8634152293644056,
+            "stop": 0.8535785878168458,
+            "own_stop": 0.9814060813713177
+          },
+          "syntax_drive": {
+            "same": 0.8510524220459366,
+            "other": 0.8634152291407869,
+            "first": 0.8634152291407869,
+            "stop": 0.8535785882930711,
+            "own_stop": 0.9814060806944485
+          },
+          "syntax_query": {
+            "same": 0.8510524228322127,
+            "other": 0.8634152280739934,
+            "first": 0.8634152280739934,
+            "stop": 0.8629090928555208,
+            "own_stop": 0.9994855154165667
+          },
+          "readout_context": {
+            "same": 0.920956177951752,
+            "other": 0.479323128676625,
+            "first": 0.920956177951752,
+            "stop": 0.9103569712553885,
+            "own_stop": 0.9288360518417738
+          },
+          "episodic_context": {
+            "same": 0.9999970806557205,
+            "other": 0.9999995056221802,
+            "first": 0.9999995056221802,
+            "stop": 0.6287585520004335,
+            "own_stop": 0.6287585520004335
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.8713360558111369
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.983107489678757,
+            "other": 0.9402327601715793,
+            "first": 0.983107489678757,
+            "stop": 0.9227030199280548,
+            "own_stop": 0.9509025261030922
+          },
+          "mesh_state": {
+            "same": 0.9571884291641334,
+            "other": 0.9242460836444486,
+            "first": 0.9571884291641334,
+            "stop": 0.9174609524196524,
+            "own_stop": 0.9509025269916416
+          },
+          "transmitted": {
+            "same": 0.9568950956243099,
+            "other": 0.9254266308564796,
+            "first": 0.9568950956243099,
+            "stop": 0.9168877501994493,
+            "own_stop": 0.9503036862429055
+          },
+          "decoder": {
+            "same": 0.975335634024143,
+            "other": 0.9567136456355462,
+            "first": 0.975335634024143,
+            "stop": 0.9222754713299197,
+            "own_stop": 0.7927577767668799
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-0-0",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 0,
+        "pair": "B-1-0",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.07592582702636719,
+        "target_minus_eos": 0.8241128921508789,
+        "cue": {
+          "q_vec": {
+            "same": 0.8303918020993142,
+            "other": 0.8302659176022291,
+            "first": 0.8303918020993142,
+            "stop": 0.8303918020993142,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8303918020993142,
+            "other": 0.8302659184446106,
+            "first": 0.8303918020993142,
+            "stop": 0.8311410854948154,
+            "own_stop": 0.981406728041643
+          },
+          "syntax_drive": {
+            "same": 0.8303918011276206,
+            "other": 0.830265913607775,
+            "first": 0.8303918011276206,
+            "stop": 0.831141084644746,
+            "own_stop": 0.9814067279680565
+          },
+          "syntax_query": {
+            "same": 0.8303918051286118,
+            "other": 0.8302659175598907,
+            "first": 0.8303918051286118,
+            "stop": 0.8327513658245261,
+            "own_stop": 0.9994855326653823
+          },
+          "readout_context": {
+            "same": 0.8069206968750368,
+            "other": 0.7626363347166569,
+            "first": 0.8069206968750368,
+            "stop": 0.9428021622177074,
+            "own_stop": 0.9561891272032226
+          },
+          "episodic_context": {
+            "same": 0.9999992629001682,
+            "other": 0.9999994624317871,
+            "first": 0.9999994624317871,
+            "stop": 0.6288964922936398,
+            "own_stop": 0.6288964922936398
+          },
+          "tdr_context": {
+            "same": 1.0000000000000002,
+            "other": 0.9365828754795625,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8499454487083971
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9639056861916273,
+            "other": 0.9544789335220861,
+            "first": 0.9639056861916273,
+            "stop": 0.8744561144337912,
+            "own_stop": 0.9124067277101662
+          },
+          "mesh_state": {
+            "same": 0.9273494767071815,
+            "other": 0.9311372207595802,
+            "first": 0.9311372207595802,
+            "stop": 0.8758838869378447,
+            "own_stop": 0.9124067296963576
+          },
+          "transmitted": {
+            "same": 0.9271841141490673,
+            "other": 0.932540443951411,
+            "first": 0.932540443951411,
+            "stop": 0.8796049945402329,
+            "own_stop": 0.9115212286282346
+          },
+          "decoder": {
+            "same": 0.945416061498479,
+            "other": 0.9527458108460349,
+            "first": 0.9527458108460349,
+            "stop": 0.9125404178320696,
+            "own_stop": 0.7796736447310001
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-0-1",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 0,
+        "assignment": 1,
+        "pair": "B-1-0",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.13538742065429688,
+        "target_minus_eos": 0.9052610397338867,
+        "cue": {
+          "q_vec": {
+            "same": 0.8443480544597753,
+            "other": 0.8331794625581459,
+            "first": 0.8443480544597753,
+            "stop": 0.8443480544597753,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8443480524196774,
+            "other": 0.8331794624467505,
+            "first": 0.8443480524196774,
+            "stop": 0.8424576430766846,
+            "own_stop": 0.9791286893537391
+          },
+          "syntax_drive": {
+            "same": 0.8443480522819495,
+            "other": 0.8331794600552416,
+            "first": 0.8443480522819495,
+            "stop": 0.8424576402055366,
+            "own_stop": 0.9791286883668743
+          },
+          "syntax_query": {
+            "same": 0.8443480532064067,
+            "other": 0.8331794575125204,
+            "first": 0.8443480532064067,
+            "stop": 0.8465980618801418,
+            "own_stop": 0.9994227795903906
+          },
+          "readout_context": {
+            "same": 0.6764901346382264,
+            "other": 0.874429673183917,
+            "first": 0.874429673183917,
+            "stop": 0.9288866639225868,
+            "own_stop": 0.8389209024098669
+          },
+          "episodic_context": {
+            "same": 0.9999998226547999,
+            "other": 0.9999995441015257,
+            "first": 0.9999998226547999,
+            "stop": 0.6285022181564078,
+            "own_stop": 0.6285022181564078
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.9062881557720646
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9605396964108317,
+            "other": 0.9772242096598488,
+            "first": 0.9772242096598488,
+            "stop": 0.915464988088463,
+            "own_stop": 0.9204434140736305
+          },
+          "mesh_state": {
+            "same": 0.936868305699795,
+            "other": 0.9485941766464545,
+            "first": 0.9485941766464545,
+            "stop": 0.9061572643782082,
+            "own_stop": 0.9204434153044925
+          },
+          "transmitted": {
+            "same": 0.9368157866316411,
+            "other": 0.9486783476089036,
+            "first": 0.9486783476089036,
+            "stop": 0.9066676746582243,
+            "own_stop": 0.9190318773913757
+          },
+          "decoder": {
+            "same": 0.9540128207151447,
+            "other": 0.9665939576808215,
+            "first": 0.9665939576808215,
+            "stop": 0.9275269916061122,
+            "own_stop": 0.8044821989819759
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-1-0",
+        "target": 4171,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 0,
+        "pair": "B-1-1",
+        "first": true,
+        "exact": true,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": 0.09176254272460938,
+        "target_minus_eos": 0.9428033828735352,
+        "cue": {
+          "q_vec": {
+            "same": 0.8420609050845502,
+            "other": 0.7683411021172349,
+            "first": 0.8420609050845502,
+            "stop": 0.8420609050845502,
+            "own_stop": 1.0
+          },
+          "syntax_context": {
+            "same": 0.8420609073760406,
+            "other": 0.7683411036295583,
+            "first": 0.8420609073760406,
+            "stop": 0.826982049914316,
+            "own_stop": 0.9781664461189433
+          },
+          "syntax_drive": {
+            "same": 0.8420609075803054,
+            "other": 0.7683411034026704,
+            "first": 0.8420609075803054,
+            "stop": 0.8269820498477232,
+            "own_stop": 0.9781664446826254
+          },
+          "syntax_query": {
+            "same": 0.8420609024968724,
+            "other": 0.7683410950183038,
+            "first": 0.8420609024968724,
+            "stop": 0.8420992107548441,
+            "own_stop": 0.9993962902410619
+          },
+          "readout_context": {
+            "same": 0.7102917020025112,
+            "other": 0.8715905780797568,
+            "first": 0.8715905780797568,
+            "stop": 0.9030211333850714,
+            "own_stop": 0.8372472774609222
+          },
+          "episodic_context": {
+            "same": 0.9999976181663182,
+            "other": 0.9999995158471845,
+            "first": 0.9999995158471845,
+            "stop": 0.6283988515071002,
+            "own_stop": 0.6283988515071002
+          },
+          "tdr_context": {
+            "same": 0.9365828754795625,
+            "other": 1.0000000000000002,
+            "first": 1.0000000000000002,
+            "stop": 0.8499454487083971,
+            "own_stop": 0.8662612169385767
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9442367912752601,
+            "other": 0.972093646883453,
+            "first": 0.972093646883453,
+            "stop": 0.8646316055449647,
+            "own_stop": 0.8989198324010013
+          },
+          "mesh_state": {
+            "same": 0.9227101910662416,
+            "other": 0.9379305519252419,
+            "first": 0.9379305519252419,
+            "stop": 0.8653257559273224,
+            "own_stop": 0.8989198313860909
+          },
+          "transmitted": {
+            "same": 0.9211352828910384,
+            "other": 0.9387371285593654,
+            "first": 0.9387371285593654,
+            "stop": 0.8663374924824117,
+            "own_stop": 0.8963787897139806
+          },
+          "decoder": {
+            "same": 0.948498763046245,
+            "other": 0.9589019802217252,
+            "first": 0.9589019802217252,
+            "stop": 0.9028875947561352,
+            "own_stop": 0.8039312647129858
+          }
+        }
+      },
+      {
+        "key": "B-heldout-1-1-1",
+        "target": 2266,
+        "winner": 4171,
+        "split": "heldout",
+        "family": "B",
+        "role": 1,
+        "assignment": 1,
+        "pair": "B-1-1",
+        "first": true,
+        "exact": false,
+        "immediate_eos": false,
+        "teacher_stop": true,
+        "target_minus_alternate": -0.14310359954833984,
+        "target_minus_eos": 0.8455934524536133,
+        "cue": {
+          "q_vec": {
+            "same": 0.8506343675993241,
+            "other": 0.8047446127586821,
+            "first": 0.8506343675993241,
+            "stop": 0.8506343675993241,
+            "own_stop": 0.9999999999999998
+          },
+          "syntax_context": {
+            "same": 0.8506343674267942,
+            "other": 0.8047446125088508,
+            "first": 0.8506343674267942,
+            "stop": 0.857126362252162,
+            "own_stop": 0.9817922160615316
+          },
+          "syntax_drive": {
+            "same": 0.8506343663356577,
+            "other": 0.8047446154755125,
+            "first": 0.8506343663356577,
+            "stop": 0.8571263641268403,
+            "own_stop": 0.9817922159166296
+          },
+          "syntax_query": {
+            "same": 0.8506343651005366,
+            "other": 0.804744617684807,
+            "first": 0.8506343651005366,
+            "stop": 0.8540536585936185,
+            "own_stop": 0.9994961579248701
+          },
+          "readout_context": {
+            "same": 0.9682609104278219,
+            "other": 0.4545629931238546,
+            "first": 0.9682609104278219,
+            "stop": 0.8446742267761376,
+            "own_stop": 0.8768970470684614
+          },
+          "episodic_context": {
+            "same": 0.9999985858190246,
+            "other": 0.9999953622500485,
+            "first": 0.9999985858190246,
+            "stop": 0.6280442550531413,
+            "own_stop": 0.6280442550531413
+          },
+          "tdr_context": {
+            "same": 1.0,
+            "other": 1.0,
+            "first": 1.0,
+            "stop": 0.9062881557720646,
+            "own_stop": 0.7617713661050514
+          },
+          "apical_context": {
+            "same": null,
+            "other": null,
+            "first": null,
+            "stop": null,
+            "own_stop": null
+          },
+          "mesh_base_state": {
+            "same": 0.9860856473964605,
+            "other": 0.9333057211612923,
+            "first": 0.9860856473964605,
+            "stop": 0.9115432704705865,
+            "own_stop": 0.9468935575516984
+          },
+          "mesh_state": {
+            "same": 0.9583299578705462,
+            "other": 0.9135772470155938,
+            "first": 0.9583299578705462,
+            "stop": 0.9145022281574459,
+            "own_stop": 0.946893558837155
+          },
+          "transmitted": {
+            "same": 0.9568595097015669,
+            "other": 0.9124138392293486,
+            "first": 0.9568595097015669,
+            "stop": 0.9135798740931367,
+            "own_stop": 0.9425341554512818
+          },
+          "decoder": {
+            "same": 0.9738897194801689,
+            "other": 0.9423320035433741,
+            "first": 0.9738897194801689,
+            "stop": 0.9079061239799041,
+            "own_stop": 0.7892747267440081
+          }
+        }
+      }
+    ],
+    "free": 32,
+    "eval_ticks": 444,
+    "train_ticks": 363,
+    "updates": 69,
+    "train_targets": {
+      "2266": 18,
+      "50256": 36,
+      "4171": 18
+    }
+  },
+  "cross_arm_geometry": {
+    "q_vec": {
+      "valid": 16,
+      "median_cosine": 1.0,
+      "identical_vectors": 16
+    },
+    "syntax_context": {
+      "valid": 16,
+      "median_cosine": 1.0,
+      "identical_vectors": 16
+    },
+    "syntax_drive": {
+      "valid": 16,
+      "median_cosine": 1.0,
+      "identical_vectors": 16
+    },
+    "syntax_query": {
+      "valid": 16,
+      "median_cosine": 1.0,
+      "identical_vectors": 16
+    },
+    "readout_context": {
+      "valid": 16,
+      "median_cosine": 0.8908709593204491,
+      "identical_vectors": 0
+    },
+    "episodic_context": {
+      "valid": 16,
+      "median_cosine": 0.999965320840542,
+      "identical_vectors": 0
+    },
+    "tdr_context": {
+      "valid": 16,
+      "median_cosine": 1.0,
+      "identical_vectors": 15
+    },
+    "apical_context": {
+      "valid": 4,
+      "median_cosine": 1.0,
+      "identical_vectors": 16
+    },
+    "mesh_base_state": {
+      "valid": 16,
+      "median_cosine": 0.9914047763188248,
+      "identical_vectors": 0
+    },
+    "mesh_state": {
+      "valid": 16,
+      "median_cosine": 0.9914047762403503,
+      "identical_vectors": 0
+    },
+    "transmitted": {
+      "valid": 16,
+      "median_cosine": 0.9910212055750012,
+      "identical_vectors": 0
+    },
+    "decoder": {
+      "valid": 16,
+      "median_cosine": 0.9727200315028341,
+      "identical_vectors": 0
+    }
+  },
+  "cross_arm_heldout": {
+    "same_actual_winner": 12,
+    "changed_winner": 0
+  }
+}

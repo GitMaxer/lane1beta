@@ -1,0 +1,9 @@
+# Actual full TDR-off after vocabulary expansion — consistent 1883 short
+Follow-up to prior exact same-pretarget diagnosis. A360 strict actual A8/8, same owner raw16 before B and terminal restores, full native modules and previous W projection cap4/STOP guard. True TDR-off verified on every actual B teacher distribution (72/72 calls), and 96/96 actual full free content/EOS distributions (32 each fixed dose) using native flag, empty cue and all readout candidates; full50,257 Mesh output. A gate unchanged. Counts: 160 group-restored free checks, all160 source+cue qualified, native train and eval per summary. All16 endpoint first events, all actual complete free outputs.
+
+| arm | B120 A/B | B240 A/B | B360 A/B | B360 B colors | B heldout |
+|---|---:|---:|---:|---|---:|
+| stock |6/0|5/1|4/4|blue0 pink4|2/4|
+| true TDR-off |6/0|5/2|5/8|blue4 pink4|4/4|
+
+This is the first 8/8 new content+learned EOS on this fixed short panel within our continual-learning series (all four previously unseen lexical B examples correct), with old A5/8 and old A heldout2/4. Both new classes actually acquired, not uniform class bias. Old A lost three; joint gate not passed and no blanket default. At B360 all32 crossed W/read pairs reproduce actual full50,257 score hashes exactly: stock old A Wpre/Rpre8 Wpre/Rpost6 Wpost/Rpre8 native post/post4; TDR-off old A8/5/8/5. For B, both isolated observed cross combinations rank1 zero (and prior native B0) in each arm, actual post/post stock4 and TDR-off8. All8 actual B onset margins positive, range .2224–1.3410. This supports joint learned W/read mechanism, not alternative physical trajectories, no claim EOS from detached cross. Since on TDR-off actual old Wpost/old read remains8, remaining old losses associate with dynamic reads. Combine with prior sparse-bank read routing finding to target next.

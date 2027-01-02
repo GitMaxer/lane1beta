@@ -1,0 +1,8 @@
+# Stage12 — morphology type-side blend in native sensory cue
+Fresh fixed 2027 cook/paint and2039 print/dance, first two forms taught via arbitrary tan/red labels, two new related forms heldout, same complete BPE decoder vocabulary. Three matched arms from identical initialized state: stock, .5 normalized morphology type-only projection of existing encoder, .5 equal-norm identity-only projection (same 15 active bits in each subspace). Apply only before native raw dense cue construction, preserving BPE token identity, same fixed teaching schedule and native full Mesh/EOS. No role labels, no answer label in morph code. Candidate whole BPE pieces in this fixture; not a new tokenization or complete word parser.
+| Actual A360 train/heldout exact (/4 each) | stock | type | identity |
+|---|---:|---:|---:|
+| 2027 |4/3|1/2|4/2|
+| 2039 |3/3|2/4|0/4|
+2027 stock7/8→type3 (4/8 events)→identity6 (8 available); 2039 stock6→type6 (6/8 events)→identity4 (4/8 events). Stock 8/8 available both. Both non-stock transforms change raw chosen and actual first read SHA on all test cases. 2039 type and identity both improve heldout3→4/4 but lose several genuinely unavailable trained items, no morphology-specific gain; 2027 worsens. This fixed untrained geometry perturbation harms native access, despite detached morphology type distinction in stage11. Do not promote .5 global integration. Need compatible learned separate type channel / neutral-preserving admission, not blindly alter stable dense identity. Consider physiological event-admission and smaller/train-qualified perturbation before new claims.
+192 actual native free/1374 eval/2160 train/417 updates, 12 exact group restores, 192 source/cue qualified, all six guards exit0. No production default.

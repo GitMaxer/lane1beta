@@ -1,0 +1,341 @@
+{
+  "cpu_free": 0,
+  "gpu_free": 0,
+  "eval_ticks": 0,
+  "train_ticks": 240,
+  "updates": 48,
+  "partial_ticks": 1,
+  "draw_counts": {
+    "capture": 81,
+    "stock": 80,
+    "replay": 0
+  },
+  "draw_comparison": {
+    "stock": {
+      "paired": 80,
+      "signature_exact": 36,
+      "delivered_exact": 0,
+      "original_exact": 0,
+      "first_delivered_difference": [
+        {
+          "device": "capture",
+          "actual_device": "cpu",
+          "stage": "draw",
+          "draw_i": 1,
+          "learn_i_before": 0,
+          "signature": {
+            "primitive": "bernoulli",
+            "caller": "ziwago.cortex.column:step",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "torch.float32",
+            "distribution_inputs": [
+              "94d2b029c7eab8837ee711059cd9d37ee34453b7243b056c397f9e7eaf6e8265"
+            ],
+            "scalars": [],
+            "scalar_keywords": {}
+          },
+          "original_draw_sha": "1ba2b1afda252ec6dd17a1b350db4c8419641ae3ff1e92521d3684bfa3519e48",
+          "delivered_draw_sha": "1ba2b1afda252ec6dd17a1b350db4c8419641ae3ff1e92521d3684bfa3519e48",
+          "expected_cpu_sha": null
+        },
+        {
+          "device": "stock",
+          "actual_device": "cuda",
+          "stage": "draw",
+          "draw_i": 1,
+          "learn_i_before": 0,
+          "signature": {
+            "primitive": "bernoulli",
+            "caller": "ziwago.cortex.column:step",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "torch.float32",
+            "distribution_inputs": [
+              "b9f06ca5efb227c429b5d266e9b0dd9536765a6e93d643ab922edf080454c595"
+            ],
+            "scalars": [],
+            "scalar_keywords": {}
+          },
+          "original_draw_sha": "54191ae942260c1d9d13e5ed523ceb0e8d148f796d9651f5b0355d0d15171b63",
+          "delivered_draw_sha": "54191ae942260c1d9d13e5ed523ceb0e8d148f796d9651f5b0355d0d15171b63",
+          "expected_cpu_sha": null
+        }
+      ],
+      "first_original_difference": [
+        {
+          "device": "capture",
+          "actual_device": "cpu",
+          "stage": "draw",
+          "draw_i": 1,
+          "learn_i_before": 0,
+          "signature": {
+            "primitive": "bernoulli",
+            "caller": "ziwago.cortex.column:step",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "torch.float32",
+            "distribution_inputs": [
+              "94d2b029c7eab8837ee711059cd9d37ee34453b7243b056c397f9e7eaf6e8265"
+            ],
+            "scalars": [],
+            "scalar_keywords": {}
+          },
+          "original_draw_sha": "1ba2b1afda252ec6dd17a1b350db4c8419641ae3ff1e92521d3684bfa3519e48",
+          "delivered_draw_sha": "1ba2b1afda252ec6dd17a1b350db4c8419641ae3ff1e92521d3684bfa3519e48",
+          "expected_cpu_sha": null
+        },
+        {
+          "device": "stock",
+          "actual_device": "cuda",
+          "stage": "draw",
+          "draw_i": 1,
+          "learn_i_before": 0,
+          "signature": {
+            "primitive": "bernoulli",
+            "caller": "ziwago.cortex.column:step",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "torch.float32",
+            "distribution_inputs": [
+              "b9f06ca5efb227c429b5d266e9b0dd9536765a6e93d643ab922edf080454c595"
+            ],
+            "scalars": [],
+            "scalar_keywords": {}
+          },
+          "original_draw_sha": "54191ae942260c1d9d13e5ed523ceb0e8d148f796d9651f5b0355d0d15171b63",
+          "delivered_draw_sha": "54191ae942260c1d9d13e5ed523ceb0e8d148f796d9651f5b0355d0d15171b63",
+          "expected_cpu_sha": null
+        }
+      ]
+    },
+    "replay": {
+      "paired": 0,
+      "signature_exact": 0,
+      "delivered_exact": 0,
+      "original_exact": 0,
+      "first_delivered_difference": null,
+      "first_original_difference": null
+    }
+  },
+  "draw_terminal": [
+    {
+      "device": "replay",
+      "actual_device": "cuda",
+      "stage": "draw_terminal",
+      "captured": 81,
+      "consumed": 1,
+      "equal_count": false
+    }
+  ],
+  "first_two_comparison": {
+    "stock": [
+      {
+        "stage": "learn",
+        "i": 1,
+        "frames_exact": false,
+        "same_updated": true,
+        "same_winner": true
+      },
+      {
+        "stage": "learn",
+        "i": 2,
+        "frames_exact": true,
+        "same_updated": true,
+        "same_winner": true
+      },
+      {
+        "stage": "projector",
+        "i": 1,
+        "W_before_exact": true,
+        "W_after_exact": false,
+        "feature_exact": false,
+        "error_exact": false,
+        "gain_exact": false,
+        "max_feature_delta": 0.006841912865638733
+      },
+      {
+        "stage": "projector",
+        "i": 2,
+        "W_before_exact": false,
+        "W_after_exact": false,
+        "feature_exact": false,
+        "error_exact": false,
+        "gain_exact": false,
+        "max_feature_delta": 3.390014171600342e-06
+      }
+    ],
+    "replay": []
+  },
+  "train": {
+    "capture": [
+      {
+        "device": "capture",
+        "actual_device": "cpu",
+        "stage": "train",
+        "wave": 1,
+        "schedule": [
+          "train-pen-active-0-0",
+          "train-pen-active-0-1",
+          "train-pen-active-1-1",
+          "train-pen-active-1-0",
+          "train-pen-active-0-1",
+          "train-pen-active-0-0",
+          "train-pen-active-1-0",
+          "train-pen-active-1-1",
+          "train-pen-active-0-0",
+          "train-pen-active-0-1",
+          "train-pen-active-1-1",
+          "train-pen-active-1-0"
+        ],
+        "ticks": 120,
+        "weights": {
+          "W": "0afd0a7403428803f91c58709505daa2b3f2da893f3c2a44328b2000c935babf",
+          "dense": "773fec7c41652c75220c8e0a68ca6fed7cf26c70122dd9a85c86817fe3f1f077",
+          "sparse": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+          "clock": 120
+        },
+        "updates": 24,
+        "wall_s": 43.90602098599999
+      }
+    ],
+    "stock": [
+      {
+        "device": "stock",
+        "actual_device": "cuda",
+        "stage": "train",
+        "wave": 1,
+        "schedule": [
+          "train-pen-active-0-0",
+          "train-pen-active-0-1",
+          "train-pen-active-1-1",
+          "train-pen-active-1-0",
+          "train-pen-active-0-1",
+          "train-pen-active-0-0",
+          "train-pen-active-1-0",
+          "train-pen-active-1-1",
+          "train-pen-active-0-0",
+          "train-pen-active-0-1",
+          "train-pen-active-1-1",
+          "train-pen-active-1-0"
+        ],
+        "ticks": 120,
+        "weights": {
+          "W": "c42a0fc048d27928f9946e62478913ee56eb78cd0a3e8e09445bd116fff02981",
+          "dense": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+          "sparse": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+          "clock": 120
+        },
+        "updates": 24,
+        "wall_s": 37.20615077299999
+      }
+    ],
+    "replay": []
+  },
+  "terminal": {
+    "capture": [
+      {
+        "device": "capture",
+        "actual_device": "cpu",
+        "stage": "summary",
+        "completed_waves": 1,
+        "learn_calls": 24,
+        "projector_calls": 24,
+        "gpu_peak_mib": null
+      }
+    ],
+    "stock": [
+      {
+        "device": "stock",
+        "actual_device": "cuda",
+        "stage": "summary",
+        "completed_waves": 1,
+        "learn_calls": 24,
+        "projector_calls": 24,
+        "gpu_peak_mib": 460.095703125
+      }
+    ],
+    "replay": [
+      {
+        "device": "replay",
+        "actual_device": "cuda",
+        "stage": "summary",
+        "completed_waves": 0,
+        "learn_calls": 0,
+        "projector_calls": 0,
+        "gpu_peak_mib": 364.65283203125
+      }
+    ]
+  },
+  "failures": [
+    {
+      "device": "replay",
+      "actual_device": "cuda",
+      "stage": "draw_mismatch",
+      "ordinal": 1,
+      "actual_signature": {
+        "primitive": "bernoulli",
+        "caller": "ziwago.cortex.column:step",
+        "shape": [
+          1,
+          512
+        ],
+        "dtype": "torch.float32",
+        "distribution_inputs": [
+          "b9f06ca5efb227c429b5d266e9b0dd9536765a6e93d643ab922edf080454c595"
+        ],
+        "scalars": [],
+        "scalar_keywords": {}
+      },
+      "expected_signature": {
+        "primitive": "bernoulli",
+        "caller": "ziwago.cortex.column:step",
+        "shape": [
+          1,
+          512
+        ],
+        "dtype": "torch.float32",
+        "distribution_inputs": [
+          "94d2b029c7eab8837ee711059cd9d37ee34453b7243b056c397f9e7eaf6e8265"
+        ],
+        "scalars": [],
+        "scalar_keywords": {}
+      }
+    },
+    {
+      "device": "replay",
+      "actual_device": "cuda",
+      "stage": "train_failure",
+      "wave": 1,
+      "error": "strict matched draw signature mismatch",
+      "exception": "RuntimeError",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/role-gpu-probe.py\", line 229, in <module>\n    r=c.train_wave_with_neuromodulator_reward(pairs,wave_idx=wave,training_modules=('spiking','dendritic','hippocampus'),query_preparation_mode='paired',mesh_recovery_extra_windows=0)\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 4112, in train_wave_with_neuromodulator_reward\n    result = self._train_wave_with_neuromodulator_reward(\n        pairs, wave_idx, training_modules=training_modules, **options)\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 4382, in _train_wave_with_neuromodulator_reward\n    q_vec, poles, _ = self._prepare_language_query(\n                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        prompt, q_vec, use_ngrams=self.use_ngrams, fast=True,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        hippocampal_learning_override=learn_hippocampus,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        query_preparation_mode=query_preparation_mode)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2571, in _prepare_language_query\n    prepare_one_pole(\n    ~~~~~~~~~~~~~~~~^\n        native, chosen, query_preparation_mode,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        **sequence_options,\n        ^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/lane1-pilot/ziwago/cognition/language/query_preparation.py\", line 251, in prepare_one_pole\n    prepare_sequence(prep, [prep], **sequence_options)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2567, in prepare_selected_sequence\n    prepared[\"first\"] = self._prepare_language_sequence(\n                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        prep, prep_poles, **options)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2443, in _prepare_language_sequence\n    first = step(q_vec)\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2430, in <lambda>\n    step = lambda x: self._single_tick_cortical_step(\n                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        x, concepts=concepts,\n        ^^^^^^^^^^^^^^^^^^^^^\n        hippocampal_learning_override=hippocampal_learning_override)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2355, in _single_tick_cortical_step\n    return life.present_fast(\n           ~~~~~~~~~~~~~~~~~^\n        self, x, concepts=concepts,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        hippocampal_learning_override=hippocampal_learning_override)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/tmp/lane1-pilot/ziwago/organism/integrated.py\", line 894, in present_fast\n    out = self.tick(core, x, concepts=concepts,\n                    token_event=True,\n                    hippocampal_learning_override=hippocampal_learning_override)\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/tmp/lane1-pilot/ziwago/organism/integrated.py\", line 1219, in tick\n    return self._tick_impl(core, x, concepts=concepts,\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                           route_lock_ids=route_lock_ids,\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n                           _auto_route_lock_phase=_auto_route_lock_phase,\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                           capture_refractory_dwell=capture_refractory_dwell)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/tmp/lane1-pilot/ziwago/organism/integrated.py\", line 1503, in _tick_impl\n    out = core.moe_cortex.step(relay, learn=plastic, organism_context=ctx,\n                               broadcast=broadcast, routing_bias=routing_bias,\n                               route_lock_ids=route_lock_ids,\n                               capture_mesh_eligibility=plastic,\n                               capture_refractory_dwell=capture_refractory_dwell)\n  File \"/tmp/lane1-pilot/ziwago/cortex/moe_cortex.py\", line 3507, in step\n    col_out: ColumnOut = col.step(\n                         ~~~~~~~~^\n        x_ff=x_in,\n        ^^^^^^^^^^\n    ...<7 lines>...\n           if integration is not None else {}),\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/lane1-pilot/ziwago/cortex/column.py\", line 863, in step\n    bg_events = torch.bernoulli(\n        bg_rate_per_tick, generator=generator_for(self.pyr, bg_rate_per_tick.device))\n  File \"/tmp/role-gpu-probe.py\", line 187, in observed\n    emit({'stage':'draw_mismatch','ordinal':draw_index,'actual_signature':signature,'expected_signature':draws[draw_index-1]['signature']if draw_index<=len(draws)else None});raise RuntimeError('strict matched draw signature mismatch')\n                                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: strict matched draw signature mismatch\n",
+      "physical_ticks_completed": 1,
+      "before": {
+        "W": "39cc47837437aea16f8bb2eba39c2150f707fb673703c1a2ba2015a3f0553701",
+        "dense": "d7e615624ebf307da4c6577207ed352b0a11c8ad81dc7bf393d35efae6384a1d",
+        "sparse": "4c7e30cb876e36b6846979583655dc1877f9482d4b1280da151e0d9f841b8c73",
+        "clock": 0
+      },
+      "after": {
+        "W": "39cc47837437aea16f8bb2eba39c2150f707fb673703c1a2ba2015a3f0553701",
+        "dense": "d7e615624ebf307da4c6577207ed352b0a11c8ad81dc7bf393d35efae6384a1d",
+        "sparse": "4c7e30cb876e36b6846979583655dc1877f9482d4b1280da151e0d9f841b8c73",
+        "clock": 1
+      }
+    }
+  ],
+  "full_raw_independently_verified": false,
+  "compact_payload_verified": true,
+  "cleanup": "deleted",
+  "guard": null,
+  "exit_code": 0
+}

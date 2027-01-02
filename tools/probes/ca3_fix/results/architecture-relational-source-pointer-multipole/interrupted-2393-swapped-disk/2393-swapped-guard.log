@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-relational-source-pointer-multipole/probe.py", line 135, in <module>
+    evaluate('after_training');emit({'stage':'summary','status':'complete','owner':owner()})
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-durable-ca3/tools/probes/ca3_fix/results/architecture-relational-source-pointer-multipole/probe.py", line 114, in evaluate
+    assert owner()==pin;mods.clear();preps.clear();r=free(c,case,ids,cache,recovery=1,release=True,max_tokens=3);assert owner()==pin
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/.venv-lane1-cpu/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/tools/probes/native_full_vocab_retention.py", line 368, in free
+    with core.evaluation_context(external_backup_cache=cache):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/evaluation_ownership.py", line 130, in wrapped
+    with method(owner,*args,**kwargs) as result:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 1794, in evaluation_context
+    with self._evaluation_context_impl(external_backup_cache, strict_content):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 1814, in _evaluation_context_impl
+    backup_dir, backup_path, large_tensor_backups = external_backup_cache.acquire(self, versions)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 610, in acquire
+    backups = _write_runtime_tensor_backups(versions, path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane1-ca3-fix/ziwago/organism/flat.py", line 469, in _write_runtime_tensor_backups
+    stream.write(raw)
+OSError: [Errno 28] No space left on device
+GUARD peak RSS MiB 780.8 exit 1

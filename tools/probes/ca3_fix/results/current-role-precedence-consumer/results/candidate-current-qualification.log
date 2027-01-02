@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_criticality_source_qualification.py", line 107, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_criticality_source_qualification.py", line 104, in main
+    root=Path(__file__).resolve().parents[2];out=prepare(root,a.record)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_criticality_source_qualification.py", line 73, in prepare
+    raise ValueError('unreviewed CRITICALITY native runtime package/consumer bytes')
+ValueError: unreviewed CRITICALITY native runtime package/consumer bytes
+
+exit=1

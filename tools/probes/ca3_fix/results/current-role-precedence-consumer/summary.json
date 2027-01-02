@@ -1,0 +1,1483 @@
+{
+  "source_gate": {
+    "stock": "exit=0",
+    "candidate": "exit=1"
+  },
+  "conflict": {
+    "stock": {
+      "error": null,
+      "entered_imprint": true,
+      "returned": true,
+      "exact_owner": true
+    },
+    "candidate": {
+      "error": "conflicting explicit roles for one observed filler span",
+      "entered_imprint": false,
+      "returned": false,
+      "exact_owner": true
+    }
+  },
+  "whole_owner_training_exact": false,
+  "training_W_bank_clock_credit_exact": true,
+  "arms": {
+    "stock": {
+      "train_exact": 4,
+      "train_n": 4,
+      "free": 20,
+      "eval_ticks": 145,
+      "train_ticks": 360,
+      "updates": 71,
+      "probes": {
+        "initial-train-0-directory": {
+          "case": "train-0-directory",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a",
+          "chosen": "56c75aeb42b5f0c082d87d5a71fddafb2705885f02488e8ec9c57f396524ab1d",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "56c75aeb42b5f0c082d87d5a71fddafb2705885f02488e8ec9c57f396524ab1d",
+          "presented": "c086ce51fe549611d8217b23c9ae6626361d710c424951781b3ff7bfe1ac0cfe",
+          "feature": "d56d7b13f78fa58748cbc8cd75e42b3d27f6bc1437ef12171912284cbbc21610",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-0-archive": {
+          "case": "train-0-archive",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562",
+          "chosen": "7524b838e31d9525d42e49de1d7f72bf13339b72f247f2f7b5a618110c873843",
+          "poles": [
+            "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562"
+          ],
+          "indices": [],
+          "query": "7524b838e31d9525d42e49de1d7f72bf13339b72f247f2f7b5a618110c873843",
+          "presented": "9123987379e18c95f2680410a675fae71cc05e565d9b4f431506c5e7ec758e4c",
+          "feature": "2865b1f2f17e61e2fef7e57968fd609001c85f9d04a72cad6d64125c8b0cadfe",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-1-directory": {
+          "case": "train-1-directory",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "keep clean directory inside locker",
+          "raw": "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8",
+          "chosen": "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a",
+          "poles": [
+            "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8"
+          ],
+          "indices": [],
+          "query": "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a",
+          "presented": "5650a6635e659a2339721377aabe0ca231415e560097ee30cdbced10cce759b2",
+          "feature": "b476e65319aa1235a574595fe5e6c7766243c37e4c94f21e48b68a6b773594c1",
+          "eventful": true,
+          "winner": 40766,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-1-archive": {
+          "case": "train-1-archive",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "keep clean archive inside locker",
+          "raw": "92a1cd048691150484c96a13bef0a8476eb1b3b1565d274b46189c7145669abc",
+          "chosen": "99d43a9eaba50619960144a7588b55e8a6ddeedd8c9d68a3d6576cacc371fc46",
+          "poles": [
+            "82efc31b5f84786da8a340c1ad7f80c920676c01a9f5c4aab5d0121d9a9ea4d2"
+          ],
+          "indices": [],
+          "query": "99d43a9eaba50619960144a7588b55e8a6ddeedd8c9d68a3d6576cacc371fc46",
+          "presented": "047394d8e2f5acea45f9a1e9b786dab8cd6bf0176f3bfcd6eb67ed964968094b",
+          "feature": "200762b4f767490ed081ff7393efa9efc7f55a666d3c00e1e007add2712bad9b",
+          "eventful": true,
+          "winner": 17741,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-implicit": {
+          "case": "implicit",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-directory": {
+          "case": "explicit-directory",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-archive": {
+          "case": "explicit-archive",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder",
+            "archive": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-absent": {
+          "case": "explicit-absent",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder",
+            "archive": "absent"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-multi-implicit": {
+          "case": "multi-implicit",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "poles": [
+            "951f60d7f2e136df6bfdc2118a2934360beef900e30e48acc2d7c553db4f3d50"
+          ],
+          "indices": [],
+          "query": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "presented": "c99a10233b18329fba57f9cdb4046538364b3d67563c1a1fa785a45b50b2d829",
+          "feature": "07b5b587cc19c2595855e8cdbb9ed05d0e49e3cac5a0c0444e05fa6dccc1c778",
+          "eventful": true,
+          "winner": 5336,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-multi-explicit": {
+          "case": "multi-explicit",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder",
+            "archive": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "poles": [
+            "951f60d7f2e136df6bfdc2118a2934360beef900e30e48acc2d7c553db4f3d50"
+          ],
+          "indices": [],
+          "query": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "presented": "c99a10233b18329fba57f9cdb4046538364b3d67563c1a1fa785a45b50b2d829",
+          "feature": "07b5b587cc19c2595855e8cdbb9ed05d0e49e3cac5a0c0444e05fa6dccc1c778",
+          "eventful": true,
+          "winner": 5336,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "after_training-train-0-directory": {
+          "case": "train-0-directory",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a",
+          "chosen": "ca76902859289353133cb1e1539ce17f08c8e681967316b937c696329f8f2bde",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "ca76902859289353133cb1e1539ce17f08c8e681967316b937c696329f8f2bde",
+          "presented": "26cd77aa764b2a1a1c6fce7d2999af1a4d22fcedb7fd08e96126efd6cdcdb7c1",
+          "feature": "be48b482dfe5c99086677c9cab5ca3d8ef9cd7a105ba80fe4bec4f3aaef3dac2",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-0-archive": {
+          "case": "train-0-archive",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562",
+          "chosen": "2d632ebcf43ad9f702fdca0b3b958608733106a12ee7023050795e34da10f931",
+          "poles": [
+            "629cdb621f9a4cd1d147c5e93a9b5428f87e18596584a33bcef1d948d4491ea4"
+          ],
+          "indices": [
+            1
+          ],
+          "query": "2d632ebcf43ad9f702fdca0b3b958608733106a12ee7023050795e34da10f931",
+          "presented": "990a34b3ea5ed6d72460a087824535a83aa6889d71145fa8b116461f8addf145",
+          "feature": "73f9883151982e488fb128e28445ba4b554783394d2cbc8a152e7c46c6105736",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-1-directory": {
+          "case": "train-1-directory",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "keep clean directory inside locker",
+          "raw": "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8",
+          "chosen": "4b8e801bc6908f2ac5efbeaa155814b0b3939cf276af6a4d70ef9ecf16f95b10",
+          "poles": [
+            "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a"
+          ],
+          "indices": [
+            3
+          ],
+          "query": "4b8e801bc6908f2ac5efbeaa155814b0b3939cf276af6a4d70ef9ecf16f95b10",
+          "presented": "409881534a8870b4133e8edf5ec77596092f1d838415e0508150390a8becd335",
+          "feature": "b15253e68909724bab1466297faa7cc130fbbea8144e34bdbcc9675622fffb9f",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-1-archive": {
+          "case": "train-1-archive",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "keep clean archive inside locker",
+          "raw": "92a1cd048691150484c96a13bef0a8476eb1b3b1565d274b46189c7145669abc",
+          "chosen": "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228",
+          "poles": [
+            "d4c3c17862d01891bb96c889afd8b89dc011a15b58ab8567b2612bc2d49c28a1"
+          ],
+          "indices": [
+            2
+          ],
+          "query": "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228",
+          "presented": "6087bb61309c27d1a424c2a4799cfae38b1d0d9e3d43cfbcf0ff9e7d8e2b08dd",
+          "feature": "db805eee73cd8e147e9dc814cdbe15603c2b7f357b9a7b024a06192f7481f5b6",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-implicit": {
+          "case": "implicit",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-explicit-directory": {
+          "case": "explicit-directory",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-explicit-archive": {
+          "case": "explicit-archive",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder",
+            "archive": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "after_training-explicit-absent": {
+          "case": "explicit-absent",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder",
+            "archive": "absent"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-multi-implicit": {
+          "case": "multi-implicit",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+            "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228"
+          ],
+          "indices": [
+            0,
+            7
+          ],
+          "query": "90aa8579a04f1073ef58dcb2735116b2fbfa7d13470843ad0d8bfd8a78e7739d",
+          "presented": "559c03855ffc017a936c6ceb4498b49d96dcf646a79c7827a189de8810ca5b80",
+          "feature": "a9d486195f07e5e1cd73db3ff619431a3497e3c58ff02357ba9462ba78d8784d",
+          "eventful": true,
+          "winner": 4171,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "after_training-multi-explicit": {
+          "case": "multi-explicit",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder",
+            "archive": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+            "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228"
+          ],
+          "indices": [
+            0,
+            7
+          ],
+          "query": "90aa8579a04f1073ef58dcb2735116b2fbfa7d13470843ad0d8bfd8a78e7739d",
+          "presented": "559c03855ffc017a936c6ceb4498b49d96dcf646a79c7827a189de8810ca5b80",
+          "feature": "a9d486195f07e5e1cd73db3ff619431a3497e3c58ff02357ba9462ba78d8784d",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        }
+      },
+      "initial_within_owner": {
+        "explicit-directory": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-absent": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-archive": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "multi-explicit": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        }
+      },
+      "after_training_within_owner": {
+        "explicit-directory": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-absent": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-archive": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "multi-explicit": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        }
+      }
+    },
+    "candidate": {
+      "train_exact": 4,
+      "train_n": 4,
+      "free": 20,
+      "eval_ticks": 145,
+      "train_ticks": 360,
+      "updates": 71,
+      "probes": {
+        "initial-train-0-directory": {
+          "case": "train-0-directory",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a",
+          "chosen": "56c75aeb42b5f0c082d87d5a71fddafb2705885f02488e8ec9c57f396524ab1d",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "56c75aeb42b5f0c082d87d5a71fddafb2705885f02488e8ec9c57f396524ab1d",
+          "presented": "c086ce51fe549611d8217b23c9ae6626361d710c424951781b3ff7bfe1ac0cfe",
+          "feature": "d56d7b13f78fa58748cbc8cd75e42b3d27f6bc1437ef12171912284cbbc21610",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-0-archive": {
+          "case": "train-0-archive",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562",
+          "chosen": "7524b838e31d9525d42e49de1d7f72bf13339b72f247f2f7b5a618110c873843",
+          "poles": [
+            "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562"
+          ],
+          "indices": [],
+          "query": "7524b838e31d9525d42e49de1d7f72bf13339b72f247f2f7b5a618110c873843",
+          "presented": "9123987379e18c95f2680410a675fae71cc05e565d9b4f431506c5e7ec758e4c",
+          "feature": "2865b1f2f17e61e2fef7e57968fd609001c85f9d04a72cad6d64125c8b0cadfe",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-1-directory": {
+          "case": "train-1-directory",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "keep clean directory inside locker",
+          "raw": "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8",
+          "chosen": "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a",
+          "poles": [
+            "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8"
+          ],
+          "indices": [],
+          "query": "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a",
+          "presented": "5650a6635e659a2339721377aabe0ca231415e560097ee30cdbced10cce759b2",
+          "feature": "b476e65319aa1235a574595fe5e6c7766243c37e4c94f21e48b68a6b773594c1",
+          "eventful": true,
+          "winner": 40766,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-train-1-archive": {
+          "case": "train-1-archive",
+          "phase": "initial",
+          "binding": {},
+          "canonical": "keep clean archive inside locker",
+          "raw": "92a1cd048691150484c96a13bef0a8476eb1b3b1565d274b46189c7145669abc",
+          "chosen": "99d43a9eaba50619960144a7588b55e8a6ddeedd8c9d68a3d6576cacc371fc46",
+          "poles": [
+            "82efc31b5f84786da8a340c1ad7f80c920676c01a9f5c4aab5d0121d9a9ea4d2"
+          ],
+          "indices": [],
+          "query": "99d43a9eaba50619960144a7588b55e8a6ddeedd8c9d68a3d6576cacc371fc46",
+          "presented": "047394d8e2f5acea45f9a1e9b786dab8cd6bf0176f3bfcd6eb67ed964968094b",
+          "feature": "200762b4f767490ed081ff7393efa9efc7f55a666d3c00e1e007add2712bad9b",
+          "eventful": true,
+          "winner": 17741,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-implicit": {
+          "case": "implicit",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-directory": {
+          "case": "explicit-directory",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-archive": {
+          "case": "explicit-archive",
+          "phase": "initial",
+          "binding": {
+            "archive": "folder"
+          },
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "12ed9e088b5f988b7f57c1f46127a9ea463325efc9f8e7ad6ba308c609fd8daf",
+          "poles": [
+            "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562"
+          ],
+          "indices": [],
+          "query": "12ed9e088b5f988b7f57c1f46127a9ea463325efc9f8e7ad6ba308c609fd8daf",
+          "presented": "07b6f1db41a3502620ce788fc2545c49e3aedfccd720313627b235a28ca2f8d9",
+          "feature": "79836290b75736f7bcffba81c6139b726d203676589f1d438cbaa9ebebceac20",
+          "eventful": true,
+          "winner": 23794,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-explicit-absent": {
+          "case": "explicit-absent",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder",
+            "archive": "absent"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "poles": [
+            "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a"
+          ],
+          "indices": [],
+          "query": "610cec88b4df66907f50501ea9394112e11c1d0d0396fa56530e1f01466f3464",
+          "presented": "32818aa1fbe15a1213f1ebb7eef25e781a2c1cae6bb5e27c4dcf8cf6c546a58a",
+          "feature": "58fc719d938ecdc953c3cc1bdc0eb41a004a55ebe69bd24ff7959cc98ba93f24",
+          "eventful": true,
+          "winner": 42424,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-multi-implicit": {
+          "case": "multi-implicit",
+          "phase": "initial",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "poles": [
+            "951f60d7f2e136df6bfdc2118a2934360beef900e30e48acc2d7c553db4f3d50"
+          ],
+          "indices": [],
+          "query": "1483a8c6e44d6762667ed79c7538b9dd254b148e1a9b293e4ff88b6d7061d794",
+          "presented": "c99a10233b18329fba57f9cdb4046538364b3d67563c1a1fa785a45b50b2d829",
+          "feature": "07b5b587cc19c2595855e8cdbb9ed05d0e49e3cac5a0c0444e05fa6dccc1c778",
+          "eventful": true,
+          "winner": 5336,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "initial-multi-explicit": {
+          "case": "multi-explicit",
+          "phase": "initial",
+          "binding": {
+            "archive": "folder"
+          },
+          "canonical": "store sealed archive inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "81a1a25d9a5d6152995d58b6f1bd6a32a6df7bda7a1e3a283117fe86149696ac",
+          "poles": [
+            "68733606f9c3afcd2c4dc82d075517428fab90ab5376e065c0fa8706f1ffa48a"
+          ],
+          "indices": [],
+          "query": "81a1a25d9a5d6152995d58b6f1bd6a32a6df7bda7a1e3a283117fe86149696ac",
+          "presented": "e631d20fbe7665275bde2799cfc8dbe8aa93953f623c64e13df73e59d7358e9d",
+          "feature": "9cb8001eb63bda171ba36286dc5d7c58e25bc55516f2caab4f5830dfc2b2efe5",
+          "eventful": true,
+          "winner": 5336,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "after_training-train-0-directory": {
+          "case": "train-0-directory",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "5de35e48a26ae15a8eda2ddc84f8ab65eb21d2384bed02504194a4ed525f6a7a",
+          "chosen": "ca76902859289353133cb1e1539ce17f08c8e681967316b937c696329f8f2bde",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "ca76902859289353133cb1e1539ce17f08c8e681967316b937c696329f8f2bde",
+          "presented": "26cd77aa764b2a1a1c6fce7d2999af1a4d22fcedb7fd08e96126efd6cdcdb7c1",
+          "feature": "be48b482dfe5c99086677c9cab5ca3d8ef9cd7a105ba80fe4bec4f3aaef3dac2",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-0-archive": {
+          "case": "train-0-archive",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "965f24b3ae3b1471765acf7eb984b64adafe7ac1b9ecc19906dfdcc573039562",
+          "chosen": "2d632ebcf43ad9f702fdca0b3b958608733106a12ee7023050795e34da10f931",
+          "poles": [
+            "629cdb621f9a4cd1d147c5e93a9b5428f87e18596584a33bcef1d948d4491ea4"
+          ],
+          "indices": [
+            1
+          ],
+          "query": "2d632ebcf43ad9f702fdca0b3b958608733106a12ee7023050795e34da10f931",
+          "presented": "990a34b3ea5ed6d72460a087824535a83aa6889d71145fa8b116461f8addf145",
+          "feature": "73f9883151982e488fb128e28445ba4b554783394d2cbc8a152e7c46c6105736",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-1-directory": {
+          "case": "train-1-directory",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "keep clean directory inside locker",
+          "raw": "67358caf19972b2f2b997b1155e02fd56a29836b7cab26d66f993876a0f422e8",
+          "chosen": "4b8e801bc6908f2ac5efbeaa155814b0b3939cf276af6a4d70ef9ecf16f95b10",
+          "poles": [
+            "8f871a3228be5aff805672d5a5a5afa1fbeef6b80c83f95335bf8add208b569a"
+          ],
+          "indices": [
+            3
+          ],
+          "query": "4b8e801bc6908f2ac5efbeaa155814b0b3939cf276af6a4d70ef9ecf16f95b10",
+          "presented": "409881534a8870b4133e8edf5ec77596092f1d838415e0508150390a8becd335",
+          "feature": "b15253e68909724bab1466297faa7cc130fbbea8144e34bdbcc9675622fffb9f",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-train-1-archive": {
+          "case": "train-1-archive",
+          "phase": "after_training",
+          "binding": {},
+          "canonical": "keep clean archive inside locker",
+          "raw": "92a1cd048691150484c96a13bef0a8476eb1b3b1565d274b46189c7145669abc",
+          "chosen": "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228",
+          "poles": [
+            "d4c3c17862d01891bb96c889afd8b89dc011a15b58ab8567b2612bc2d49c28a1"
+          ],
+          "indices": [
+            2
+          ],
+          "query": "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228",
+          "presented": "6087bb61309c27d1a424c2a4799cfae38b1d0d9e3d43cfbcf0ff9e7d8e2b08dd",
+          "feature": "db805eee73cd8e147e9dc814cdbe15603c2b7f357b9a7b024a06192f7481f5b6",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-implicit": {
+          "case": "implicit",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-explicit-directory": {
+          "case": "explicit-directory",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-explicit-archive": {
+          "case": "explicit-archive",
+          "phase": "after_training",
+          "binding": {
+            "archive": "folder"
+          },
+          "canonical": "store sealed archive inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "05976642b595aa3ebc7926fc15078fce56f1f001c1e5aeb31f639cc0a9cd4d03",
+          "poles": [
+            "629cdb621f9a4cd1d147c5e93a9b5428f87e18596584a33bcef1d948d4491ea4"
+          ],
+          "indices": [
+            1
+          ],
+          "query": "05976642b595aa3ebc7926fc15078fce56f1f001c1e5aeb31f639cc0a9cd4d03",
+          "presented": "cec6c5cd783b902cc90e7b1053692f368e04dfc2f2612b95620e6608adf6ce87",
+          "feature": "07047d4ef7d454394bf88a9c5638455a31de35c399605991f1a2ae742d645291",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-explicit-absent": {
+          "case": "explicit-absent",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder",
+            "archive": "absent"
+          },
+          "canonical": "store sealed directory inside cabinet",
+          "raw": "ba4a86a5cfe4ec6531d39555029b31a694507d56dc318060b9ef8e34d0ed13fb",
+          "chosen": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9"
+          ],
+          "indices": [
+            0
+          ],
+          "query": "024f3d35f8c6c076f7077bccca8ad27fdf1cfc72c3c1a2040812043456121c38",
+          "presented": "906199875baad71593195bf0225a4ad1f3047e9ffc119b8acb2f61f2bc44cb9c",
+          "feature": "37cc1e43340d2fc4e4b059dab3b0fbe235711e4c5f152bed098b58cb7daaa789",
+          "eventful": true,
+          "winner": 2266,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        },
+        "after_training-multi-implicit": {
+          "case": "multi-implicit",
+          "phase": "after_training",
+          "binding": {
+            "directory": "folder"
+          },
+          "canonical": "store sealed directory inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+          "poles": [
+            "b478bebb902e4314ab41c16e6e6204cf856a9c07848ecfb30d9e3479345ca8f9",
+            "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228"
+          ],
+          "indices": [
+            0,
+            7
+          ],
+          "query": "90aa8579a04f1073ef58dcb2735116b2fbfa7d13470843ad0d8bfd8a78e7739d",
+          "presented": "559c03855ffc017a936c6ceb4498b49d96dcf646a79c7827a189de8810ca5b80",
+          "feature": "a9d486195f07e5e1cd73db3ff619431a3497e3c58ff02357ba9462ba78d8784d",
+          "eventful": true,
+          "winner": 4171,
+          "exact": false,
+          "first_correct": false,
+          "immediate_eos": false
+        },
+        "after_training-multi-explicit": {
+          "case": "multi-explicit",
+          "phase": "after_training",
+          "binding": {
+            "archive": "folder"
+          },
+          "canonical": "store sealed archive inside cabinet and keep it dry",
+          "raw": "88c3ede0c2ff863516c7110a440abb3fad492e84c99fee405d3b04590953acf3",
+          "chosen": "629cdb621f9a4cd1d147c5e93a9b5428f87e18596584a33bcef1d948d4491ea4",
+          "poles": [
+            "629cdb621f9a4cd1d147c5e93a9b5428f87e18596584a33bcef1d948d4491ea4",
+            "ac42ea7fcc5e2df267f279a44f5b3166092b4bc200db09cb9e7dec53aaf22228"
+          ],
+          "indices": [
+            1,
+            7
+          ],
+          "query": "681a0c24716d6c429c69d86b88c3aaeb15547a09a1b82f3aafd9da4fb0cd2c55",
+          "presented": "1c1f3a6c872fd12e8c413dd38664db2625435c528eb6893c43ae3c8890411562",
+          "feature": "9b3cd7a596a22d9e3cc1d4126270ba850a0396d36259326990b1779219c76c46",
+          "eventful": true,
+          "winner": 4171,
+          "exact": true,
+          "first_correct": true,
+          "immediate_eos": false
+        }
+      },
+      "initial_within_owner": {
+        "explicit-directory": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-absent": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-archive": {
+          "raw": true,
+          "chosen": false,
+          "poles": false,
+          "query": false,
+          "presented": false,
+          "feature": false,
+          "winner": false
+        },
+        "multi-explicit": {
+          "raw": true,
+          "chosen": false,
+          "poles": false,
+          "query": false,
+          "presented": false,
+          "feature": false,
+          "winner": true
+        }
+      },
+      "after_training_within_owner": {
+        "explicit-directory": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-absent": {
+          "raw": true,
+          "chosen": true,
+          "poles": true,
+          "query": true,
+          "presented": true,
+          "feature": true,
+          "winner": true
+        },
+        "explicit-archive": {
+          "raw": true,
+          "chosen": false,
+          "poles": false,
+          "query": false,
+          "presented": false,
+          "feature": false,
+          "winner": false
+        },
+        "multi-explicit": {
+          "raw": true,
+          "chosen": false,
+          "poles": false,
+          "query": false,
+          "presented": false,
+          "feature": false,
+          "winner": true
+        }
+      }
+    }
+  },
+  "case_cross": [
+    {
+      "phase": "initial",
+      "case": "train-0-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "train-0-archive",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "train-1-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "train-1-archive",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "implicit",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "explicit-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "explicit-archive",
+      "same": {
+        "binding": false,
+        "canonical": false,
+        "raw": true,
+        "chosen": false,
+        "poles": false,
+        "indices": true,
+        "query": false,
+        "presented": false,
+        "feature": false,
+        "eventful": true,
+        "winner": false,
+        "exact": true,
+        "raw_row": false
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "explicit-absent",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "multi-implicit",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "initial",
+      "case": "multi-explicit",
+      "same": {
+        "binding": false,
+        "canonical": false,
+        "raw": true,
+        "chosen": false,
+        "poles": false,
+        "indices": true,
+        "query": false,
+        "presented": false,
+        "feature": false,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": false
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "train-0-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "train-0-archive",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "train-1-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "train-1-archive",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "implicit",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "explicit-directory",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "explicit-archive",
+      "same": {
+        "binding": false,
+        "canonical": false,
+        "raw": true,
+        "chosen": false,
+        "poles": false,
+        "indices": false,
+        "query": false,
+        "presented": false,
+        "feature": false,
+        "eventful": true,
+        "winner": false,
+        "exact": false,
+        "raw_row": false
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "explicit-absent",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "multi-implicit",
+      "same": {
+        "binding": true,
+        "canonical": true,
+        "raw": true,
+        "chosen": true,
+        "poles": true,
+        "indices": true,
+        "query": true,
+        "presented": true,
+        "feature": true,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": true
+      }
+    },
+    {
+      "phase": "after_training",
+      "case": "multi-explicit",
+      "same": {
+        "binding": false,
+        "canonical": false,
+        "raw": true,
+        "chosen": false,
+        "poles": false,
+        "indices": false,
+        "query": false,
+        "presented": false,
+        "feature": false,
+        "eventful": true,
+        "winner": true,
+        "exact": true,
+        "raw_row": false
+      }
+    }
+  ],
+  "strict_train_gate_passed": true
+}

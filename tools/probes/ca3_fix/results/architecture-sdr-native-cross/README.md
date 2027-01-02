@@ -1,0 +1,10 @@
+# Stage05 — native matched sparse CA3 address law
+Two fresh fixed seeds (1987 pork/steak and 1993 salad/rabbit), 4x256 actual native trajectories stock/mixed from fresh owner, same source and entire BPE decoder vocabulary. Both lexical pairs have exact stock single-address aliases; mixed 3-bit law from stage04 separates them. All actual CA3 bank writes and reads use the selected law from initialization, not migration. Matched 36 A teacher examples per arm, four train and four new-object heldout actual generation probes; eight untrained distractor prompts (not B learning). Every stock/mixed source prompt identical, matched realized train ticks, native same-owner restores.
+
+| A360 exact target + EOS | stock train/heldout | mixed train/heldout |
+|---|---:|---:|
+| 1987 | 4/4 | 4/4 |
+| 1993 | 3/3 | 3/3 |
+
+Actual paired source SDR equality: all 8 known A prompt contrast pairs across seeds alias stock, 0/8 alias mixed; all 8 selected CA3 poles are nevertheless distinct at A360 for each law. **64/64 matched stock/mixed actual free decisions, full rank, ticks, raw/chosen query SHA, selected IDs and first native read SHA identical** (initial and A360, full panel including distractors). All six matched wave terminal W hashes equal, CA3 bank hashes differ (address law actually applied). No downstream benefit or harm on this small acquisition fixture; dense identity/selection compensates for sparse address alias here. 1993 one trained unavailable and one heldout incorrect remain identical. Thus stage04's capacity flaw is real but not the isolated limiting cause in this fixture; avoid promoting mixed addressing without collision-heavy retrieval/role/order tests and compatible migration design. More useful immediate direction: order-sensitive role geometry and actual trajectory separation, or larger ambiguous memory bank where sparse read matters; don't spend cycles tuning vocabulary merely for this two-class case.
+128 native free, 948 eval ticks, 1440 native train ticks/276 updates, 8 exact native panel restores, 128/128 source/cue qualified, all four guards exit0. No production default.

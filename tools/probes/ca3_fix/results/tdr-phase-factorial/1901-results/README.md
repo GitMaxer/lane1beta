@@ -1,0 +1,2 @@
+# Fresh fixed seed1901: strict A acquisition gate fails
+A4/8 (tan4/4 red0/4), new heldout2/4, all8 native onset events and complete EOS; all four red prompts choose tan+EOS, target margins -.059 to -.444. This is classification collapse rather than missing spike events. Strict gate predeclared, so no B training/phase arms, no reseed/selection. 32 restored native free calls, 360 actual train ticks, guard exit0, 32/32 source and cue receipts qualified. Separate from historical efficacy cohorts.

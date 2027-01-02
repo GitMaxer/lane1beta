@@ -1,0 +1,107 @@
+"""Public synthetic full-vocab native role CPU-acquired owner CPU/T4 portability."""
+import argparse,dataclasses,functools,hashlib,json,random,time,traceback
+from pathlib import Path
+import numpy as np
+import torch
+from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat,ExternalEvaluationBackupCache
+from ziwago.organism.trainer_handoff import data_sha256 as sha,runtime_source_sha256
+from ziwago.cognition.language.parts.readout_math import ReadoutMath
+from ziwago.cognition.language.query_preparation import fit_phase_map,validate_phase_map
+from ziwago.cognition.language.role_alignment import fit_alignment,paired_query
+from ziwago.app.data import TokenizedDialogPair
+from tools.probes.native_full_vocab_retention import Case,free,check_vocab,digest
+p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--gpu',action='store_true');a=p.parse_args()
+seed=1979
+torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
+if a.gpu:
+ assert torch.cuda.is_available();torch.cuda.manual_seed_all(seed);torch.cuda.set_per_process_memory_fraction(.60)
+torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
+def emit(x):print(json.dumps(x,allow_nan=False),flush=True)
+def mix_code(key,j):
+ return int.from_bytes(hashlib.blake2b(str(key).encode('ascii')+bytes([j]),digest_size=8,person=b'CA3-address-v1').digest(),'little')%2048
+def address(token_ids,normalize=True):
+ seq=list(map(int,token_ids));unique={}
+ for i,t in enumerate(seq):
+  if t not in unique:unique[t]=(seq[i-1]if i else -1,seq[i+1]if i+1<len(seq)else -2)
+ out=torch.zeros(2048,dtype=torch.float32);used=set()
+ for t in sorted(unique):
+  prev,nxt=unique[t]
+  for j,key in enumerate((t,(t,prev),(t,nxt))):
+   if len(used)==2048:break
+   b=mix_code(key,j)
+   while b in used:b=(b+1)%2048
+   used.add(b)
+ out[list(used)]=1.
+ return torch.nn.functional.normalize(out+1e-8,p=2,dim=0)if normalize else out
+ReadoutMath.compute_cortical_sdr2048=staticmethod(address)
+c=Flat(root=a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(4,256),speech_representation='coincidence',collect_telemetry=False)
+ids=list(range(50257));c.spiking_language_loop.ensure_tokens(ids);check_vocab(c,ids)
+names=('David','Mary');obj0,obj1,cal='pen','bowl','coin';cases=[]
+for ass in (0,1):
+ giver,receiver=names if ass==0 else names[::-1]
+ for role in (0,1):
+  answer=(giver,receiver)[role];target=c.encode_text(answer);assert len(target)==1
+  for split,obj,form in [('train',obj0,'active'),('heldout',obj1,'active'),('heldout',obj0,'passive'),('heldout',obj1,'passive')]:
+   prompt=(f'{giver} gave {receiver} a {obj}. 'if form=='active'else f'{receiver} received a {obj} from {giver}. ')+(f'Who gave the {obj}?'if role==0 else f'Who received the {obj}?')
+   pair=f'{split}-{obj}-{form}-{ass}'
+   cases.append(Case(f'{pair}-{role}','A',split,form,prompt,target[0],answer,pair,ass,role))
+cases.sort(key=lambda x:(x.split!='train',x.pair,x.role));assert len(cases)==16
+events=[];prompts=[]
+for obj in (obj0,cal):
+ for giver,receiver in (names,names[::-1]):
+  active=f'{giver} gave {receiver} a {obj}.';inverse=f'{receiver} received a {obj} from {giver}.'
+  events.append((c.encode_text(active),c.encode_text(inverse)))
+  for role in (0,1):prompts.append(active+' '+(f'Who gave the {obj}?'if role==0 else f'Who received the {obj}?'))
+alignment=fit_alignment(events);c.voice_phase_map=validate_phase_map(dict(fit_phase_map(c,prompts),alignment=alignment))
+assert all(paired_query(q,c.voice_phase_map)==p for p,q in events)
+original=c.pure_neural_generate_response
+@functools.wraps(original)
+def generate(*args,**kwargs):kwargs['query_preparation_mode']='paired';return original(*args,**kwargs)
+c.pure_neural_generate_response=generate
+def weights():
+ r=c.dendritic_plateau_readout
+ return {'W':sha(c.spiking_language_loop.w_projector.detach().cpu()),'dense':sha(r.w_ca3_attractors.detach().cpu()),'sparse':sha(r.w_ca3_sdr.detach().cpu()),'clock':int(c.chemistry.tick)}
+def device_rows(dev):
+ rows=[]
+ before=weights();pin=digest(c)
+ with ExternalEvaluationBackupCache() as cache:
+  for case in cases:
+   t=time.perf_counter()
+   try:
+    r=free(c,case,ids,cache,recovery=1,release=True,max_tokens=3)
+    if dev=='cuda':torch.cuda.synchronize()
+    emit({'stage':'free','device':dev,'case':case.key,'row':r,'wall_s':time.perf_counter()-t})
+    rows.append(r)
+   except Exception as e:
+    emit({'stage':'failure','device':dev,'case':case.key,'exception':type(e).__name__,'error':str(e)[:800],'traceback':traceback.format_exc(limit=10),'weights_same':weights()==before,'owner_exact':digest(c)==pin})
+    # Native uninstrumented generation confirmation if owner restored.
+    if weights()==before and digest(c)==pin:
+     try:
+      with c.evaluation_context():generate(case.prompt,max_tokens=3,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True)
+      emit({'stage':'uninstrumented_retry','device':dev,'case':case.key,'passed':True})
+     except Exception as exc:emit({'stage':'uninstrumented_retry','device':dev,'case':case.key,'passed':False,'exception':type(exc).__name__,'error':str(exc)[:800],'traceback':traceback.format_exc(limit=10)})
+    break
+ assert weights()==before and digest(c)==pin
+ emit({'stage':'panel','device':dev,'n':len(rows),'exact':sum(z['exact_eos']for z in rows),'available':sum(bool(z['full_rank'][0]['eventful'])for z in rows),'owner_exact':True})
+ return rows
+try:
+ emit({'stage':'start','runtime':runtime_source_sha256(),'torch':torch.__version__,'cuda':torch.cuda.get_device_name(0)if a.gpu else None,'seed':seed,'cases':[dataclasses.asdict(x)for x in cases]})
+ train=[x for x in cases if x.split=='train']
+ for wave in range(1,4):
+  order=[]
+  for repetition in range(3):
+   for j in range(2):
+    pair=train[2*j:2*j+2];reverse=((wave-1)*3+repetition+j)%2==1;order.extend(pair[::-1]if reverse else pair)
+  pairs=[TokenizedDialogPair('ask_to_test_ca3_source',c.encode_text(x.prompt),[x.target],1.,split='train')for x in order]
+  start=int(c.chemistry.tick);c.life.cfg.language_full_window=True
+  try:r=c.train_wave_with_neuromodulator_reward(pairs,wave_idx=wave,training_modules=('spiking','dendritic','hippocampus'),query_preparation_mode='paired',mesh_recovery_extra_windows=0)
+  finally:c.life.cfg.language_full_window=False
+  emit({'stage':'train','wave':wave,'schedule':[x.key for x in order],'ticks':int(c.chemistry.tick)-start,'weights':weights(),'updates':r.get('spiking_token_updates')})
+ cpu=device_rows('cpu');before=weights()
+ if a.gpu:
+  c.to('cuda');torch.cuda.synchronize();after=weights()
+  emit({'stage':'move','before':before,'after':after,'exact_weights':before==after,'pyr_device':str(c.moe_cortex.columns[0].pyr.v_s.device)})
+  assert before==after
+  gpu=device_rows('cuda')
+  emit({'stage':'gpu_summary','paired':len(gpu),'same_exact':sum(x['exact_eos']==y['exact_eos']for x,y in zip(cpu,gpu)),'same_decisions':sum(x['decision_ids']==y['decision_ids']for x,y in zip(cpu,gpu)),'gpu_peak_mib':torch.cuda.max_memory_allocated()/2**20})
+finally:c.close()

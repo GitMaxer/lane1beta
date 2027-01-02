@@ -1,0 +1,109 @@
+{
+  "2203-focus": {
+    "free": 32,
+    "eval_ticks": 300,
+    "train_ticks": 384,
+    "updates": 69,
+    "historical": {
+      "stage": "historical_gate",
+      "raw_initial": 16,
+      "raw_final": 16,
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "margin_gate": {
+        "unconstrained": {
+          "status": true,
+          "message": "Optimization terminated successfully",
+          "norms": [
+            5.36082664170733,
+            5.36082664170733,
+            0.0
+          ],
+          "min_slack": -2.042810365310288e-14,
+          "stop_error": 0.0,
+          "max_cap_ratio": 1.2193344121143164,
+          "active_constraints": [
+            [
+              "A-train-0-0-Bob",
+              14862
+            ],
+            [
+              "A-train-0-1-Alice",
+              5811
+            ],
+            [
+              "A-train-0-1-Bob",
+              14862
+            ]
+          ],
+          "minimum_actual_margin": 0.19999999999997797,
+          "total_norm": 7.581353742233519
+        },
+        "bounded": {
+          "status": false,
+          "message": "Positive directional derivative for linesearch",
+          "norms": [
+            5.36082664170733,
+            5.36082664170733,
+            0.0
+          ],
+          "min_slack": -2.042810365310288e-14,
+          "stop_error": 0.0,
+          "max_cap_ratio": 1.2193344121143164,
+          "active_constraints": [
+            [
+              "A-train-0-0-Bob",
+              14862
+            ],
+            [
+              "A-train-0-1-Alice",
+              5811
+            ],
+            [
+              "A-train-0-1-Bob",
+              14862
+            ]
+          ],
+          "minimum_actual_margin": 0.19999999999997797,
+          "total_norm": 7.581353742233519,
+          "qualified": false
+        },
+        "STOP_rank": 0,
+        "train_rank": 8,
+        "caps": [
+          4.396518779792082,
+          4.405452389215365,
+          5.133101817729688
+        ],
+        "constraint_count": 24
+      },
+      "teacher_STOP_correct": 4
+    },
+    "teacher_stop_after": [],
+    "fit": [],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 0
+      },
+      "after_A360": {
+        "available": 16,
+        "exact": 8,
+        "heldout": 6,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      }
+    },
+    "guard": "GUARD peak RSS MiB 764.3 exit 0\n"
+  }
+}

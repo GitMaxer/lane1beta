@@ -1,0 +1,9 @@
+import sys,runpy
+from pathlib import Path
+import scope_policy as p
+f=Path(sys.argv.pop(1)).open('x')
+restore=p.install(f)
+try:
+ script=sys.argv.pop(1);sys.argv=[script,*sys.argv[1:]]
+ runpy.run_path(script,run_name='__main__')
+finally:restore();f.close()

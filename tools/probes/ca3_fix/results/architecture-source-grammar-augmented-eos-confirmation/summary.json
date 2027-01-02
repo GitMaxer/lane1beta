@@ -1,0 +1,561 @@
+{
+  "2333-typed": {
+    "free": 56,
+    "eval_ticks": 402,
+    "train_ticks": 360,
+    "updates": 67,
+    "historical": {
+      "stage": "historical_owner_comparison",
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true,
+      "raw_exact": 16,
+      "n": 16
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "variants": {
+        "base_eos": {
+          "qualified": true,
+          "norms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            4.3938794970457655
+          ],
+          "cap": [
+            2.4136463548570033,
+            2.670701466755057,
+            2.384436526039989,
+            2.476012582047119,
+            5.468153163172912
+          ],
+          "constraint_error": 7.105427357601002e-15,
+          "stop_error": 9.566999970012091e-16,
+          "rank": 4
+        },
+        "augmented_eos": {
+          "qualified": false,
+          "norms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.042865437829315
+          ],
+          "cap": [
+            2.4136463548570033,
+            2.670701466755057,
+            2.384436526039989,
+            2.476012582047119,
+            5.468153163172912
+          ],
+          "constraint_error": 1.2434497875801753e-14,
+          "stop_error": 1.4126070105313637e-15,
+          "rank": 8
+        },
+        "augmented_joint": {
+          "qualified": false,
+          "norms": [
+            8.019581676263158,
+            7.103358727675694,
+            13.886304560648663,
+            10.822056491438127,
+            3.0214327189146584
+          ],
+          "cap": [
+            2.4136463548570033,
+            2.670701466755057,
+            2.384436526039989,
+            2.476012582047119,
+            5.468153163172912
+          ],
+          "constraint_error": 6.662205509488928e-15,
+          "stop_error": 2.5396351688300456e-15,
+          "rank": 8
+        }
+      },
+      "teacher_stop_exact": 8
+    },
+    "fit": [
+      {
+        "stage": "fit",
+        "mode": "base_eos",
+        "column_delta_norm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.3938794242862835
+        ],
+        "actual_continue_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.530413795058039
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.010876811363552
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.9231244461759935
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.529881120213982
+          ]
+        ],
+        "actual_stop_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -5.0416373484005184e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.4143115583130648e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.5686487556696456e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.1871994245202817e-09
+          ]
+        ],
+        "desired": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.530413818359375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.010876846313477
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.923124504089356
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.529881191253662
+          ]
+        ],
+        "delta_sha": "d96a18676afeb2430b0be3a7b9d84155e2d0088eee8ce074bd29bb306c711f9d"
+      }
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 16240,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 50231,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 42106,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 27125,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 45974,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 49771,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 44099,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 14849,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10085,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 50103,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 37208,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 19918,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 43634,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 46588,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 48621,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 24622,
+            "eos_winner": false,
+            "available": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "extra_before": {
+        "available": 4,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 3,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "fit_base_eos": {
+        "available": 16,
+        "exact": 4,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "extra_base_eos": {
+        "available": 4,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 3,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 784.2 exit 0\n"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "cpu_free": 0,
+  "gpu_free": 0,
+  "eval_ticks": 0,
+  "train_ticks": 120,
+  "updates": 24,
+  "partial_ticks": 0,
+  "train": [
+    {
+      "stage": "train",
+      "wave": 1,
+      "schedule": [
+        "train-pen-active-0-0",
+        "train-pen-active-0-1",
+        "train-pen-active-1-1",
+        "train-pen-active-1-0",
+        "train-pen-active-0-1",
+        "train-pen-active-0-0",
+        "train-pen-active-1-0",
+        "train-pen-active-1-1",
+        "train-pen-active-0-0",
+        "train-pen-active-0-1",
+        "train-pen-active-1-1",
+        "train-pen-active-1-0"
+      ],
+      "ticks": 120,
+      "weights": {
+        "W": "4a7dbfab11b9b53460da7561294dbb0d3f49061079a4fc7d61c64c65a28ac741",
+        "dense": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+        "sparse": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+        "clock": 120
+      },
+      "updates": 24,
+      "wall_s": 17.990271863999965
+    }
+  ],
+  "failures": [
+    {
+      "stage": "train_failure",
+      "wave": 2,
+      "error": "Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!",
+      "exception": "RuntimeError",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/role-gpu-probe.py\", line 141, in <module>\n    r=c.train_wave_with_neuromodulator_reward(pairs,wave_idx=wave,training_modules=('spiking','dendritic','hippocampus'),query_preparation_mode='paired',mesh_recovery_extra_windows=0)\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 4112, in train_wave_with_neuromodulator_reward\n    result = self._train_wave_with_neuromodulator_reward(\n        pairs, wave_idx, training_modules=training_modules, **options)\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 4382, in _train_wave_with_neuromodulator_reward\n    q_vec, poles, _ = self._prepare_language_query(\n                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        prompt, q_vec, use_ngrams=self.use_ngrams, fast=True,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        hippocampal_learning_override=learn_hippocampus,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        query_preparation_mode=query_preparation_mode)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 2499, in _prepare_language_query\n    poles = ([q_raw] if use_ngrams else self.compute_clause_attractor_poles(\n                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        prompt, enable_multi_hop=enable_multi_hop, role_filler_bindings=role_filler_bindings))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane1-pilot/ziwago/organism/flat.py\", line 5514, in compute_clause_attractor_poles\n    pole_vec, poles_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(\n                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        cl_vec,\n        ^^^^^^^\n        q_sdr2048=cl_sdr,\n        ^^^^^^^^^^^^^^^^^\n        recent_poles=self.dialogue_state.recent_pole_vectors,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/lane1-pilot/ziwago/cognition/language/readout.py\", line 546, in clean_up_stimulus_in_ca3_attractor\n    return ReadoutMath.clean_up_stimulus_in_ca3_attractor(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        self, q_raw, q_sdr2048, beta, recent_poles)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 41, in clean_up_stimulus_in_ca3_attractor\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n",
+      "physical_ticks_completed": 0,
+      "before": {
+        "W": "4a7dbfab11b9b53460da7561294dbb0d3f49061079a4fc7d61c64c65a28ac741",
+        "dense": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+        "sparse": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+        "clock": 120
+      },
+      "after": {
+        "W": "4a7dbfab11b9b53460da7561294dbb0d3f49061079a4fc7d61c64c65a28ac741",
+        "dense": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+        "sparse": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+        "clock": 120
+      }
+    }
+  ],
+  "summary": {
+    "stage": "summary",
+    "completed_waves": 1,
+    "full_panel": 0,
+    "status": "GPU_training_blocker",
+    "gpu_peak_mib": 194.841796875
+  },
+  "cleanup": "deleted"
+}

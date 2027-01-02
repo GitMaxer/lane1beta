@@ -1,0 +1,1299 @@
+{
+  "2339-typed": {
+    "free": 96,
+    "eval_ticks": 753,
+    "train_ticks": 360,
+    "updates": 69,
+    "historical": {
+      "stage": "historical_owner_comparison",
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true,
+      "raw_exact": 16,
+      "n": 16
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "variants": {
+        "base_eos": {
+          "qualified": true,
+          "norms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.1366287206906946
+          ],
+          "cap": [
+            2.719746017873858,
+            2.648180322844812,
+            2.698414570462778,
+            2.7193377624097623,
+            5.236351438373985
+          ],
+          "constraint_error": 6.217248937900877e-15,
+          "stop_error": 2.1228678537266177e-16,
+          "rank": 4
+        },
+        "augmented_eos": {
+          "qualified": true,
+          "norms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.9590215215326072
+          ],
+          "cap": [
+            2.719746017873858,
+            2.648180322844812,
+            2.698414570462778,
+            2.7193377624097623,
+            5.236351438373985
+          ],
+          "constraint_error": 7.549516567451064e-15,
+          "stop_error": 8.370040771588094e-16,
+          "rank": 8
+        },
+        "augmented_joint": {
+          "qualified": false,
+          "norms": [
+            4.035997676401503,
+            6.598351749460412,
+            3.6919945248497923,
+            6.856519756952028,
+            1.9795107607663036
+          ],
+          "cap": [
+            2.719746017873858,
+            2.648180322844812,
+            2.698414570462778,
+            2.7193377624097623,
+            5.236351438373985
+          ],
+          "constraint_error": 3.774758283725532e-15,
+          "stop_error": 2.0539125955565396e-15,
+          "rank": 8
+        }
+      },
+      "teacher_stop_exact": 8
+    },
+    "dose_gate": {
+      "stage": "dose_gate",
+      "qualified": true,
+      "common_unscaled": {
+        "qualified": true,
+        "norms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.14452524949267
+        ],
+        "cap": [
+          2.719746017873858,
+          2.648180322844812,
+          2.698414570462778,
+          2.7193377624097623,
+          5.236351438373985
+        ],
+        "constraint_error": 7.105427357601002e-15,
+        "stop_error": 2.1594935583658936e-16,
+        "rank": 4
+      },
+      "common_scaled_norms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.9590215215326072
+      ],
+      "augmented_norms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.9590215215326072
+      ],
+      "scale": 1.259020426746882,
+      "STOP_error": 5.55263978243084e-16,
+      "original_train_scaled_delta": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -3.9730558406193763
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -4.1817685273582645
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -4.046158982081759
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -3.7521230759908413
+        ]
+      ]
+    },
+    "fit": [
+      {
+        "stage": "fit",
+        "mode": "common_scaled_base",
+        "column_delta_norm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.9590215449114674
+        ],
+        "actual_continue_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.9730557989082067
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.181768507472968
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.046158939939258
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.7521230474450755
+          ]
+        ],
+        "actual_stop_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            8.475294483584195e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            5.041392987792381e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.598824715126073e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            5.6552049362834644e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            8.230349899523981e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            5.305703047048249e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.488464047299525e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            5.509085557187099e-08
+          ]
+        ],
+        "desired": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.9730558406193763
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.1817685273582645
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.046158982081759
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.7521230759908413
+          ]
+        ],
+        "delta_sha": "8f411d2ed19e78553cf1f92e24bc479067011dbfdbdea2279b5f6c55041bc63b"
+      },
+      {
+        "stage": "fit",
+        "mode": "augmented_eos",
+        "column_delta_norm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.9590215437790035
+        ],
+        "actual_continue_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.155672249682174
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.3214461135491407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.2137357534552766
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.980192354913221
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.5946151705419225
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.133130266896035
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.426006028520579
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.123333166105344
+          ]
+        ],
+        "actual_stop_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.738973794297328e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.3155161552046444e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0434235369765075e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.4252412841874182e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.8938133452005577e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.339377912039976e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.579440294692148e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.488878742852197e-08
+          ]
+        ],
+        "desired": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.1556722640991213
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.3214461326599123
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.2137357711791994
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.9801923751831056
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.594615173339844
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.133130264282227
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.426006031036377
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.123333168029785
+          ]
+        ],
+        "delta_sha": "e60eea08c24614bbfccbe5527febde91a5db5cb2f6972ced7f044f90a006e244"
+      },
+      {
+        "stage": "fit",
+        "mode": "eos_norm_sham",
+        "column_delta_norm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.9590215063896625
+        ],
+        "actual_continue_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.6160654604276985e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.2037839048371097e-10
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -8.170929211015476e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            4.442042567109894e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.617781927865103e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.1129313276514452e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.1703733232559799e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.322163100172304e-10
+          ]
+        ],
+        "actual_stop_delta": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -6.364900537181306e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -5.442015657552979e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3.502644438380109e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.1904030289278111e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.3257646785946875e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -4.482204232769682e-09
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.1792753398798261e-08
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.2123717876844076e-08
+          ]
+        ],
+        "desired": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "delta_sha": "e0125c0b85c248e5afc48013800673fddcae469f5dbf437363db9e3e9ab9c51e"
+      }
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 4182,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 49294,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 33894,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 21218,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 16955,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 40306,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 29737,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 27728,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 10003,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 47228,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 44882,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 7536,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 29341,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 43642,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 42105,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 17299,
+            "eos_winner": false,
+            "available": true
+          }
+        ]
+      },
+      "after_training": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "extra_before": {
+        "available": 4,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "fit_common_scaled_base": {
+        "available": 16,
+        "exact": 10,
+        "heldout": 6,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "eos_winner": false,
+            "available": true
+          }
+        ]
+      },
+      "extra_common_scaled_base": {
+        "available": 4,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "fit_augmented_eos": {
+        "available": 16,
+        "exact": 12,
+        "heldout": 8,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "eos_winner": false,
+            "available": true
+          }
+        ]
+      },
+      "extra_augmented_eos": {
+        "available": 4,
+        "exact": 4,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 1,
+            "eos_winner": false,
+            "available": true
+          }
+        ]
+      },
+      "fit_eos_norm_sham": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "train-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "train-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-wording-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-0-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-frame-1-1",
+            "rank": 3,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-0-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "heldout-both-1-1",
+            "rank": 4,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      },
+      "extra_eos_norm_sham": {
+        "available": 4,
+        "exact": 0,
+        "heldout": 0,
+        "actual_rank": [
+          {
+            "case": "augmentation-0-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-0-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-0",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          },
+          {
+            "case": "augmentation-1-1",
+            "rank": 2,
+            "eos_winner": true,
+            "available": true
+          }
+        ]
+      }
+    },
+    "guard": "GUARD peak RSS MiB 764.8 exit 0\n"
+  }
+}

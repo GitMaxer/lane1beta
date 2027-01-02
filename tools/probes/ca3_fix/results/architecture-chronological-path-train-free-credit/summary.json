@@ -1,0 +1,74 @@
+{
+  "2203-focus": {
+    "free": 32,
+    "eval_ticks": 300,
+    "train_ticks": 384,
+    "updates": 69,
+    "historical": {
+      "stage": "historical_gate",
+      "raw_initial": 16,
+      "raw_final": 16,
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "variants": {
+        "relative": {
+          "qualified": false,
+          "norms": [
+            5.432049665727625,
+            5.432049665727625,
+            0.0
+          ],
+          "stop_error": 5.406529987161263e-13,
+          "min_slack": -8.443246102274315e-14,
+          "active_set": [
+            1,
+            2,
+            3
+          ]
+        },
+        "joint": {
+          "qualified": false,
+          "norms": [
+            3.7421287626301556,
+            7.229339103514517,
+            0.0
+          ],
+          "continue_error": 6.106226635438361e-16,
+          "stop_error": 4.546737335589524e-16
+        }
+      },
+      "caps": [
+        4.396518779792082,
+        4.405452389215365,
+        5.133101817729688
+      ],
+      "STOP_rank": 4,
+      "teacher_STOP_correct": 4
+    },
+    "fit": [],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 0
+      },
+      "after_A360": {
+        "available": 16,
+        "exact": 8,
+        "heldout": 6,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      }
+    },
+    "guard": "GUARD peak RSS MiB 793.4 exit 0\n"
+  }
+}
