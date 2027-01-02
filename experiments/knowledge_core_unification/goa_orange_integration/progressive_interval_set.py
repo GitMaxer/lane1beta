@@ -1,0 +1,83 @@
+"""Non-anticipating rounds for conservative calibrated numeric set convergence."""
+from dataclasses import dataclass,field
+import struct
+import numpy as np
+from .prepared_facet_metric import _validate
+from .directed_score_bounds import PreparedDirectedScore
+from .fast_directed_score_bounds import fast_bounds
+from .triangular_facet_geometry import TriangleEnvelope,triangular_envelope
+from .triangular_facet_wire import encode_triangle_wire
+from .candidate_set_calibration import CandidateSetCalibration
+from .interval_candidate_set import lift_candidate_set
+
+@dataclass(frozen=True)
+class ProgressiveIntervalSet:
+    status:str
+    possible:tuple
+    guaranteed_numeric_inclusion:tuple
+    exact_numeric_set:bool
+    depths:tuple
+    codes:tuple
+    lower:tuple
+    upper:tuple
+    logical_bits:int
+    final_wire_bytes:int
+    round_wire:bytes
+    rounds:int
+    evaluations:int
+    policy:str
+    factual_match_verified:bool=field(default=False,init=False)
+    execution_permitted:bool=field(default=False,init=False)
+
+def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_bits,policy='adaptive',round_width=8,max_depth=16,stop_when_converged=True):
+    if type(prepared)is not PreparedDirectedScore or type(calibration)is not CandidateSetCalibration or policy not in ('adaptive','fixed_uniform','fixed_query')or type(round_width)is not int or not 1<=round_width<=64 or type(max_depth)is not int or not 1<=max_depth<=16 or type(stop_when_converged)is not bool:
+        raise ValueError('explicit bounded calibrated round policy')
+    p=np.asarray(points,dtype=np.float64)
+    if p.ndim!=3 or not 1<=len(p)<=256 or p.shape[1:]!=(prepared.D//2,3)or type(candidates)is not tuple or len(candidates)!=len(p)or type(budget_bits)is not int or not 0<=budget_bits<=len(p)*(prepared.D//2)*2*max_depth:
+        raise ValueError('bounded explicit progressive observation inventory and quota')
+    known,_=_validate(p);n,d=known.shape
+    depths=np.zeros((n,d),dtype=np.int64);codes=np.zeros_like(depths)
+    cells=[TriangleEnvelope((0,)*d,(0,)*d,engine='vectorized')for _ in range(n)]
+    init=fast_bounds(prepared,tuple(cells));lo=np.array(init.lower);hi=np.array(init.upper);width=np.asarray(init.facet_width).copy();priority=width.copy()
+    records=bytearray();count=n;bits=0;rounds=0
+    candidate_index={c:i for i,c in enumerate(candidates)}
+    while True:
+        selection=lift_candidate_set(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
+        if selection.exact_numeric_set and stop_when_converged:break
+        remaining=(budget_bits-bits)//2
+        if remaining<=0:break
+        eligible=known&(depths<max_depth)
+        if policy=='adaptive':
+            ambiguous=set(selection.possible)-set(selection.guaranteed_numeric_inclusion)
+            ai=np.asarray(sorted(candidate_index[c]for c in ambiguous),dtype=int)
+            active=np.zeros(n,bool);active[ai]=True
+            if len(ai):
+                if calibration.mode=='rank':
+                    active|=np.any((lo[:,None]<=hi[ai][None,:])&(hi[:,None]>=lo[ai][None,:]),axis=1)
+                elif calibration.mode=='gap':active|=lo<=hi.min()
+                else:active[:]=True
+            elif not stop_when_converged:active[:]=True
+            eligible&=active[:,None]
+            strength=np.ones(n);strength[ai]=2.
+            if calibration.mode in ('gap','normalized_gap'):strength[lo<=hi.min()]=np.maximum(strength[lo<=hi.min()],1.5)
+            scores=width*strength[:,None]
+        elif policy=='fixed_query':scores=priority*np.exp2(-depths)
+        else:scores=-depths+priority/(2*max(float(np.max(priority)),1.))
+        ids=np.flatnonzero(eligible.ravel())
+        if not len(ids):break
+        choice=ids[np.argsort(-scores.ravel()[ids],kind='stable')[:min(round_width,remaining,len(ids))]]
+        ci,fi=np.unravel_index(choice,depths.shape);next_depth=depths[ci,fi]+1
+        revealed=triangular_envelope(p[ci,fi],next_depth,engine='vectorized')
+        words=[]
+        for i,j,k,code in zip(ci,fi,next_depth,revealed.codes,strict=True):
+            if code>>2!=codes[i,j]:raise ValueError('non-nested actual source triangle prefix')
+            child=code&3;words.append((int(i)<<8)|(int(j)<<2)|child)
+            depths[i,j]=k;codes[i,j]=code
+        records.extend(struct.pack('!H',len(words)));records.extend(struct.pack('!'+'H'*len(words),*words));bits+=2*len(words);rounds+=1
+        affected=np.unique(ci)
+        for i in affected:cells[i]=TriangleEnvelope(tuple(map(int,depths[i])),tuple(map(int,codes[i])),engine='vectorized')
+        v=fast_bounds(prepared,tuple(cells[i]for i in affected));lo[affected]=v.lower;hi[affected]=v.upper;width[affected]=v.facet_width;count+=len(affected)
+    result=lift_candidate_set(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
+    return ProgressiveIntervalSet(result.status,result.possible,result.guaranteed_numeric_inclusion,result.exact_numeric_set,
+           tuple(tuple(map(int,v))for v in depths),tuple(tuple(map(int,v))for v in codes),tuple(map(float,lo)),tuple(map(float,hi)),
+           bits,sum(len(encode_triangle_wire(c))for c in cells),bytes(records),rounds,count,policy)
