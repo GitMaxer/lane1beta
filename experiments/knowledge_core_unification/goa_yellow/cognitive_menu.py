@@ -30,6 +30,7 @@ from .repair_reasoning import certified_repair_analysis
 from .repair_perspective import PerspectiveHypothesis,certified_perspective
 from .qualified_repair_questions import read_repair_questions
 from .navigation_screen import read_screened_navigation
+from .observed_conjunctive import PatternIntent,PatternBudget,read_observed_patterns
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
@@ -381,6 +382,18 @@ class ScreenedNavigationIntent:
 
 
 @dataclass(frozen=True)
+class ObservedConjunctiveIntent:
+    """Explicit named finite typed observed compatibility; never a proof."""
+    task:PatternIntent
+    method:str='hash'
+    limits:PatternBudget=PatternBudget()
+
+    def __post_init__(self):
+        if type(self.task) is not PatternIntent or type(self.method) is not str or self.method not in ('hash','hash_mrv') or type(self.limits) is not PatternBudget:
+            raise ValueError('explicit finite observed conjunctive intent required')
+
+
+@dataclass(frozen=True)
 class CompleteGeometryGateIntent:
     """Explicit gate only: no ranked partial alternatives or typed slot read."""
     task:MultiRoleNavigationIntent
@@ -696,6 +709,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,PerspectiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='conditioned_local_repair_hypotheses'
+    elif type(intent) is ObservedConjunctiveIntent:
+        p=intent.task;owner,generation,context=p.owner,p.generation,p.context
+        purpose='finite_observed_conjunctive_patterns'
     elif type(intent) is CompleteGeometryGateIntent:
         req=intent.task.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='complete_geometry_gate_only'
@@ -871,6 +887,16 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if type(intent) is ObservedConjunctiveIntent:
+        if navigation is not None:raise ValueError('observed conjunctive queries require explicit named domains')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .law_catalog import MAX_WORK
+        if cap>MAX_WORK:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','bounded_observed_pattern_cap_required')
+        r=read_observed_patterns(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_scoped_slots_and_independent_complete_observed_patterns')
     if type(intent) is CompleteGeometryGateIntent:
         if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
