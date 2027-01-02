@@ -15,3 +15,14 @@ def test_disjoint_windows_and_fit_only_relative_context_weights():
     assert set(a.groups).isdisjoint(b.groups)and set(b.groups).isdisjoint(c.groups)
     w=grid_shares(a);np.testing.assert_allclose(w.sum(1),1.);assert (w>=0).all()
     z=factor_design(c);assert 0<=accuracy(np.sum(z*w[c.context],axis=1),c)<=1
+
+def test_missing_device_is_not_used_even_if_original_source_changes():
+    from .benchmark_mhealth_missing_context import mask_target,missing_grid
+    from .relative_orientation import RelativeBatch
+    rng=np.random.default_rng(5507);a=rng.normal(size=(90,18));b=rng.normal(size=(90,18));c=np.arange(90)%3
+    x=RelativeBatch(a,b,c,tuple(f'g{i//9}'for i in range(len(a))),'fit')
+    masked=mask_target(x);updated=a.reshape(-1,3,6).copy();updated[np.arange(len(a)),c]+=10000
+    y=mask_target(RelativeBatch(updated.reshape(-1,18),b,c,x.groups,'fit'))
+    assert np.array_equal(masked.near,y.near)
+    w=missing_grid(masked);assert np.array_equal(np.diag(w),np.zeros(3))
+    np.testing.assert_allclose(w.sum(1),1.)
