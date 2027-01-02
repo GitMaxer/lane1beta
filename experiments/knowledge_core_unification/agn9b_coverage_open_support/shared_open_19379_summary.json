@@ -1,0 +1,2735 @@
+{
+  "pack_math": {
+    "base": {
+      "pack_slots": 4992,
+      "used": 0,
+      "closed_norm_sum": 0.0,
+      "closed_norm_max": 0.0
+    },
+    "local": {
+      "pack_slots": 4704,
+      "used": 0,
+      "closed_norm_sum": 24.448073383558366,
+      "closed_norm_max": 0.10828013778997224
+    },
+    "shared": {
+      "pack_slots": 4704,
+      "used": 0,
+      "closed_norm_sum": 23.102678538660246,
+      "closed_norm_max": 0.0620065059906803
+    },
+    "shared_sham": {
+      "pack_slots": 4704,
+      "used": 0,
+      "closed_norm_sum": 22.932313965874787,
+      "closed_norm_max": 0.049179163675184163
+    },
+    "shared_conditioned": {
+      "pack_slots": 4704,
+      "used": 4543,
+      "closed_norm_sum": 18.470036926838805,
+      "closed_norm_max": 0.039600615149395425
+    },
+    "shared_open": {
+      "pack_slots": 4704,
+      "used": 3696,
+      "closed_norm_sum": 15.521837523160988,
+      "closed_norm_max": 0.040201268269113875
+    },
+    "shared_shuffled_open": {
+      "pack_slots": 4704,
+      "used": 3696,
+      "closed_norm_sum": 22.88947709414694,
+      "closed_norm_max": 0.0628412698130054
+    }
+  },
+  "seed": 19379,
+  "device": "cpu",
+  "actual_ticks": 3870,
+  "receipt_verified": true,
+  "admitted_updates": 0,
+  "stages": [
+    {
+      "stage": "A",
+      "latent": {
+        "rows": 28,
+        "zone_examples": [
+          8,
+          0,
+          16,
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        "readiness": 0.4169759762595824,
+        "rank": 2,
+        "latent_bytes": 2096,
+        "latent_norm": 0.4,
+        "derived_norms": [
+          0.0815503163808001,
+          0.06666370457545044,
+          0.06561428171587516,
+          0.06158304312058728,
+          0.06873850618811411,
+          0.06659507989228568,
+          0.06597789832040263,
+          0.06411915398159965
+        ],
+        "initial_loss": 0.15357963954460432,
+        "fit_loss": 0.13451631423053081,
+        "rank_loss": 0.13634208662804523
+      },
+      "matched_norm": 0.19187611797079035,
+      "coverage": {
+        "fit": {
+          "base": {
+            "total": 96,
+            "nonzero": 0,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 96,
+            "nonzero": 40,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              0,
+              18,
+              0,
+              8,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ]
+          },
+          "shared_sham": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ]
+          },
+          "shared_conditioned": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ]
+          },
+          "shared_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ],
+            "zone_nonzero": [
+              14,
+              12,
+              18,
+              8,
+              8,
+              18,
+              2,
+              16
+            ]
+          }
+        },
+        "cal": {
+          "base": {
+            "total": 32,
+            "nonzero": 0,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 32,
+            "nonzero": 12,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_sham": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_conditioned": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              12
+            ]
+          }
+        },
+        "confirm": {
+          "base": {
+            "total": 128,
+            "nonzero": 0,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 128,
+            "nonzero": 42,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              0,
+              26,
+              0,
+              8,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ]
+          },
+          "shared_sham": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ]
+          },
+          "shared_conditioned": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ]
+          },
+          "shared_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ],
+            "zone_nonzero": [
+              8,
+              4,
+              26,
+              16,
+              8,
+              28,
+              14,
+              24
+            ]
+          }
+        },
+        "held": {
+          "base": {
+            "total": 64,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 64,
+            "nonzero": 2,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ]
+          },
+          "shared_sham": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ]
+          },
+          "shared_conditioned": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ]
+          },
+          "shared_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ],
+            "zone_nonzero": [
+              0,
+              4,
+              2,
+              8,
+              0,
+              22,
+              6,
+              22
+            ]
+          }
+        }
+      },
+      "picked": false,
+      "confirmed": false,
+      "qualified": false,
+      "cal_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 23,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.488801109690248,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 1.6689300537109375e-06,
+          "positive_phases": 1,
+          "context_sign_retained": 22,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.4912425826974505,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.00012421607971191406,
+          "positive_phases": 1,
+          "context_sign_retained": 21,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.488801332909643,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 1.6689300537109375e-06,
+          "positive_phases": 1,
+          "context_sign_retained": 22,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.4912425522990815,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 1.6689300537109375e-06,
+          "positive_phases": 1,
+          "context_sign_retained": 22,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.4912425779290788,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 1.6689300537109375e-06,
+          "positive_phases": 1,
+          "context_sign_retained": 22,
+          "context_sign_available": 23,
+          "load_before": 1.488801265258371,
+          "load_after": 1.4912425743528002,
+          "load_limit": 1.5334663032161222,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      },
+      "confirm_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 417,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.2338137467547678,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 2.065300941467285e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 416,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.2335085641189836,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 417,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.233813768584969,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 3.343820571899414e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 416,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.2338137443705819,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 3.343820571899414e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 416,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.233813746233227,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 3.343820571899414e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 416,
+          "context_sign_available": 417,
+          "load_before": 1.2338137216463112,
+          "load_after": 1.233813748617413,
+          "load_limit": 1.2708291332957005,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      }
+    },
+    {
+      "stage": "B",
+      "latent": {
+        "rows": 24,
+        "zone_examples": [
+          8,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "readiness": 0.41178381098259353,
+        "rank": 2,
+        "latent_bytes": 2096,
+        "latent_norm": 0.39999999999999997,
+        "derived_norms": [
+          0.07411729732261073,
+          0.06438303196091365,
+          0.07224679989855232,
+          0.07200785149155844,
+          0.06393816970897859,
+          0.06698118638498911,
+          0.07034949891497128,
+          0.06395981186687327
+        ],
+        "initial_loss": 0.10323528744150003,
+        "fit_loss": 0.08945304860459319,
+        "rank_loss": 0.08951673959367822
+      },
+      "matched_norm": 0.1935816960988277,
+      "coverage": {
+        "fit": {
+          "base": {
+            "total": 96,
+            "nonzero": 0,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 96,
+            "nonzero": 26,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_sham": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_conditioned": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              8,
+              32,
+              18,
+              16,
+              2,
+              8,
+              0,
+              12
+            ]
+          }
+        },
+        "cal": {
+          "base": {
+            "total": 32,
+            "nonzero": 0,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 32,
+            "nonzero": 2,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ]
+          },
+          "shared_sham": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ]
+          },
+          "shared_conditioned": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ]
+          },
+          "shared_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ],
+            "zone_nonzero": [
+              2,
+              16,
+              0,
+              0,
+              2,
+              4,
+              0,
+              8
+            ]
+          }
+        },
+        "confirm": {
+          "base": {
+            "total": 128,
+            "nonzero": 0,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 128,
+            "nonzero": 28,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              0,
+              26,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ]
+          },
+          "shared_sham": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ]
+          },
+          "shared_conditioned": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ]
+          },
+          "shared_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ],
+            "zone_nonzero": [
+              2,
+              12,
+              26,
+              18,
+              4,
+              26,
+              16,
+              24
+            ]
+          }
+        },
+        "held": {
+          "base": {
+            "total": 64,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 64,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ]
+          },
+          "shared_sham": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ]
+          },
+          "shared_conditioned": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ]
+          },
+          "shared_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ],
+            "zone_nonzero": [
+              0,
+              24,
+              0,
+              8,
+              0,
+              12,
+              2,
+              18
+            ]
+          }
+        }
+      },
+      "picked": false,
+      "confirmed": false,
+      "qualified": false,
+      "cal_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.7665342418089134,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 8.046627044677734e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.7677547813191636,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.766534170581363,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 8.046627044677734e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.7677547226085886,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 8.046627044677734e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.7677547255888206,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 8.046627044677734e-05,
+          "positive_phases": 1,
+          "context_sign_retained": 88,
+          "context_sign_available": 88,
+          "load_before": 2.7665342754855375,
+          "load_after": 2.7677547902598603,
+          "load_limit": 2.849531303750104,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      },
+      "confirm_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775687721521264,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775687981546527,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775687860102064,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775688077659016,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775688100010757,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 1363,
+          "context_sign_available": 1363,
+          "load_before": 1.3775688718408947,
+          "load_after": 1.3775687962920076,
+          "load_limit": 1.4188969379961216,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      }
+    },
+    {
+      "stage": "C",
+      "latent": {
+        "rows": 24,
+        "zone_examples": [
+          8,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "readiness": 0.4099694205679082,
+        "rank": 2,
+        "latent_bytes": 2096,
+        "latent_norm": 0.3999999999999999,
+        "derived_norms": [
+          0.07773141213559856,
+          0.06249083327062831,
+          0.0612063293788043,
+          0.0676240275103924,
+          0.06115491603058913,
+          0.06391194255030683,
+          0.06859140891204052,
+          0.07055780631567439
+        ],
+        "initial_loss": 0.14928734589842615,
+        "fit_loss": 0.13153418056902785,
+        "rank_loss": 0.13174206739217634
+      },
+      "matched_norm": 0.18530602146242858,
+      "coverage": {
+        "fit": {
+          "base": {
+            "total": 96,
+            "nonzero": 0,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 96,
+            "nonzero": 26,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              0,
+              16,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ]
+          },
+          "shared_sham": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ]
+          },
+          "shared_conditioned": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ]
+          },
+          "shared_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 96,
+            "nonzero": 96,
+            "zone_total": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              10,
+              22,
+              16,
+              22,
+              0,
+              14,
+              0,
+              12
+            ]
+          }
+        },
+        "cal": {
+          "base": {
+            "total": 32,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 32,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ]
+          },
+          "shared_sham": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ]
+          },
+          "shared_conditioned": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ]
+          },
+          "shared_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 32,
+            "nonzero": 32,
+            "zone_total": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ],
+            "zone_nonzero": [
+              0,
+              6,
+              0,
+              16,
+              0,
+              8,
+              0,
+              2
+            ]
+          }
+        },
+        "confirm": {
+          "base": {
+            "total": 128,
+            "nonzero": 0,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 128,
+            "nonzero": 28,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              0,
+              24,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ]
+          },
+          "shared_sham": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ]
+          },
+          "shared_conditioned": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ]
+          },
+          "shared_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 128,
+            "nonzero": 128,
+            "zone_total": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ],
+            "zone_nonzero": [
+              4,
+              6,
+              24,
+              42,
+              0,
+              26,
+              12,
+              14
+            ]
+          }
+        },
+        "held": {
+          "base": {
+            "total": 64,
+            "nonzero": 0,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "local": {
+            "total": 64,
+            "nonzero": 2,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "shared": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ]
+          },
+          "shared_sham": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ]
+          },
+          "shared_conditioned": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ]
+          },
+          "shared_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ]
+          },
+          "shared_shuffled_open": {
+            "total": 64,
+            "nonzero": 64,
+            "zone_total": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ],
+            "zone_nonzero": [
+              0,
+              18,
+              2,
+              20,
+              0,
+              12,
+              0,
+              12
+            ]
+          }
+        }
+      },
+      "picked": false,
+      "confirmed": false,
+      "qualified": false,
+      "cal_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.2121484775284634,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.212148415837655,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.2121485052446226,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.2121484164337017,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.2121484164337017,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 419,
+          "context_sign_available": 419,
+          "load_before": 2.2121484775284634,
+          "load_after": 2.2121484235862594,
+          "load_limit": 2.2785139318543175,
+          "atp_debt_before": 0.0005540789155252072,
+          "atp_debt_after": 0.0005540789155252072,
+          "atp_debt_limit": 0.0005907012829909636,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      },
+      "confirm_gates": {
+        "local": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.3338511738037597,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.3338510349249373,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_sham": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.3338510361170304,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_conditioned": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.333851017863108,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.3338510172670612,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        },
+        "shared_shuffled_open": {
+          "gain": 0.0,
+          "positive_phases": 0,
+          "context_sign_retained": 259,
+          "context_sign_available": 259,
+          "load_before": 1.3338510980313552,
+          "load_after": 1.3338510414069424,
+          "load_limit": 1.3738676309722957,
+          "atp_debt_before": 0.00023028634950444764,
+          "atp_debt_after": 0.00023028634950444764,
+          "atp_debt_limit": 0.0002571949399895811,
+          "metabolic_ok": true,
+          "calibrated": false
+        }
+      }
+    }
+  ],
+  "checks": {
+    "common_noise_slots": 4032,
+    "background_mask_equal": 4032,
+    "matched_angle_slots": 4032,
+    "flat_typed_dose_slots": 0,
+    "admitted_slots": 960,
+    "possible_slots": 960
+  },
+  "max_realized_margin_error": 9.5367431640625e-06
+}
