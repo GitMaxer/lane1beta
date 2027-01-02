@@ -1,0 +1,474 @@
+{
+  "schema": "goa.lab.handoff.v1",
+  "scope": "SYNARCH delegated B/C/D work only; root-owned A/C02/C03 not counted",
+  "offline": true,
+  "actual_regression": {
+    "groups": 16,
+    "tests": 120,
+    "passed": 120,
+    "skips": 0,
+    "manifests": 18,
+    "checksum_entries": 163,
+    "examples": 2
+  },
+  "test_environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "platform": "linux"
+  },
+  "entries": [
+    {
+      "id": "B01",
+      "title": "adaptive read budget",
+      "scope": "synthetic",
+      "decision": "HOLD: drift regressions and simple requests harmed; no native gain",
+      "reports": [
+        "REPORT_RU.md"
+      ],
+      "test_modules": [
+        "test_goa_lab.py"
+      ],
+      "test_count": 7,
+      "test_status": "pass",
+      "live_manifests": [
+        "ROUTER_SHA256SUMS"
+      ],
+      "checksum_entries": 8,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "B02",
+      "title": "OOD-gated depth scheduler",
+      "scope": "synthetic",
+      "decision": "HOLD: protected simple/shift gate works but false proof count worsened",
+      "reports": [
+        "router_b02/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "router_b02/test_router_b02.py"
+      ],
+      "test_count": 6,
+      "test_status": "pass",
+      "live_manifests": [
+        "router_b02/SHA256SUMS"
+      ],
+      "checksum_entries": 7,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "B03",
+      "title": "source-lineage crosscheck",
+      "scope": "synthetic",
+      "decision": "HOLD: apparent distinct roots cannot detect correlated/hidden faults",
+      "reports": [
+        "router_b03/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "router_b03/test_router_b03.py"
+      ],
+      "test_count": 5,
+      "test_status": "pass",
+      "live_manifests": [
+        "router_b03/SHA256SUMS"
+      ],
+      "checksum_entries": 10,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "B04",
+      "title": "new observation acquisition",
+      "scope": "synthetic external sensor",
+      "decision": "conditional utility only: actual fresh modeled observation helps; no authority promotion",
+      "reports": [
+        "router_b04/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "router_b04/test_router_b04.py"
+      ],
+      "test_count": 7,
+      "test_status": "pass",
+      "live_manifests": [
+        "router_b04/SHA256SUMS"
+      ],
+      "checksum_entries": 10,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "B05",
+      "title": "sequential causal observation selection",
+      "scope": "synthetic external sensor",
+      "decision": "HOLD general adaptation: independent gain small, shared/stale source counterexamples; freshness stronger",
+      "reports": [
+        "router_b05/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "router_b05/test_router_b05.py"
+      ],
+      "test_count": 6,
+      "test_status": "pass",
+      "live_manifests": [
+        "router_b05/SHA256SUMS"
+      ],
+      "checksum_entries": 12,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "C01",
+      "title": "actual Orange G32 + Yellow GY12 detached proof/rank",
+      "scope": "actual pinned source + synthetic fixture",
+      "decision": "qualified interface smoke: rank candidate-only; complete exact proof full Map, no shortlisting authority",
+      "reports": [
+        "joint_c01/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "joint_c01/test_joint_c01.py"
+      ],
+      "test_count": 6,
+      "test_status": "pass",
+      "live_manifests": [
+        "joint_c01/SHA256SUMS"
+      ],
+      "checksum_entries": 6,
+      "pinned_local_source": true,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "C04",
+      "title": "mixed-curvature local ranking",
+      "scope": "synthetic typed graph",
+      "decision": "conditional H/C ranking gain, exact index remains strongest known graph baseline; not facts",
+      "reports": [
+        "curvature_c04/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "curvature_c04/test_curvature_lab.py"
+      ],
+      "test_count": 7,
+      "test_status": "pass",
+      "live_manifests": [
+        "curvature_c04/SHA256SUMS"
+      ],
+      "checksum_entries": 11,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "C05",
+      "title": "strict clique / restricted 2-plex / quasi",
+      "scope": "synthetic observed graph",
+      "decision": "qualified separate semantics: exact membership vs hypothetical unknown; adaptive relaxed default HOLD",
+      "reports": [
+        "group_c05/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "group_c05/test_group_lab.py"
+      ],
+      "test_count": 10,
+      "test_status": "pass",
+      "live_manifests": [
+        "group_c05/SHA256SUMS"
+      ],
+      "checksum_entries": 8,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "C06",
+      "title": "active observation for compatible groups",
+      "scope": "synthetic sensor + graph",
+      "decision": "conditional dynamic topology acquisition utility; relaxed advantage not qualified; hidden faults remain",
+      "reports": [
+        "active_c06/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "active_c06/test_active_lab.py"
+      ],
+      "test_count": 8,
+      "test_status": "pass",
+      "live_manifests": [
+        "active_c06/SHA256SUMS"
+      ],
+      "checksum_entries": 9,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D01-D03",
+      "title": "operator API, actual GY31 count, adversarial audit",
+      "scope": "detached mixed actual pinned fixture",
+      "decision": "qualified lab contracts and receipts, no production authority; 11 semantic tasks",
+      "reports": [
+        "operator_lab/REPORT_RU.md",
+        "operator_lab/D02_REPORT_RU.md",
+        "operator_lab/D03_REPORT_RU.md"
+      ],
+      "test_modules": [
+        "operator_lab/test_goa_api.py",
+        "operator_lab/test_factored_count_adapter.py",
+        "operator_lab/test_d03_audit.py"
+      ],
+      "test_count": 25,
+      "test_status": "pass",
+      "live_manifests": [
+        "operator_lab/SHA256SUMS",
+        "operator_lab/D02_SHA256SUMS",
+        "operator_lab/D03_SHA256SUMS"
+      ],
+      "checksum_entries": 33,
+      "pinned_local_source": true,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D04",
+      "title": "exact count implementation dispatcher",
+      "scope": "actual pinned GY31 + generated actual Maps",
+      "decision": "HOLD external learned planner; internal adaptive stronger",
+      "reports": [
+        "dispatch_d04/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "dispatch_d04/test_dispatch_lab.py"
+      ],
+      "test_count": 4,
+      "test_status": "pass",
+      "live_manifests": [
+        "dispatch_d04/SHA256SUMS"
+      ],
+      "checksum_entries": 8,
+      "pinned_local_source": true,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D05",
+      "title": "acquisition → author revision → reissued exact proof",
+      "scope": "actual pinned source + synthetic trusted fixture issuer",
+      "decision": "qualified detached causal interface; no real source/native owner, geometry not proof",
+      "reports": [
+        "joint_d05/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "joint_d05/test_joint_d05.py"
+      ],
+      "test_count": 4,
+      "test_status": "pass",
+      "live_manifests": [
+        "joint_d05/SHA256SUMS"
+      ],
+      "checksum_entries": 5,
+      "pinned_local_source": true,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D06",
+      "title": "declared dependency-loss cut",
+      "scope": "actual GY37 label diagnostic + synthetic lineage",
+      "decision": "qualified finite conditional diagnostic; lineage trust unresolved, no deletion/independence claim",
+      "reports": [
+        "resilience_d06/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "resilience_d06/test_resilience_lab.py"
+      ],
+      "test_count": 7,
+      "test_status": "pass",
+      "live_manifests": [
+        "resilience_d06/SHA256SUMS"
+      ],
+      "checksum_entries": 15,
+      "pinned_local_source": true,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D07",
+      "title": "semantic intent qualifier",
+      "scope": "synthetic partial requests",
+      "decision": "qualified deterministic guard; HOLD geometric inference of absent intent",
+      "reports": [
+        "intent_d07/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "intent_d07/test_intent_qualifier.py"
+      ],
+      "test_count": 8,
+      "test_status": "pass",
+      "live_manifests": [
+        "intent_d07/SHA256SUMS"
+      ],
+      "checksum_entries": 6,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D08",
+      "title": "multiway vs binary / factor count / tree DP",
+      "scope": "synthetic positive typed graph",
+      "decision": "conditional kernels only; distinct count/output, no formal WCOJ or default speed claim",
+      "reports": [
+        "multiway_d08/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "multiway_d08/test_multiway_lab.py"
+      ],
+      "test_count": 5,
+      "test_status": "pass",
+      "live_manifests": [
+        "multiway_d08/SHA256SUMS"
+      ],
+      "checksum_entries": 7,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    },
+    {
+      "id": "D09",
+      "title": "episodic exact implementation choice",
+      "scope": "synthetic typed graph",
+      "decision": "HOLD online selector; oracle headroom too small versus fixed family",
+      "reports": [
+        "episodic_d09/REPORT_RU.md"
+      ],
+      "test_modules": [
+        "episodic_d09/test_episodic_lab.py"
+      ],
+      "test_count": 5,
+      "test_status": "pass",
+      "live_manifests": [
+        "episodic_d09/SHA256SUMS"
+      ],
+      "checksum_entries": 8,
+      "pinned_local_source": false,
+      "native_execution": false,
+      "production_authority": false,
+      "write_permitted": false
+    }
+  ],
+  "operator_lab_breakdown": {
+    "D01": 11,
+    "D02": 4,
+    "D03": 10,
+    "note": "already included once in D01-D03 runner group"
+  },
+  "archived_manifests": [
+    "operator_lab/D01_PRE_D03_SHA256SUMS",
+    "operator_lab/D02_PRE_D03_SHA256SUMS"
+  ],
+  "actual_source_pins": {
+    "C01": {
+      "manifest": "joint_c01/SOURCE_MANIFEST.json",
+      "verified_blobs": 36,
+      "orange": "ed84b4182e2f52fc4884d1815e2d8735676bdc18",
+      "yellow": "b7425802ec61d9bb837085cf85cdb4022ee29adc",
+      "ultimate": "a262b357b862b295c8ecb9396e82ceeb407b2b15"
+    },
+    "D02": {
+      "manifest": "operator_lab/gy31_pinned/MANIFEST.json",
+      "verified_files": 6,
+      "yellow": "b7e1315460d3fbab580c2c0bac7b44bd8b3cec73"
+    },
+    "D06": {
+      "manifest": "resilience_d06/gy37_pinned/MANIFEST.json",
+      "verified_files": 9,
+      "yellow": "6b09da99caf559c328cd14344bf2d66096653dee"
+    },
+    "shared_ultimate_sha256": "68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998"
+  },
+  "d08_final": {
+    "calls": 1944,
+    "qualified": 1850,
+    "work": {
+      "held/count": {
+        "binary": 404711,
+        "binary_semijoin": 431039,
+        "degree": 377982,
+        "factor_count": 81513,
+        "fit_fixed": 377365,
+        "natural": 381303,
+        "reverse": 383222,
+        "tree_count": 9419
+      },
+      "held/all": {
+        "binary": 721767,
+        "binary_semijoin": 748095,
+        "degree": 695038,
+        "fit_fixed": 694421,
+        "natural": 698359,
+        "reverse": 700278
+      },
+      "shift/count": {
+        "binary": 635602,
+        "binary_semijoin": 664109,
+        "degree": 574563,
+        "factor_count": 81908,
+        "fit_fixed": 588139,
+        "natural": 580101,
+        "reverse": 580436,
+        "tree_count": 9485
+      },
+      "shift/all": {
+        "binary": 1161530,
+        "binary_semijoin": 1190037,
+        "degree": 1100491,
+        "fit_fixed": 1114067,
+        "natural": 1106029,
+        "reverse": 1106364
+      }
+    }
+  },
+  "authority_limits": [
+    "all results detached; no native language, physiology, GPU energy or neuromorphic qualification",
+    "geometry candidate-only; no global completeness from shortlist",
+    "source label is not empirical independence; incomplete lineage undefined",
+    "hypothesis and proposal are not authoritative observations",
+    "exact finite count distinct from proof, selected witness and full output",
+    "production source authentication, owner lease, current graph scope and actual native interface still required"
+  ],
+  "next_steps": [
+    "preserve immutable HKB + context/version-bound GOA query plan",
+    "delegate explicit recursive/observed count contracts to actual qualified Yellow",
+    "optional chart only for candidate ranking; full verifier remains mandatory",
+    "evaluate new observation freshness/independence and external author path before production writes",
+    "integrate with actual owner and measure causal content/EOS/old-skill retention before native activation"
+  ],
+  "hold": [
+    "external learned count dispatcher D04",
+    "episodic implementation selector D09",
+    "automatic relaxed group inference C05-C06",
+    "semantic intent inference from cue alone D07",
+    "automatic proof or write from geometry/source agreement"
+  ],
+  "receipts": "D10_TEST_RECEIPT.json"
+}

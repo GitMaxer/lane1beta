@@ -1,0 +1,182 @@
+{
+  "schema": "goa.operator-lab.capabilities.v1",
+  "scope": "detached_research_only",
+  "default_dispatch_enabled_in_native": false,
+  "authority_write_permitted": false,
+  "execution_permitted": false,
+  "source_contract": {
+    "immutable": true,
+    "binding": ["owner", "global_version", "context", "case_id", "typed_roles", "explicit_candidate_domain"],
+    "production_lease_and_authentication_required": true,
+    "unknown_is_not_negative": true,
+    "geometry_is_not_evidence": true,
+    "proposal_is_not_authority": true,
+    "hypothesis_is_not_observation": true,
+    "source_agreement_is_not_truth": true
+  },
+  "budget_contracts": {
+    "d01": {
+      "entrypoint": "goa_api.Budget",
+      "counters": {
+        "lookups": "indexed slot lookup calls",
+        "rows": "returned complete authority rows",
+        "pairs": "pair assembly + C05 preprocessing + actual search inspections",
+        "states": "search states",
+        "rank_ops": "explicit scalar-term proxy, not device operations or energy",
+        "measurements": "external port invocations, including failed invocation"
+      },
+      "cap_result": "unresolved or bounded lower-bound group; never completeness from partial work"
+    },
+    "d02": {
+      "entrypoint": "factored_count_adapter.dispatch_count",
+      "work_budget": "Yellow logical work ledger including extraction/verification/join/witness",
+      "separate_limits": ["max_count", "max_blocks", "max_choice_entries", "max_selected", "pattern.max_patterns", "pattern.max_rows", "pattern.max_rows_per_slot", "pattern.max_nodes", "pattern.max_slots"],
+      "outside_work_ledger": ["local source file hash verification", "independent research oracle"],
+      "cap_result": "no count if unqualified; independently verified count may survive other output deferral"
+    }
+  },
+  "operators": [
+    {
+      "id": "exact_typed_lookup",
+      "task": "lookup",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["current Snapshot", "typed role", "explicit context", "subject"],
+      "outputs": ["positive", "negative", "unknown", "conflict", "map_conflict", "observed_slot", "unresolved", "refused"],
+      "default_research_use": "first choice for known typed indexed query",
+      "complete_means": "requested indexed slot examined, not global knowledge completeness",
+      "verification": "verify_positive_witness for target positive; source row IDs must match complete current slot"
+    },
+    {
+      "id": "fixed_typed_path",
+      "task": "path",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["current Snapshot", "fixed typed role sequence", "complete relevant slots"],
+      "outputs": ["positive_witness", "observed_paths", "unknown", "map_conflict", "unresolved", "refused"],
+      "complete_means": "reachable observed conflict-free endpoints of finite sequence, not arbitrary logical closure",
+      "verification": "verify_positive_witness for specified target only",
+      "for_recursive_grammar": "delegate to actual Yellow full Map/catalog pin and independently verified read"
+    },
+    {
+      "id": "exact_clique",
+      "task": "clique",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["current Snapshot", "explicit symmetric nonfunctional compatibility relation", "finite candidates"],
+      "outputs": ["observed_pairwise", "proposal_supported", "bounded_observed_pairwise", "bounded_proposal_supported", "unresolved", "refused"],
+      "complete_means": "producer exhausted search within explicit candidate domain only",
+      "verification": "verify_group_receipt confirms pair membership only, NOT optimality",
+      "default_research_use": "strict compatible subset; singleton has vacuous pair compatibility"
+    },
+    {
+      "id": "relaxed_kplex",
+      "task": "plex2",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["same as clique"],
+      "constraint": "at most one UNKNOWN per vertex, no known negative or conflict",
+      "outputs": ["hypothesis", "bounded_hypothesis", "observed_pairwise", "proposal_supported", "bounded_observed_pairwise", "bounded_proposal_supported", "unresolved", "refused"],
+      "default_research_use": "specialized candidate for missing relation acquisition, not strict proof",
+      "verification": "group receipt verifies constraints not optimality; no default promotion"
+    },
+    {
+      "id": "relaxed_quasi",
+      "task": "quasi80",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["same as clique"],
+      "constraint": "UNKNOWN <=20 percent total pairs, no known negative or conflict; non-hereditary feasibility",
+      "outputs": ["hypothesis", "bounded_hypothesis", "observed_pairwise", "proposal_supported", "bounded_observed_pairwise", "bounded_proposal_supported", "unresolved", "refused"],
+      "default_research_use": "specialized dense hypothesis with concentrated missing edges permitted, not strict proof",
+      "verification": "group receipt verifies constraints not optimality"
+    },
+    {
+      "id": "scoped_geometry_rank",
+      "task": "rank",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["qualified external chart", "exact request binding", "same explicit candidate inventory", "finite scores"],
+      "outputs": ["candidate_only", "unresolved", "refused"],
+      "complete_means": "ranking over supplied candidates only",
+      "default_research_use": "optional candidate priority; exact indexed query does not require geometry",
+      "qualification": "Orange G32 current product factor service plus caller-authenticated identity crosswalk; local adapter does not prove crosswalk"
+    },
+    {
+      "id": "active_observation",
+      "task": "observe",
+      "entrypoint": "goa_api.dispatch",
+      "requires": ["current group scope", "authorized measurement port", "two distinct declared trusted source roots", "source policy epoch", "exact pair identities"],
+      "outputs": ["proposal_only", "unresolved", "refused"],
+      "attempt_statuses": ["proposal_attested", "invalid_observation", "refused", "sensor_error"],
+      "default_research_use": "dynamic known-positive topology ranking; repeat after observed feedback",
+      "limits": "failed or unknown is not evidence; valid matching responses are local proposals only; silent stale/common fault still possible"
+    },
+    {
+      "id": "observed_factorized_count",
+      "task": "count",
+      "entrypoint": "factored_count_adapter.dispatch_count",
+      "requires": ["actual pinned Ultimate Map", "actual Yellow GY31 binding", "current owner/generation/context/scope pin", "finite typed variable domains", "explicit separator vertex cover size 1 or 2", "explicit method and qualification"],
+      "outputs": ["complete_factorized_count", "deferred", "refused"],
+      "complete_means": "exact count in declared finite observed compatibility domain, not global truth or assignment list"
+    },
+    {
+      "id": "observed_factor_blocks",
+      "task": "blocks",
+      "entrypoint": "factored_count_adapter.dispatch_count",
+      "requires": ["same as observed_factorized_count", "independent block and choice entry limits"],
+      "outputs": ["complete_factorized_count", "count_complete_blocks_deferred", "count_complete_other_output_deferred", "deferred", "refused"],
+      "complete_means": "verified factor blocks only when blocks_independently_verified"
+    },
+    {
+      "id": "observed_selected_witness",
+      "task": "selected",
+      "entrypoint": "factored_count_adapter.dispatch_count",
+      "requires": ["same as observed_factorized_count", "explicit selected tuple inventory and selected limit"],
+      "outputs": ["complete_factorized_count", "count_complete_other_output_deferred", "deferred", "refused"],
+      "selected_statuses": ["observed_compatible", "not_observed_compatible_in_declared_domain"],
+      "complete_means": "selected witnesses verified only when selection_independently_verified"
+    },
+    {
+      "id": "observed_full_expansion",
+      "task": "all",
+      "entrypoint": "factored_count_adapter.dispatch_count",
+      "requires": ["same as observed_factorized_count", "block and assignment output caps"],
+      "outputs": ["complete_factorized_count", "count_complete_expansion_deferred", "count_complete_other_output_deferred", "deferred", "refused"],
+      "complete_means": "complete explicit assignment list only when expansion_independently_verified"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "C01",
+      "path": "../joint_c01/REPORT_RU.md",
+      "finding": "actual G32 product vs information-identical scaled flat 576/576 rank lineage parity; exact typed logic requires full independent verifier; no mandatory chart"
+    },
+    {
+      "id": "C04",
+      "path": "../curvature_c04/REPORT_RU.md",
+      "finding": "mixed H/C improved held top5 over EE 0.9861 vs 0.8986, scale 0.9611 vs 0.9083; exact typed graph baseline 1.0; geometry ranks, cannot certify absent edge",
+      "qualification": "synthetic local geometry; no global curved authority or native gain"
+    },
+    {
+      "id": "C05",
+      "path": "../group_c05/REPORT_RU.md",
+      "finding": "432/432 exact B&B/oracle parity, 144 held graphs; at 384 pair reads strict observed compatibility utility4.865 vs plex4.792/quasi3.771 on main; hidden shift relaxed risks rise",
+      "qualification": "synthetic observed positives true by construction; relaxed routing HOLD"
+    },
+    {
+      "id": "C06",
+      "path": "../active_c06/REPORT_RU.md",
+      "finding": "5184 runs 82944 simulated measurement calls; clean dynamic topology vs static improvement +0.266 and +0.219 at same sensor cap, no robust relaxed advantage; common and stale faults remain",
+      "qualification": "simulated external port; no authoritative mutation"
+    },
+    {
+      "id": "D02",
+      "path": "D02_REPORT_RU.md",
+      "source_pin": "b7e1315460d3fbab580c2c0bac7b44bd8b3cec73",
+      "finding": "actual GY31 24 calls, 4104 exact expanded assignments; retained exact count4096/8 under expansion refusal",
+      "qualification": "detached actual pinned source, no public cognitive_menu/native qualification"
+    }
+  ],
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 python example.py",
+    "OPENBLAS_NUM_THREADS=1 python pinned_adapter_demo.py",
+    "OPENBLAS_NUM_THREADS=1 python factored_count_demo.py",
+    "OPENBLAS_NUM_THREADS=1 python -m unittest -v test_goa_api test_factored_count_adapter test_d03_audit",
+    "sha256sum -c SHA256SUMS && sha256sum -c D02_SHA256SUMS && sha256sum -c D03_SHA256SUMS"
+  ]
+}

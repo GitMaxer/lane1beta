@@ -1,0 +1,35 @@
+# GOA-YELLOW · research-only cognitive operator layer
+
+HKB Ultimate is the only evidence authority. GOA reads current observations and declared laws, chooses bounded operators, returns typed alternatives, conditional proofs or structural hypotheses, and never writes facts or enables a native event. No global geometry or native plasticity is implemented here.
+
+- `cognitive_menu.dispatch`: opt-in routes `RelationIntent`, `NavigationIntent`, and explicit `GraphIntent` (compatibility or relaxed hypothesis). Graph construction and witness verification can use precise logical accounting; older shape estimates are diagnostic only. `ResourceHint` is not actual physiology.
+- `path_read`, `path_extraction`, `linear_path_extraction`, `path_plan_verify`: direct observation, optional exact typed path plan, independent declaration closure, conditional proof. `source_support` / `support_read`: independent-source conditional witness, not a new HKB observation.
+- `hkb_direct`: exact upstream HKB answer under visible operation/shape limits; its internal work is not metered and is not comparable to strict pooled GOA budgets.
+- `extraction`, `verified_map_lease`: bounded current immutable slots, contradiction closure, long-query lease candidate with exact final revalidation.
+- `operators`, `hybrid_clique`, `root_certificate`, `component_clique`, `relaxed_core`, `budget_audit`, `graph_builder`: explicitly qualified local compatibility algorithms. Relaxed outcomes always hypotheses. Independent upper certificates establish only the local combinatorial optimum.
+- `adaptive_routing`, `pairwise_routing`, `clique_routing`: experimental quality-gain/cost control; strict comparisons so far reject learned operator activation. Empty switch tables do not run. No hidden target features or stored HKB fact answers.
+- `goa_native`, `goa_native_bridge`, `stock_role_transport`, `stock_role_sequence`, `stock_resource`: typed stock 64D handoff/preflight only, no scheduler or native plasticity edit, no production owner association. Actual native physiological efficacy is unqualified.
+
+Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md), [GY06](GY06_REPORT_RU.md), [GY07](GY07_REPORT_RU.md), [GY08](GY08_REPORT_RU.md), [GY09](GY09_REPORT_RU.md), [GY10](GY10_REPORT_RU.md), [GY11](GY11_REPORT_RU.md), [GY12](GY12_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
+
+Run from the repo root using the independently obtained pinned HKB Ultimate source `a262b357b862b295c8ecb9396e82ceeb407b2b15`, `hkb/core.py` Git blob `c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31`, SHA256 `68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998`:
+
+```sh
+export GOA_HKB_CORE_PATH=/path/to/pinned/hkb/core.py
+export GOA_HKB_ULTIMATE_CORE="$GOA_HKB_CORE_PATH"
+python -m pytest -q experiments/knowledge_core_unification/goa_yellow
+```
+
+Dedicated GOA-YELLOW contracts workflow is branch-only and tests detached software contracts; optional actual stock chemistry fixture is skipped if runtime dependencies are unavailable. No raw model weights or new physical output archives are published.
+
+GY07 adds the optional verified-view representation selector, independent local conflict-refusal receipts, exact AND-set component scheduling, and a detached native owner-cut/ABA guard. See [integration manifest](INTEGRATION_MANIFEST.json) and run the [public contract smoke](integration_demo.py) via python -m experiments.knowledge_core_unification.goa_yellow.integration_demo. A successful detached smoke grants no physical permission.
+
+GY08 adds an opt-in nested typed proof DAG with caller-complete law catalog and strict detached selection/witness/replay acceptance, independently audited anytime local compatibility intervals, optional query-local navigation continuation, and a typed nested RACR envelope with external acquired-event association requirements. No production source binding is asserted; see GY08 report and manifest.
+
+GY09 adds positive recursive finite least-fixed-point reasoning with rank/closure certificates, independent semantic DAG closure (optional; exact replay remains default), explicit source-diverse compatibility, optional declaration/graph revision and observation-only read. Two opt-in actual tiny stock CPU fixtures qualify read-only native preflight noninterference, not semantic efficacy or production source association.
+
+GY10 adds explicit tightly qualified linear recursive grammar, nested source-group exclusion plus independent positive/negative completeness checks, source-distinct proposition topology under a pinned classifier, and explicit observed-slot intent. Real stock multisource tests preserve exact current role/event association (fixture only); stock semantic readout diagnostic remains negative with no dose-comparable causal effect.
+
+GY11 adds typed right-linear product automaton reasoning, one-call source diagnostics with independent projected exclusion tables, standalone cardinality topology, and independent binary partition intervals. All are explicit optional choices; exact current graph/catalog contracts govern admission. Native stock recovery and cache allocator diagnostics are qualified only to the stated scope; missing physical receipts and zero-dose/null controls remain visible.
+
+GY12 adds fixed-root left-linear product reasoning (optional global intermediate suffix merge), independent revision challenge controls, explicit same-query source batches, and final-audited three-stage partition intervals. The supported stock full-window flag fixes receipt coverage but changes physical computation; do not treat it as transparent diagnostic or enable it by default.

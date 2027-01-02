@@ -1,0 +1,1 @@
+Pilot showed geometry improves bounded positive coverage under aligned features, but sorting cost exceeded index degree. Add strong smaller-side index_id (natural input order, no sorting, no geometry) control; fresh seeds30..35, no retune. Compare end-to-end to both strongest available controls. Large replication optional.
