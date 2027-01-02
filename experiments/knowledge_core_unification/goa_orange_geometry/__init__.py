@@ -8,3 +8,6 @@ __all__ += ["BasisFit", "fit_basis", "OrientedMetric"]
 
 from .reserved_orientation import ReservedOrientation, GrowthDecision
 __all__ += ["ReservedOrientation", "GrowthDecision"]
+
+from .conditional_curvature import ConditionalCurvatureMetric, GlobalHybridMetric, SplitEuclideanMetric
+__all__ += ["ConditionalCurvatureMetric", "GlobalHybridMetric", "SplitEuclideanMetric"]
