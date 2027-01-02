@@ -263,3 +263,51 @@ class TestQualifiedCatalog(unittest.TestCase):
         low=dispatch(w,RecursiveIntent(pin,laws,q,'regular_right'),budget=x.charged-1,hkb_binding=self.binding)
         self.assertFalse(low.result.complete)
         self.assertIsNone(low.result.result)
+
+    def test_explicit_source_batch_one_base_and_actual_final_pin(self):
+        from .test_nested_source_independence import fixture
+        from .nested_source_batch import SourceExclusionRequest
+        from .cognitive_menu import SourceBatchIntent
+        w,laws,q=fixture(self.h)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        reqs=(SourceExclusionRequest('a',()),SourceExclusionRequest('b',('head1',)))
+        x=dispatch(w,SourceBatchIntent(pin,catalog,laws,q,reqs),budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'complete')
+        self.assertTrue(x.result.final_current_pin_verified)
+        self.assertEqual(x.result.strict_base_reads,1)
+        self.assertEqual(x.result.complete_requests,2)
+        self.assertFalse(x.execution_permitted or x.result.hkb_support_qualified)
+        changed=w.revise(retract=('r2',))
+        self.assertEqual(dispatch(changed,SourceBatchIntent(pin,catalog,laws,q,reqs),budget=100000,hkb_binding=self.binding).status,'refused')
+
+    def test_left_global_menu_exact_current_closure(self):
+        from .benchmark_recursive_reasoning import fixture,oracle,S
+        from .benchmark_left_regular import semantics
+        from .cognitive_menu import RecursiveIntent
+        w,q,laws=fixture(self.h,8,[(i,i+1) for i in range(7)],direction='left')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        x=dispatch(w,RecursiveIntent(pin,laws,q,'regular_left_global'),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.complete)
+        self.assertEqual(semantics(x.result.result),oracle(w,q,laws))
+        self.assertFalse(x.execution_permitted)
+
+    def test_hybrid_three_no_external_graph_and_final_full_audit(self):
+        h=self.h
+        entities={a:'T' for a in ('a','b','c','d','e')}
+        facts=tuple(h.Fact(f'f{i}','C',a,'r',b,'one') for i,(a,b) in enumerate(
+            [('a','b'),('b','c'),('c','d'),('d','e'),('e','a')]))
+        w=h.Map(entities,(h.Role('r','T','T',False),),facts)
+        req=GraphRequest('owner',w.version,'C',('r',),subjects=tuple(entities),expected_scope_version=w.scope_versions['C'])
+        intent=GraphIntent(req,'compatibility_interval','hybrid_three')
+        for cap in (0,32,128,512,1024,32768):
+            x=dispatch(w,intent,budget=cap,hkb_binding=self.binding,build_mode='selected')
+            self.assertLessEqual(x.charged,cap)
+            self.assertFalse(x.execution_permitted)
+            if x.status=='compatibility_interval':
+                self.assertTrue(x.result.final.final_verified)
+                self.assertLessEqual(x.result.final.lower,2)
+                self.assertGreaterEqual(x.result.final.upper,2)
+        self.assertEqual(x.status,'compatibility_interval')
+        self.assertTrue(x.independently_certified)
+        self.assertIsNone(x.pair_evidence)
