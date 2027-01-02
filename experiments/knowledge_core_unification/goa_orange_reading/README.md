@@ -671,3 +671,125 @@ benefit. Raw aggregate details are compressed
 `R17_GTDB_NAVIGATION_RESULTS.json.gz`; readable summary
 `R17_GTDB_NAVIGATION_SUMMARY.json`, exact index timings and actual alias
 stress results adjacent. All predeclared positive/negative controls preserved.
+
+## R18 · source-only learned local contractive PCA projection screen
+
+Unlike fixed source coordinate selection (R13), an observed source block can
+have correlated directions whose information is spread across coordinates.
+R18 learns its **uncentered source-only leading covariance eigenspace**,
+but does not trust numerical orthogonality or a learned similarity/rank.
+The actual stored FP32 basis B is shrunk and its FP64 outward Gram
+Gershgorin certificate recomputed until `||B||_2<=1`; refuse the entire view
+if it cannot be certified. Then `I-B^T B` is PSD, and exact real dot residual
+obeys
+
+```
+p.q = (Bp).(Bq) + p^T (I-B^T B) q
+|residual| <= sqrt(||p||² - ||Bp||²) * sqrt(||q||² - ||Bq||²)
+```
+
+Actual FP32 coefficients have separately bounded transform rounding,
+outward residual norms derived using conservative **lower** projected norms,
+both projected and original native FP32 dot error and division/zero cutoff
+explicitly bounded. See full derivation in `PROJECTION_CERTIFICATE.md`. This
+is a source-side contraction screen, not using projected scores as final
+scores. Every admitted candidate receives exact original source role/pair
+cosines, same native sum order/rank and live authority qualification. CPU
+IEEE binary32/64 only, no TF32 or unchecked approximate accumulation.
+Malformed/overflow/uncertified transform or current-source violation refuses,
+not a partial approximate result; caller may explicitly use direct native
+fallback. No learned ranking weights or source facts.
+
+Optional `ProjectionScreenSession.prepare_projection(..., project_roles=False)`
+uses existing FP32 canonical role slabs plus learned pair basis. With
+`project_roles=True` project all requested role/pair blocks under same cap,
+no additional canonical copy. Allocation is deterministic **budget-only**
+proportional dimension fitting, not label-, eigenspectrum- or HELD-selected
+rank. Each n-row D-width projected m-rank block retains
+`n*(4*m+20)+4*m*D+32` numeric bytes incl actual FP32 basis and certificate
+reserve; no coordinate index arrays needed. Reference R13 energy coordinate
+contains its actual selected/complement uint16 indices. Compare actual
+retention under identical cap ceiling and separately charge setup/projection/
+covariance scratch, basis reads, query projection output (input cue already
+exists), query allocation peaks, exact source score, digest and authority
+bytes. One private query projection per active block within same call and
+selected runs; no dormant rows or cross-query cache. C/ZAP and native
+receiver remain unchanged.
+
+Protocol SHA a89046142abad8281942f5911e594f897390aed2c69bd87add4366c9ef291188
+locked before benchmark (7ca7cf0): same cap as strongest R13 energy16 and32,
+isotropic and correlated native synthetic source banks, real HAPT actor-held
+181 FIT/177 HELD, independent prelocked MHEALTH acceleration-only R16
+two 1056 FIT/144 CAL/144 HELD splits, full/alternating, .2/.6 top2. No held
+tuning, all arms separately resident under same maximum array cap. Source
+energy fraction in report is a *diagnostic proxy* computed from stored
+outward full/residual norm squares, not the proof bound or a certified
+fraction lower bound; individual residual norms used rigorously for pruning.
+Maximum actual stored Gram certificate across every learned basis
+0.9999982132198793 (all <=1).
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_projection_screen
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_projection_screen --hapt /path/to/HAPT.zip --mhealth /path/to/mhealth.zip --output experiments/knowledge_core_unification/goa_orange_reading/R18_PROJECTION_RESULTS.json
+```
+
+4/4 new tests, full package **77/77** locally plus targeted rerun after final
+finite-certificate guard. 36,864 adversarial conservative block intervals
+(rank1/4/half/full, severe omitted residual, random/opposite/aligned vectors,
+cancellation, huge/small magnitude/zero), actual stored contraction and forced
+certificate failure, unsupported overflow refusal, source-revision and
+foreign-view refusal with unchanged unrelated source pages, exact mixed
+role masks/phase/ZAP subsets, actual native FP32 near ties, zero-only run
+lazy projection and no cross-call context. **19,608/19,608** exact prepared
+comparisons against 3,268 current direct oracles (22,876 total component
+source-qualified reads), source identity/revisions/event hashes, exact
+stock role/pair scores and weighted ranks. 19,608 live prepared consumer
+qualification censuses, zero repeated score-authority accesses. No semantic
+or native generation claim.
+
+### R18 result: correlated source geometry helps exact candidate pruning, not a universal accelerator
+
+| Same retained ceiling, HELD all-zone .2 | R13 energy16 → PCA pair rank | Mean source pair energy proxy | Exact source scoring bytes, PCA vs R13 | Median process CPU R13 → PCA |
+|---|---:|---:|---:|---:|
+| Correlated 512 / C256 | 16 →14 each | 44.5→94.7% | 9.2% | 2.57→1.88ms |
+| Correlated 2048 / C512 | 16 →13/16/15 | 29.2→93.9% | 4.9% | 5.03→3.35ms |
+| HAPT181 / C256 | 16 →12/12/11 | 44.6→82.3% | 43.6% | 2.02→1.81ms |
+| MHEALTH split1 /1056 C256 | 16 →15 each | 47.6→95.0% | 36.1% | 4.08→2.58ms |
+| MHEALTH split2 /1056 C256 | 16 →15 each | 47.1→95.3% | 44.2% | 2.53→2.74ms |
+
+At HAPT cap94,504B actual PCA pairs93,764B incl9,056B basis, all .2 exact
+source bytes20.3→8.8% of direct, logical score-byte proxy1.59→1.46× direct,
+setup CPU12.77→12.88ms, example retained+query allocation peak139,993→135,545B.
+MHEALTH cap549,504B PCA pairs548,064B incl11,616B basis; split1 source
+9.1→3.3% direct, split2 7.6→3.3%, logical proxy1.87→1.80/1.82× direct,
+example total retained+query allocation peak ~742.2→722.8KB. All-block
+projection reduces exact source slices further (~2.3–2.4% direct MHEALTH),
+but often slower than canonical+projected pairs (especially fragmented
+scopes). In correlated C512/2048 synthetic low cap, pair PCA logical
+score-byte proxy1.37→0.85× direct (not physical traffic), all-block0.83×;
+large source-correlation benefit.
+
+**Negative controls:** isotropic C256/512 width32 energy source10.1%
+direct vs pair PCA12.2%, median CPU3.46→4.31ms. Isotropic C512 all-block
+projected canonical roles can have loose residual bounds and severe .6
+latency. At wider32 real caps, R13 already strong: HAPT .6 all CPU
+1.57→2.43ms pair PCA despite source6.8→4.4% direct, MHEALTH split1 .2
+2.38→3.64ms, split2 .2 2.54→2.65ms. Smaller16 HAPT .6 all slightly slower
+and fragmented1.08×+ slower than coordinate; MHEALTH split2 low-cap
+fragmented and all-zone .2/.6 both slower despite better pruning. Learned
+basis setup and query transforms cost additional work; one-off preparation
+not generally worthwhile. No universal CPU/working-memory/physical bus or
+energy guarantee; process CPU timings measured separately resident on
+shared host, operation/source byte results more stable than timing.
+
+**Recommendation:** no broad default; source-only pair PCA contraction
+is an additional optional low-cap screen where source covariance is genuinely
+correlated and repeated broad scoring matters. Keep exact canonical role
+screening for stronger latency incumbent and R13 energy coordinates when
+source is near isotropic, wider view already strong, setup/fragmentation
+dominates, or no measured amortized benefit. R08/R11 full remains the strong
+larger-budget control. The mathematically safe projection may reduce exact
+source reads but is not a new decoder, persistent HKB or geometry authority.
+All other constraints unchanged. Detailed per-CAL/HELD/source/local/basis/
+query peak/setup/one-off negative and positive results in
+`R18_PROJECTION_RESULTS.json`; complete certificate proof separately.

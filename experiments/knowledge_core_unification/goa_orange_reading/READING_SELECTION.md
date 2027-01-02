@@ -96,3 +96,18 @@ Very high threshold lazy screening reduces logical work, but does not solve
 unknown semantics and may discard many known windows; no broad default.
 See README R16 and detailed MHEALTH_CONSOLIDATION_RESULTS.json for all
 negative/positive controls, source bytes, setup and memory tradeoffs.
+
+## Optional R18 learned local projection screen
+
+When source pair geometry is demonstrably correlated at a smaller retained
+cap, R18 offers a source-only certified **contractive** PCA basis alternative
+to R13 coordinate residual. The actual rounded basis is not assumed
+orthonormal: outward Gram upper bound <=1 proves PSD residual form and
+conservative FP32 transform/native scorer interval. Preserve canonical roles
+for the stronger latency incumbent; all-block projection is experimental.
+Every final rank and source still exact original native, no decoder/authority
+change. HAPT and both MHEALTH independent held panels show substantially
+fewer exact source slices at same cap but mixed CPU, especially fragmented
+or wider views. Never activate by default. See R18 README,
+PROJECTION_CERTIFICATE.md and R18_PROJECTION_RESULTS.json. Refuse uncertified
+basis, unsupported arithmetic or stale source; direct exact fallback explicit.
