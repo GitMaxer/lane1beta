@@ -233,6 +233,7 @@ class RepeatedInteractionSession(LocalReadingSession):
             if not p:continue
             a=len(pages);pages.extend(p);offsets.append((z,a,len(pages)))
         pages=tuple(pages);offsets=tuple(offsets);ids,_=_ids(first.active);slices=self.bank.layout.slices
+        self._plan_batch_extra(ctxs,offsets)
         needed=sum(len(pages)*16+(slices[i].stop-slices[i].start)*4+ANCHOR_METADATA_BYTES for i in ids)if pages else 0
         extra=self._extra_anchor_bytes(offsets,ids)
         if needed+extra>self.max_anchor_bytes:raise MemoryError('explicit anchor numeric cap exceeded')
@@ -286,6 +287,8 @@ class RepeatedInteractionSession(LocalReadingSession):
         # Anchor arrays, vectors and context are not returned or stored on
         # self. Any later read_sequence must build a fresh source-current anchor.
         return SequenceBatch(tuple(out),needed+extra,validation,qcount,"grouped" if grouped_qualification else "per_item",qused,qbytes)
+    def _plan_batch_extra(self,contexts,offsets):
+        pass
     def _extra_anchor_bytes(self,offsets,ids):
         return 0
     def _prepare_anchor_extra(self,blocks,offsets):

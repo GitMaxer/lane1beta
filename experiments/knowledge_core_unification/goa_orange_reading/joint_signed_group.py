@@ -87,16 +87,26 @@ class JointBatch:
     independent_groups:int
     def __getattr__(self,name):return getattr(self.slab,name)
 
-def build_joint_summary(blocks,starts,ends,full):
+def build_joint_summary(blocks,starts,ends,full,requested_patterns=None):
     """Same-row joint maxima, never sum independent source extrema."""
     starts=np.asarray(starts,dtype=np.int64);ends=np.asarray(ends,dtype=np.int64)
-    active=tuple(i for i in blocks if i<3);patterns=patterns_for(active,full)
+    active=tuple(i for i in blocks if i<3)
+    if requested_patterns is None:patterns=patterns_for(active,full)
+    else:
+        patterns=tuple(requested_patterns)
+        if len(patterns)>94 or len(set(patterns))!=len(patterns):raise ValueError('unsupported explicit joint pattern inventory')
+        for ids,signs in patterns:
+            roles=tuple(i for i in ids if i<3);wanted,_=_ids(roles)
+            if not roles or not set(roles)<=set(active)or tuple(sorted(wanted))!=ids or len(ids)!=len(signs)or any(s not in (-1,1)for s in signs):raise ValueError('unsupported explicit joint pattern')
     if not len(starts):
         if blocks or len(ends):raise ValueError('invalid empty source-summary scope')
         return JointSummary({}, {},0,0)
     if starts.shape!=ends.shape or starts[0]!=0 or np.any(starts[1:]!=ends[:-1])or np.any(ends<=starts):raise ValueError('joint groups must cover contiguous authorized anchor')
+    if not patterns:return JointSummary({}, {},0,0)
+    used=tuple(sorted({i for k in patterns for i in k[0]}))
     n=int(ends[-1]);meta={};row_hi={};row_neg_hi={};build=0
-    for i,b in blocks.items():
+    for i in used:
+        b=blocks[i]
         if len(b.raw_dot32)!=n:raise ValueError('joint source scope mismatch')
         den32=b.query_norm32*b.norm32
         if den32.dtype!=np.float32 or not np.isfinite(den32).all():raise ValueError('unsafe stock anchor norm product')
@@ -116,7 +126,7 @@ def build_joint_summary(blocks,starts,ends,full):
     # entries are exact 0/1 and interval endpoints satisfy |value|<=1.
     # At most six terms per column. Bound FP64 multiply/accumulate
     # error outward once AFTER contiguous group max (uniform error).
-    ids=tuple(sorted(blocks));col={i:j for j,i in enumerate(ids)}
+    ids=used;col={i:j for j,i in enumerate(ids)}
     row=np.column_stack([v for i in ids for v in (row_hi[i],row_neg_hi[i])]);inc=np.zeros((2*len(ids),len(patterns)),np.float64)
     for j,key in enumerate(patterns):
         for i,sgn in zip(*key):inc[2*col[i]+int(sgn==-1),j]=1.
@@ -204,15 +214,17 @@ class JointSignedSlabSession(SlabAnchorSession):
         super().__init__(bank,max_anchor_bytes=max_anchor_bytes,group_size=group_size,bound='orthogonal')
         if patterns not in ('compact','full'):raise ValueError('bounded patterns: compact or full')
         self.full_patterns=patterns=='full'
+    def _pattern_keys(self,active):
+        return patterns_for(active,self.full_patterns)
     def _extra_anchor_bytes(self,offsets,ids):
         n=sum((e-a+self.group_size-1)//self.group_size for _,a,e in offsets)
         extra=super()._extra_anchor_bytes(offsets,ids)
         if not n:return extra
-        patterns=patterns_for(tuple(i for i in ids if i<3),self.full_patterns)
-        return extra+n*(len(patterns)*PATTERN_VALUE_BYTES+len(ids)*JOINT_BLOCK_GROUP_BYTES)+sum(pattern_metadata_bytes(k)for k in patterns)
+        patterns=self._pattern_keys(tuple(i for i in ids if i<3));used={i for k in patterns for i in k[0]}
+        return extra+n*(len(patterns)*PATTERN_VALUE_BYTES+len(used)*JOINT_BLOCK_GROUP_BYTES)+sum(pattern_metadata_bytes(k)for k in patterns)
     def _prepare_anchor_extra(self,blocks,offsets):
         extra=super()._prepare_anchor_extra(blocks,offsets);st=time.process_time_ns();m=self._joint_metrics
-        self._joint=build_joint_summary(blocks,self._slab.start,self._slab.end,self.full_patterns)
+        self._joint=build_joint_summary(blocks,self._slab.start,self._slab.end,self.full_patterns,self._pattern_keys(tuple(i for i in blocks if i<3)))
         m['summary_bytes']=self._joint.logical_bytes;m['patterns']=len(self._joint.patterns);m['build_bytes']=self._joint.build_bytes;m['build_macs']=self._joint.build_macs;m['build_cpu']=(time.process_time_ns()-st)/1e6
         return extra+self._joint.logical_bytes
     def _query_certificate(self,anchor,query):
