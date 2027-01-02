@@ -140,3 +140,15 @@ the same actual activation pin and rehashes all unique emitted pages.
 The grouped qualifier is available equally to strong direct/prepared
 readers; this is not an anchor-specific authority optimization.
 See R20 README and ANCHOR_DELTA_CERTIFICATE.md. No broad default.
+
+## Optional R21 piecewise multi-anchor alignment
+
+Only when a caller expects repeated/returning local orientations
+inside one explicitly serialized first-scope batch, two exact source
+snapshots may reduce score reads compared with R20. Four snapshots
+are not generally better; every fresh snapshot is exhaustive, and
+arbitrary large phase drift made the frozen refresh policy materially
+worse. Prepared R13/R18 generally outperform it on real source
+panels when their memory is available. Same actual pin qualification,
+original stock scorer, no cross-batch caches or default. See R21
+README, MULTI_ANCHOR_CERTIFICATE.md and raw locked results.

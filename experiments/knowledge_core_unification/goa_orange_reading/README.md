@@ -993,3 +993,61 @@ See `ANCHOR_DELTA_CERTIFICATE.md`, `R20_REPEATED_INTERACTION_PROTOCOL.json`,
 `R20_GROUPED_QUALIFICATION_{PROTOCOL,RESULTS}.json`. Benchmarks and
 tests are reproducible; physical semantic or free-generation learning
 is not established.
+
+## R21 — bounded multi-anchor delta envelope, piecewise local cognition
+
+R21 keeps at most two or four exact stock-dot snapshots inside one
+explicit serialized caller sequence, under the same retained ceiling
+as energy16. Every current block bound is the minimum of valid
+conservative R20 bounds. Refresh only on the exact original full
+role/zone scope, and only under the frozen measured-survival/drift
+policy; it exhaustively scans the actual current request and may emit
+that scan's exact scores. Subsequent final ranks are recomputed by the
+stock scorer. FIFO drops an old snapshot before refresh if capped.
+No dormant source touches, cross-call cache, changed activation,
+decoder or source authority. See MULTI_ANCHOR_CERTIFICATE.md.
+
+Locked tests: 45,696/45,696 exact reads (5,712 direct, 39,984
+comparisons) across seven synthetic/HAPT/participant-disjoint MHEALTH
+source panels and seven sequence regimes. 10,752 direct numerical
+min-bound checks; cap/scope/empty/stale and receipt-pin controls.
+Full reading suite at that stage 86/86. All 392 representative
+working-allocation samples passed the declared working envelope;
+source currentness independently qualified in all arms. Same actual
+activation groups: 440 grouped censuses vs 5,712 individual diagnostics
+per arm, group qualification hashes 2,480,128 B vs 8,873,984 B
+individual emitted-receipt payload hash volume. No bypass.
+
+Median across seven source panels, relative to single-anchor R20:
+
+| Regime | 2-anchor exact source slices | 2-anchor cold logical proxy | 2-anchor cold CPU | 4-anchor cold CPU |
+|---|---:|---:|---:|---:|
+| Nearby all | 100% | 100% | 105% | 109% |
+| Nearby fragmented | 100% | 100% | 127% | 116% |
+| Generic reversed large | 158% | 157% | 181% | 226% |
+| Mask/phase drift | 100% | 100% | 110% | 119% |
+| Piecewise two | 42.8% | 64.1% | 70.1% | 60.8% |
+| Piecewise four | 69.7% | 82.6% | 71.4% | 74.4% |
+| Alternating two | 45.0% | 75.5% | 55.4% | 66.6% |
+
+Two snapshots use at most39.1% of energy16 retained ceiling, four at
+most78.3%; C512/2048 page peaks397,504 and795,008B. In the 2-state
+regimes, the four-anchor policy actually retains only two. The adverse
+reversed sequence caused328 additional refreshes per policy and
+288/208 evictions; this is a genuine policy failure, not a basis for a
+HELD retune. Piecewise-two/alternating each refresh40 times over40
+sequences, piecewise-four120, with all source initialization, query
+probes and snapshot writes charged. CPU measurements are local,
+fixed-order and noisy, not hardware-universal; logical proxy is not
+physical memory-bus or energy metrology.
+
+On HAPT piecewise-two, R20 136.6ms cold vs R21-2 114ms, but wider
+PCA32 48ms; on independent MHEALTH split2, R20 386.6ms vs R21-2
+270.9ms / R21-4 235ms, already available equal-cap PCA16 102.7ms.
+Prepared screens also win most generic large drift cases. R21 is an
+optional low-retained-memory piecewise/returning alignment operator,
+**not** an automatic refresh policy for arbitrary FPE trajectories.
+R20 remains simpler for nearby cues; larger-cap/strong prepared
+comparators are explicit. Raw locked results, summary and runner:
+R21_MULTI_ANCHOR_{PROTOCOL,RESULTS,SUMMARY}.json and
+benchmark_multi_anchor_interaction.py.
