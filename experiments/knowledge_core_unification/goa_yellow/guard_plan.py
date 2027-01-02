@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from math import isfinite
 
-from .extraction import (ExtractionBudget, GraphRequest, extract_view,
+from .extraction import (ExtractionBudget, GraphRequest, extend_view, extract_view,
                          verify_current_view)
 from .proofs import (HKBRecurrentResult, MAX_RULES, MAX_WORK, Query, Rule,
                      reason_recurrently_hkb)
@@ -21,6 +21,9 @@ class GuardPlanResult:
     reason: HKBRecurrentResult | None
     status: str
     preflight_status: str
+    retry_status: str
+    cache_guard_value: bool
+    retry_fraction: float
     initial_roles: tuple[str, ...]
     selected_roles: tuple[str, ...]
     excluded_laws: tuple[str, ...]  # observed functional guard differs
@@ -30,6 +33,7 @@ class GuardPlanResult:
     precheck_work: int
     preflight_extraction_work: int
     preflight_verification_work: int
+    preflight_retry_work: int
     preflight_selection_work: int
     main_extraction_work: int
     work: int
@@ -41,7 +45,9 @@ def guarded_reason_hkb(world, query: Query, laws: tuple, *, owner: str,
                        extraction_budget: ExtractionBudget,
                        verification_budget: ExtractionBudget,
                        extraction_fraction: float = .6,
-                       guard_fraction: float = .25) -> GuardPlanResult:
+                       guard_fraction: float = .25,
+                       retry_fraction: float = 0.,
+                       cache_guard_value: bool | None = None) -> GuardPlanResult:
     """Use guard observation as a *routing* fact, not as a new learned law.
 
     Spend one explicit pooled logical budget across optional preflight, final
@@ -60,17 +66,22 @@ def guarded_reason_hkb(world, query: Query, laws: tuple, *, owner: str,
     if any(type(x) not in (int,float) or not isfinite(x) or not 0 < x < 1
            for x in (extraction_fraction,guard_fraction)):
         raise ValueError('fractions must be finite in (0,1)')
+    if type(retry_fraction) not in (int,float) or not isfinite(retry_fraction) or not 0 <= retry_fraction < 1:
+        raise ValueError('retry fraction must be finite in [0,1)')
+    if cache_guard_value is None:cache_guard_value=bool(retry_fraction)
+    if type(cache_guard_value) is not bool:raise ValueError('cache_guard_value must be bool')
     if not isinstance(query,Query): raise ValueError('query required')
-    precheck=pre_extract=pre_verify=pre_select=main_extract=0
+    precheck=pre_extract=pre_verify=pre_retry=pre_select=main_extract=0
     initial_roles=selected_roles=()
     inactive=[];missing=[];conflicts=[];unresolved=[]
     preflight='no_guard'
+    retry_status='not_requested'
 
     def result(r,status):
-        return GuardPlanResult(r,status,preflight,initial_roles,selected_roles,
+        return GuardPlanResult(r,status,preflight,retry_status,cache_guard_value,float(retry_fraction),initial_roles,selected_roles,
                                tuple(inactive),tuple(missing),tuple(conflicts),tuple(unresolved),
-                               precheck,pre_extract,pre_verify,pre_select,main_extract,
-                               precheck+pre_extract+pre_verify+pre_select+main_extract+(r.work if r else 0))
+                               precheck,pre_extract,pre_verify,pre_retry,pre_select,main_extract,
+                               precheck+pre_extract+pre_verify+pre_retry+pre_select+main_extract+(r.work if r else 0))
 
     # Typed preflight is required only when pruning is considered; final
     # proof wrapper independently checks all laws/endpoints in every mode.
@@ -109,13 +120,58 @@ def guarded_reason_hkb(world, query: Query, laws: tuple, *, owner: str,
         check_budget=replace(verification_budget,max_work_units=min(verification_budget.max_work_units,allowance-pre_extract))
         verified=verify_current_view(world,view,check_budget,owner=owner)
         pre_verify=verified.work_units
+        retry_allowance=0
+        # Optional candidate. Only an actually skipped atomic posting can
+        # trigger a retry; row count is a cost hint, never evidence of value.
+        # Extend only unresolved guard slots, never the whole graph. Prior
+        # verification and newly read rows share a pooled cap, and the new
+        # view must pass current verification before pruning. On failure keep
+        # the previous verified view (if any), not a partial guard answer.
+        if retry_fraction and view.cost.rows_skipped_before_inspection:
+            target_scan=len(view.slots)*len(guards)
+            remaining=budget-precheck-pre_extract-pre_verify
+            retry_allowance=min(int(remaining*retry_fraction),
+                                16+4*view.cost.rows_skipped_before_inspection+
+                                6*len(guards)+2*len(view.slots)+target_scan)
+            targets=()
+            if retry_allowance>=target_scan:
+                pre_retry=target_scan
+                targets=tuple((query.subject,g) for g in guards
+                              if not any(s.subject==query.subject and s.predicate==g and
+                                         s.status!='truncated' for s in view.slots))
+            else:retry_status='retry_budget'
+            if targets and retry_allowance>target_scan+1:
+                x=extend_view(world,view,targets,extraction_budget,owner=owner,
+                              verification_budget=verification_budget,
+                              max_total_work_units=(retry_allowance-target_scan)//2)
+                pre_retry+=x.work_units
+                retry_status='extension_'+x.status
+                if x.view.view_digest!=view.view_digest:
+                    vb=replace(verification_budget,max_work_units=min(
+                        verification_budget.max_work_units,retry_allowance-pre_retry))
+                    newcheck=verify_current_view(world,x.view,vb,owner=owner)
+                    pre_retry+=newcheck.work_units
+                    if newcheck.ok:
+                        view=x.view;verified=newcheck;retry_status='extended_verified'
+                    else:retry_status='new_view_'+newcheck.reason
+            elif targets:retry_status='retry_budget'
         if not verified.ok:
             preflight='unverified_'+verified.reason
         else:
             # Charge all local guard-index and decision operations. This is
             # an ephemeral index over the bounded preflight view, not HKB.
-            selection_cap=allowance-pre_extract-pre_verify
+            selection_cap=allowance+retry_allowance-pre_extract-pre_verify-pre_retry
             needed=len(view.edges)+len(view.slots)
+            if cache_guard_value:
+                # Verified functional observed slots already guarantee one
+                # value across all supporting receipts. Read the value once
+                # per unique guard predicate; do not rescan corroboration for
+                # every law. Reserve at most the actual bounded index/law
+                # decisions from the remaining total if small preflight caps
+                # would otherwise discard this verified routing evidence.
+                decision_upper=needed+len(laws)+len(guards)
+                remaining=budget-precheck-pre_extract-pre_verify-pre_retry
+                selection_cap=min(remaining,max(selection_cap,decision_upper))
             if needed>selection_cap:
                 preflight='selection_budget'
             else:
@@ -124,13 +180,18 @@ def guarded_reason_hkb(world, query: Query, laws: tuple, *, owner: str,
                 edges={e.id:e for e in view.edges}
                 selected={query.predicate,*guards}
                 admitted=[]
+                guard_values={}
                 preflight='verified'
                 for law in laws:
                     if law.guard is None:
                         selected.update(law.path);continue
                     predicate,value=law.guard
                     slot=slots.get((query.subject,predicate))
-                    cost=1+(len(slot.edge_ids) if slot is not None else 0)
+                    if cache_guard_value:
+                        cost=1+int(slot is not None and slot.status=='observed' and
+                                   slot.functional and predicate not in guard_values)
+                    else:
+                        cost=1+(len(slot.edge_ids) if slot is not None else 0)
                     if pre_select+cost>selection_cap:
                         preflight='selection_partial'
                         selected.update(law.path);unresolved.append(law.key)
@@ -145,13 +206,19 @@ def guarded_reason_hkb(world, query: Query, laws: tuple, *, owner: str,
                     elif slot.status=='missing':
                         missing.append(law.key)
                     elif slot.status=='observed' and slot.functional:
-                        if any(edges[eid].object==value for eid in slot.edge_ids):
+                        if cache_guard_value:
+                            if predicate not in guard_values:
+                                guard_values[predicate]=edges[slot.edge_ids[0]].object
+                            active=guard_values[predicate]==value
+                        else:
+                            active=any(edges[eid].object==value for eid in slot.edge_ids)
+                        if active:
                             selected.update(law.path);admitted.append(law.key)
                         else: inactive.append(law.key)
                     else:
                         selected.update(law.path);unresolved.append(law.key)
                 selected_roles=tuple(sorted(selected))
-    spent=precheck+pre_extract+pre_verify+pre_select
+    spent=precheck+pre_extract+pre_verify+pre_retry+pre_select
     if spent>budget:raise AssertionError('preflight exceeded pooled cap')
     if spent==budget:return result(None,'work_cap')
     depth=max((len(l.path) for l in laws),default=1)

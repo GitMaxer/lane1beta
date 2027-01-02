@@ -586,7 +586,7 @@ class HKBRecurrentResult:
 
 def reason_recurrently_hkb(world, view, query: Query, laws: tuple, *, owner: str,
                            verification_budget, extension_budget, budget: int,
-                           max_rounds: int = 4, force_rules: bool = True,
+                           max_rounds: int = 4, force_rules: bool | None = None,
                            shared_prefix: bool = False) -> HKBRecurrentResult:
     """Validate actual HKB Map scope/typing and request only missing slots.
 
@@ -610,6 +610,10 @@ def reason_recurrently_hkb(world, view, query: Query, laws: tuple, *, owner: str
         raise ValueError("explicit verification and extension budgets required")
     if type(laws) is not tuple or len(laws) > MAX_RULES:
         raise ValueError("bounded HKB law tuple required")
+    if force_rules is None:
+        force_rules = bool(laws)
+    if type(force_rules) is not bool:
+        raise ValueError("force_rules must be bool or None")
     _check_request(query, ())
     if type(max_rounds) is not int or not 1 <= max_rounds <= MAX_ROUNDS:
         raise ValueError("invalid round budget")

@@ -10,6 +10,7 @@ from .adaptive_routing import Mode
 from .extraction import ExtractionBudget, verify_current_view
 from .path_extraction import PathPlan, PathSpec, PlanLimits, extract_path_view
 from .proofs import Query, Rule, reason
+from .path_plan_verify import verify_path_plan
 from .pipeline_pooled import pooled_stage
 
 
@@ -31,6 +32,7 @@ class PathRead:
     stop: str
     # No HKB write, physical endpoint, or brain state authority here.
     execution_permitted: bool = False
+    independent_plan: bool = False
 
     @property
     def work_units(self):
@@ -44,7 +46,8 @@ def _budget(cap,max_roles=32):
 
 
 def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
-              budget: int=512, direct_cap:int=90, audit_laws:bool=False) -> PathRead:
+              budget: int=512, direct_cap:int=90, audit_laws:bool=False,
+              independent_plan:bool=True) -> PathRead:
     """Fast observed fact first, exact directed path plan only if needed.
 
     This API accepts HKB Law objects and checks them against the exact current
@@ -54,7 +57,7 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     """
     if type(budget) is not int or budget<0 or type(direct_cap) is not int or direct_cap<0:
         raise ValueError('nonnegative work caps required')
-    if type(audit_laws) is not bool or not isinstance(query,Query) or type(laws) is not tuple or len(laws)>32:
+    if type(independent_plan) is not bool or type(audit_laws) is not bool or not isinstance(query,Query) or type(laws) is not tuple or len(laws)>32:
         raise ValueError('invalid query/law menu')
     generation=world.version
     type_work=direct_work=path_work=verification_work=proof_work=0
@@ -62,7 +65,8 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
 
     def finish(stop):
         out=PathRead(owner,generation,context,budget,type_work,direct_work,path_work,
-                    verification_work,proof_work,direct,planned,verified,result,stop)
+                    verification_work,proof_work,direct,planned,verified,result,stop,False,
+                    bool(independent_plan and verified is not None and verified.ok and getattr(verified,'independently_closed',False)))
         if out.work_units>budget:
             raise AssertionError('pooled path read exceeded work cap')
         return out
@@ -114,10 +118,17 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     # unspent work flows to verification then proof. Independent verifier
     # checks actual slots; proof independently evaluates all declared rules.
     exp=remaining//2
+    authorized_digest=p.digest
     planned=extract_path_view(world,p,_budget(exp),owner=owner,limits=PlanLimits())
     path_work=planned.work_units
     if path_work>exp:raise AssertionError('extraction cap exceeded')
-    verified=verify_current_view(world,planned.view,_budget(remaining-path_work),owner=owner)
+    if independent_plan:
+        verified=verify_path_plan(world,p,planned,_budget(remaining-path_work),owner=owner,
+                                  expected_plan_digest=authorized_digest,expected_laws=laws)
+    else:
+        # Diagnostic only: this validates present slots, not the declaration
+        # coverage. Do not transport a derived result as independently closed.
+        verified=verify_current_view(world,planned.view,_budget(remaining-path_work),owner=owner)
     verification_work=verified.work_units
     if not verified.ok:return finish('view_refused:'+verified.reason)
     proof_cap=remaining-path_work-verification_work
@@ -128,7 +139,8 @@ def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
     # A true conflict or stale refusal is permitted even if the remaining
     # unrelated plan was incomplete. A positive conclusion requires closed
     # planned path coverage plus independent complete proof.
-    if r.status in ('fact','derived') and (not planned.complete or not r.complete):
+    if r.status in ('fact','derived') and (not planned.complete or not r.complete or
+            (independent_plan and not verified.independently_closed)):
         return finish('plan_incomplete')
     if world.version!=generation:return finish('snapshot_changed')
     result=r

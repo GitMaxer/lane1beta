@@ -24,6 +24,7 @@ class TestPathRead(unittest.TestCase):
                         self.assertEqual(proof_class(r.result),oracle)
                         self.assertTrue(r.plan.complete)
                         self.assertTrue(r.verified_view.ok)
+                        self.assertTrue(r.independent_plan)
                     self.assertFalse(r.execution_permitted);self.assertEqual(w.version,before)
                 self.assertEqual(proof_class(r.result),oracle)
 
@@ -46,3 +47,28 @@ class TestPathRead(unittest.TestCase):
         r=read_path(w,owner='owner',context='C',query=Query('s','r','undefined'),budget=50)
         self.assertEqual(r.stop,'ill_typed_query')
         self.assertEqual(r.work_units,3)
+
+    def test_strict_verifier_rejects_omitted_live_slot(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        from .path_extraction import extract_path_view
+        from . import path_read as mod
+        w,l,q,p=make_fixture(self.h,'branching',32401)
+        actual=read_path(w,owner=p.owner,context=p.context,query=q,laws=l,budget=100000,audit_laws=True)
+        self.assertTrue(actual.independent_plan)
+        def forged(world,plan,budget,**kwargs):
+            good=extract_path_view(world,plan,budget,**kwargs)
+            # Remove one required observed terminal slot and its edge rows.
+            v=good.view; target=next(s for s in reversed(v.slots) if s.edge_ids)
+            keys=set(target.edge_ids)
+            evil=replace(v,edges=tuple(e for e in v.edges if e.id not in keys),
+                         slots=tuple(s for s in v.slots if s!=target))
+            return replace(good,view=evil)
+        with patch.object(mod,'extract_path_view',forged):
+            out=mod.read_path(w,owner=p.owner,context=p.context,query=q,laws=l,budget=100000,audit_laws=True)
+        self.assertIsNone(out.result)
+        self.assertFalse(out.independent_plan)
+        self.assertTrue(out.stop.startswith('view_refused:'))
+        diagnostic=read_path(w,owner=p.owner,context=p.context,query=q,laws=l,budget=100000,audit_laws=True,independent_plan=False)
+        self.assertFalse(diagnostic.independent_plan)
+        self.assertEqual(diagnostic.result.status,actual.result.status)
