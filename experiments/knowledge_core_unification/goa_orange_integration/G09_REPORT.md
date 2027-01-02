@@ -1,0 +1,7 @@
+# G09 — Prepared exact role screening joins the same native authority
+
+R02 is now accepted at the G05 consumer only as the exact known `PreparedRoleSession` type, subject to the same live bank, issued receipt and batch authority checks. No generic subclass or arbitrary FP64 candidate can bypass native exact rescoring. Tests confirm ordinary and interval-screened reads yield identical sources, advisory digest and native selection pin; one live qualification census in both. Prepared arrays are bounded explicitly and opt-in; known one-off tiny Flat cue is not a speed improvement claim. R02 measurements justify it only for repeated role top-k with sufficient setup amortization.
+
+Recomputed G05 on independent tiny Flat seeds 14107/14111, actual acquired pages: **2/2 prepared-vs-ordinary selection exact**; 6/6 typed roles, 4/4 trace parity vs existing direct RACR, 16/16 exact positive afferent joins over 88 physical ticks. Same free-generation failure (`[]`, `no_mesh_event`) preserved. Exact native lease equality allows the same existing readout, not a new decoder. Prepared numeric byte count recorded per owner. The prior G05 report is preserved separately; this phase does not double-count the same seed/prompt outcomes as independent evidence.
+
+`INTEGRATION.md` documents both authority paths and the explicitly missing bridge between detached externally verified HKB and native acquired-page observations. Scope is readout-neutral detached GOA; no main/multidimensional changes.

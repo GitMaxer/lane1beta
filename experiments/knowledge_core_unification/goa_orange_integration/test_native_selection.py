@@ -3,6 +3,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from ..goa_orange_reading.fixtures import make_bank,activation
 from ..goa_orange_reading.reading import LocalReadingSession
+from ..goa_orange_reading.role_screen import PreparedRoleSession
 from .native_selection import select_native_roles
 from ziwago.memory.native_knowledge_core import HarmonicCode,Event
 from ziwago.memory.native_knowledge_coordinates import CoordinateView
@@ -30,6 +31,18 @@ class TestNativeSelection(unittest.TestCase):
         self.assertEqual(tuple(p.key for p in selection.prepared.role_pins),keys)
         self.assertEqual(selection.prepared.source,code.fingerprint)
         self.assertFalse(selection.execution_permitted);self.assertEqual(a.bank.fingerprint(),before)
+
+    def test_prepared_screen_exact_same_authority(self):
+        a,code,keys=fixture();s,r=role_reads(a.bank,code)
+        ordinary=select_native_roles(a,s,r)
+        ps=PreparedRoleSession(a.bank,max_prepared_bytes=len(a.bank.pages)*(64*8+3*4));act=activation(a.bank,code)
+        screens=[ps.prepare_role(i,code,act)for i in range(3)]
+        screened=tuple(ps.read_screened(p,code,act,threshold=.2,limit=2).receipt for p in screens)
+        result=select_native_roles(a,ps,screened)
+        self.assertEqual(result.status,ordinary.status);self.assertEqual(result.sources,ordinary.sources)
+        self.assertEqual(result.prepared.atlas_digest,ordinary.prepared.atlas_digest)
+        self.assertEqual(result.prepared.selection_pin,ordinary.prepared.selection_pin)
+        self.assertEqual(result.qualification_calls,1)
 
     def test_refuse_tie(self):
         a,code,keys=fixture();p=a.bank.pages[0];stock=activation(a.bank,p.code)

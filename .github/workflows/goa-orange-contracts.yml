@@ -43,7 +43,7 @@ jobs:
           python - <<'PY'
           import json
           s=json.load(open('goa-native-selection.json'))['summary']
-          assert s['completed']==2 and s['roles_selected']==6 and s['exact_traces']==4
+          assert s['prepared_selection_exact']==2 and s['completed']==2 and s['roles_selected']==6 and s['exact_traces']==4
           assert s['exact_role_rows']==16 and s['effective_joins']==16
           PY
       - uses: actions/upload-artifact@v4

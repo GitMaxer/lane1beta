@@ -9,6 +9,7 @@ from dataclasses import dataclass,field
 from hashlib import sha256
 import json,math
 from ..goa_orange_reading.reading import LocalReadingSession
+from ..goa_orange_reading.role_screen import PreparedRoleSession
 from ..goa_orange_native.role_bridge import prepare_native_read,PreparedRoleRead
 from ziwago.memory.native_knowledge_core import ROLES
 from ziwago.memory.native_geometric_cognition import NKB2GeometryPort
@@ -34,7 +35,7 @@ def select_native_roles(adapter,reading,results,*,min_gap=.05):
     additional explicit reader qualification enumerations; native prepare
     has its own existing authority checks, not included or hidden as avoided.
     """
-    if not isinstance(adapter,NKB2GeometryPort) or type(reading) is not LocalReadingSession or reading.bank is not adapter.bank:
+    if not isinstance(adapter,NKB2GeometryPort) or type(reading) not in (LocalReadingSession,PreparedRoleSession) or reading.bank is not adapter.bank:
         raise ValueError('same live native bank required')
     rr=tuple(results)
     if len(rr)!=3 or not math.isfinite(min_gap) or min_gap<=0:raise ValueError('three roles and positive finite margin required')
