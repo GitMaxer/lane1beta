@@ -58,6 +58,25 @@ class ObservationIntent:
             raise ValueError('explicit current observation intent required')
 
 
+OBSERVED_SUFFICIENT_OBJECTIVE='observed_sufficient_else_conditional'
+
+@dataclass(frozen=True)
+class ObservedSufficientTask:
+    """Explicit single functional answer; complete conditional only on missing."""
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    objective: str
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple or type(self.query) is not Query
+                or self.query.object is not None or type(self.objective) is not str
+                or self.objective!=OBSERVED_SUFFICIENT_OBJECTIVE):
+            raise ValueError('explicit single answer observed-sufficient objective required')
+
+# Preserve standalone intent identity without eagerly loading its implementation.
+ObservedSufficientTask.__module__ = __package__ + '.observed_sufficient'
+
+
 @dataclass(frozen=True)
 class GraphWork:
     extraction: int=0

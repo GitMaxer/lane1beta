@@ -7,7 +7,8 @@ existing 64D owner batch, not a second geometry. All graph work is query-local.
 """
 from dataclasses import dataclass, replace
 from .resource_math import resource_cap
-from .cognitive_types import ResourceHint, RelationIntent, ObservationIntent, GraphWork, CognitiveResult
+from .cognitive_types import (ResourceHint, RelationIntent, ObservationIntent, GraphWork, CognitiveResult,
+                              ObservedSufficientTask, OBSERVED_SUFFICIENT_OBJECTIVE)
 from .fast_menu import _dispatch_current_explicit
 from .extraction import (ExtractionBudget, GraphRequest, NavigationBatch,
                          extract_view, verify_current_view, StaleSnapshot)
@@ -159,6 +160,36 @@ class RecursiveHypotheticalIntent:
                 or type(self.declared_universe) is not bool
                 or type(self.method) is not str or self.method not in ('symbolic','exhaustive','branch')):
             raise ValueError('explicit bounded finite hypothetical proposal query required')
+
+
+@dataclass(frozen=True)
+class RecursiveHypotheticalConflictIntent:
+    """Explicit finite overlay incompatibility, or joint conflict/completion.
+
+    This is not a request for a negative fact, global consistency verdict,
+    actual proof, or native execution. Both mode and method are explicit.
+    """
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    target: str
+    proposals: tuple
+    declared_universe: bool
+    mode: str
+    method: str
+
+    def __post_init__(self):
+        from .regular_hypothetical import Proposal
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.query) is not Query or self.query.object is not None
+                or type(self.target) is not str or not self.target.strip() or len(self.target)>256
+                or type(self.proposals) is not tuple or len(self.proposals)>64
+                or not all(type(p) is Proposal for p in self.proposals)
+                or type(self.declared_universe) is not bool
+                or type(self.mode) is not str or type(self.method) is not str
+                or not ((self.mode=='conflicts' and self.method in ('symbolic','exhaustive','branch','projected','structural_branch'))
+                        or (self.mode=='joint' and self.method in ('pruned','separate','separate_branch')))):
+            raise ValueError('explicit bounded finite hypothetical conflict diagnostic required')
 
 
 @dataclass(frozen=True)
@@ -802,9 +833,16 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,NestedSourceIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='nested_conditional_source_diagnostic'
+    elif type(intent) is ObservedSufficientTask:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose=OBSERVED_SUFFICIENT_OBJECTIVE
     elif isinstance(intent,ObservationIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='observation_only'
+    elif type(intent) is RecursiveHypotheticalConflictIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose=('recursive_finite_hypothetical_conflicts' if intent.mode=='conflicts'
+                 else 'recursive_finite_hypothetical_joint_diagnostic')
     elif type(intent) is RecursiveHypotheticalIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_finite_hypothetical_completion'
@@ -850,6 +888,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
     if type(intent) is LargeCardinalityIntent:
         return read_large_cardinality(world,intent,budget=budget,cap=cap,binding=hkb_binding,navigation=navigation,audit_mode=audit_mode,build_mode=build_mode)
+    if type(intent) is ObservedSufficientTask:
+        return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding,
+                                          audit_mode=audit_mode,build_mode=build_mode)
     if isinstance(intent,ObservationIntent):
         return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)
     if isinstance(intent,LogicalReuseIntent):
@@ -1051,6 +1092,21 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                   mode=intent.operator,qualification=intent.qualification)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if type(intent) is RecursiveHypotheticalConflictIntent:
+        if navigation is not None:raise ValueError('hypothetical conflict diagnostic requires explicit finite typed proposals')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        if intent.mode=='conflicts':
+            from .hypothetical_conflicts import minimal_hypothetical_conflicts
+            run=minimal_hypothetical_conflicts
+        else:
+            from .hypothetical_conflict_prune import joint_hypothetical_conflicts_and_completion
+            run=joint_hypothetical_conflicts_and_completion
+        r=run(hkb_binding,world,intent.pin,intent.query,intent.laws,
+              target=intent.target,proposals=intent.proposals,total_work_units=cap,
+              declared_universe=intent.declared_universe,method=intent.method)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
     if type(intent) is RecursiveHypotheticalIntent:
         if navigation is not None:raise ValueError('hypothetical completion requires explicit finite typed proposals')
         if not isinstance(hkb_binding,HKBReadBinding):
