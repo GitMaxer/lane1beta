@@ -122,3 +122,21 @@ and conservative memory envelope missed some useful exact options. Use
 PLAN_COST_GUIDANCE.md and existing explicit R16 decision guidance.
 The gated advisory API returns no eligible model recommendation when CAL
 fails. All authority/native scorer contracts remain unchanged.
+
+## Optional R20 serialized nearby interaction
+
+For an explicit short, caller-serialized sequence of nearby local query
+orientations and a tight retained memory cap, R20 can bind a fresh
+anchor within the original active source/role/zone scope and use only
+conservative dot-delta bounds. Every emitted score is still exact
+native FP32. No reusable source authority or cross-batch cache. Do not
+prejudge an unseen result or use this with uncovered scope; the
+complete batch refuses before scanning. Real HAPT/MHEALTH often favors
+already prepared energy/PCA views; reversed or changing fragmented
+cues can erase the advantage. If source-current serialization cannot
+be ensured, use ordinary exact reads and individual live qualification.
+An optional grouped mode shares the existing full census only within
+the same actual activation pin and rehashes all unique emitted pages.
+The grouped qualifier is available equally to strong direct/prepared
+readers; this is not an anchor-specific authority optimization.
+See R20 README and ANCHOR_DELTA_CERTIFICATE.md. No broad default.

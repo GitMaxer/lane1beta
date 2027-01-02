@@ -921,3 +921,75 @@ timing claim. Raw measured source/query/setup/memory results in
 `R19_{DEV,CAL,HELD}_MEASUREMENTS.json`, dev model, frozen CAL gate,
 HELD summary and compressed per-workload estimates
 `R19_{CAL,HELD}_WORKLOADS.json.gz`; reproducible evaluator and tests.
+
+## R20 — exact serialized nearby-query anchor interaction
+
+A caller may explicitly issue a short sequence of local 64D cues over a
+current source session. Anchor raw FP32 dot products and stock norms are
+retained **only inside that batch** for the selected role/zone scope.
+The outward Cauchy–Schwarz delta bound includes source/query norms and
+native FP32 rounding, denominator changes and zero-cutoff behavior.
+It is an upper screen only: every admitted final score is recomputed by
+the original exact native scorer. The first request exhaustively scores
+its selected scope; later requests must stay within that authorized
+scope or the entire batch refuses before scanning. Each actual C, role,
+zone, threshold, chart/phase and ZAP activation remains separately
+qualified, as does each exact emitted source. No graph traversal,
+cross-call geometry/currentness cache or changed runtime decoder.
+
+The prelocked R20 protocol and held panels (HAPT and two independent
+MHEALTH splits, plus isotropic/correlated synthetic sources) yielded
+13,056 exact reads across direct, anchor, energy16/32 and PCA16/32
+(10,880 comparisons, 2,176 direct); 14/14 out-of-scope refusals.
+Adversarial tests exercised 21,504 conservative raw-dot bounds, near ties,
+large reversed cues, masks, phase and activation drift, stale sources,
+and cap checks. Full reading suite: 84/84 tests. Anchor memory (actual
+retained logical arrays): 18.5KB HAPT, 102.5KB MHEALTH, and 198.8KB on
+2,048 C512 synthetic pages, roughly 19% of energy16. All modeled working
+caps satisfied; allocation peaks measured separately, not RSS.
+
+Nearby all-zone subsequent exact-source slices were 0.7–10.5% of direct,
+including exhaustive initialization total was 14–38%; fragmented total
+24.5–62.6%. Cold logical traffic including preparation was 29.5–71.7%
+of direct for nearby all zones, 40.3–96% fragmented; reversed cues rose
+to 118–128%. This proxy is not physical memory-bus or energy metrology;
+authority hash traffic is accounted separately. The optimized norm
+kernel is outward-equivalent to the original certificate and was
+checked against 12,288 source rows; the initial partial original-kernel
+benchmark is preserved rather than misrepresented as a full run.
+
+Illustrative cold median CPU sequence groups in milliseconds:
+
+| Source / nearby all | Direct | Anchor | Best prepared cold | Best prepared warm |
+|---|---:|---:|---:|---:|
+| Isotropic 512 C256 | 596.9 | 72.7 | 88.4 | 60.8 |
+| Isotropic 2048 C512 | 1184.5 | 187.0 | 509.1 | 407.8 |
+| Correlated 2048 C512 | 1001.3 | 205.4 | 130.9 | 50.7 |
+| HAPT | 65.6 | 25.6 | 24.6 | 16.3 |
+| MHEALTH split 1 | 305.4 | 120.5 | 93.8 | 44.2 |
+| MHEALTH split 2 | 336.8 | 133.9 | 92.3 | 43.3 |
+
+These are measured local CPU samples, not hardware-universal estimates.
+Prepared paths explicitly fallback to direct where the actual role mask
+changes outside their prepared contract. R20 is a useful low-memory
+nearby sequence option (especially isotropic large banks), but
+exhaustive initialization and reversed/fragmented trajectories can
+erase benefit. Strong already-prepared readers are faster on much of
+the real source data. No automatic dispatch or default.
+
+A separately prelocked grouped-qualification follow-on used the same
+actual activation pin groups across all six arms, preserving the
+individual exact results. 2,400/2,400 exact reads; 336 actual grouped
+censuses instead of 2,400 individual diagnostics (-86%); qualification
+hash bytes 1,830,912 vs 4,706,304 (-61.1%), CPU 172 vs835ms (ordered
+local diagnostics, not randomized timing). Nearby same-pin whole-zone
+groups benefited most; reversed and mask-drift reads still require more
+unique page hashes. Existing `qualify_results` performs full live census
+and all unique winner hashes, no authority shortcut; consumers must
+requalify if currentness is uncertain. Default remains per-item.
+
+See `ANCHOR_DELTA_CERTIFICATE.md`, `R20_REPEATED_INTERACTION_PROTOCOL.json`,
+`R20_REPEATED_INTERACTION_RESULTS.json`, summary and
+`R20_GROUPED_QUALIFICATION_{PROTOCOL,RESULTS}.json`. Benchmarks and
+tests are reproducible; physical semantic or free-generation learning
+is not established.
