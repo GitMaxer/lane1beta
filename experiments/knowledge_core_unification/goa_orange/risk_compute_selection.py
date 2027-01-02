@@ -72,7 +72,7 @@ class FitFamily:
             (self.source_mean,self.source_scale,self.target_mean,self.target_scale))
 
 
-def fit_family(X,Y,g,*,task,compact_rank,scaling=None,scaling_groups=()):
+def fit_family(X,Y,g,*,task,compact_rank,scaling=None,scaling_groups=(),models_requested=MODELS):
     """Complete FIT-only family. Shared normalization, same input groups."""
     t0=perf_counter()
     x,y=np.asarray(X,dtype=float),np.asarray(Y,dtype=float)
@@ -96,18 +96,25 @@ def fit_family(X,Y,g,*,task,compact_rank,scaling=None,scaling_groups=()):
     else:
         xm=np.zeros(ds);xs=np.ones(ds);ym=np.zeros(dt);ys=np.ones(dt)
     X=(x-xm)/xs;Y=(y-ym)/ys
-    M,t,_=grouped_select(X,Y,g)
-    grid=tuple(k for k in (1,2,3,4,6,8,12,16)if k<=max_rank)
-    if max_rank not in grid:grid=tuple(sorted((*grid,max_rank)))
-    if compact_rank not in grid:grid=tuple(sorted((*grid,compact_rank)))
-    # Exact final map construction and strict candidate mechanism. Fast
-    # private CV scoring proven in CSA09; near-tie falls back strict.
-    reduced=select_rank_family_fast(X,Y,g,ranks=grid).selection
-    scores={r[0]:r[2]for r in reduced.fit_group_scores}
-    small=min((m for m in reduced.per_rank if m.requested_rank<=compact_rank),
-              key=lambda m:(scores[m.requested_rank],m.requested_rank))
-    models={"mean":MeanCandidate(w@Y),"rank_small":small,
-            "rank_best":reduced.best_rank,"full":DenseCandidate(M,t)}
+    if not models_requested or not set(models_requested)<=set(MODELS):
+        raise ValueError("known FIT model names")
+    models={}
+    if "mean" in models_requested: models["mean"]=MeanCandidate(w@Y)
+    if "full" in models_requested:
+        M,t,_=grouped_select(X,Y,g)
+        models["full"]=DenseCandidate(M,t)
+    if set(models_requested)&{"rank_small","rank_best"}:
+        grid=tuple(k for k in (1,2,3,4,6,8,12,16)if k<=max_rank)
+        if max_rank not in grid:grid=tuple(sorted((*grid,max_rank)))
+        if compact_rank not in grid:grid=tuple(sorted((*grid,compact_rank)))
+        # Exact final map construction and strict candidate mechanism. Fast
+        # private CV scoring proven in CSA09; near-tie falls back strict.
+        reduced=select_rank_family_fast(X,Y,g,ranks=grid).selection
+        scores={r[0]:r[2]for r in reduced.fit_group_scores}
+        small=min((m for m in reduced.per_rank if m.requested_rank<=compact_rank),
+                  key=lambda m:(scores[m.requested_rank],m.requested_rank))
+        if "rank_small" in models_requested: models["rank_small"]=small
+        if "rank_best" in models_requested: models["rank_best"]=reduced.best_rank
     return FitFamily(models,task,xm,xs,ym,ys,full_bytes,
                      8*((ds+dt)*compact_rank+dt),compact_rank,
                      tuple(sorted(set(g)|set(scaling_groups))),1000*(perf_counter()-t0))
@@ -132,14 +139,14 @@ class NestedFit:
     execution_permitted:bool=field(default=False,init=False)
 
 
-def fit_outer(X,Y,groups,*,task,compact_rank,scale_reference=None):
+def fit_outer(X,Y,groups,*,task,compact_rank,scale_reference=None,models_requested=MODELS):
     """Nested group CV: outer validation group absent from scaling, rank and λ selection."""
     t0=perf_counter()
     x,y,g=np.asarray(X,dtype=float),np.asarray(Y,dtype=float),np.asarray(groups)
     unique=sorted(set(g))
     if len(unique)<5:
         raise ValueError("five independent FIT groups for nested selection")
-    errors={name:[]for name in MODELS}
+    errors={name:[]for name in models_requested}
     if scale_reference is not None:
         rx,ry,rg=(np.asarray(v)for v in scale_reference)
         if task!="wisdm" or not set(g)<=set(rg) or rx.shape[1]!=x.shape[1]or ry.shape[1]!=y.shape[1]:
@@ -155,11 +162,11 @@ def fit_outer(X,Y,groups,*,task,compact_rank,scale_reference=None):
     for group in unique:
         keep=g!=group
         f=fit_family(x[keep],y[keep],g[keep],task=task,compact_rank=compact_rank,
-                     scaling=scaling(group),scaling_groups=scale_groups(group))
-        for name in MODELS:
+                     scaling=scaling(group),scaling_groups=scale_groups(group),models_requested=models_requested)
+        for name in models_requested:
             errors[name].append(tuple(map(float,f.errors(name,x[~keep],y[~keep]))))
     final=fit_family(x,y,g,task=task,compact_rank=compact_rank,scaling=scaling(),
-                     scaling_groups=scale_groups())
+                     scaling_groups=scale_groups(),models_requested=models_requested)
     return NestedFit(final,tuple(int(u)for u in unique),{k:tuple(v)for k,v in errors.items()},
                      1000*(perf_counter()-t0),len(unique))
 
@@ -179,7 +186,7 @@ def risk_table(nested,tolerance):
     if not isinstance(tolerance,(int,float))or not np.isfinite(tolerance)or tolerance<=0:
         raise ValueError("positive predeclared tolerance")
     out={}
-    for name in MODELS:
+    for name in nested.outer_errors:
         e=nested.outer_errors[name]
         # One vote per independent outer FIT group, never one vote per
         # repeated activity window. Bounded normalized squared loss =
