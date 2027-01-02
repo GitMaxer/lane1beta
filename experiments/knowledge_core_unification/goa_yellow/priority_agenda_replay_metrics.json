@@ -1,0 +1,204 @@
+{
+  "agenda_source_sha256": "6f401ba55a31482ecc8481397c31aeb35f46a620bd2cdac9bd9ffefb08b3a0f9",
+  "frontier_source_sha256": {
+    "adaptive_routing": "b7b945e2dea89fdcb84c7d9809ba804ced044a721c27eb5177a59d7052ac09dd",
+    "benchmark_frontier_ordering": "998c84d9502070176461814de8e90f58e7485fbf4d7f9bd1ebc7c39eaa4756f6",
+    "extraction": "fbf8af39fa0c4ed95328c00301e2fbc407036f51233daa60997c52c150eb7a83",
+    "frontier_ordering": "dfd340533f761c6c63b05b48a690408bbce89ed33f8b34386a04f93f7e8ce682",
+    "linear_path_extraction": "46d914dffde741f79a0c521fcd74e9836d618d9159791ab108fd68fb94f5260f",
+    "path_extraction": "450998a966d1699d2d5757613579e450ba8e7018f5a3fc1feb3d91b89966d704",
+    "path_plan_verify": "3a155dac0ec7030bae14c0369aea4ad5caf63605772ce4c13d4e1f3781975e43",
+    "path_read": "2b8f1f3438dde109a7a9fd3b299e597dd8c1827350a3f5582ac7b233567f1e48",
+    "pipeline_pooled": "af189558b511cc7906f6f63549fd7a25842671e7cf9a5aa5ace085a9ff21b3f6",
+    "proofs": "8938cc2fe2ed7228e14c5a84be68e20a66b9809a6c358f5b7a95ead11c49a4ce"
+  },
+  "hkb_sha256": "68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998",
+  "protocol": {
+    "event_fee": "one per newly admitted consumer + explicit removal",
+    "families": [
+      "direct_flood",
+      "sibling_conflict_late",
+      "guard_conflict_mix",
+      "wide_reconvergence",
+      "shared_prefix_laws",
+      "long_short_compete",
+      "source_replica",
+      "heterogeneous_fanout",
+      "repeated_role_cycles"
+    ],
+    "fresh_seeds": [
+      125101,
+      125107,
+      125113,
+      125131
+    ],
+    "policies": [
+      "structural",
+      "depth",
+      "breadth"
+    ],
+    "queries": 108,
+    "scope": "coalesced completed-decision trace replay only; no end-to-end claim"
+  },
+  "results": {
+    "breadth": {
+      "actual_original_correct": 61,
+      "actual_original_query_work": 35304,
+      "actual_original_selection_work": 12045,
+      "agenda_stats": {
+        "aggregate_ops": 19,
+        "comparisons": 820,
+        "lookups": 933,
+        "pop_attempts": 386,
+        "priority_ops": 547,
+        "stale_pops": 0,
+        "writes": 2780
+      },
+      "by_pending_size": {
+        "1": {
+          "decisions": 165,
+          "heap_work": 1257,
+          "producer_event_work": 179,
+          "scan_work": 912
+        },
+        "2-4": {
+          "decisions": 115,
+          "heap_work": 1478,
+          "producer_event_work": 181,
+          "scan_work": 2061
+        },
+        "5-8": {
+          "decisions": 81,
+          "heap_work": 1858,
+          "producer_event_work": 161,
+          "scan_work": 5587
+        },
+        "9+": {
+          "decisions": 25,
+          "heap_work": 892,
+          "producer_event_work": 102,
+          "scan_work": 2772
+        }
+      },
+      "coalesced_mutations": 547,
+      "equal": 0,
+      "heap_cheaper": 26,
+      "heap_costlier": 65,
+      "heap_plus_event_work": 6108,
+      "heap_work": 5485,
+      "parity": 386,
+      "peak_pending": 12,
+      "producer_event_work": 623,
+      "queries": 108,
+      "queries_with_completed_decisions": 91,
+      "reduction_on_completed_decisions": 0.46099541122485,
+      "scan_completed_work": 11332
+    },
+    "depth": {
+      "actual_original_correct": 63,
+      "actual_original_query_work": 35213,
+      "actual_original_selection_work": 11831,
+      "agenda_stats": {
+        "aggregate_ops": 0,
+        "comparisons": 868,
+        "lookups": 917,
+        "pop_attempts": 395,
+        "priority_ops": 522,
+        "stale_pops": 0,
+        "writes": 3104
+      },
+      "by_pending_size": {
+        "1": {
+          "decisions": 141,
+          "heap_work": 996,
+          "producer_event_work": 132,
+          "scan_work": 729
+        },
+        "2-4": {
+          "decisions": 150,
+          "heap_work": 2013,
+          "producer_event_work": 192,
+          "scan_work": 2882
+        },
+        "5-8": {
+          "decisions": 80,
+          "heap_work": 1862,
+          "producer_event_work": 145,
+          "scan_work": 5000
+        },
+        "9+": {
+          "decisions": 24,
+          "heap_work": 935,
+          "producer_event_work": 101,
+          "scan_work": 2673
+        }
+      },
+      "coalesced_mutations": 522,
+      "equal": 0,
+      "heap_cheaper": 45,
+      "heap_costlier": 46,
+      "heap_plus_event_work": 6376,
+      "heap_work": 5806,
+      "parity": 395,
+      "peak_pending": 12,
+      "producer_event_work": 570,
+      "queries": 108,
+      "queries_with_completed_decisions": 91,
+      "reduction_on_completed_decisions": 0.434952144629564,
+      "scan_completed_work": 11284
+    },
+    "structural": {
+      "actual_original_correct": 64,
+      "actual_original_query_work": 33643,
+      "actual_original_selection_work": 9170,
+      "agenda_stats": {
+        "aggregate_ops": 19,
+        "comparisons": 996,
+        "lookups": 1018,
+        "pop_attempts": 447,
+        "priority_ops": 571,
+        "stale_pops": 0,
+        "writes": 3402
+      },
+      "by_pending_size": {
+        "1": {
+          "decisions": 184,
+          "heap_work": 1397,
+          "producer_event_work": 197,
+          "scan_work": 825
+        },
+        "2-4": {
+          "decisions": 133,
+          "heap_work": 1750,
+          "producer_event_work": 185,
+          "scan_work": 1843
+        },
+        "5-8": {
+          "decisions": 101,
+          "heap_work": 2272,
+          "producer_event_work": 164,
+          "scan_work": 4100
+        },
+        "9+": {
+          "decisions": 29,
+          "heap_work": 1034,
+          "producer_event_work": 103,
+          "scan_work": 2037
+        }
+      },
+      "coalesced_mutations": 571,
+      "equal": 0,
+      "heap_cheaper": 24,
+      "heap_costlier": 67,
+      "heap_plus_event_work": 7102,
+      "heap_work": 6453,
+      "parity": 447,
+      "peak_pending": 12,
+      "producer_event_work": 649,
+      "queries": 108,
+      "queries_with_completed_decisions": 91,
+      "reduction_on_completed_decisions": 0.1934128336172629,
+      "scan_completed_work": 8805
+    }
+  }
+}

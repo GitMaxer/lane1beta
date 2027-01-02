@@ -18,6 +18,7 @@ import unittest
 from .adaptive_routing import resource_cap
 from .cognitive_menu import RelationIntent, GraphIntent, ResourceHint, dispatch
 from .extraction import GraphRequest, NavigationBatch, NavigationSeed
+from .navigation_read import NavigationIntent
 from .proofs import Query
 from .goa_native import SnapshotPin
 from .stock_resource import (ResourceLease,ZonalObservation,ResourceRequest,
@@ -34,12 +35,13 @@ def world_fixture(Map=FixtureMap, RoleClass=Role, FactClass=Fact):
 
 
 class Fixture:
-    def __init__(self, *,atp=(1.,1.),ado=(0.,0.),world=None,intent=None,zones=(0,1)):
+    def __init__(self, *,atp=(1.,1.),ado=(0.,0.),world=None,intent=None,zones=(0,1),navigation=None):
         self.world=world_fixture() if world is None else world
         self.intent=RelationIntent("owner",self.world.version,"ctx",Query("a","r","b")) if intent is None else intent
         self.native=object()
         self.snapshot=SnapshotPin("owner",self.world.version,"ctx",self.world.scope_versions["ctx"])
-        self.request=bind_resource_request(self.intent,snapshot=self.snapshot,source_pin=SOURCE,zones=zones)
+        self.navigation=navigation
+        self.request=bind_resource_request(self.intent,snapshot=self.snapshot,source_pin=SOURCE,zones=zones,navigation=navigation)
         self.observed=ZonalObservation(FIXTURE_ORIGIN,10,10,10.,"awake",2,zones,atp,ado)
         self.read_calls=0
 
@@ -55,7 +57,7 @@ class Fixture:
 
     def query(self,budget=1024,**kwargs):
         lease=self.lease();ticket=lease.issue(self.request)
-        opts=dict(budget=budget,lease=lease,ticket=ticket,source_pin=SOURCE,allow_fixture=True)
+        opts=dict(budget=budget,lease=lease,ticket=ticket,source_pin=SOURCE,allow_fixture=True,navigation=self.navigation)
         opts.update(kwargs)
         return dispatch_with_resource(self.world,self.intent,**opts)
 
@@ -191,6 +193,88 @@ class ResourceControls(unittest.TestCase):
         for x in (high,low,none):
             self.assertLessEqual(x.result.charged,x.quota.effective_budget)
             self.assertFalse(x.execution_permitted or x.result.execution_permitted)
+        self.assertEqual(w.version,before)
+
+    def navigation_fixture(self, *,same=False,single=False,max_candidates=64):
+        w=FixtureMap({"a":"A","x":"A","off":"A","b":"B","c":"B"},(Role("r","A","B"),),
+                     (Fact("fa","ctx","a","r","b","source-a"),
+                      Fact("fx","ctx","x","r","b" if same else "c","source-x"),
+                      Fact("fo","ctx","off","r","c","source-off")))
+        cue=(1.,)+(0.,)*63
+        q=GraphRequest('owner',w.version,'ctx',('r',),1,cue=cue,active_zones=(0,),
+                       expected_scope_version=w.scope_versions['ctx'])
+        candidates=(NavigationSeed('a',0,cue),NavigationSeed('off',1,cue)) if single else (
+            NavigationSeed('a',0,cue),NavigationSeed('x',0,cue),NavigationSeed('off',1,cue))
+        nav=NavigationBatch('owner',w.version,'ctx',candidates)
+        return w,NavigationIntent(q,max_candidates=max_candidates),nav
+
+    def test_navigation_resource_cap_preserves_exact_alternatives_and_active_zones(self):
+        w,intent,nav=self.navigation_fixture();before=w.version
+        high=Fixture(world=w,intent=intent,navigation=nav,zones=(0,),atp=(1.,),ado=(0.,)).query(2048)
+        low=Fixture(world=w,intent=intent,navigation=nav,zones=(0,),atp=(.5,),ado=(0.,)).query(2048)
+        zero=Fixture(world=w,intent=intent,navigation=nav,zones=(0,),atp=(0.,),ado=(0.,)).query(2048)
+        self.assertEqual((high.quota.effective_budget,low.quota.effective_budget,zero.quota.effective_budget),(2048,1024,0))
+        self.assertEqual((high.result.status,low.result.status),('ambiguous','ambiguous'))
+        self.assertEqual(high.result.result.alternatives,low.result.result.alternatives)
+        self.assertEqual(tuple(a.subject for a in high.result.result.alternatives),('a','x'))
+        self.assertEqual(tuple(a.values for a in high.result.result.alternatives),(('b',),('c',)))
+        for r in (high,low,zero):
+            self.assertEqual(r.result.purpose,'navigation_alternatives')
+            self.assertFalse(r.result.result.identity_verified or r.execution_permitted)
+            self.assertTrue(all(not a.identity_verified for a in r.result.result.alternatives))
+            self.assertLessEqual(r.result.charged,r.quota.effective_budget)
+        self.assertEqual(zero.result.status,'unresolved');self.assertEqual(zero.result.charged,0)
+        self.assertEqual(w.version,before)
+
+    def test_navigation_agreement_single_and_truncation_not_identity(self):
+        for opts,status in (({'same':True},'invariant_over_selected'),
+                            ({'single':True},'single_candidate_alternative'),
+                            ({'same':True,'max_candidates':1},'alternatives_incomplete')):
+            w,intent,nav=self.navigation_fixture(**opts)
+            r=Fixture(world=w,intent=intent,navigation=nav,zones=(0,),atp=(1.,),ado=(0.,)).query(2048)
+            self.assertEqual(r.result.status,status)
+            self.assertFalse(r.result.result.identity_verified)
+            self.assertTrue(all(not a.identity_verified for a in r.result.result.alternatives))
+
+    def test_navigation_current_batch_and_explicit_active_zone_binding(self):
+        w,i,n=self.navigation_fixture();f=Fixture(world=w,intent=i,navigation=n,zones=(0,),atp=(1.,),ado=(0.,))
+        for nav in (None,replace(n,owner='other'),replace(n,generation='old'),replace(n,context='other')):
+            with self.subTest(nav=nav),self.assertRaises(ValueError):
+                bind_resource_request(i,snapshot=f.snapshot,source_pin=SOURCE,zones=(0,),navigation=nav)
+        for request,zones in ((i.request,(1,)),(replace(i.request,active_zones=()),(0,)),
+                              (replace(i.request,expected_scope_version='old'),(0,))):
+            with self.subTest(zones=zones),self.assertRaises(ValueError):
+                bind_resource_request(replace(i,request=request),snapshot=f.snapshot,source_pin=SOURCE,zones=zones,navigation=n)
+        # Same query, but a relabelled/reordered source batch cannot reuse cap.
+        changed=(replace(n,candidates=n.candidates[::-1]),
+                 replace(n,candidates=(replace(n.candidates[0],zone=1),*n.candidates[1:])),
+                 replace(n,candidates=(replace(n.candidates[0],vector=(0.,1.)+(0.,)*62),*n.candidates[1:])))
+        for nav in changed:
+            L=f.lease();ticket=L.issue(f.request)
+            with self.assertRaisesRegex(ValueError,'source/intent'):
+                dispatch_with_resource(w,i,budget=2048,lease=L,ticket=ticket,source_pin=SOURCE,navigation=nav,allow_fixture=True)
+        # Bound entire supplied batch, independently of selection prefix.
+        full=replace(n,candidates=n.candidates[:1]*256)
+        self.assertNotEqual(intent_fingerprint(i,full),intent_fingerprint(i,n))
+        with self.assertRaises(ValueError):intent_fingerprint(i,replace(full,candidates=full.candidates+(n.candidates[0],)))
+
+    def test_actual_hkb_conditional_support_mode_resource_cap_preserves_status(self):
+        path=os.environ.get('GOA_HKB_ULTIMATE_CORE')
+        if not path or not Path(path).is_file():self.skipTest('set GOA_HKB_ULTIMATE_CORE')
+        name='goa_resource_support_hkb_fixture';spec=importlib.util.spec_from_file_location(name,path)
+        h=importlib.util.module_from_spec(spec);sys.modules[name]=h;spec.loader.exec_module(h)
+        w=h.Map({'s':'T','a':'T','b':'T'},tuple(h.Role(r,'T','T') for r in ('x','y','head')),
+                (h.Fact('x','ctx','s','x','a','body1'),h.Fact('y','ctx','a','y','b','body2'),
+                 h.Fact('h','ctx','s','head','b','independent')))
+        laws=(h.Law('law',('x','y'),'head'),);before=w.version
+        for mode in ('support_scalar','support_masked','support_blockers'):
+            i=RelationIntent('owner',w.version,'ctx',Query('s','head'),laws,True,mode)
+            high=Fixture(world=w,intent=i).query(8192)
+            low=Fixture(world=w,intent=i,atp=(.5,1.),ado=(0.,0.)).query(8192)
+            self.assertEqual((high.result.status,low.result.status),('conditional_supported','conditional_supported'))
+            self.assertTrue(high.result.result.path.independent_plan and low.result.result.path.independent_plan)
+            self.assertEqual(high.result.result.support.values,low.result.result.support.values)
+            self.assertFalse(high.result.execution_permitted or low.result.execution_permitted)
         self.assertEqual(w.version,before)
 
     def test_owner_state_advance_during_detached_dispatch_refuses(self):

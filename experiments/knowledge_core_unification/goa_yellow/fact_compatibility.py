@@ -129,7 +129,8 @@ def classify_fact_pairs(world: Any, *, scope: str, version: str, scope_version: 
 
 
 def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
-               keys: Iterable[str], budget: int, build_budget: int|None=None) -> FactGraph:
+               keys: Iterable[str], budget: int, build_budget: int|None=None,
+               constructor: str='original') -> FactGraph:
     """Classify once; optionally precharge the independently validated constructor.
 
     The legacy form meters record/pair classification but not constructor work.
@@ -137,6 +138,8 @@ def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
     classification is identical and the original validating graph constructor
     is retained. A partial build never exposes an executable graph.
     """
+    if constructor not in ('original','selected') or constructor=='selected' and build_budget is None:
+        raise ValueError('metered constructor choice required')
     p=classify_fact_pairs(world,scope=scope,version=version,scope_version=scope_version,
                           keys=keys,budget=budget)
     graph=None;receipt=None;complete=p.complete
@@ -144,8 +147,12 @@ def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
         if build_budget is None:
             graph=CompatibilityGraph.from_edges(p.ids,p.compatible,p.forbidden)
         else:
-            from .graph_builder import build_from_explicit_pairs
-            receipt=build_from_explicit_pairs(p.ids,p.compatible,p.forbidden,budget=build_budget)
+            if constructor=='selected':
+                from .constructor_selector import build_selected_from_explicit_pairs
+                receipt=build_selected_from_explicit_pairs(p.ids,p.compatible,p.forbidden,budget=build_budget)
+            else:
+                from .graph_builder import build_from_explicit_pairs
+                receipt=build_from_explicit_pairs(p.ids,p.compatible,p.forbidden,budget=build_budget)
             graph=receipt.graph;complete=receipt.ok
     if world.version!=version or world.scope_versions.get(scope)!=scope_version:
         raise ValueError('HKB changed during graph construction')
@@ -153,7 +160,7 @@ def fact_graph(world: Any, *, scope: str, version: str, scope_version: str,
 
 
 def qualified_fact_graph(world, view, extraction_budget, *, owner: str,
-                         pair_budget: int,build_budget:int|None=None):
+                         pair_budget: int,build_budget:int|None=None,constructor:str='original'):
     """Closed-view graph for reasoning; recheck every admitted slot first.
 
     Return (graph_build, verification_receipt). The receipt records separate
@@ -169,5 +176,5 @@ def qualified_fact_graph(world, view, extraction_budget, *, owner: str,
     # Full slot closure verified, including alternative conflicting facts.
     result = fact_graph(world, scope=view.context, version=view.generation,
                         scope_version=view.scope_version,
-                        keys=(edge.id for edge in view.edges), budget=pair_budget,build_budget=build_budget)
+                        keys=(edge.id for edge in view.edges), budget=pair_budget,build_budget=build_budget,constructor=constructor)
     return result, verification

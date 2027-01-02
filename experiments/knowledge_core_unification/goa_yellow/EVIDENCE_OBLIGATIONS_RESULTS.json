@@ -1,0 +1,436 @@
+{
+  "budget_boundary": {
+    "every_lower_cap_no_complete_plan": 163,
+    "exact": 163
+  },
+  "hkb_blob_git_sha1": "c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31",
+  "named_cases": {
+    "alternative_minimal": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "premise_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "competing_values_no_head": {
+      "native": "law_conflict",
+      "obligations": [
+        "review_competing_proofs"
+      ],
+      "plans": [],
+      "result": "revision_required"
+    },
+    "conflicting_premise": {
+      "native": "map_conflict",
+      "obligations": [
+        "resolve_conflict"
+      ],
+      "plans": [],
+      "result": "revision_required"
+    },
+    "dependent_head": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "independent_head_source"
+      ],
+      "plans": [
+        [
+          "c",
+          "head_source_only",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "guard_repair": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "guard_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "inferred_blocked_body": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "inferred",
+      "obligations": [
+        "premise_alternative",
+        "premise_alternative",
+        "head_observation"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_then_head",
+          3,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "inferred_head": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "inferred",
+      "obligations": [
+        "head_observation"
+      ],
+      "plans": [
+        [
+          "c",
+          "head_source_only",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "multiple_repairs": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "premise_alternative",
+        "premise_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          2,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "pin_revalidation": {
+      "closure": [
+        [
+          "c",
+          "stale_law",
+          "refused"
+        ]
+      ],
+      "native": "inferred",
+      "obligations": [
+        "head_observation",
+        "law_revalidation"
+      ],
+      "plans": [
+        [
+          "c",
+          "head_source_only",
+          1,
+          true
+        ]
+      ],
+      "result": "obligations"
+    },
+    "premise_repair_existing_head": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "premise_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "repair_then_head": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "premise_alternative",
+        "independent_head_source"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_then_head",
+          2,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "repeated_shape_guard_and_body": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "guard_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "shared_repair_multi_values": {
+      "closure": [
+        [
+          "c",
+          "supported",
+          "conditional_supported"
+        ],
+        [
+          "d",
+          "supported",
+          "conditional_supported"
+        ]
+      ],
+      "native": "dependent_match",
+      "obligations": [
+        "premise_alternative"
+      ],
+      "plans": [
+        [
+          "c",
+          "repair_for_existing_head",
+          1,
+          false
+        ],
+        [
+          "d",
+          "repair_for_existing_head",
+          1,
+          false
+        ]
+      ],
+      "result": "obligations"
+    },
+    "stale_law": {
+      "native": "stale_law",
+      "obligations": [
+        "law_revalidation"
+      ],
+      "plans": [],
+      "result": "revision_required"
+    },
+    "unknown_missing_path": {
+      "native": "unknown",
+      "obligations": [],
+      "plans": [],
+      "result": "unknown"
+    }
+  },
+  "negative_controls": {
+    "alternative_minimal": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "dependent_head": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "guard_repair": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "inferred_blocked_body": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_dependency_status": "dependent_match",
+        "wrong_dependency_supported": false,
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "inferred_head": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "inferred",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "multiple_repairs": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "pin_revalidation": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "inferred",
+        "wrong_source_status": "stale_law",
+        "wrong_source_supported": false
+      }
+    ],
+    "premise_repair_existing_head": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "repair_then_head": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_dependency_status": "dependent_match",
+        "wrong_dependency_supported": false,
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "repeated_shape_guard_and_body": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ],
+    "shared_repair_multi_values": [
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      },
+      {
+        "omitted_one_supported": false,
+        "omitted_status": "dependent_match",
+        "wrong_source_status": "dependent_match",
+        "wrong_source_supported": false
+      }
+    ]
+  },
+  "obligation_kinds": {
+    "guard_alternative": 44,
+    "head_observation": 156,
+    "independent_head_source": 148,
+    "law_revalidation": 54,
+    "premise_alternative": 280,
+    "resolve_conflict": 1,
+    "review_competing_proofs": 1
+  },
+  "routes": {
+    "head_source_only": 119,
+    "repair_for_existing_head": 41,
+    "repair_then_head": 185
+  },
+  "scope": "synthetic facts on exact pinned external HKB; closure uses only detached test Map.revise with externally supplied synthetic observations; no GOA/HKB write, invented negative, or native authorization",
+  "stale_reacquire_only": true,
+  "sufficiency_failures": [],
+  "truncated_lookup_only": true,
+  "unique_structural_sets": 169,
+  "worlds": {
+    "deduplicated_union_external_observations": 628,
+    "independent_minimum_attempted": 345,
+    "independent_minimum_confirmed": 345,
+    "pin_revalidation_confirmed": 53,
+    "pin_revalidation_required": 53,
+    "plans": 345,
+    "result_no_obligation": 7,
+    "result_obligations": 164,
+    "result_revision_required": 3,
+    "result_unknown": 1,
+    "sufficiency_attempted": 292,
+    "sufficiency_confirmed": 292,
+    "sum_individual_external_observations": 729,
+    "union_pin_revalidation": 27,
+    "union_sufficiency_values_attempted": 292,
+    "union_sufficiency_values_confirmed": 292,
+    "union_worlds_attempted": 164,
+    "worlds": 175
+  }
+}

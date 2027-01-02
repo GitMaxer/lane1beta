@@ -11,6 +11,7 @@ from .adaptive_routing import resource_cap
 from .extraction import (ExtractionBudget, GraphRequest, NavigationBatch,
                          extract_view, verify_current_view, StaleSnapshot)
 from .fact_compatibility import fact_graph
+from .grouped_fact_masks import grouped_fact_graph, verify_group_certificate
 from .operators import (max_clique, maximal_cliques, max_kplex, max_quasiclique,
                         verify_search_result, verify_enumeration_result)
 from .hybrid_clique import hybrid_max_clique, verify_hybrid_result
@@ -22,6 +23,7 @@ from .navigation_read import NavigationIntent, read_navigation
 from .proofs import Query
 from .hkb_direct import HKBReadBinding, DirectBudget, direct_hkb_read
 from .support_read import read_support
+from .obligation_read import read_obligations
 from .budget_audit import (worst_case_audit_reserve, audit_search_result, audit_hybrid_result,
                            audit_relaxed_core, audit_enumeration_result,
                            audit_component_enumeration, audit_root_certificate)
@@ -52,7 +54,7 @@ class RelationIntent:
     mode: str='strict_path'
 
     def __post_init__(self):
-        if self.mode not in ('strict_path','hkb_visible','support_scalar','support_masked','support_blockers') or type(self.audit_laws) is not bool:
+        if self.mode not in ('strict_path','hkb_visible','support_scalar','support_masked','support_blockers','obligation_plan') or type(self.audit_laws) is not bool:
             raise ValueError('invalid relation mode')
         if self.mode!='strict_path' and (not self.laws or self.query.object is not None):
             raise ValueError('HKB/source-support read requires declared laws and unfiltered head')
@@ -99,13 +101,15 @@ class GraphWork:
     record_pair: int=0
     graph_build_reserved: int=0
     graph_build_work: int=0
+    grouping_work: int=0
+    group_verification_work: int=0
     search: int=0
     witness_audit_reserved: int=0
     witness_audit_work: int=0
 
     @property
     def total(self):
-        return self.extraction+self.verification+self.record_pair+self.graph_build_work+self.search+self.witness_audit_work
+        return self.extraction+self.verification+self.record_pair+self.graph_build_work+self.grouping_work+self.group_verification_work+self.search+self.witness_audit_work
 
 
 @dataclass(frozen=True)
@@ -130,6 +134,7 @@ class CognitiveResult:
     view_verification: Any=None
     cost_scope: str='pooled_declared'
     audit_receipt: Any=None
+    group_audit_receipt: Any=None
 
     @property
     def charged(self):return self.relation_work if self.work is None else self.work.total
@@ -140,10 +145,10 @@ def _limit(cap):
     return cap
 
 
-def _shape(cap):
+def _shape(cap,max_edges=128):
     return ExtractionBudget(max_work_units=cap,max_candidates=min(128,cap),max_seeds=min(8,cap),
                             max_roles=min(16,cap),max_role_checks=cap,max_lookups=cap,max_rows=cap,
-                            max_edges=min(128,cap),max_nodes=min(128,cap+1))
+                            max_edges=min(max_edges,cap),max_nodes=min(max_edges+1,cap+1))
 
 
 def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
@@ -158,7 +163,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     reservation and never compare it with native physical work.
     """
     budget=_limit(budget)
-    if audit_mode not in ('metered','legacy_shape') or build_mode not in ('exact','legacy_shape'):
+    if audit_mode not in ('metered','legacy_shape') or build_mode not in ('exact','legacy_shape','selected','grouped'):
         raise ValueError('invalid audit or build mode')
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
@@ -186,6 +191,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                view_digest=r.view_digest,relation_work=r.work_units)
     if isinstance(intent,RelationIntent):
         if navigation is not None:raise ValueError('relation identity must be explicit, not inferred from navigation')
+        if intent.mode=='obligation_plan':
+            r=read_obligations(world,owner=owner,context=context,query=intent.query,laws=intent.laws,budget=cap)
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
         if intent.mode.startswith('support_'):
             method={'support_scalar':'complement_scalar','support_masked':'masked','support_blockers':'masked_blockers'}[intent.mode]
             r=read_support(world,owner=owner,context=context,query=intent.query,laws=intent.laws,budget=cap,method=method)
@@ -207,7 +215,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         status=r.result.status if r.result is not None else 'unresolved'
         return CognitiveResult(purpose,owner,generation,context,budget,cap,status,r.stop,r,
                                relation_work=r.work_units)
-    work=GraphWork();view=None;out=None;f=None;verified=None;audit_receipt=None
+    work=GraphWork();view=None;out=None;f=None;verified=None;audit_receipt=None;group_audit=None
     def finish(status,why,result=None,cert=False):
         if work.total>cap:raise AssertionError('graph menu exceeded declared cap')
         if world.version!=generation:
@@ -216,13 +224,14 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                view.view_digest if view is not None else None,work,
                                independently_certified=cert,query_view=view,
                                pair_evidence=f,view_verification=verified,
-                               cost_scope='pooled_'+('exact_build' if build_mode=='exact' else 'shape_build')+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit'),
-                               audit_receipt=audit_receipt)
+                               cost_scope='pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit'),
+                               audit_receipt=audit_receipt,group_audit_receipt=group_audit)
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    eb=_shape(cap//3)
+    edge_limit=512 if build_mode=='grouped' else 128
+    eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
     try:
@@ -231,26 +240,46 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         return finish('refused','stale_view_request')
     work=replace(work,extraction=view.cost.work_units)
     if not view.complete:return finish('unresolved','incomplete_current_view')
-    vb=_shape(min(cap-work.total,cap//3+eb.max_work_units-work.extraction))
-    verified=verify_current_view(world,view,vb,owner=owner)
-    work=replace(work,verification=verified.work_units)
-    if not verified.ok:return finish('refused_or_unresolved','current_view:'+verified.reason)
-    n=len(view.edges)
+    vb=_shape(min(cap-work.total,cap//3+eb.max_work_units-work.extraction),edge_limit)
+    if build_mode=='grouped':
+        # Same actual closure verification as the pair controls. Low-level
+        # grouped inventory has no independent query-closure claim; the outer
+        # verified current view is the separate closure authority.
+        verified=verify_current_view(world,view,vb,owner=owner)
+        work=replace(work,verification=verified.work_units)
+        if not verified.ok:return finish('refused_or_unresolved','current_view:'+verified.reason)
+        charge=4+2*len(view.edges)
+        if charge>cap-work.total:return finish('unresolved','group_inventory_budget')
+        f=grouped_fact_graph(world,keys=tuple(e.id for e in view.edges),owner=owner,
+              generation=generation,scope=context,scope_version=view.scope_version,
+              budget=cap-work.total-charge)
+        work=replace(work,grouping_work=charge+f.group_work,
+                     graph_build_work=f.build_receipt.work if f.build_receipt is not None else 0)
+        if not f.ok:return finish('refused_or_unresolved','grouped_build:'+f.reason)
+        group_audit=verify_group_certificate(world,f,owner=owner,budget=cap-work.total)
+        work=replace(work,group_verification_work=group_audit.work)
+        if not group_audit.ok:return finish('refused_or_unresolved','group_audit:'+group_audit.reason)
+    else:
+        verified=verify_current_view(world,view,vb,owner=owner)
+        work=replace(work,verification=verified.work_units)
+        if not verified.ok:return finish('refused_or_unresolved','current_view:'+verified.reason)
+        n=len(view.edges)
+        if not n:return finish('unresolved','no_current_fact_candidates')
+        pairs=n*(n-1)//2
+        pair_cap=n+pairs;build_reserve=3*n+4*pairs
+        remaining=cap-work.total
+        if pair_cap>remaining or (build_mode=='legacy_shape' and pair_cap+build_reserve>remaining):
+            return finish('unresolved','pair_or_build_budget')
+        f=fact_graph(world,scope=context,version=generation,scope_version=view.scope_version,
+                     keys=(e.id for e in view.edges),budget=pair_cap,
+                     build_budget=(remaining-pair_cap) if build_mode!='legacy_shape' else None,
+                     constructor='selected' if build_mode=='selected' else 'original')
+        construction=f.build_receipt.work if build_mode!='legacy_shape' and f.build_receipt is not None else build_reserve
+        work=replace(work,record_pair=f.work,graph_build_reserved=build_reserve,graph_build_work=construction)
+        if not f.complete or f.graph is None:
+            return finish('unresolved','pair_or_exact_build_budget')
+    n=f.graph.size
     if not n:return finish('unresolved','no_current_fact_candidates')
-    pairs=n*(n-1)//2
-    # Charge all fact reference resolutions/pair checks and a fixed shape
-    # reservation for graph validation/adjacency build before making the graph.
-    pair_cap=n+pairs;build_reserve=3*n+4*pairs
-    remaining=cap-work.total
-    if pair_cap>remaining or (build_mode=='legacy_shape' and pair_cap+build_reserve>remaining):
-        return finish('unresolved','pair_or_build_budget')
-    f=fact_graph(world,scope=context,version=generation,scope_version=view.scope_version,
-                 keys=(e.id for e in view.edges),budget=pair_cap,
-                 build_budget=(remaining-pair_cap) if build_mode=='exact' else None)
-    construction=f.build_receipt.work if build_mode=='exact' and f.build_receipt is not None else build_reserve
-    work=replace(work,record_pair=f.work,graph_build_reserved=build_reserve,graph_build_work=construction)
-    if not f.complete or f.graph is None:
-        return finish('unresolved','pair_or_exact_build_budget')
     g=f.graph
     # Reserve enough for the new independent precharged verifier when
     # affordable. If a valid-receipt bound exceeds available work, allocate a

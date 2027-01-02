@@ -137,3 +137,33 @@ class TestCognitiveMenu(unittest.TestCase):
         tight=dispatch(self.w,GraphIntent(self.req),budget=256)
         self.assertIsNone(tight.result)
         self.assertLessEqual(tight.charged,256)
+
+    def test_exact_cost_selected_constructor_dense(self):
+        h=self.h;entities={'p':'T',**{f'o{i}':'T' for i in range(24)}}
+        w=h.Map(entities,(h.Role('rel','T','T',False),),tuple(h.Fact(f'f{i:02d}','C','p','rel',f'o{i}','coobserved') for i in range(24)))
+        q=GraphRequest('owner',w.version,'C',('rel',),subjects=('p',),expected_scope_version=w.scope_versions['C'])
+        intent=GraphIntent(q)
+        a=dispatch(w,intent,budget=100000,build_mode='exact')
+        b=dispatch(w,intent,budget=100000,build_mode='selected')
+        ga,gb=a.pair_evidence.graph,b.pair_evidence.graph
+        self.assertEqual((ga.ids,ga.rows,ga.forbidden),(gb.ids,gb.rows,gb.forbidden))
+        self.assertEqual(b.pair_evidence.build_receipt.selected_constructor,'transpose')
+        self.assertLess(b.work.graph_build_work,a.work.graph_build_work)
+        self.assertEqual(len(b.result.search.witness),24)
+        self.assertFalse(b.execution_permitted)
+
+    def test_grouped_graph_compact_parity_and_pair_explanation(self):
+        from .grouped_fact_masks import explain_grouped_pair
+        h=self.h;entities={'p':'T',**{f'o{i}':'T' for i in range(24)}}
+        w=h.Map(entities,(h.Role('rel','T','T',False),),tuple(h.Fact(f'f{i:02d}','C','p','rel',f'o{i}','coobserved') for i in range(24)))
+        q=GraphRequest('owner',w.version,'C',('rel',),subjects=('p',),expected_scope_version=w.scope_versions['C'])
+        i=GraphIntent(q)
+        a=dispatch(w,i,budget=100000,build_mode='selected');b=dispatch(w,i,budget=100000,build_mode='grouped')
+        self.assertTrue(b.view_verification.ok);self.assertTrue(b.group_audit_receipt.ok)
+        self.assertFalse(b.pair_evidence.certificate.closed_view_checked)  # outer actual view verifier is authoritative
+        ga,gb=a.pair_evidence.graph,b.pair_evidence.graph
+        self.assertEqual((ga.ids,ga.rows,ga.forbidden),(gb.ids,gb.rows,gb.forbidden))
+        self.assertEqual(len(b.result.search.witness),24)
+        e=explain_grouped_pair(w,b.pair_evidence,'f00','f01',owner='owner',budget=10000)
+        self.assertEqual(e.relation,'coobserved_subject')
+        self.assertFalse(b.execution_permitted)

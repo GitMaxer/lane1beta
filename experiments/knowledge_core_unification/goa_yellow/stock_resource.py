@@ -13,6 +13,7 @@ import math
 from .adaptive_routing import resource_cap
 from .cognitive_menu import RelationIntent, GraphIntent, dispatch
 from .extraction import NavigationBatch
+from .navigation_read import NavigationIntent, NavigationRead
 from .goa_native import SnapshotPin, _name, _sha
 
 MAX_ZONES=32
@@ -47,15 +48,26 @@ def intent_fingerprint(intent, navigation=None):
     This is metadata identity, not proof validation or global geometry.
     Require an explicit existing bounded navigation batch, not a generator.
     """
-    if type(intent) not in (RelationIntent,GraphIntent):
+    if type(intent) not in (RelationIntent,GraphIntent,NavigationIntent):
         raise ValueError("explicit GOA intent required")
-    if navigation is not None and (type(intent) is not GraphIntent or type(navigation) is not NavigationBatch):
-        raise ValueError("bounded graph navigation batch required")
+    if type(intent) is RelationIntent:
+        if navigation is not None:raise ValueError("relation identity is not navigation")
+    else:
+        q=intent.request
+        if q.cue:
+            if (type(navigation) is not NavigationBatch or type(navigation.candidates) is not tuple or
+                len(navigation.candidates)>256 or
+                (navigation.owner,navigation.generation,navigation.context)!=(q.owner,q.generation,q.context)):
+                raise ValueError("bounded current navigation batch required")
+            if not q.active_zones:
+                raise ValueError("explicit active zones required for navigation resource binding")
+        elif navigation is not None:
+            raise ValueError("direct graph route does not use navigation")
     visited=0
     def canon(x,depth=0):
         nonlocal visited
         visited+=1
-        if visited>20000 or depth>10:
+        if visited>32768 or depth>10:
             raise ValueError("bounded intent metadata required")
         if x is None or type(x) is bool:return x
         if type(x) is str:
@@ -68,12 +80,12 @@ def intent_fingerprint(intent, navigation=None):
             if not math.isfinite(x):raise ValueError("finite intent geometry required")
             return x
         if type(x) in (tuple,list):
-            if len(x)>128:raise ValueError("bounded intent sequence required")
-            return tuple(canon(v,depth+1) for v in x)
+            if len(x)>256:raise ValueError("bounded intent sequence required")
+            return (type(x).__name__,tuple(canon(v,depth+1) for v in x))
         if is_dataclass(x) and not isinstance(x,type):
             fs=fields(x)
             if len(fs)>32:raise ValueError("bounded typed intent metadata required")
-            return (type(x).__qualname__,tuple((f.name,canon(getattr(x,f.name),depth+1)) for f in fs))
+            return (type(x).__module__,type(x).__qualname__,tuple((f.name,canon(getattr(x,f.name),depth+1)) for f in fs))
         raise ValueError("unsupported intent metadata")
     return _hash(("goa.resource.intent.v1",canon(intent),canon(navigation)))
 
@@ -100,12 +112,15 @@ class ResourceRequest:
 
 
 def bind_resource_request(intent, *,snapshot:SnapshotPin,source_pin:str,zones:tuple[int,...],navigation=None):
+    if type(snapshot) is not SnapshotPin:raise ValueError("owner generation pin required")
     if type(intent) is RelationIntent:
         identity=(intent.owner,intent.generation,intent.context)
-    elif type(intent) is GraphIntent:
+    elif type(intent) in (GraphIntent,NavigationIntent):
         q=intent.request;identity=(q.owner,q.generation,q.context)
-        if q.active_zones and q.active_zones!=zones:
-            raise ValueError("native resource zones differ from explicit graph zones")
+        if (q.cue and (not q.active_zones or q.active_zones!=zones)) or (q.active_zones and q.active_zones!=zones):
+            raise ValueError("native resource zones differ from explicit graph/navigation zones")
+        if q.expected_scope_version is not None and q.expected_scope_version!=snapshot.scope_version:
+            raise ValueError("foreign/stale navigation scope version")
     else:raise ValueError("explicit GOA intent required")
     if type(snapshot) is not SnapshotPin or identity!=(snapshot.owner,snapshot.generation,snapshot.context):
         raise ValueError("foreign resource intent/snapshot")
@@ -311,6 +326,14 @@ def dispatch_with_resource(world,intent,*,budget:int,lease:ResourceLease,ticket:
         result=dispatch(world,intent,budget=quota.effective_budget,navigation=navigation,hkb_binding=hkb_binding)
         if result.charged>quota.effective_budget or result.execution_permitted:
             raise ValueError("resource cap or detached result violated")
+        allowed_navigation_status={"refused","unresolved","refused_or_unresolved","alternatives_incomplete",
+            "ambiguous_or_unresolved","single_candidate_alternative","invariant_over_selected","ambiguous"}
+        if type(intent) is NavigationIntent and (result.purpose!="navigation_alternatives" or
+                result.status not in allowed_navigation_status or
+                (result.result is not None and (type(result.result) is not NavigationRead or
+                   result.result.identity_verified or result.result.execution_permitted or
+                   any(a.identity_verified for a in result.result.alternatives)))):
+            raise ValueError("navigation alternatives cannot establish identity or proof")
         lease.verify_after(ticket,quota.receipt_sha)
         return ResourceDispatch(quota,result)
     except BaseException:

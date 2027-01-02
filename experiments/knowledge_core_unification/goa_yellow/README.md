@@ -10,7 +10,7 @@ HKB Ultimate is the only evidence authority. GOA reads current observations and 
 - `adaptive_routing`, `pairwise_routing`, `clique_routing`: experimental quality-gain/cost control; strict comparisons so far reject learned operator activation. Empty switch tables do not run. No hidden target features or stored HKB fact answers.
 - `goa_native`, `goa_native_bridge`, `stock_role_transport`, `stock_role_sequence`, `stock_resource`: typed stock 64D handoff/preflight only, no scheduler or native plasticity edit, no production owner association. Actual native physiological efficacy is unqualified.
 
-Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
+Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md), [GY06](GY06_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
 
 Run from the repo root using the independently obtained pinned HKB Ultimate source `a262b357b862b295c8ecb9396e82ceeb407b2b15`, `hkb/core.py` Git blob `c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31`, SHA256 `68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998`:
 
