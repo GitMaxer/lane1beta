@@ -193,6 +193,39 @@ def panel(core,seeds):
         yield family,width,seed,w,laws,force,oracle(core,w,laws)
 
 
+def boundary_checks(core):
+    world,laws,force=fixture(core,'chain',1,93137)
+    q=Query('a','h')
+    req=GraphRequest(OWNER,world.version,SCOPE,minimal_roles(laws),depth=1,subjects=('a',))
+    view=extract_view(world,req,BASE,owner=OWNER)
+    def run(w,v,query,budget):
+        return reason_recurrently_hkb(w,v,query,laws,owner=OWNER,verification_budget=BASE,
+                                      extension_budget=INC,budget=budget,max_rounds=6,force_rules=force)
+    exact=run(world,view,q,4096);threshold=exact.work
+    assert classify(exact)==oracle(core,world,laws)
+    for cap in range(threshold):
+        attempt=run(world,view,q,cap)
+        assert attempt.work<=cap and classify(attempt)[0]=='abstain'
+    at=run(world,view,q,threshold)
+    assert at.work==threshold and classify(at)==classify(exact)
+    revised=world.revise(retract=('row00000',))
+    stale=run(revised,view,q,4096)
+    wrong=run(world,view,Query('a','h','b0'),4096)
+    forged=replace(view,edges=tuple(replace(e,source='forged') if i==0 else e for i,e in enumerate(view.edges)))
+    forged_result=run(world,forged,q,4096)
+    assert stale.reason is wrong.reason is forged_result.reason is None
+    conflicted,claws,cforce=fixture(core,'conflict',4,93141)
+    cview=extract_view(conflicted,GraphRequest(OWNER,conflicted.version,SCOPE,minimal_roles(claws),depth=1,subjects=('a',)),BASE,owner=OWNER)
+    conflict=reason_recurrently_hkb(conflicted,cview,q,claws,owner=OWNER,
+                                    verification_budget=BASE,extension_budget=INC,budget=4096,force_rules=cforce)
+    assert classify(conflict)==('refused',())
+    assert conflict.reason.rounds[0].status=='hypothesis'
+    return {'exact_budget_threshold':threshold,'every_lower_cap_abstained':threshold,
+            'exact_cap_qualified':True,'stale_stop':stale.stop,'wrong_type_stop':wrong.stop,
+            'forged_source_stop':forged_result.stop,
+            'hidden_conflict_rounds':[r.status for r in conflict.reason.rounds]}
+
+
 def run(core):
     modes=('static_minimal','fixed_targeted','recurrent')
     calibration={m:{s:[0,0,0] for s in SPLITS} for m in modes}
@@ -233,7 +266,8 @@ def run(core):
             'optimistic_held_static_each_case_best_split':optimistic_static,
             'optimistic_held_targeted_each_case_best_split':optimistic_targeted,
             'full_budget_median_work':{f'{f}/{m}':median(v) for (f,m),v in full_costs.items()},
-            'non_abstained_semantic_discrepancies':discrepancies,
+            'non_abstained_semantic_discrepancies':discrepancies,'boundary_checks':boundary_checks(core),
+            'audit':'independent post-result current-view verification and HKB oracle comparison are outside decision work; all route-side map reads counted',
             'scope':'synthetic facts on exact pinned external HKB core; no native, geometry, autonomous law acquisition, or speech claim'}
 
 

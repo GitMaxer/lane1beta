@@ -1,0 +1,633 @@
+{
+  "budgets": [
+    128,
+    256,
+    512,
+    1024,
+    4096
+  ],
+  "calibration": {
+    "fixed_targeted": {
+      "0.4": [
+        150,
+        119578,
+        270
+      ],
+      "0.6": [
+        146,
+        119712,
+        270
+      ],
+      "0.8": [
+        146,
+        119722,
+        270
+      ]
+    },
+    "guard_first": {
+      "0.4": [
+        182,
+        85148,
+        270
+      ],
+      "0.6": [
+        182,
+        85488,
+        270
+      ],
+      "0.8": [
+        182,
+        85522,
+        270
+      ]
+    },
+    "recurrent": {
+      "0.4": [
+        150,
+        121682,
+        270
+      ],
+      "0.6": [
+        144,
+        121926,
+        270
+      ],
+      "0.8": [
+        144,
+        121926,
+        270
+      ]
+    },
+    "static_minimal": {
+      "0.4": [
+        130,
+        143456,
+        270
+      ],
+      "0.6": [
+        122,
+        143944,
+        270
+      ],
+      "0.8": [
+        122,
+        143972,
+        270
+      ]
+    }
+  },
+  "calibration_seeds": [
+    94103,
+    94109
+  ],
+  "chosen_split_calibration_only": {
+    "fixed_targeted": 0.4,
+    "guard_first": 0.4,
+    "recurrent": 0.4,
+    "static_minimal": 0.4
+  },
+  "full_budget_median_work": {
+    "active_large": {
+      "fixed_targeted": 1365.0,
+      "guard_first": 1271,
+      "recurrent": 1739.0,
+      "static_minimal": 1273
+    },
+    "both_active": {
+      "fixed_targeted": 2148.0,
+      "guard_first": 1329,
+      "recurrent": 1796.0,
+      "static_minimal": 1283
+    },
+    "conflict_guard": {
+      "fixed_targeted": 205,
+      "guard_first": 107,
+      "recurrent": 178,
+      "static_minimal": 986
+    },
+    "direct": {
+      "fixed_targeted": 28,
+      "guard_first": 28,
+      "recurrent": 28,
+      "static_minimal": 28
+    },
+    "heavy_guard": {
+      "fixed_targeted": 682,
+      "guard_first": 1142,
+      "recurrent": 1056,
+      "static_minimal": 1105
+    },
+    "inactive_large": {
+      "fixed_targeted": 426,
+      "guard_first": 156,
+      "recurrent": 624,
+      "static_minimal": 993
+    },
+    "missing_guard": {
+      "fixed_targeted": 193,
+      "guard_first": 85,
+      "recurrent": 168,
+      "static_minimal": 976
+    },
+    "stale_inactive": {
+      "fixed_targeted": 412,
+      "guard_first": 15,
+      "recurrent": 171,
+      "static_minimal": 979
+    },
+    "unguarded": {
+      "fixed_targeted": 1088,
+      "guard_first": 635,
+      "recurrent": 1249,
+      "static_minimal": 635
+    }
+  },
+  "held": {
+    "fixed_targeted": {
+      "abstain": 180,
+      "attempts": 405,
+      "correct": 225,
+      "unsafe": 0,
+      "work": 179367
+    },
+    "guard_first": {
+      "abstain": 132,
+      "attempts": 405,
+      "correct": 273,
+      "unsafe": 0,
+      "work": 127722
+    },
+    "recurrent": {
+      "abstain": 180,
+      "attempts": 405,
+      "correct": 225,
+      "unsafe": 0,
+      "work": 182523
+    },
+    "static_minimal": {
+      "abstain": 210,
+      "attempts": 405,
+      "correct": 195,
+      "unsafe": 0,
+      "work": 215184
+    }
+  },
+  "held_by_budget": {
+    "1024": {
+      "fixed_targeted": {
+        "abstain": 18,
+        "attempts": 81,
+        "correct": 63,
+        "unsafe": 0,
+        "work": 43971
+      },
+      "guard_first": {
+        "abstain": 21,
+        "attempts": 81,
+        "correct": 60,
+        "unsafe": 0,
+        "work": 31110
+      },
+      "recurrent": {
+        "abstain": 27,
+        "attempts": 81,
+        "correct": 54,
+        "unsafe": 0,
+        "work": 44385
+      },
+      "static_minimal": {
+        "abstain": 33,
+        "attempts": 81,
+        "correct": 48,
+        "unsafe": 0,
+        "work": 55266
+      }
+    },
+    "128": {
+      "fixed_targeted": {
+        "abstain": 63,
+        "attempts": 81,
+        "correct": 18,
+        "unsafe": 0,
+        "work": 9114
+      },
+      "guard_first": {
+        "abstain": 54,
+        "attempts": 81,
+        "correct": 27,
+        "unsafe": 0,
+        "work": 7791
+      },
+      "recurrent": {
+        "abstain": 54,
+        "attempts": 81,
+        "correct": 27,
+        "unsafe": 0,
+        "work": 8895
+      },
+      "static_minimal": {
+        "abstain": 60,
+        "attempts": 81,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 8913
+      }
+    },
+    "256": {
+      "fixed_targeted": {
+        "abstain": 57,
+        "attempts": 81,
+        "correct": 24,
+        "unsafe": 0,
+        "work": 17190
+      },
+      "guard_first": {
+        "abstain": 33,
+        "attempts": 81,
+        "correct": 48,
+        "unsafe": 0,
+        "work": 12267
+      },
+      "recurrent": {
+        "abstain": 54,
+        "attempts": 81,
+        "correct": 27,
+        "unsafe": 0,
+        "work": 16563
+      },
+      "static_minimal": {
+        "abstain": 69,
+        "attempts": 81,
+        "correct": 12,
+        "unsafe": 0,
+        "work": 18306
+      }
+    },
+    "4096": {
+      "fixed_targeted": {
+        "abstain": 6,
+        "attempts": 81,
+        "correct": 75,
+        "unsafe": 0,
+        "work": 79620
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 81,
+        "correct": 81,
+        "unsafe": 0,
+        "work": 56556
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 81,
+        "correct": 75,
+        "unsafe": 0,
+        "work": 84765
+      },
+      "static_minimal": {
+        "abstain": 0,
+        "attempts": 81,
+        "correct": 81,
+        "unsafe": 0,
+        "work": 100446
+      }
+    },
+    "512": {
+      "fixed_targeted": {
+        "abstain": 36,
+        "attempts": 81,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 29472
+      },
+      "guard_first": {
+        "abstain": 24,
+        "attempts": 81,
+        "correct": 57,
+        "unsafe": 0,
+        "work": 19998
+      },
+      "recurrent": {
+        "abstain": 39,
+        "attempts": 81,
+        "correct": 42,
+        "unsafe": 0,
+        "work": 27915
+      },
+      "static_minimal": {
+        "abstain": 48,
+        "attempts": 81,
+        "correct": 33,
+        "unsafe": 0,
+        "work": 32253
+      }
+    }
+  },
+  "held_by_family": {
+    "active_large": {
+      "fixed_targeted": {
+        "abstain": 36,
+        "attempts": 45,
+        "correct": 9,
+        "unsafe": 0,
+        "work": 36363
+      },
+      "guard_first": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 30225
+      },
+      "recurrent": {
+        "abstain": 36,
+        "attempts": 45,
+        "correct": 9,
+        "unsafe": 0,
+        "work": 39066
+      },
+      "static_minimal": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 30321
+      }
+    },
+    "both_active": {
+      "fixed_targeted": {
+        "abstain": 36,
+        "attempts": 45,
+        "correct": 9,
+        "unsafe": 0,
+        "work": 41982
+      },
+      "guard_first": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 31083
+      },
+      "recurrent": {
+        "abstain": 36,
+        "attempts": 45,
+        "correct": 9,
+        "unsafe": 0,
+        "work": 39615
+      },
+      "static_minimal": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 30501
+      }
+    },
+    "conflict_guard": {
+      "fixed_targeted": {
+        "abstain": 9,
+        "attempts": 45,
+        "correct": 36,
+        "unsafe": 0,
+        "work": 9327
+      },
+      "guard_first": {
+        "abstain": 9,
+        "attempts": 45,
+        "correct": 36,
+        "unsafe": 0,
+        "work": 5004
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 8367
+      },
+      "static_minimal": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 26274
+      }
+    },
+    "direct": {
+      "fixed_targeted": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1260
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1260
+      },
+      "recurrent": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1260
+      },
+      "static_minimal": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1260
+      }
+    },
+    "heavy_guard": {
+      "fixed_targeted": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 21450
+      },
+      "guard_first": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 28764
+      },
+      "recurrent": {
+        "abstain": 33,
+        "attempts": 45,
+        "correct": 12,
+        "unsafe": 0,
+        "work": 27252
+      },
+      "static_minimal": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 28113
+      }
+    },
+    "inactive_large": {
+      "fixed_targeted": {
+        "abstain": 21,
+        "attempts": 45,
+        "correct": 24,
+        "unsafe": 0,
+        "work": 16224
+      },
+      "guard_first": {
+        "abstain": 9,
+        "attempts": 45,
+        "correct": 36,
+        "unsafe": 0,
+        "work": 6768
+      },
+      "recurrent": {
+        "abstain": 27,
+        "attempts": 45,
+        "correct": 18,
+        "unsafe": 0,
+        "work": 20520
+      },
+      "static_minimal": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 26415
+      }
+    },
+    "missing_guard": {
+      "fixed_targeted": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 8826
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 3825
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 7977
+      },
+      "static_minimal": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 26061
+      }
+    },
+    "stale_inactive": {
+      "fixed_targeted": {
+        "abstain": 18,
+        "attempts": 45,
+        "correct": 27,
+        "unsafe": 0,
+        "work": 15876
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 675
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 8094
+      },
+      "static_minimal": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 26121
+      }
+    },
+    "unguarded": {
+      "fixed_targeted": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 28059
+      },
+      "guard_first": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 20118
+      },
+      "recurrent": {
+        "abstain": 30,
+        "attempts": 45,
+        "correct": 15,
+        "unsafe": 0,
+        "work": 30372
+      },
+      "static_minimal": {
+        "abstain": 24,
+        "attempts": 45,
+        "correct": 21,
+        "unsafe": 0,
+        "work": 20118
+      }
+    }
+  },
+  "held_seeds": [
+    94121,
+    94129,
+    94133
+  ],
+  "hkb_blob_git_sha1": "c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31",
+  "paired_guard_vs_controls": {
+    "fixed_targeted": {
+      "both": 216,
+      "control_only": 9,
+      "guard_only": 57,
+      "neither": 123
+    },
+    "recurrent": {
+      "both": 219,
+      "control_only": 6,
+      "guard_only": 54,
+      "neither": 126
+    },
+    "static_minimal": {
+      "both": 189,
+      "control_only": 6,
+      "guard_only": 84,
+      "neither": 126
+    }
+  },
+  "pruning_counts": {
+    "missing_guard_unknown_not_false": 45,
+    "role_pruned": 153,
+    "stale_preflight_refused": 45,
+    "verified": 234
+  },
+  "scope": "actual pinned HKB core with synthetic facts; deterministic guard gate; no native, geometry, autonomous law acquisition, or speech claim",
+  "unsafe_discrepancies": []
+}

@@ -1,0 +1,50 @@
+name: GOA-YELLOW contracts
+on:
+  push:
+    branches: [GOA-yellow]
+    paths:
+      - 'experiments/knowledge_core_unification/goa_yellow/**'
+      - '.github/workflows/goa-yellow-contracts.yml'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  detached-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ziwago
+            experiments/knowledge_core_unification/goa_yellow
+      - uses: actions/checkout@v4
+        with:
+          ref: a262b357b862b295c8ecb9396e82ceeb407b2b15
+          path: .hkb-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /hkb/core.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin upstream HKB source and install detached test dependencies
+        run: |
+          test "$(git -C .hkb-reference rev-parse HEAD)" = a262b357b862b295c8ecb9396e82ceeb407b2b15
+          test "$(git -C .hkb-reference rev-parse HEAD:hkb/core.py)" = c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31
+          echo '68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998  .hkb-reference/hkb/core.py' | sha256sum -c -
+          python -m pip install numpy==2.3.5 'pytest>=8.4,<10'
+      - name: Detached graph, HKB read, proof, operator and stock ABI contracts
+        env:
+          GOA_HKB_CORE_PATH: ${{ github.workspace }}/.hkb-reference/hkb/core.py
+          GOA_HKB_ULTIMATE_CORE: ${{ github.workspace }}/.hkb-reference/hkb/core.py
+        run: |
+          python -m compileall -q experiments/knowledge_core_unification/goa_yellow
+          python -m pytest -q experiments/knowledge_core_unification/goa_yellow

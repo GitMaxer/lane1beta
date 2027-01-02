@@ -1,0 +1,135 @@
+"""Opt-in single-source HKB path-read contract for GOA candidate routing.
+
+Only HKB-owned typed laws are accepted by the entry point; a derived answer
+is conditional, not a new HKB observation. Pooled counters include declared
+law type checks, direct probe, path compile/traversal, independent slot
+verification and bounded proof. A failed gate returns no executable result.
+"""
+from dataclasses import dataclass
+from .adaptive_routing import Mode
+from .extraction import ExtractionBudget, verify_current_view
+from .path_extraction import PathPlan, PathSpec, PlanLimits, extract_path_view
+from .proofs import Query, Rule, reason
+from .pipeline_pooled import pooled_stage
+
+
+@dataclass(frozen=True)
+class PathRead:
+    owner: str
+    generation: str
+    context: str
+    budget: int
+    type_work: int
+    direct_work: int
+    path_work: int
+    verification_work: int
+    proof_work: int
+    direct_stage: object | None
+    plan: object | None
+    verified_view: object | None
+    result: object | None
+    stop: str
+    # No HKB write, physical endpoint, or brain state authority here.
+    execution_permitted: bool = False
+
+    @property
+    def work_units(self):
+        return self.type_work+self.direct_work+self.path_work+self.verification_work+self.proof_work
+
+
+def _budget(cap,max_roles=32):
+    return ExtractionBudget(max_work_units=cap,max_candidates=0,max_seeds=1,
+        max_roles=max_roles,max_role_checks=cap,max_lookups=cap,max_rows=cap,
+        max_edges=min(256,cap),max_nodes=min(128,cap+1))
+
+
+def read_path(world, *, owner: str, context: str, query: Query, laws: tuple=(),
+              budget: int=512, direct_cap:int=90, audit_laws:bool=False) -> PathRead:
+    """Fast observed fact first, exact directed path plan only if needed.
+
+    This API accepts HKB Law objects and checks them against the exact current
+    Map. Supplied laws need not be empirically valid; positive composed output
+    stays conditional. `audit_laws=True` prohibits a direct fact shortcut.
+    No output is a lease, physical permission or new stored fact.
+    """
+    if type(budget) is not int or budget<0 or type(direct_cap) is not int or direct_cap<0:
+        raise ValueError('nonnegative work caps required')
+    if type(audit_laws) is not bool or not isinstance(query,Query) or type(laws) is not tuple or len(laws)>32:
+        raise ValueError('invalid query/law menu')
+    generation=world.version
+    type_work=direct_work=path_work=verification_work=proof_work=0
+    direct=planned=verified=result=None
+
+    def finish(stop):
+        out=PathRead(owner,generation,context,budget,type_work,direct_work,path_work,
+                    verification_work,proof_work,direct,planned,verified,result,stop)
+        if out.work_units>budget:
+            raise AssertionError('pooled path read exceeded work cap')
+        return out
+    # Query typed scope/name validation before any evidence reads. The cap
+    # covers declared role checks; bounded tuple/token validation is separate.
+    required=2+int(query.object is not None)
+    if budget<required:return finish('type_budget')
+    type_work=required
+    role=world.schema.get(query.predicate)
+    if (role is None or world.entities.get(query.subject)!=role.domain or
+            (query.object is not None and world.entities.get(query.object)!=role.target)):
+        return finish('ill_typed_query')
+    # Direct read resolves the current observed fact; it does not prove laws.
+    dcap=min(direct_cap,budget-type_work)
+    if dcap>=9:
+        direct,_=pooled_stage(world,owner,context,query,(),Mode.FAST,dcap,False)
+        direct_work=direct.measured
+        if direct.result and direct.result.status=='refused':
+            result=direct.result;return finish('direct_refused')
+        if direct.result and direct.result.status=='fact' and not(audit_laws and laws):
+            result=direct.result;return finish('direct_fact')
+    if not laws:
+        result=direct.result if direct else None
+        return finish('no_declared_law')
+    remaining=budget-type_work-direct_work
+    # Reject stale/foreign laws before allowing guard-based pruning. Source
+    # independence and empirical law validity remain HKB's responsibility.
+    specs=[];rules=[];ids=set()
+    for law in laws:
+        # Bounded by native Law path max4 and at most 32 supplied laws. Check
+        # shape before counting content; stale pins cannot be skipped by guard.
+        try:
+            if (type(law.path) is not tuple or not 1<=len(law.path)<=4 or
+                    law.head!=query.predicate or law.key in ids or
+                    type(law.fit_versions) is not tuple or len(law.fit_versions)>64):
+                return finish('invalid_or_competing_head')
+            need=2+len(law.path)+(2 if law.guard else 0)+len(law.fit_versions)
+            if need>remaining:return finish('law_type_budget')
+            remaining-=need;type_work+=need
+            if any(world.scope_versions.get(key)!=pin for key,pin in law.fit_versions):
+                return finish('stale_law')
+            rules.append(Rule.from_hkb(world,law,query.subject));specs.append(PathSpec.from_hkb(law));ids.add(law.key)
+        except (AttributeError,KeyError,TypeError,ValueError):
+            return finish('invalid_law')
+    if world.version!=generation:return finish('snapshot_changed')
+    p=PathPlan(owner,generation,context,query.subject,query.predicate,tuple(specs),
+               expected_scope_version=world.scope_versions.get(context,''))
+    # Half of remaining shared cap is the deterministic path-plan reserve;
+    # unspent work flows to verification then proof. Independent verifier
+    # checks actual slots; proof independently evaluates all declared rules.
+    exp=remaining//2
+    planned=extract_path_view(world,p,_budget(exp),owner=owner,limits=PlanLimits())
+    path_work=planned.work_units
+    if path_work>exp:raise AssertionError('extraction cap exceeded')
+    verified=verify_current_view(world,planned.view,_budget(remaining-path_work),owner=owner)
+    verification_work=verified.work_units
+    if not verified.ok:return finish('view_refused:'+verified.reason)
+    proof_cap=remaining-path_work-verification_work
+    r=reason(planned.view,query,tuple(rules),current_owner=owner,current_generation=generation,
+             current_scope_version=world.scope_versions.get(context,''),current_law_versions=world.scope_versions,
+             budget=proof_cap,force_rules=True,shared_prefix=True)
+    proof_work=r.work
+    # A true conflict or stale refusal is permitted even if the remaining
+    # unrelated plan was incomplete. A positive conclusion requires closed
+    # planned path coverage plus independent complete proof.
+    if r.status in ('fact','derived') and (not planned.complete or not r.complete):
+        return finish('plan_incomplete')
+    if world.version!=generation:return finish('snapshot_changed')
+    result=r
+    return finish(r.status)

@@ -1,0 +1,48 @@
+import os
+import unittest
+from pathlib import Path
+from .benchmark_path_extraction import load_core,make_fixture,KINDS,oracle_class,proof_class
+from .path_read import read_path
+from .proofs import Query
+
+
+@unittest.skipUnless(os.environ.get('GOA_HKB_CORE_PATH'),'requires exact external HKB Ultimate core')
+class TestPathRead(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.h=load_core(Path(os.environ['GOA_HKB_CORE_PATH']))
+
+    def test_actual_hkb_fresh_families_budget_sweep(self):
+        for i,k in enumerate(KINDS):
+            for j in range(3):
+                w,l,q,p=make_fixture(self.h,k,32101+100*i+j);before=w.version
+                oracle=oracle_class(self.h.read(w,l,p.context,q.subject,budget=4096))
+                for cap in (0,10,32,64,128,256,512,1024,100000):
+                    r=read_path(w,owner=p.owner,context=p.context,query=q,laws=l,budget=cap,audit_laws=True)
+                    self.assertLessEqual(r.work_units,cap)
+                    if r.result and r.result.status in ('fact','derived'):
+                        self.assertEqual(proof_class(r.result),oracle)
+                        self.assertTrue(r.plan.complete)
+                        self.assertTrue(r.verified_view.ok)
+                    self.assertFalse(r.execution_permitted);self.assertEqual(w.version,before)
+                self.assertEqual(proof_class(r.result),oracle)
+
+    def test_stale_guard_law_audit_vs_plain_fact(self):
+        h=self.h
+        w=h.Map({'a':'T','b':'T','yes':'T','no':'T'},(h.Role('x','T','T'),h.Role('g','T','T'),h.Role('head','T','T')),(h.Fact('old','C','a','head','b','src'),h.Fact('g','C','a','g','no','src')))
+        q=Query('a','head');law=h.Law('known',('x',),'head',guard=('g','yes'),fit_versions=(('C','stale'),))
+        direct=read_path(w,owner='owner',context='C',query=q,laws=(law,),budget=512)
+        self.assertEqual(direct.stop,'direct_fact');self.assertIsNone(direct.plan)
+        audit=read_path(w,owner='owner',context='C',query=q,laws=(law,),budget=512,audit_laws=True)
+        self.assertEqual(audit.stop,'stale_law');self.assertIsNone(audit.result)
+        self.assertEqual(audit.direct_stage.result.status,'fact')
+        self.assertIsNone(audit.plan)
+        bad=read_path(w,owner='owner',context='C',query=Query('missing','head'),laws=(),budget=512)
+        self.assertEqual(bad.stop,'ill_typed_query')
+
+    def test_nonexistent_query_object_refusal(self):
+        h=self.h
+        w=h.Map({'s':'A','o':'B'},(h.Role('r','A','B'),),(h.Fact('k','C','s','r','o','src'),))
+        r=read_path(w,owner='owner',context='C',query=Query('s','r','undefined'),budget=50)
+        self.assertEqual(r.stop,'ill_typed_query')
+        self.assertEqual(r.work_units,3)
