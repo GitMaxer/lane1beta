@@ -88,3 +88,61 @@ def acquire(body,atlas,map_,query_anchor,requests,*,budget,policy='overlap',seed
             ref.append((k,'wrong_identity'));continue
         out.append(TargetRead(k,point.identity,float(np.sum((np.asarray(point.coordinate)-x)**2)),tuple(sorted(set(point.pins)|set(q.pins))),tuple(sorted(set(point.roles)|set(q.roles)))))
     return Acquisition('complete_observed_ranking' if not unread and not ref else 'observed_subset_only',tuple(sorted(out,key=lambda a:(a.distance,a.anchor))),unread,tuple(ref),used,calls,inspected,target_calls)
+
+@dataclass(frozen=True)
+class AcquisitionBatch:
+    results:tuple
+    hkb_calls:int
+    hkb_inspected:int
+    target_calls:int
+    execution_permitted:bool=field(default=False,init=False)
+
+def acquire_direct_batch(body,atlas,map_,query_anchors,requests):
+    """Strong complete direct comparator: one source-current read of each
+    explicit packet in this single call. No persistent HKB result cache.
+    Every result retains only its exact query and candidate evidence.
+    """
+    from ..goa_orange.cross_space import _region
+    if type(query_anchors)is not tuple or not 1<=len(query_anchors)<=64 or len(set(query_anchors))!=len(query_anchors):
+        raise ValueError('bounded unique target query anchors required')
+    source=atlas.region(map_.source_support.spec.key);target=atlas.region(map_.target_support.spec.key)
+    if type(requests)is not tuple or not 1<=len(requests)<=4096:
+        raise ValueError('bounded targets required')
+    pairs=dict(requests)
+    if len(pairs)!=len(requests) or any(type(p)is not bytes for p in pairs.values()) or len(set(pairs.values()))!=len(pairs):
+        raise ValueError('unique typed packets required')
+    queries=tuple(target.point(k)for k in query_anchors)
+    if any(len(q.evidence)!=1 for q in queries):raise ValueError('single explicit target query required')
+    paths=tuple(q.evidence[0].packet for q in queries);keys=tuple(sorted(pairs))
+    all_packets=tuple(dict.fromkeys((*paths,*(pairs[k]for k in keys))))
+    if len(all_packets)>4096 or sum(len(p)for p in all_packets)>16<<20:raise ValueError('request volume')
+    role=None
+    for p in all_packets:
+        qp=Query.parse(p)
+        if (qp.scope,qp.context,qp.time)!=(target.spec.scope,target.spec.context,target.spec.time) or len(qp.orientations)!=1:raise ValueError('wrong target context')
+        o=qp.orientations[0];r=(o.predicate,o.from_role,o.to_role)
+        if role is not None and r!=role:raise ValueError('wrong target roles')
+        role=r
+    for k in keys:source.point(k)
+    a=extract(body,(replace(target.spec,packets=all_packets),))
+    reads={r.packet:r for r in a.regions[0].receipts}
+    # Reconstitute each exact packet independently; do not let an observation
+    # of a different directional role resolve a missing or conflicting query.
+    def point(p,k):
+        canonical=Query.parse(p).wire()
+        r=reads[canonical]
+        g=_region(replace(target.spec,packets=(canonical,)),(r,))
+        try:return g.point(k)
+        except KeyError:return None
+    observed={k:point(pairs[k],k)for k in keys}
+    ref=tuple((k,'unobserved_or_wrong_anchor' if observed[k] is None else 'wrong_identity')for k in keys if observed[k] is None or observed[k].identity!=source.point(k).identity)
+    valid={k:p for k,p in observed.items() if k not in dict(ref)}
+    results=[]
+    for q,p in zip(queries,paths,strict=True):
+        now=point(p,q.anchor)
+        if now!=q:results.append(Acquisition('stale_query',unread=keys));continue
+        x=np.asarray(q.coordinate)
+        rows=tuple(sorted((TargetRead(k,v.identity,float(np.sum((np.asarray(v.coordinate)-x)**2)),tuple(sorted(set(v.pins)|set(q.pins))),tuple(sorted(set(v.roles)|set(q.roles))))for k,v in valid.items()),key=lambda t:(t.distance,t.anchor)))
+        results.append(Acquisition('observed_subset_only'if ref else 'complete_observed_ranking',rows,(),ref,keys))
+    # Aggregate counts only; per-query values don't pretend shared reads are free.
+    return AcquisitionBatch(tuple(results),a.hkb_calls,a.hkb_inspected,len(set(Query.parse(p).wire()for p in pairs.values())))

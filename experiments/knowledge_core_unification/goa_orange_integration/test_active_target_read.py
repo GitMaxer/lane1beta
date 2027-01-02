@@ -31,3 +31,18 @@ def test_unobserved_wrong_packet_stale_support_and_roles():
     b.revoke(m.source_support.points[0].pins[0])
     q=acquire(b,a,m,c[0],r,budget=3)
     assert q.status=='uncurrent_projection' and q.target_calls==0
+
+def test_batch_direct_matches_serial_with_charged_shared_reads_and_refusals():
+    from .active_target_read import acquire_direct_batch
+    b,a,m,c,r=setup()
+    before=b.dumps()
+    for requests in (r,((r[0][0],r[1][1]),(r[1][0],r[0][1]),*r[2:])):
+        result=acquire_direct_batch(b,a,m,c[:3],requests)
+        assert result.hkb_calls==15 and result.target_calls==12
+        for anchor,row in zip(c[:3],result.results,strict=True):
+            serial=acquire(b,a,m,anchor,requests,budget=len(r),policy='fixed')
+            assert (row.status,row.ranked,row.refused,row.order)==(serial.status,serial.ranked,serial.refused,serial.order)
+    assert b.dumps()==before
+    b.revoke(a.region('target').point(c[0]).pins[0])
+    result=acquire_direct_batch(b,a,m,c[:3],r)
+    assert result.results[0].status=='stale_query' and result.results[1].status=='complete_observed_ranking'
