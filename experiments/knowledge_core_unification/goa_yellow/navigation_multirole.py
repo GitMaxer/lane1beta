@@ -8,7 +8,7 @@ from dataclasses import dataclass,replace
 from .navigation_screen import _producer,independent_scan,_identity,_Meter,_Limit,ScreenCost
 from .navigation_read import CandidateEvidence
 from .extraction import (GraphRequest,NavigationBatch,ExtractionBudget,extract_view,
-                         verify_current_view,GraphView,_name)
+                         verify_current_view,matches_direct_view_request,GraphView,_name)
 from .law_catalog import MAX_WORK
 
 class _Invalid(Exception):pass
@@ -214,6 +214,8 @@ def read_multirole_navigation(binding,world,intent,navigation,*,budget,method='u
             req=replace(q,cue=(),subjects=subjects,active_zones=())
             def shape(cap):return _shape(cap,len(hits),len(q.roles),min(remaining_rows,limits.max_rows_per_role*len(q.roles)),limits.max_total_nodes)
             union=extract_view(world,req,shape(m.remaining),owner=q.owner);m.pay('extraction',union.cost.work_units)
+            m.pay('interpretation',1+len(req.roles)+len(req.subjects))
+            if not matches_direct_view_request(union,req,scope):raise _Invalid('combined_requested_view_mismatch')
             if not union.complete:return finish('deferred','combined_view_incomplete:'+union.reason)
             union=replace(union,seeds=hits)
             v=verify_current_view(world,union,shape(m.remaining),owner=q.owner);m.pay('verification',v.work_units)
@@ -229,6 +231,8 @@ def read_multirole_navigation(binding,world,intent,navigation,*,budget,method='u
                 req=replace(q,roles=(role,),cue=(),subjects=subjects,active_zones=())
                 def shape(cap):return _shape(cap,len(hits),1,min(remaining_rows,limits.max_rows_per_role),limits.max_nodes_per_role)
                 view=extract_view(world,req,shape(m.remaining),owner=q.owner);m.pay('extraction',view.cost.work_units)
+                m.pay('interpretation',1+len(req.roles)+len(req.subjects))
+                if not matches_direct_view_request(view,req,scope):raise _Invalid('role_requested_view_mismatch')
                 if not view.complete:continue
                 view=replace(view,seeds=hits)
                 v=verify_current_view(world,view,shape(m.remaining),owner=q.owner);m.pay('verification',v.work_units)

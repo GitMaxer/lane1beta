@@ -8,7 +8,7 @@ from dataclasses import dataclass,replace
 from math import fsum,hypot,sqrt,isfinite,nextafter,inf
 import sys
 from .extraction import (NavigationBatch,NavigationSeed,SeedHit,GraphRequest,ExtractionBudget,
-    extract_view,verify_current_view,StaleSnapshot,_vector,_name)
+    extract_view,verify_current_view,matches_direct_view_request,StaleSnapshot,_vector,_name)
 from .navigation_read import NavigationIntent,NavigationRead,CandidateEvidence
 from .hkb_direct import HKBReadBinding,PINNED_CORE_SHA256,_binding_current
 
@@ -247,6 +247,8 @@ def _read_navigation_impl(binding,world,intent,navigation,*,budget,method,verify
                 return ExtractionBudget(max_work_units=cap,max_candidates=0,max_seeds=intent.max_seeds,max_roles=1,
                     max_role_checks=cap,max_lookups=cap,max_rows=min(256,cap),max_edges=min(256,cap),max_nodes=min(128,cap+1))
             view=extract_view(world,direct,shape(m.remaining),owner=q.owner);m.pay('extraction',view.cost.work_units)
+            m.pay('interpretation',1+len(direct.roles)+len(direct.subjects))
+            if not matches_direct_view_request(view,direct,scope):return finish('refused','requested_view_mismatch')
             # Restore owner-issued exact geometric metadata only, not identity.
             used={h.subject for h in view.seeds};hits=tuple(h for h in scan.hits if h.subject in used)
             view=replace(view,seeds=hits,complete=view.complete and scan.complete_batch)

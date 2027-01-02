@@ -122,6 +122,60 @@ def cue_bytes(cue) -> bytes:
     return struct.pack("<64d", *cue)
 
 
+
+@dataclass(frozen=True, slots=True)
+class CanonicalStockCue:
+    """Existing stock 64D bytes and lossless GOA input, not a source proof."""
+    coordinates: tuple[float, ...]
+    stock_bytes: bytes   # exact concatenated canonical float32 role fields
+    input64: bytes       # existing GOA <64d representation, value exact
+    fingerprint: str
+
+    @property
+    def identity_verified(self):return False
+    @property
+    def source_association_permitted(self):return False
+    @property
+    def execution_permitted(self):return False
+
+
+def canonical_stock_cue(code, *, expected_fingerprint: str) -> CanonicalStockCue:
+    """Copy the existing stock HarmonicCode role fields verbatim as a GOA cue.
+
+    No raw-cue normalization, no reconstruction or new geometry. The caller
+    provides the expected actual stock carrier fingerprint; content equality
+    alone does not establish a current owner, Page, Event or HKB source join.
+    Only the existing 64D fields are read, never the bank or physiology.
+    """
+    import numpy as np
+    from ziwago.memory.native_knowledge_core import HarmonicCode,Layout
+    expected=_sha(expected_fingerprint)
+    if type(code) is not HarmonicCode or type(code.layout) is not Layout:
+        raise ValueError('exact existing stock HarmonicCode required')
+    sizes=code.layout.roles
+    if (type(sizes) is not tuple or len(sizes)!=3 or
+            any(type(n) is not int or n<2 or n%2 for n in sizes) or sum(sizes)!=64 or
+            code.layout.width not in (256,512) or type(code.fields) is not tuple or len(code.fields)!=3):
+        raise ValueError('canonical stock three-role 64D layout required')
+    parts=[]
+    for field,n in zip(code.fields,sizes,strict=True):
+        # The stock constructor always freezes finite little-endian float32
+        # unit fields. Validate their shape/format/invariant; never rescale.
+        if (type(field) is not np.ndarray or field.shape!=(n,) or field.dtype!=np.dtype('<f4') or
+                field.flags.writeable or not np.isfinite(field).all() or
+                abs(float(np.linalg.norm(field))-1.)>3e-6):
+            raise ValueError('invalid canonical stock role field')
+        parts.append(field.tobytes(order='C'))
+    raw=b''.join(parts)
+    if len(raw)!=256 or sha256(raw).hexdigest()!=expected or code.fingerprint!=expected:
+        raise ValueError('stock carrier fingerprint mismatch')
+    coordinates=struct.unpack('<64f',raw)
+    packed=cue_bytes(coordinates)
+    if struct.pack('<64f',*coordinates)!=raw:
+        raise ValueError('stock carrier roundtrip differs')
+    return CanonicalStockCue(coordinates,raw,packed,expected)
+
+
 def _validate_cue(value):
     if type(value) is not bytes or len(value) != 512:
         raise ValueError("canonical 64D cue bytes required")

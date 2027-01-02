@@ -5,7 +5,7 @@ closed and verified under its exact current scope pin. No scope union of facts,
 temporal precedence, negative inference, cross-context truth or HKB write.
 """
 from dataclasses import dataclass
-from .extraction import GraphRequest,ExtractionBudget,extract_view,verify_current_view,EdgeRef,_name
+from .extraction import GraphRequest,ExtractionBudget,extract_view,verify_current_view,matches_direct_view_request,EdgeRef,_name
 from .hkb_direct import HKBReadBinding,PINNED_CORE_SHA256,_binding_current
 from .law_catalog import MAX_WORK
 
@@ -356,6 +356,8 @@ def _read_context_comparison_impl(binding,world,intent,*,budget,method,limits,em
                 # Unused allowance flows immediately; never relax output caps.
                 ec=m.rem//3 if method=='scope_union_reserved' else m.rem
                 view=extract_view(world,req,shape(ec),owner=intent.owner);m.pay('extraction',view.cost.work_units)
+                m.pay('projection',1+len(req.roles)+len(req.subjects))
+                if not matches_direct_view_request(view,req,spec.scope_version):raise _Invalid('context_requested_view_mismatch')
                 vb=shape(m.rem)
                 # A known budget-incompatible partial view is not malformed
                 # evidence and must not erase already verified other scopes.

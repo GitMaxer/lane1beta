@@ -496,6 +496,30 @@ class Verification:
                 self.view_slot_checks)
 
 
+def matches_direct_view_request(view: GraphView, request: GraphRequest, scope_version: str) -> bool:
+    """Bind a producer's direct view to the caller's known typed request.
+
+    Independent current-slot replay only validates a view's *self-declared*
+    scope/roles/seeds. Wrappers must also reject valid foreign views before
+    projecting results. Applicable callers supply already known named seeds,
+    so a budget-limited direct scan may emit only an ordered prefix; complete
+    views require every declared seed. This is not a geometry authentication.
+    Callers precharge bounded metadata/seed comparisons.
+    """
+    if (type(view) is not GraphView or type(request) is not GraphRequest or
+            not request.subjects or request.cue or
+            (view.owner, view.generation, view.context, view.scope_version,
+             view.roles, view.depth, view.domain_dispatch) !=
+            (request.owner, request.generation, request.context, scope_version,
+             request.roles, request.depth, request.domain_dispatch) or
+            type(view.complete) is not bool or type(view.seeds) is not tuple or
+            len(view.seeds) > len(request.subjects) or
+            (view.complete and len(view.seeds) != len(request.subjects))):
+        return False
+    return all(type(h) is SeedHit and h == SeedHit(subject, None, None)
+               for h, subject in zip(view.seeds, request.subjects))
+
+
 def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, owner: str):
     """Revalidate current refs and slot closure without trusting the view digest.
 

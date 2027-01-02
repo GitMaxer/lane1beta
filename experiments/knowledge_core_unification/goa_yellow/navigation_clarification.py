@@ -8,7 +8,7 @@ response retains the full current conditional candidate state.
 from dataclasses import dataclass
 from functools import lru_cache
 from .navigation_screen import read_screened_navigation,_identity
-from .extraction import GraphRequest,ExtractionBudget,extract_view,verify_current_view,EdgeRef,_name,_edge
+from .extraction import GraphRequest,ExtractionBudget,extract_view,verify_current_view,matches_direct_view_request,EdgeRef,_name,_edge
 from .navigation_read import NavigationIntent
 from .law_catalog import MAX_WORK
 
@@ -115,6 +115,8 @@ def _menu_views(world,q,menu,candidates,b,m):
             return ExtractionBudget(max_work_units=cap,max_candidates=0,max_seeds=len(candidates),max_roles=len(roles),
                 max_role_checks=cap,max_lookups=cap,max_rows=min(remaining_rows,cap),max_edges=min(remaining_rows,cap),max_nodes=b.max_nodes)
         view=extract_view(world,req,shape(m.rem),owner=q.owner);m.pay(view.cost.work_units)
+        m.pay(1+len(req.roles)+len(req.subjects))
+        if not matches_direct_view_request(view,req,scope_pins[context]):raise _Invalid('question_requested_view_mismatch')
         if not view.complete:raise _Limit('question_slots_incomplete:'+view.reason)
         v=verify_current_view(world,view,shape(m.rem),owner=q.owner);m.pay(v.work_units)
         if not v.ok:raise _Invalid('question_slots_not_verified:'+v.reason)
