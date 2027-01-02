@@ -10,7 +10,9 @@ class Packed16:
     layout:str
     max_ref:float
     def __post_init__(self):
-        a=np.array(self.codes,dtype='<i2',copy=True);b=np.array(self.scales,float,copy=True)
+        raw=np.asarray(self.codes)
+        if raw.shape!=(D+1,D)or not np.issubdtype(raw.dtype,np.integer)or np.any(raw< -32767)or np.any(raw>32767):raise ValueError('bounded signed integer codes')
+        a=np.array(raw,dtype='<i2',copy=True);b=np.array(self.scales,float,copy=True)
         if a.shape!=(D+1,D)or self.layout not in ('block','column')or b.shape!=((2,)if self.layout=='block'else(D+1,))or not np.isfinite(b).all()or np.any(b<=0)or not 0<=self.max_ref<=1e6:raise ValueError("qualified packed operator")
         a.flags.writeable=False;b.flags.writeable=False
         object.__setattr__(self,'codes',a);object.__setattr__(self,'scales',b)
@@ -45,7 +47,9 @@ def prepare_groups(inv):
         # Shared supplied inventory is an explicit validated contract, not inferred.
         if not np.all(inv.mask[q]==mask)or not np.all(inv.candidate_ids[q]==inv.candidate_ids[first])or not np.all(inv.y[q]==inv.y[first]):raise ValueError("nonidentical supplied actor candidate rows")
         if len(cols)<3:raise ValueError("too few candidates")
-        x=inv.x[q];y=inv.y[first,cols];y2=y*y;y1=abs(y).sum(axis=1);yn=y2.sum(axis=1)
+        x=inv.x[q];y=inv.y[first,cols]
+        if not np.isfinite(x).all()or not np.isfinite(y).all()or np.max(abs(x))>1e6 or np.max(abs(y))>1e6:raise ValueError("qualified numeric range")
+        y2=y*y;y1=abs(y).sum(axis=1);yn=y2.sum(axis=1)
         for a in (q,cols,x,y,y2,y1,yn):a.flags.writeable=False
         out.append((q,cols,x,y,y2,y1,yn));n+=q.nbytes+cols.nbytes;prep+=sum(a.nbytes for a in (x,y,y2,y1,yn))
     return GroupInventory(tuple(out),len(inv.x),inv.mask.shape[1],n,prep)
@@ -81,10 +85,10 @@ def padded(inv,p,k):
 
 def grouped(prepared,p,k):
     s=np.zeros((prepared.n,prepared.k));o=np.empty((prepared.n,k),int);ok=np.zeros(prepared.n,bool);lower=np.full(prepared.n,np.inf)
-    rad=p.radii();ma=p.max_approx()
+    rad=p.radii();ma=p.max_approx();sm=p.scalemap()
+    if ma>1e6:raise ValueError("qualified model range")
     for q,c,x,y,y2,y1,yn in prepared.groups:
-        _validate(x,y,p)
-        z=p.project(x);a=(-2*z@y.T+p.target_penalty(y2)[None,:])/D
+        z=(x@p.codes[:-1].T)*sm[:-1];a=(-2*z@y.T+((y2@p.codes[-1])*sm[-1])[None,:])/D
         mask=np.ones(a.shape,bool);b,good,l=_cert_dense(x,y,mask,a,rad,p.max_ref,ma,k,y2,y1,yn)
         s[np.ix_(q,c)]=a;o[q]=c[b];ok[q]=good;lower[q]=l
     return s,o,ok,lower
