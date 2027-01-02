@@ -121,6 +121,31 @@ class ReadingTests(unittest.TestCase):
         z=a.zones[0];self.assertTrue(b.learn(a,Event(c.fingerprint,100,z,1,1,.95,True)))
         with self.assertRaises(ValueError):s.qualify_result(r)
 
+    def test_batch_qualification_one_authority_read_and_fail_closed(self):
+        from dataclasses import replace
+        class CountingBank(NativeKnowledgeCore):
+            calls=0
+            @property
+            def pages(self):
+                self.calls+=1
+                return super().pages
+        b,_=make_bank(n=12,bank_type=CountingBank);c=b.pages[0].code;s=LocalReadingSession(b);a=activation(b,c)
+        roles=[s.read(c,a,active=(i,),limit=1,threshold=-1) for i in range(3)]
+        before=b.calls
+        self.assertEqual(tuple(s.qualify_result(r) for r in roles),tuple(roles))
+        self.assertEqual(b.calls-before,3)
+        before=b.calls;self.assertEqual(s.qualify_results(*roles),tuple(roles));self.assertEqual(b.calls-before,1)
+        with self.assertRaises(ValueError):s.qualify_results()
+        with self.assertRaises(ValueError):s.qualify_results(roles[0],replace(roles[1]),roles[2])
+        stranger=LocalReadingSession(b).read(c,a,active=(1,))
+        with self.assertRaises(ValueError):s.qualify_results(roles[0],stranger)
+        not_hit=next(p for p in b.pages if p.key not in {h.page.key for r in roles for h in r.hits})
+        b._pages[not_hit.key]=replace(not_hit)
+        with self.assertRaises(ValueError):s.qualify_results(*roles)
+        b._pages[not_hit.key]=not_hit
+        z=a.zones[0];self.assertTrue(b.learn(a,Event(c.fingerprint,100,z,1,1,.95,True)))
+        with self.assertRaises(ValueError):s.qualify_results(*roles)
+
     def test_empty_admission_and_invalid_input(self):
         b,_=make_bank(n=8);c=b.pages[0].code;s=LocalReadingSession(b)
         a=b.plan(c,[0.]*b.zones,[0.]*b.zones,[.5]*4,1)

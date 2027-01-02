@@ -2,9 +2,9 @@
 import numpy as np
 from ziwago.memory.native_knowledge_core import Event,HarmonicCode,Layout,NativeKnowledgeCore
 
-def make_bank(seed=31,width=256,n=96,zones=4,roles=(24,24,16)):
+def make_bank(seed=31,width=256,n=96,zones=4,roles=(24,24,16),bank_type=NativeKnowledgeCore):
     rng=np.random.default_rng(seed);lay=Layout(roles,width)
-    bank=NativeKnowledgeCore(zones,lay,capacity=n+2,seed=seed)
+    bank=bank_type(zones,lay,capacity=n+2,seed=seed)
     # Synthetic component receipts, NOT observed Flat physical events.
     for i in range(n):
         c=HarmonicCode.from_fields(lay,[rng.normal(size=d) for d in lay.roles])

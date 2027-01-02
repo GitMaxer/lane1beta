@@ -381,30 +381,39 @@ class LocalReadingSession:
         return r
 
     def qualify_result(self,result):
-        """Revalidate an issued receipt against the live HKB page authority.
+        """Public consumer-boundary check for one issued local result."""
+        return self.qualify_results(result)[0]
 
-        This explicit consumer-boundary check makes one additional `bank.pages`
-        enumeration (outside `ReadCounts`, which covers scoring). The full
-        immutable page census must retain identity; a top-k receipt cannot
-        survive an out-of-band substitution of even a non-winning page. Every
-        emitted source fingerprint and metadata are checked against the live
-        page. The validated result is still read-only geometry, never a native
-        event receipt or proof that any external fact is true.
+    def qualify_results(self,*results):
+        """Atomically qualify same-session receipts from multiple typed reads.
+
+        Exactly one *additional* authoritative `bank.pages` enumeration for
+        the whole batch, outside scoring `ReadCounts`. Validate the whole
+        immutable page census (including non-winners), and hash each distinct
+        emitted page once. Issuance/revision/identity and all result metadata
+        are checked; stale or foreign members refuse the entire batch. This
+        remains read-only geometry, never a native physical Event receipt.
         """
         self._guard()
-        if (not isinstance(result,ReadResult) or result not in self._issued
-            or result.issuer is not self._issuer or result.bank_revision!=self.revision):
-            raise ValueError('foreign or altered local read receipt')
+        if not results or any(not isinstance(r,ReadResult) or r not in self._issued
+                              or r.issuer is not self._issuer or r.bank_revision!=self.revision for r in results):
+            raise ValueError('foreign or altered local read receipt batch')
         live=self.bank.pages
         if len(live)!=len(self._pages) or any(a is not b for a,b in zip(live,self._pages)):
             raise ValueError('live HKB page census changed outside the session')
         current={p.key:p for p in live}
-        for h in result.hits:
-            p=current.get(h.page.key)
-            if p is not h.page or (p.key,p.zone,p.revision,p.event,p.fingerprint)!=h.source:
-                raise ValueError('stale or changed HKB page source')
+        fingerprints={}
+        for result in results:
+            for h in result.hits:
+                p=current.get(h.page.key)
+                if p is not h.page:
+                    raise ValueError('stale or changed HKB page source')
+                if p.key not in fingerprints:
+                    fingerprints[p.key]=p.fingerprint
+                if (p.key,p.zone,p.revision,p.event,fingerprints[p.key])!=h.source:
+                    raise ValueError('stale or changed HKB page source')
         self._guard()
-        return result
+        return results
 
     def intersection(self,*results):
         """Geometric conjunction over current, source-exact returned pages.
