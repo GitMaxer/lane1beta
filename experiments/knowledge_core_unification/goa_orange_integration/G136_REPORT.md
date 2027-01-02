@@ -1,0 +1,7 @@
+# G136 — equal larger optimizer cap sensitivity of G135
+
+Same preregistered source shards, actor groups, known-label scope, regularization grid, within-actor shams and SEL-only selection; both contrastive alternative geometries allowed equal 256 steps instead of 96. This is a declared sensitivity after observing three affine fits hit convergence limit, not a new held-tuned primary.
+
+All chosen directed and affine models now converged 12/12. All 432 held/cal candidate-set aggregate metric cells (6 arms ×12 panels ×3 scopes ×2 policies) **exactly unchanged** from G135, 12/12 selected family keys unchanged (9 directed,3 affine). Directed, both shams, ridge and identity parameter/held score digests exact; affine maximum parameter adjustment .0017355, held score digests changed in12/72 cells, metrics unchanged in72/72. Thus the modest real-sensor directed advantage is not explained by the primary optimizer cap, and SEL-selected family still fails to beat fixed directed aggregate. Equal 192 B coefficients and 384 B normalizers unchanged. Mixed actor-balanced MRR directed .40021/affine .38691/ridge .33335/selected .39326 with top1 494/461/350/475 out of2336; directed wins10/12 mixed panels.
+
+Median measured training for directed/affine in this separately run concurrent experiment181.62/190.18ms; CPU not directly paired across runs, so no claimed time ratio to G135. Coverage limits unchanged. No promotion or native/fact claim.
