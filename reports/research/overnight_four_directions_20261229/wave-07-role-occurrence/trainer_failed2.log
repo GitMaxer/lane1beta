@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b694b023602/overnight-wave07-role-occurrence/trainer.py", line 93, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--fixture',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seeds',nargs='+',type=int,default=[93,94]);run(p.parse_args())
+                                                                                                                                                                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave07-role-occurrence/trainer.py", line 89, in run
+    for mode in ('native','consistent'):runs.append(train(a,seed,order,arm,mode,sha,lines))
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave07-role-occurrence/trainer.py", line 72, in train
+    try:result=c.train_wave_with_neuromodulator_reward([p],wave_idx=len(rows)+1,training_modules='hippocampus',query_preparation_mode=mode)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 4113, in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 4383, in _train_wave_with_neuromodulator_reward
+    q_vec, poles, _ = self._prepare_language_query(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave07-role-occurrence/trainer.py", line 51, in prep
+    assert len(canon)==1, dict(canon=canon, kwargs=kwargs, use_ngrams=c.use_ngrams)
+           ^^^^^^^^^^^^^
+AssertionError: {'canon': [{'text': 'archive doctor status', 'bindings': {'person': 'doctor'}, 'result': 'archive person status'}, {'text': 'archive doctor status', 'bindings': {'person': 'doctor'}, 'result': 'archive person status'}, {'text': 'archive doctor status', 'bindings': {'person': 'doctor'}, 'result': 'archive person status'}], 'kwargs': {'use_ngrams': False, 'fast': True, 'hippocampal_learning_override': True, 'query_preparation_mode': 'native'}, 'use_ngrams': False}

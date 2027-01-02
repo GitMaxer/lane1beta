@@ -1,0 +1,23 @@
+audit 361 windows 15
+Traceback (most recent call last):
+  File "/workspace/scratch/7b694b023602/overnight-wave05-window-provenance/probe.py", line 108, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--fixture',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--chunk',type=int,default=2);run(p.parse_args())
+                                                                                                                                                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave05-window-provenance/probe.py", line 104, in run
+    res=[train(a,seed,arm,small) for seed in (79,80) for arm in ('stock','safe')]
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave05-window-provenance/probe.py", line 86, in train
+    result=c.train_wave_with_neuromodulator_reward([p],wave_idx=len(rows)+1,training_modules='hippocampus')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 4113, in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 4425, in _train_wave_with_neuromodulator_reward
+    components, cortical_out, l5, mesh_token_ids = self._language_token_components(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave05-window-provenance/probe.py", line 68, in tok
+    before=clock(c);out=original_token(*args,**kwargs);after=clock(c);co=out[1]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 3290, in _language_token_components
+    raise RuntimeError("The temporal mesh decoder has no output token IDs.")
+RuntimeError: The temporal mesh decoder has no output token IDs.

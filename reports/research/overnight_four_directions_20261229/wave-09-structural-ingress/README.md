@@ -1,0 +1,80 @@
+# Wave09 — explicit literal ingress, ordered layout and structural detail
+Area1. Native pin 4aa429014f4a06ddc96b5140081389e98d477b6b, checked main had no native code changes since pin. CPU actual Ziwago 4×256, GPT-2 assets as pinned (same decoder vocabulary), no source modifications. New structural input issue, not duplicate wave01 grapheme/byte-span or wave05 continuation UTF-8 work.
+
+## Localization and hypothesis
+- Flat.encode_text (ziwago/organism/flat.py:2216) strips outer whitespace and prepends a synthetic space. The native GPT-2 byte tokenization itself could represent those bytes. The prose policy is useful for ordinary text but lossy for literal indentation, tab-delimited data, serialized records, and exact whitespace. Corpus app/scalable_corpus.py:21–36 strips prompt, answer and Dolly context even before encoding; native trainer flat.py:4382 strips decoded stimulus again before query preparation. Group normalization controls split membership, not semantic identity.
+- Existing consistent residual uses original prompt BPE but cannot recover bytes already stripped. Native CA3 selection still uses static content filter (5403), canonical text stripping and fixed cue construction. A correction at just the sensory residual can be invisible to the native memory key (flat.py:4504 uses stimulus IDs + targets), which is a different contract.
+- Native generation final surface uses decode_tokens(chosen_ids).strip() (6412); literal target training alone cannot make public output byte-lossless. No claim to solve this output boundary here.
+- Use explicit input mode (literal or prose), never infer semantic significance automatically from punctuation, code-like appearance, or whitespace. A leading/trailing space may be deliberate in literal mode and should remain normalizable in prose mode.
+
+## Fresh query experiment
+[PLAN](PLAN.md), new seeds103/104, 20 literal contrast families and 3 prose controls; actual fresh native query preparation, 368 cases, **736 actual physical ticks**. All 80 literal candidate source views roundtrip exact for each literal arm including recorded synthetic prefix; 40 paired contrast/source cases. Literal exact uses native GPT-2 BPE on " " + exact text, explicit prefix receipt, unchanged native selected schema, existing consistent ordered residual. Layout uses coarse lexical spans (pooled native BPE vectors), each whitespace/symbol grapheme a separate ordered event (not formal grammar), existing native signed-permutation binding and consistent combination. Reconstruct exact bytes first; same source alternative base-byte decomposition gives same layout. Native/consistent stock no input changes.
+
+| Arm | query collapses /40 | changed actual EC/DG/CA3/context /80 physical ticks |
+|---|---:|---:|
+| native |28|24 each|
+| stock consistent |16|48 each|
+| literal exact consistent |0|80 each|
+| layout consistent |0|80 each|
+
+Native BPE collapsed 16/40 (outer whitespace), exact literal IDs distinct40/40. All actual physical input/router and EC/DG/CA3/context separate under both literal candidates; mesh/spikes unchanged in these fresh prep ticks. Layout invariant to same-byte segmentation 80/80 (ordered source vector and span records); actual physical alternative segmentation test below. Prose explicitly bypasses candidates; all 12/12 source controls per candidate exact query + full physical frames vs stock consistent. This is measured distinction, not semantic quality or a learned grammar.
+
+## Actual scalable trainer and native authoritative owner
+[Protocol](trainer_plan.md). New seeds107/108, native records/windows over controlled JSONL; eight literal prompt pairs plus plain padding control. 8 native hippocampus-only full-vocab runs, **1,440 native physical ticks**, 144/144 terminal writer receipts,288 actual token intervals,104 accepted/40 refused. Exact raw JSONL row bytes captured at native row cursor before normalization; source-only residual observes raw prompt (no future response); original native schema prompt still stripped. Native authoritative store verifies exact onset address, receipt and actual terminal credited IDs. Same stock target IDs + EOS 144/144. Constant answer ready is controlled target, not used to compute source candidate. No SLL training.
+
+| Arm | distinct literal paired resolved query /16 | distinct native memory keys /16 | accepted /36 (including plain controls) |
+|---|---:|---:|---:|
+| stock consistent |8|8|22|
+| explicit side-only exact residual |16|8|22|
+| exact stimulus IDs + exact residual |16|16|30|
+| exact stimulus IDs + layout residual |16|16|30|
+
+Source-view-only correction preserves the physical cue but the native memory key still deduplicates distinct literal inputs. Correcting literal stimulus IDs (not overriding key) gives 8 additional accepted native owners per candidate across both seeds. Identical exact source repeated in other contrast families remains duplicate rejected. All 16 literal paired contrasts have distinct keys; plain control remains 0/2 pair key distinction and appropriate duplicate refusal. Actual dynamic history may differ; fresh prose controls establish bit-exact bypass, not identical warmed populations. Receipt source SHA and row-byte occurrence preserved separately. Existing decoder vocabulary unchanged. This realizes both source-sensitive physical input and authoritative storage distinction without inventing owner.
+
+### Explicit literal answer delivery is separate
+Seeds109/110, 4 actual native full-vocab runs, **616 physical ticks**, 32/32 actual terminal credit receipts,138 actual token intervals,20 accepts/12 refusals. Whole source answer in one current window (no future content), eight text fields with outer whitespace and Unicode differences, constant prompt. Stock input contract normalizes answer; exact target mode uses native BPE on synthetic prefix + raw answer with native EOS once. Stock preserves exact literal target bytes (excluding recorded synthetic prefix) only4/16, accepts4/16. Explicit target path preserves16/16, accepts16/16; 12/16 target sequences intentionally differ, 76 vs62 actual token intervals and 336 vs280 ticks. This is a separate authorized literal-label experiment, not a change to ordinary target sequences or proof of acquired surface generation. Public output trim remains.
+
+## Scale: same bytes under different segmentation and long contexts
+[Protocol](scale_plan.md), seeds111/112, 4 disjoint held-out literal contrast families × 0/16/64 common prefix words. 240 actual query cases, **480 native physical ticks**. All candidate literal contrast q vectors distinct. Counterfactual base-byte BPE segmentation preserves same bytes but not necessarily native embedding; ordinary tokenizer remains unchanged.
+- At length0/16/64, native exact ordered residual vs base-byte alternate query exact0/16 at every length. Neutral native-segmentation reference unique nearest same-source vs opposed contrast: query11/9/9 of16, EC8/8/6, DG3/1/1, CA3 11/4/7. Thus exact reversible input address alone does not ensure segmentation-stable physical representation.
+- Layout invariant same-byte query and physical input/EC/DG/CA3/context16/16 cases at each length; 32/32 actual physical ticks at every length. At 0/16 common words all channels unique correct16/16. At64, query/EC/context still16/16, but DG/CA3 drop12/16 because a pair per seed has equal physical codes (ties); mean same-layout contrast query L2 falls .4672→.1324→.0463. Real weakness: long common context dilutes a small structural difference. No learned-quality claim.
+
+## Fixed structural detail channel and regression test
+[Protocol](detail_plan.md). New seeds113/114, deliberately disjoint contrast sets, 64 shared words with structural difference at start, quarter, middle or end; lexical-only contrast control within identical punctuation. **480 physical ticks** (240 actual fresh queries). Source-only secondary detail residual from nonordinary whitespace runs and each punctuation/symbol occurrence, excluding one recorded prefix and exactly one ordinary ASCII space. Native per-grapheme vectors, run count/order via native binding, absolute lexical-span position via signed permutation, ordered events. Fixed normalized global-layout + detail mixture; no chemistry, no runtime source lookup, no tuning on heldout.
+- 32 structural contrasts: layout mean L2 .2466, min .0287; detail mean .5860, min .3212. End-position mean .0790→.5282; no physical collisions either arm in these held-out families. All64/64 same-byte source/contrast query/EC/DG/CA3/context unique nearest and exact invariance for detail. Lexical-only control 8 contrasts: mean .0703→.0625 (slightly weaker), still all16/16 query-side physical classifications and exact same-byte checks. This is not a universal bound on arbitrary content; a structural lane must not replace lexical identity.
+- [Direct recovery protocol](recovery_plan.md): original 64-common-word stress at seeds111/112 plus fresh seeds115/116, fixed detail policy (not tuned to examples), 128 queries = **256 actual physical ticks**. Previous baseline reproduced 32/32 exact query and physical frames. Original DG & CA3 neutral contrast nearest12/16→16/16, mean contrast L2 .0463→.3298; new seeds already16/16→16/16, but mean .0688→.3761 and DG min margin .2→1.0, CA3 min margin .1906→.4543. Exact segmentation invariance remains all16/16 each seed group. No claim of semantic or learned benefit; stable literal source receipt independently remains the identity authority.
+- Efficient exact signed-permutation powers: exponentiation by repeated squaring instead of repeated apply per lexical position. Bench on actual cached native VSA and repeated structural input on CPU: 160/640/2560 BPE tokens, 64/256/1024 structural events. End-to-end detached detail median 9.28→8.07ms, 52.39→31.30ms, 464.39→132.37ms (~3.5× for largest), exact bytes and vector equality in all three. Isolated 12 positions (0–4096) 2.55→.021ms, exact; 3 independent signed-operator unit fixtures. No production throughput, GPU or memory claim. Still linear scanning and token-vector cost, explicit bounds needed on extreme literal input.
+
+## Primary sources
+- [GPT-2 byte-level pipeline documentation](https://huggingface.co/docs/tokenizers/main/guides/pipeline) and [components](https://huggingface.co/docs/tokenizers/python/latest/components.html): normalization and byte assembly are separate; maintaining alignment is essential if normalization is deliberate.
+- Xue et al. (2022), [ByT5](https://arxiv.org/abs/2105.13626): byte-level representation trades robustness for longer sequence/cost; not evidence that base byte vectors in Ziwago are equivalent to learned BPE.
+- [TokDrift](https://arxiv.org/abs/2510.14972) (2025): controlled semantic-preserving code edits change token segmentation/model behavior. Here the exact-byte alternate segmentation is a controlled representation contrast, not a claim of equivalent acquired code semantics.
+- [The Functionalizer](https://arxiv.org/abs/2609.15991) (2026 preprint): lossless factorization of orthographic/structural information, preliminary small-scale validation. Supports the direction of independent structure channel, not the specific signed-permutation construction above.
+- [Python language reference, lexical analysis](https://docs.python.org/3/reference/lexical_analysis.html) for indentation as syntax; not every whitespace change is significant. Explicit application contract required.
+
+## Reproduction and publication
+Pinned source + existing dependencies, actual assets, one CPU thread. Selected fixture prompts and answers are synthetic and appear in supplied fixture files. All code and transparent result summaries published; large compressed full trace archives retained on research computer and not published because automated review could not verify opaque compressed contents. SHA manifest identifies the local full receipts; rerun scripts to regenerate independently. No archive upload attempted through an alternate channel. Exact metrics and procedures here are the publishable evidence, not a claim that the full raw archives are present in GitHub.
+
+## Actual public core generation entry
+New seeds105/106, four representative literal contrast families including leading/trailing whitespace, internal indentation and Arabic tab; 64 real public Flat.pure_neural_generate_response calls (max_tokens=1), **192 actual physical ticks** (128 query/motor,64 actual token decoder ticks). Full 50,257-column vocabulary initialized via native API while growth is allowed; learning disabled before every call, no acquired speech quality. Earlier failed setup attempted vocabulary registration after learning was disabled; excluded from successful receipt counts, failure log retained.
+- Stock native/consistent each collapse4/8 source pairs at query and all physical output frames. Both literal candidates distinguish8/8 at query and all actual physical EC/DG/CA3/context prep comparisons (16/16 ticks per arm). All64 finish by one-token budget. Raw responses are arbitrary untrained token choices; exact candidate outputs differ8/8, layout5/8; output difference alone is not correctness. Actual native generation path consumed changed query, not merely an offline vector. No plan to infer semantic identity from such random responses.
+
+## Total, next decision
+**4,200 archived successful native physical ticks**: 736 fresh, 192 public generation, 1,440 prompt trainer, 616 literal-target trainer, 480 scale, 480 structural-detail heldout, 256 direct recovery. Native training 176/176 actual writer receipts, **124 authoritative accepted episode stores /52 refusals**,426 actual token intervals, no language SLL weight training, no GPU, no acquired A/B. 71 tests passed, 3 skipped. No production default change or architecture replacement. 
+- Practical candidate: explicit source mode (prose baseline vs literal exact bytes); actual literal stimulus IDs + separate fixed native schema/ordered source view; structural-detail lane when necessary, exact signed positioning optimized. This distinguishes literal input without collapsing source identity or changing ordinary EOS/vocabulary. It does not show grammar understanding or literal output success. Requires versioned source contract through corpus decode, actual query admission and output/decoder before production integration. The side-only residual failing to change native key is a concrete boundary to fix, not a reason to synthesize an owner.
+- Next **Area2**: pathway-selective neuromodulation as gain/uncertainty without rotating stable source. The direct ACh cue angle failed wave06; now test actual separate native readout/recall modulation or attention allocation with a stable identity/source channel, measured actual warm or locally learned states and downstream margin. Avoid repeating wave02 fixed DHT anchor and direct ACh scalar angle. Area3 later role occurrence + structured delimiter/position, Area4 later transactional NREM dispatch.
+
+Example reproducibility (from this directory, pinned source/deps and actual public assets):
+```bash
+python probe.py --source /path/pin --assets /path/assets --out receipt.json
+python public_probe.py --source /path/pin --assets /path/assets --out public_receipt.json
+python trainer.py --source /path/pin --assets /path/assets --fixture fixture.jsonl --out trainer_receipt.json
+python trainer.py --source /path/pin --assets /path/assets --fixture answer_fixture.jsonl --out answer_receipt.json --answers --seeds 109 110
+python scale_probe.py --source /path/pin --assets /path/assets --out scale_receipt.json
+python detail_probe.py --source /path/pin --assets /path/assets --out detail_receipt.json
+python recovery_probe.py --source /path/pin --assets /path/assets --out recovery_receipt.json
+python perf.py --assets /path/assets --out perf_receipt.json
+python summarize.py .
+python excerpt.py
+```
+The representative plain JSON evidence excerpt includes selected actual source/physical, writer and long-context regression receipts with hashes. It is not the full raw vector archive.

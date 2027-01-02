@@ -1,0 +1,2436 @@
+{
+  "six_misses": [
+    {
+      "seed": 153,
+      "i": 12,
+      "rank": null,
+      "tie": null,
+      "same_rank": null,
+      "full_rank": 7,
+      "full_tie": [
+        7,
+        7
+      ],
+      "visited": [
+        1
+      ],
+      "votes": [],
+      "source_sim": 0.75,
+      "source_reachable": false
+    },
+    {
+      "seed": 154,
+      "i": 12,
+      "rank": 10,
+      "tie": [
+        10,
+        10
+      ],
+      "same_rank": 1,
+      "full_rank": 1,
+      "full_tie": [
+        1,
+        1
+      ],
+      "visited": [
+        1
+      ],
+      "votes": [
+        1
+      ],
+      "source_sim": 0.8125,
+      "source_reachable": false
+    },
+    {
+      "seed": 154,
+      "i": 32,
+      "rank": null,
+      "tie": null,
+      "same_rank": null,
+      "full_rank": 9,
+      "full_tie": [
+        9,
+        9
+      ],
+      "visited": [
+        1
+      ],
+      "votes": [],
+      "source_sim": 0.875,
+      "source_reachable": false
+    },
+    {
+      "seed": 154,
+      "i": 36,
+      "rank": 8,
+      "tie": [
+        8,
+        8
+      ],
+      "same_rank": 8,
+      "full_rank": 13,
+      "full_tie": [
+        13,
+        13
+      ],
+      "visited": [
+        1,
+        2,
+        3
+      ],
+      "votes": [
+        2
+      ],
+      "source_sim": 0.875,
+      "source_reachable": true
+    },
+    {
+      "seed": 154,
+      "i": 40,
+      "rank": 7,
+      "tie": [
+        7,
+        7
+      ],
+      "same_rank": 9,
+      "full_rank": 19,
+      "full_tie": [
+        19,
+        19
+      ],
+      "visited": [
+        1,
+        2
+      ],
+      "votes": [
+        2
+      ],
+      "source_sim": 0.8125,
+      "source_reachable": true
+    },
+    {
+      "seed": 154,
+      "i": 52,
+      "rank": null,
+      "tie": null,
+      "same_rank": null,
+      "full_rank": 10,
+      "full_tie": [
+        10,
+        10
+      ],
+      "visited": [
+        1
+      ],
+      "votes": [],
+      "source_sim": 0.875,
+      "source_reachable": false
+    }
+  ],
+  "segmentation": {
+    "detail_q_equal": 64,
+    "detail_cue_equal": 64,
+    "actual_owner_ref_equal": 64,
+    "raw_q_equal": 0,
+    "raw_cue_equal": 0
+  },
+  "live_examples": [
+    {
+      "seed": 157,
+      "kind": "known",
+      "source": "    item = blue",
+      "expected": [
+        0
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              15,
+              14,
+              16,
+              19,
+              21
+            ],
+            "top_scores": [
+              0.2776,
+              0.252,
+              0.2491,
+              0.2354,
+              0.2306
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 80,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.7
+          },
+          "detail": {
+            "top_episode_ids": [
+              0,
+              25,
+              24,
+              29
+            ],
+            "top_scores": [
+              0.4242,
+              0.1953,
+              0.1615,
+              0.1562
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "dual_top": [
+            0,
+            24,
+            25,
+            29
+          ],
+          "dual_cost": 70,
+          "dual_budget": 70,
+          "verified": 0,
+          "chosen": {
+            "top_episode_ids": [
+              0
+            ],
+            "top_scores": [
+              0.4242
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "51c8b4f49d95a5cd87359fb54eb07cc4ed149f829d4e4f857bc6296784f89258",
+          "ec": "7989146ff54e031e6e59f60f5d9e2469022f4ad26fb1f8e46e8919334f200bf8",
+          "dg": "ae05ec7ae55272d9c4b600f83763d846e69fe3f54608e4501a7dc13fdd8586aa",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "9acc34f0ee6c975b104aa97b945bfd5ba3b6848498aaafb342b7e1150193929f",
+          "recalled": [
+            0
+          ],
+          "concepts": [
+            "blue",
+            "ready",
+            "archive",
+            "phrase",
+            "introductory",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.4242
+            ]
+          ]
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "1776179dc319216c92692a33b169689bea2abaa7a113c5fe6ec8749638a708a0",
+          "ec": "bacc8a8d2ebc65d03abff953f57c5f5eb67f258394874941715a5c0d73fa1604",
+          "dg": "734870cd5f01b0e1b4c2ef54d0ffd53c3a320a258b3aa9a91eaf7c2386b4cd0b",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "767ed313f6d29750f4b9ff57ea1dd662b5c712a83c9462b25439ff13bdfc307e",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.4242
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 157,
+      "kind": "ambiguous",
+      "source": "shared literal source key",
+      "expected": [
+        32,
+        33
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              15,
+              14,
+              16,
+              19,
+              21
+            ],
+            "top_scores": [
+              0.2776,
+              0.252,
+              0.2491,
+              0.2354,
+              0.2306
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 82,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.659
+          },
+          "detail": {
+            "top_episode_ids": [
+              2,
+              12,
+              7,
+              5,
+              18
+            ],
+            "top_scores": [
+              0.3106,
+              0.2599,
+              0.211,
+              0.1972,
+              0.185
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 78,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.744
+          },
+          "dual_top": [
+            19,
+            18,
+            23,
+            3,
+            12
+          ],
+          "dual_cost": 77,
+          "dual_budget": 78,
+          "verified": null,
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 77,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.766
+          },
+          "multiplicity": 2
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "b2865fe9062691dd96aedd4a682d5c9a8224d93c969aeb070aa8335a1a8423f5",
+          "ec": "160743cdb437ad70a53605f9e75f110ebf935b69da1a2fbd943c17991e22db53",
+          "dg": "e98241f0c476822e6d4689965db9d394f5d2a2903fe43183355181f76a0d9df2",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "e7ae003ecdd8e7bcee6c0cfb63156915ca2af952a4960810deebcaeb9e51d38a",
+          "recalled": [],
+          "concepts": [
+            "key",
+            "ready",
+            "alpha",
+            "record"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "42cfd644ba6691e5bff34d1c93850dd032881539c2bd0578c611218970f56edb",
+          "ec": "1abe0618aed9f4d637afee38521322d22087511965b6ece4cb8d68ced4ce6e8b",
+          "dg": "1491775a3264507713ded4bdf5343232d08c195835d716e7b5e0f347b85860ab",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "e5fd34ceceba866715fd6a33a2bbd721c56aec3013f912ee3f4b6ef37fc99849",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 157,
+      "kind": "unknown",
+      "source": "record marker 鳥",
+      "expected": [],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              15,
+              14,
+              16,
+              19,
+              21
+            ],
+            "top_scores": [
+              0.2776,
+              0.252,
+              0.2491,
+              0.2354,
+              0.2306
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 82,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.659
+          },
+          "detail": {
+            "top_episode_ids": [
+              2,
+              7,
+              10,
+              12,
+              5
+            ],
+            "top_scores": [
+              0.3417,
+              0.2902,
+              0.2559,
+              0.2382,
+              0.2254
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 81,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.679
+          },
+          "dual_top": [
+            28,
+            2,
+            10,
+            21,
+            27
+          ],
+          "dual_cost": 81,
+          "dual_budget": 81,
+          "verified": null,
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 81,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.679
+          },
+          "multiplicity": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "77de1b66333870f016570db92ed92c24a42c6f9125d2d15d582c41fb0a6e0d4b",
+          "ec": "c7599cb9ecdb06fb8ee5195ee1edd52b9b3fb94521aed80dfe950361bcac139f",
+          "dg": "ce5df0f8dbba3efa5f2cf603019775b8a1651c8733b504ba495a1dbc141f7331",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "b6249461c6b0b73fbfcf33e49a4ee5ce3b7b004c45719b411346f2f9291930b1",
+          "recalled": [],
+          "concepts": [
+            "marker",
+            "ready",
+            "blue",
+            "item"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "396c4995311b36460249c36173b6da0396c711f7c23b8bd35f274595d67e24f5",
+          "ec": "81957a5d29ed439ce3e99378c2897b03f6b744bc9506ad538da1b1888153f3b5",
+          "dg": "4ffce2f62b20ba4e12730593c81bc6686811bc10bed0f26e62013d6f57831c98",
+          "ca3": "a3e20d02532c6af0cc863970136d04b17bbb8eec99a4e508e6a2e0a65183ef7a",
+          "context": "9cc03971a32c07c5aa2dee785e75f8e3157322980c11b1e613c3e85fdaea1947",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 158,
+      "kind": "known",
+      "source": "\tpacket ready",
+      "expected": [
+        0
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              3,
+              9,
+              6,
+              14,
+              15
+            ],
+            "top_scores": [
+              0.4547,
+              0.3991,
+              0.3598,
+              0.3203,
+              0.2897
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 103,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.32
+          },
+          "detail": {
+            "top_episode_ids": [
+              0,
+              4,
+              27,
+              25,
+              18
+            ],
+            "top_scores": [
+              0.521,
+              0.2955,
+              0.1943,
+              0.1788,
+              0.0938
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "dual_top": [
+            0,
+            27,
+            4,
+            25,
+            18
+          ],
+          "dual_cost": 70,
+          "dual_budget": 70,
+          "verified": 0,
+          "chosen": {
+            "top_episode_ids": [
+              0
+            ],
+            "top_scores": [
+              0.521
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "82a00ae85fa719358db699009e07e4b79b5dbe358ced93649a38924ac3f09f02",
+          "ec": "33313123f45a45f8bf89a465e353edbd2b7b877a423547dea97a726a05096f54",
+          "dg": "448f877160f0999b9c516ba5eac45d51472f44bb2f1cd1de32db6bdeceb110f0",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "9054fb290753a07f5d77d3fd5475feedb622bb1f3e9a23de014f90fb0431c90f",
+          "recalled": [
+            0
+          ],
+          "concepts": [
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.521
+            ]
+          ]
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "26197b44e96225490ccd859ac409b4e318ba73e1dcf28ad43360561e0792845d",
+          "ec": "818e34a42fbf02595d3203f5cb1e420e79131d8da181d861ea4b3a568a88025b",
+          "dg": "36e00418ceb30d5e0eb4f8c2707b43f97c4c05439c56a08931a0840866b5648d",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "6d448da4d73f63af90fb15b010ace9b2f34994033e310538a089288cbf907bd2",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.521
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 158,
+      "kind": "ambiguous",
+      "source": "shared literal source key",
+      "expected": [
+        32,
+        33
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              3,
+              9,
+              6,
+              14,
+              15
+            ],
+            "top_scores": [
+              0.4547,
+              0.3991,
+              0.3598,
+              0.3203,
+              0.2897
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 103,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.32
+          },
+          "detail": {
+            "top_episode_ids": [
+              1,
+              7,
+              10,
+              26
+            ],
+            "top_scores": [
+              0.3806,
+              0.3197,
+              0.2832,
+              0.163
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 68,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "dual_top": [
+            5,
+            26,
+            2,
+            1
+          ],
+          "dual_cost": 68,
+          "dual_budget": 68,
+          "verified": null,
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 68,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 2.0
+          },
+          "multiplicity": 2
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "7c4b63ff833af7505069786c96275b940298bb3a9616810ef3be96d920c9735b",
+          "ec": "3eb4e66506d147b8dab2f958117e981d80fc4be09eec13b279af86269c0e7e56",
+          "dg": "d0a64f4feb4a3ee5689b7d6d424519db2a27609d2fa7746538c005c25adaf7c1",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "6e9b65799868408059e86b2e3b908a56c6be4d6b89ff0bbebac4ad7310ec770c",
+          "recalled": [],
+          "concepts": [
+            "key",
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "d4fbde61716cb11e54538a3c54c519858854fca3a56c87630ffa5436b179ffb9",
+          "ec": "b9b829ef1baad7d1eadec70aa3984e216bd97a0debd1984618f07cd5005de4aa",
+          "dg": "e6a916e95dc532cdbf794059742f12b05c0228fbd33ad8139e905b045a3bfeb5",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "3c073f958c9fc7dc6f4ae87570fa794299d32682b104e5168f1adeb1335259fc",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 158,
+      "kind": "unknown",
+      "source": "record marker 鳥",
+      "expected": [],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              3,
+              9,
+              6,
+              14,
+              15
+            ],
+            "top_scores": [
+              0.4547,
+              0.3991,
+              0.3598,
+              0.3203,
+              0.2897
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 103,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.32
+          },
+          "detail": {
+            "top_episode_ids": [
+              0,
+              4,
+              25,
+              27,
+              13
+            ],
+            "top_scores": [
+              0.3256,
+              0.2955,
+              0.2113,
+              0.1943,
+              0.186
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 69,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.971
+          },
+          "dual_top": [
+            9,
+            13,
+            17,
+            21,
+            28
+          ],
+          "dual_cost": 69,
+          "dual_budget": 69,
+          "verified": null,
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 69,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.971
+          },
+          "multiplicity": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "62562ad65fd1f0b8f63ac5cb6f5905182688ffbccbe8c190f499221f676ab492",
+          "ec": "d71a4ab5a8ab457d382c2b6ef74c403bc0b11052b0ba0c22cb36aa040c989e06",
+          "dg": "639857a61651a0d41e80b46204250140837f01441dc986e6351ae765f820628d",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "9eca2e4e745ad55dff37e999f0602c958a9a2ade11e8b8c450f984090e7c50c1",
+          "recalled": [],
+          "concepts": [
+            "marker",
+            "ready",
+            "beta",
+            "alpha",
+            "save"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "0f04b156befcf2e95a03c27c929573203f043508e89ba715bba41efc5ce89cf7",
+          "ec": "a69b08e58700b85748388350163c17a75b895cf03b4d42e3a33d0604576bc5ef",
+          "dg": "5954917522b338ea902addcc614fe3a2af09e6ad08d488d4bcf5cd073aeb5581",
+          "ca3": "a40e50dbcb75830c423719ee3ab6ebd526d39639681fe6756d93352f1145381a",
+          "context": "0a724741e1a7121939d053dc6431b371aacc9457fc7f6e8de78dbc7f827e5490",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 163,
+      "kind": "known",
+      "source": "\tpacket ready",
+      "expected": [
+        0
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              0,
+              6,
+              5,
+              11,
+              10
+            ],
+            "top_scores": [
+              0.3914,
+              0.388,
+              0.3729,
+              0.3369,
+              0.3337
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 98,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.388
+          },
+          "detail": {
+            "top_episode_ids": [
+              0,
+              8,
+              11,
+              15,
+              12
+            ],
+            "top_scores": [
+              0.5219,
+              0.3067,
+              0.2471,
+              0.1894,
+              0.1531
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 75,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.813
+          },
+          "dual_top": [
+            0,
+            8,
+            20,
+            26,
+            3
+          ],
+          "dual_cost": 75,
+          "dual_budget": 75,
+          "packed_rank": [],
+          "packed_scans": 0,
+          "verified": 0,
+          "reason": "admitted",
+          "chosen": {
+            "top_episode_ids": [
+              0
+            ],
+            "top_scores": [
+              0.5219
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 75,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.813
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "519603de39114731f6e4a338b806a27ccaead5cb0ab41ea115d535b91f48eb40",
+          "ec": "a1851b9e49ffbcd5aebd78e375bb149e2c2743dd2767c97b88aef4182161b587",
+          "dg": "0231867e0959eb3fc0a54f289f68aaa0d5a65555a76003fbd49ef7fb06d9945f",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "965d4adddf90439a341921a567afe0114c133add81416248d8b21b9bff3ea7f3",
+          "recalled": [
+            0
+          ],
+          "concepts": [
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.5219
+            ]
+          ]
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "15fbbbd5299a227c867a810304967e49b498f5cb4be92117b565e86a208e716c",
+          "ec": "4d295bf096ba2a77becdabf776069057e089b8a6fe007d3dffa9449289e29c48",
+          "dg": "23bfd5db0d21e1d162d9a3ff1aaf3e5c15a417065f3fc7d4581696f1521fb4b4",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "ef22274364eb38269ec9e943d6cb5fd73cafe22e58a1f30ade4171ae90bd9d93",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              0
+            ],
+            [
+              0.5219
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 163,
+      "kind": "ambiguous",
+      "source": "shared literal source key",
+      "expected": [
+        32,
+        33
+      ],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              0,
+              6,
+              5,
+              11,
+              10
+            ],
+            "top_scores": [
+              0.3914,
+              0.388,
+              0.3729,
+              0.3369,
+              0.3337
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 100,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.36
+          },
+          "detail": {
+            "top_episode_ids": [
+              14,
+              30,
+              18
+            ],
+            "top_scores": [
+              0.2595,
+              0.1752,
+              0.1377
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 73,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.863
+          },
+          "dual_top": [
+            14,
+            18,
+            30
+          ],
+          "dual_cost": 73,
+          "dual_budget": 73,
+          "packed_rank": [],
+          "packed_scans": 0,
+          "verified": null,
+          "reason": "ambiguous",
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 73,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.863
+          },
+          "multiplicity": 2
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "1019f9787c6be5888bf9afc968a6c10fe07d8fc743e9f4eca68afdfc4293b4b6",
+          "ec": "dd6e10c6539e0aa288cab123bf7f17ab98cbf024fa3f25f9e07b104083ddac93",
+          "dg": "826b2d16f91dfd39c78875fd3dbbecae543ad39f2b49ab039fca713a00259363",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "75040ef8e328fc2f484ab53beb4d566bd8a11e5ae8864fbfc0e7b2f8d51abddc",
+          "recalled": [],
+          "concepts": [
+            "key",
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "c703a4b76b1387b672f7b96057a7e186e9cfb6e7a9e23ec7c5a7747289566387",
+          "ec": "901417bbdf6068934941bdd0dc9f77a00d433e7e9518c74a260570531d74cd9b",
+          "dg": "029c974d03829f3976db376c9d76386eb0854b2cf5a108cd738adac45ab170c6",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "42d2d7461b476fbcbb7490ab2578d6407fa4011b5f7f793130935889909f0c80",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 163,
+      "kind": "unknown",
+      "source": "record marker 鳥",
+      "expected": [],
+      "arm": "literal_guard",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              0,
+              6,
+              5,
+              11,
+              10
+            ],
+            "top_scores": [
+              0.3914,
+              0.388,
+              0.3729,
+              0.3369,
+              0.3337
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 99,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.374
+          },
+          "detail": {
+            "top_episode_ids": [
+              14,
+              30,
+              18
+            ],
+            "top_scores": [
+              0.2595,
+              0.2071,
+              0.1377
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 72,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.889
+          },
+          "dual_top": [
+            30,
+            14,
+            18
+          ],
+          "dual_cost": 72,
+          "dual_budget": 72,
+          "packed_rank": [],
+          "packed_scans": 0,
+          "verified": null,
+          "reason": "unknown",
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 72,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.889
+          },
+          "multiplicity": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "bbb585f0256fa9ccf742adbfea711921b2e0c878495cb9829edfd1604dcfed6b",
+          "ec": "3a3a51d9d27e46afff4701df6928bb35821dbdf91f3d52d1d0a97b691a367835",
+          "dg": "a3b292bf69f018c1f15e56081a046245e25f7ace04cca5ad366d741cc0c949b8",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "ef402919ab17ea89f2b167a2a7aa51b1994c79c4ab90b9bc418054ea5cbe669f",
+          "recalled": [],
+          "concepts": [
+            "marker",
+            "ready",
+            "beta",
+            "alpha",
+            "save"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "122ecc4c535724024765a85c3dca0db1d7fa818dd67204b9ee8e64b655d87482",
+          "ec": "0c1425a6670f7d8e52215a072b4ff7acb5b202a65296a79f5452d8f5de3ae8e7",
+          "dg": "4a25f83417d3b1083338c94fb86fe44196b5bff8b72949550e38d9d9602e5784",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "5d32e34b008db9f21d1582b6cd46d6e881d3d7ed1c09e1cf10198002588bd9c2",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    }
+  ],
+  "packed_recovery": [
+    {
+      "seed": 163,
+      "source": "gold silver mercury",
+      "arm": "literal_guard",
+      "expected": [
+        29
+      ],
+      "kind": "known",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              0,
+              6,
+              5,
+              11,
+              10
+            ],
+            "top_scores": [
+              0.3914,
+              0.388,
+              0.3729,
+              0.3369,
+              0.3337
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 99,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.374
+          },
+          "detail": {
+            "top_episode_ids": [
+              26
+            ],
+            "top_scores": [
+              0.1597
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "dual_top": [
+            26
+          ],
+          "dual_cost": 70,
+          "dual_budget": 70,
+          "packed_rank": [],
+          "packed_scans": 0,
+          "verified": null,
+          "reason": "not_returned",
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 341,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "0b7baa608cc40ad6309e8bb80d584174a35ab4a5a6ba7b7829588a16a4c81ac0",
+          "dg": "29a8e1e80a3b7edc0fb885aa62bbcc7f19fdad180d3210edec561be1e245ed8c",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "84351cd89440520a837929c2984872fc505413348cfbe0e96b1d6c1b9336be72",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 0.7071067811865475,
+            "phase": 0.7853981633974483,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 342,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "f40a4c7057008673253fc8fdebe1988c432a2c97c482c1497fb446fe2ef8d988",
+          "dg": "94ce8edcd3081480c0a598c06559ef7e3bde62aaba7ced17088b63ba26415122",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "1b864b177eab30ec2bf2a2cb5cfcc40131072c62d48f84cd4e4352ae6b57c9ea",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 1.0,
+            "phase": 1.5707963267948966,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 343,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "fb94104a3dca9a49e9a3bfd97c1c3f954a0d9a1afe800a097c7a5cc45f66d1fb",
+          "dg": "5bd295f4fb4b7393bfa4b04dab8f4eace0c9369d4bac8fce928f5719ff7e2b85",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "04eb9a23e46b4e7d8c93fc2b8de05deb15b2cd6427fab91788047197beb6239d",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 0.7071067811865476,
+            "phase": 2.356194490192345,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 344,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "e18d0dff145c3365efab8280989b2c3bc1281edebc642f8bf5cfc3406ccd15f5",
+          "dg": "66017948b4f37a2619006de52eb724258d5d8a213c9d8e04b1abe35e2d354b3b",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "ed9793ba043bd66028ebdde5f4965309fab89320103f399af9530611089d12b9",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 1.2246467991473532e-16,
+            "phase": 3.141592653589793,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "e09b15c156dda49e15df9a223d5cb50345cf2d7f7e0c178f2b26554072b2b2a4",
+          "ec": "83fe29915c13882abaa1bd9df9330ca088e7c723fe39e98831c7275e5397dccf",
+          "dg": "e61427eb5533cfbca75e9022fbae2bd9d603d24ceb918d42e3fa67df5905ce36",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "cde2e74cc213710130a58c27baaec86366c0087b9c654905cd70767e54c0b2aa",
+          "recalled": [],
+          "concepts": [
+            "gold",
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "82c60bfedd418b1d1ce3dfabb5396af847fbcda0de4f2ce07bf8753467e68256",
+          "ec": "fe4f2a797af63ecdf56acd76351b8f2dea3faf1b388d46613323fad5682966e9",
+          "dg": "0be8908f3147e5853bc2dbcf002670a0430586ce9d64d726aeaf1ad0ce9e9f3d",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "69fe5d640b166d86068d9f335d2af7ab8e02c81627ba877ae862e22bc24a4013",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 347,
+          "phase": "motor",
+          "input": "c9485cc05ca9cbbfe647bb8d017be52c69083eaf2adac18ef3da39f17dd48762",
+          "ec": "0b054c16a1f0adc1e0e1f6fe7c855e89fa6bed1aab931081bdfe501aad99898a",
+          "dg": "b8825b68d3e08e2c9153c728919ae78696b203e4e9fcaf6eda5ccd6685bf08ad",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "eb8902e73033e90b6e771b62266424e15cfbdf588ea0c1acba4a924ca51c8fd5",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 348,
+          "phase": "motor",
+          "input": "c9485cc05ca9cbbfe647bb8d017be52c69083eaf2adac18ef3da39f17dd48762",
+          "ec": "2d10741dfb16b5da3ecd3e9a950fc02e5cc7131c599f68f51d749b0b36bb38ca",
+          "dg": "2f2f8a62d4aa426097fde81fb74e25978f35cf5af244c152abe29a3c355681b7",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "d3c61e1929135a0244e0af156b02f7a364eabd97b29c502a3d4a58d5bea353bf",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 349,
+          "phase": "motor",
+          "input": "c9485cc05ca9cbbfe647bb8d017be52c69083eaf2adac18ef3da39f17dd48762",
+          "ec": "99e7503f954789d63803963a9b5728ad9970287e85ed099f6c0169dbfe2632da",
+          "dg": "9d33f12cea84aad86d45b331bc909002ad41725aaf59a17a7161e74046d7cc3c",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "b74305bf8daace1fdd4eb3dcf916ee111bed3b36413e3e3b6c30ebe8e3507cea",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 350,
+          "phase": "motor",
+          "input": "c9485cc05ca9cbbfe647bb8d017be52c69083eaf2adac18ef3da39f17dd48762",
+          "ec": "56150681fef12400e2d95c1e8f3bd587cb99d1c7144eca9fc22583cdcc82166f",
+          "dg": "5c5b8c625a19e1037d124d841eaefb015b62b0182a2731765889db84a4e418e2",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "42a33a22b91dccc217da506ab7344f045a92375f740c1f2aeab30c79eaad8f1a",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    },
+    {
+      "seed": 163,
+      "source": "gold silver mercury",
+      "arm": "packed_guard",
+      "expected": [
+        29
+      ],
+      "kind": "known",
+      "calls": [
+        {
+          "tick": 345,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              0,
+              6,
+              5,
+              11,
+              10
+            ],
+            "top_scores": [
+              0.3914,
+              0.388,
+              0.3729,
+              0.3369,
+              0.3337
+            ],
+            "top_shard_hits": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 99,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.374
+          },
+          "detail": {
+            "top_episode_ids": [
+              26
+            ],
+            "top_scores": [
+              0.1597
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 70,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": 1.943
+          },
+          "dual_top": [
+            29,
+            23,
+            15,
+            24,
+            30
+          ],
+          "dual_cost": 70,
+          "dual_budget": 70,
+          "packed_rank": [
+            [
+              17,
+              29
+            ],
+            [
+              39,
+              23
+            ],
+            [
+              40,
+              15
+            ],
+            [
+              42,
+              24
+            ],
+            [
+              43,
+              30
+            ]
+          ],
+          "packed_scans": 34,
+          "verified": 29,
+          "reason": "admitted",
+          "chosen": {
+            "top_episode_ids": [
+              29
+            ],
+            "top_scores": [
+              0.8671875
+            ],
+            "top_shard_hits": [
+              0
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 34,
+            "flat_scan_records": 136,
+            "speedup_vs_flat_scan": null
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 341,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "0b7baa608cc40ad6309e8bb80d584174a35ab4a5a6ba7b7829588a16a4c81ac0",
+          "dg": "29a8e1e80a3b7edc0fb885aa62bbcc7f19fdad180d3210edec561be1e245ed8c",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "84351cd89440520a837929c2984872fc505413348cfbe0e96b1d6c1b9336be72",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 0.7071067811865475,
+            "phase": 0.7853981633974483,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 342,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "f40a4c7057008673253fc8fdebe1988c432a2c97c482c1497fb446fe2ef8d988",
+          "dg": "94ce8edcd3081480c0a598c06559ef7e3bde62aaba7ced17088b63ba26415122",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "1b864b177eab30ec2bf2a2cb5cfcc40131072c62d48f84cd4e4352ae6b57c9ea",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 1.0,
+            "phase": 1.5707963267948966,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 343,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "fb94104a3dca9a49e9a3bfd97c1c3f954a0d9a1afe800a097c7a5cc45f66d1fb",
+          "dg": "5bd295f4fb4b7393bfa4b04dab8f4eace0c9369d4bac8fce928f5719ff7e2b85",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "04eb9a23e46b4e7d8c93fc2b8de05deb15b2cd6427fab91788047197beb6239d",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 0.7071067811865476,
+            "phase": 2.356194490192345,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 344,
+          "phase": "warm",
+          "input": "d625145cf6af72be15ebeec7c65e9ebf83a17deb1e8c05b34262c90537b11574",
+          "ec": "e18d0dff145c3365efab8280989b2c3bc1281edebc642f8bf5cfc3406ccd15f5",
+          "dg": "66017948b4f37a2619006de52eb724258d5d8a213c9d8e04b1abe35e2d354b3b",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "ed9793ba043bd66028ebdde5f4965309fab89320103f399af9530611089d12b9",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": 1.2246467991473532e-16,
+            "phase": 3.141592653589793,
+            "is_retrieval": false,
+            "is_encoding": true,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            331,
+            [
+              6,
+              0,
+              5,
+              11,
+              10
+            ],
+            [
+              0.3603,
+              0.3588,
+              0.3442,
+              0.3145,
+              0.3099
+            ]
+          ]
+        },
+        {
+          "tick": 345,
+          "phase": "source",
+          "input": "e09b15c156dda49e15df9a223d5cb50345cf2d7f7e0c178f2b26554072b2b2a4",
+          "ec": "83fe29915c13882abaa1bd9df9330ca088e7c723fe39e98831c7275e5397dccf",
+          "dg": "e61427eb5533cfbca75e9022fbae2bd9d603d24ceb918d42e3fa67df5905ce36",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "cde2e74cc213710130a58c27baaec86366c0087b9c654905cd70767e54c0b2aa",
+          "recalled": [
+            29
+          ],
+          "concepts": [
+            "gold",
+            "ready",
+            "archive",
+            "common"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        },
+        {
+          "tick": 346,
+          "phase": "source",
+          "input": "82c60bfedd418b1d1ce3dfabb5396af847fbcda0de4f2ce07bf8753467e68256",
+          "ec": "fe4f2a797af63ecdf56acd76351b8f2dea3faf1b388d46613323fad5682966e9",
+          "dg": "0be8908f3147e5853bc2dbcf002670a0430586ce9d64d726aeaf1ad0ce9e9f3d",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "69fe5d640b166d86068d9f335d2af7ab8e02c81627ba877ae862e22bc24a4013",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        },
+        {
+          "tick": 347,
+          "phase": "motor",
+          "input": "a0b041a80de10b8bb6adf5d5f229be1f2f66bcf39559bd4f9d62d7cb0a4c3b0e",
+          "ec": "f1cf4f3ed7bad1182bda66f69b8f688c01cdab8280460b258197439303a3f77a",
+          "dg": "7bb9f190ab0b4c74166fef6154971c5a5a4db52d41da96a360c560487246ad77",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "0620dfa1ffe7d00d14dca2da5f43fc852a1ea9128abf6341dd76344d6a9fe1cb",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        },
+        {
+          "tick": 348,
+          "phase": "motor",
+          "input": "a0b041a80de10b8bb6adf5d5f229be1f2f66bcf39559bd4f9d62d7cb0a4c3b0e",
+          "ec": "33147a39d510c461fb8ec4ffc9fc71efbbd6fab55d9fc73ddd061fc0becf4b36",
+          "dg": "322beefba85be7704f669ca06e4196e1d47a1e8ab1f4e66b607f9e3e2a54fafa",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "842a0e0bd2f51b621518f390b9eb2e2dab795574d5e23eed1c8dfb6c5b84244c",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        },
+        {
+          "tick": 349,
+          "phase": "motor",
+          "input": "a0b041a80de10b8bb6adf5d5f229be1f2f66bcf39559bd4f9d62d7cb0a4c3b0e",
+          "ec": "23790585fce5b70c5da13277fab0f75b0adf8496fb7132e9493da943eb6873db",
+          "dg": "44b3de16e3559868f623ddc85574597821a1f6e415534dca8bcf7382b0428c3f",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "073e50b9c77975e4ecb05291e8085be1d6df4da3ddfe49da8d25c9e624af0e59",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        },
+        {
+          "tick": 350,
+          "phase": "motor",
+          "input": "a0b041a80de10b8bb6adf5d5f229be1f2f66bcf39559bd4f9d62d7cb0a4c3b0e",
+          "ec": "3cf2f0a9d3170b229263397716c7f8ceb2142e1f47e25c459de961bd92b21e99",
+          "dg": "cfacd2e94034580a4da49deb9572093cf2c9b7f18589fa905816f50ff07b6a8d",
+          "ca3": "45b47fa2e56e95d2800a8491e6d944afee3570c7fbf571713302e6218be95771",
+          "context": "ed35b1749a9c45aa01dcb1d93957603a15621affc584b80ddf487832236fddeb",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": [
+            345,
+            [
+              29
+            ],
+            [
+              0.8671875
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "byte_duplicate_live": [
+    {
+      "seed": 161,
+      "source": "archive 猫",
+      "arm": "literal_guard",
+      "expected": [
+        2,
+        3
+      ],
+      "kind": "ambiguous",
+      "calls": [
+        {
+          "tick": 71,
+          "top_k": 5,
+          "native": {
+            "top_episode_ids": [
+              6
+            ],
+            "top_scores": [
+              0.447
+            ],
+            "top_shard_hits": [
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 9,
+            "flat_scan_records": 28,
+            "speedup_vs_flat_scan": 3.111
+          },
+          "detail": {
+            "top_episode_ids": [
+              1,
+              6
+            ],
+            "top_scores": [
+              0.4459,
+              0.3632
+            ],
+            "top_shard_hits": [
+              1,
+              1
+            ],
+            "n_probes_used": 4,
+            "inspected_records": 9,
+            "flat_scan_records": 28,
+            "speedup_vs_flat_scan": 3.111
+          },
+          "dual_top": [
+            1,
+            6
+          ],
+          "dual_cost": 9,
+          "dual_budget": 9,
+          "verified": null,
+          "reason": "ambiguous",
+          "chosen": {
+            "top_episode_ids": [],
+            "top_scores": [],
+            "top_shard_hits": [],
+            "n_probes_used": 4,
+            "inspected_records": 9,
+            "flat_scan_records": 28,
+            "speedup_vs_flat_scan": 3.111
+          },
+          "multiplicity": 1
+        }
+      ],
+      "events": [
+        {
+          "tick": 71,
+          "phase": "source",
+          "input": "bd4651850329c88294d9c3ab0d7dcd9cc8110d0f8c62874562712d42226aff62",
+          "ec": "589aa8a1aba7d623899817ad92cda018aeceea33d2396a6f213355909d50d6f6",
+          "dg": "3590b24d03367e41f661430d69a8535a1d198747830e2578d5e78003253104ae",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "73096e19857331e1069894913520d6b92d8df0084f85f13338a401cb924ea91c",
+          "recalled": [],
+          "concepts": [
+            "archive",
+            "ready",
+            "cafe",
+            "file"
+          ],
+          "theta": {
+            "theta": -0.7071067811865475,
+            "phase": 3.9269908169872414,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": true,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 72,
+          "phase": "source",
+          "input": "883578107ac58f931426f30c0f4b4a35b46c859448df3779204251788e391841",
+          "ec": "111edc68e8560820e9217452cb86c8f670cca0419e5e4238ca509f54cea96621",
+          "dg": "591b5941b081f82d74aa17760d54e9801d6c58c80283500511726d6a171aa954",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "9ac92805887a876be0321210f7790f0a07d214cb85c1fe8c912c713b31309edf",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -1.0,
+            "phase": 4.71238898038469,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 73,
+          "phase": "motor",
+          "input": "3f10c7ca67588c8ebe1ffa57e13e3ce66102919784c37ea04b1cd8a9af6d816c",
+          "ec": "cb17035614b8554a832d15faba1e3ed0509d0ebd279fe7080098ca0095f7ccf2",
+          "dg": "c48a8bbb816f817705773d7e9c135c65e8e5ec706e90ca5d0cb4fd724e7a7ad7",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "2a8f0675d6ed7e691ae78a73169c58d59f47588bb79c82ac96c6bcea4eeb18aa",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": true,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 74,
+          "phase": "motor",
+          "input": "3f10c7ca67588c8ebe1ffa57e13e3ce66102919784c37ea04b1cd8a9af6d816c",
+          "ec": "8c4a8c8cf79a0b51927c4d829d858f2a09acfc6142e34ae02fe200c17d023381",
+          "dg": "e2cc1f5d62f18d589b998b3cd70590d593ea4a52022be40b3d8167d752b93549",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "63ffc167e350658c0e6a7a232c3766570ac79a124f53eb12d98f589ac4d5ecba",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 75,
+          "phase": "motor",
+          "input": "3f10c7ca67588c8ebe1ffa57e13e3ce66102919784c37ea04b1cd8a9af6d816c",
+          "ec": "1319b5c5fc1effeddce74681f0003c007c2f38b07163c28265a5be5b77b99ab9",
+          "dg": "34cce251db7489b990e64cb453282166273b6824ac3d3c1debdac4ff3b60ffc0",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "d4170a94fabede549ad70dd24e27d569ef809760023a4c33af124857eba58c0c",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        },
+        {
+          "tick": 76,
+          "phase": "motor",
+          "input": "3f10c7ca67588c8ebe1ffa57e13e3ce66102919784c37ea04b1cd8a9af6d816c",
+          "ec": "135f7aa4cd5b5d4db0b9f878589a0bb2240fc4b1dae12811e694d17544d8ef6c",
+          "dg": "18be84aa0091a4b65358cd02affd77fd8dd60c952c87c309fc4a0ec2c2a8dce7",
+          "ca3": "8aadb89b6e5ac296550c3d4020bda1bee059eb901080c5236751aaf8cf942657",
+          "context": "22d87f76f7d09307bc9e1dcc8e99d1281285c7a47e104a4ff4f5738aedef9af5",
+          "recalled": [],
+          "concepts": [],
+          "theta": {
+            "theta": -0.7071067811865477,
+            "phase": 5.497787143782138,
+            "is_retrieval": true,
+            "is_encoding": false,
+            "retrieval_ready": false,
+            "clock_advanced": false,
+            "clock_domain": "token"
+          },
+          "retained": null
+        }
+      ]
+    }
+  ]
+}
