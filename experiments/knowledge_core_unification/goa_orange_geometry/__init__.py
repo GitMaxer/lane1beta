@@ -17,3 +17,6 @@ __all__ += ["ConditionalReadPin", "ConditionalPreparedBank", "pinned_direct_stro
 
 from .source_lineage import LineageOwner, LineageHandle
 __all__ += ["LineageOwner", "LineageHandle"]
+
+from .trajectory_geometry import ObservedTrajectory, TrajectoryEncoder
+__all__ += ["ObservedTrajectory", "TrajectoryEncoder"]

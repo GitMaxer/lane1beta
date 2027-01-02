@@ -1,0 +1,9 @@
+# GEO09 centroid extension — independent WISDM rule fixed before outcome inspection
+
+Recorded after the HAPT derivative-family pilot/full analysis and before any WISDM result from this campaign was available (2027-01-02 04:55 UTC). The equal six-versus-six primary families remain unchanged and neither centroid variant may retroactively enter HAPT family selection.
+
+Motivation: local chord/variation contrasts discard absolute state. Two exploratory fixed-width descriptors integrate the actual piecewise-linear path over **disjoint clock or arc intervals**, retaining segment centroids at the same extra 6×k coordinates. Their HAPT diagnostic 32D result is encouraging but the variant was introduced after the pilot and HAPT participants repeat across split seeds. No HAPT promotion.
+
+External rule: for each independent actor-split WISDM device-transfer panel and width, choose the better of clock/arc segment centroids using only that panel's CAL utility, then compare to the already frozen strongest of the six predeclared control arms on CAL. Select centroid only if its CAL utility exceeds the control by more than 0.02 absolute; otherwise keep control. Report both CAL-selected families' held utility, known top-1/correct admissions, unknown refusals and gate outcome, separately phone→watch and watch→phone, 14D/32D. Same source coordinate windows, actor splits, FIT-only scaling, reader/ridge and threshold budgets; no held adaptation or re-selection. Candidate family has two methods vs six stronger baseline choices.
+
+Interpretation: external observed activity transfer, not HKB truth, neural skill, causal intervention, device equivalence or production activation. If no independent CAL/held gain, retain simple controls. Even a gain is only a detached candidate for a future source-qualified GOA task, not a global metric/readout default.

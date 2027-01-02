@@ -253,3 +253,52 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 ```
 
 Full raw rows `GEO08L_LINEAGE_RESULTS.json`. No production G08/G11 or WitnessedMetricSession changes, no actual HKB/native calls, no authority or causal outcome claims.
+
+## GEO09 — time-aware and multiscale trajectory geometry: independent actual HAPT
+
+Root G15 found signed level-2 order areas useful against shuffled order but weaker than same-width variation/covariance. GEO09 tests several materially different temporal representations rather than treating shuffled order as a universal control. A finite 6-channel observed piecewise-linear path carries exact source/group/version and strictly increasing explicit timestamps. Common 8 features for every arm: displacement6, path length, observed duration. Candidate extras at 14D (6 extra) or 32D (24 extra):
+
+- disjoint adjacent half-segment chord contrasts in normalized clock versus cumulative arc-length parameter;
+- multiscale signed alternating chord contrasts across increasingly fine segments, in clock versus arc;
+- hybrid clock/arc contrasts; and disjoint time-segment per-axis variation contrasts.
+
+Arc-length coordinates intentionally discard traversal timing while keeping common duration explicit; they are not invariant to changing the actual sensor values by speeding physical movement. Path is analyzed as piecewise-linear observed segments, not recovery of missing physical trajectory. At minimal 14D a closed loop's two-half arc contrast is not injective under reversal (unit-tested), so no universal order encoding claim. Higher-width local contrasts can distinguish traversal order in controlled examples.
+
+Strong controls (same six methods per family, width, FIT/CAL/HELD budget): endpoint+global moments, G15 covariance/variation, exact continuous-time signed Legendre projection (polynomial quadrature on observed segments, no fitted coefficients), raw time landmarks with Euclidean reader, FIT PCA of raw time grid, and raw random orthogonal projection. Same retained feature banks 6,720 / 15,360 bytes for 60 FIT trajectories at 14/32D. Analytic encoder stores only six scale floats; PCA/random additionally store 9,216 / 36,864 byte projection matrices, explicitly not equal *total* operator memory and favored flexibility; equivalent-size endpoint/control/Legendre/raw-landmark arms have no extra matrix. Same whitening/ridge/threshold budget. Larger 200D direct raw waveform diagnostic not eligible for same-width selection. Independent CAL selects each of the 6-method families, then promotes ordered geometry only if >2 percentage points better balanced CAL utility (or >2% RMSE benefit for future prediction). Held actors used only for evaluation.
+
+Scientific sources: [Chevyrev & Kormilitzin, signature primer](https://arxiv.org/abs/1603.03788) on path representations; [Gu et al., HiPPO polynomial projections](https://proceedings.neurips.cc/paper_files/paper/2020/hash/102f0bb6efb3a6128a3c750dd16729be-Abstract.html) motivates continuous Legendre controls (our method is fixed interval integration, not the online HiPPO recurrence); [Deznabi & Fiterau, MultiWave](https://proceedings.mlr.press/v209/deznabi23a.html) on multiresolution time-series signals; [Chen et al., TimeMIL](https://proceedings.mlr.press/v235/chen24af.html) on localized temporal patterns. These motivate components, not reproductions or evidence for Lane 1.
+
+### Actual actor-held HAPT retrieval (negative default)
+
+Exactly the pinned G15 archive and six split seeds/omitted activities, 174 actual motion events, 29 participants reused across six panels, independent participants 12 FIT/7 CAL/10 HELD within each. Root G15 reproduced **216/300 signed-area known top-1, 254/300 covariance, 218/300 variation, 189/300 shuffled area** and corresponding thresholded admission counts; controlled comparison is not a changed data split. Primary equal-six-family results:
+
+| Width | Ordered family CAL-selected held balanced utility | Strong control CAL-selected held utility | Known top1 ordered/control | Correct known admitted ordered/control | Unknown refused ordered/control | Ordered promotions |
+|---|---:|---:|---:|---:|---:|---:|
+| 14D | .5433 | .6533 | 202/255 of 300 | 121/147 | 41/49 of 60 | 0/6 |
+| 32D | .5033 | .5683 | 171/229 of 300 | 87/131 | 43/42 of 60 | 0/6 |
+
+Simple 14D endpoint moments top1 259/300; time projection balanced utility .660, 146 correct and 50 unknown refusals. 32D time projection .6567 held utility, raw landmarks .6317 held utility; larger 200D raw-full .5667 (more memory is not automatically better). Thresholds/ridge chosen only on independent CAL actors, wrong known predictions not correct admissions. Ordered CAL-selected geometry beats its shuffled-extra diagnostic in raw top1 (202 vs 194 at 14D, 171 vs 155 at 32D) but shuffled-extra utility can be higher because more unknown/known refusal. Order information exists; it does not establish better task cognition. In these observed physical transitions keep simple descriptors by default.
+
+### Actual future physical outcomes — early 16 samples only
+
+Independent participant splits, input exactly first 16 motion samples, targets end acceleration orientation, last16 accelerometer mean/gyro RMS, and observed remaining duration (10 target coordinates). No overlap, full event duration absent from prefix features, FIT-only scaling and ridge, no actual causal intervention. Target prediction from observed prefix, not future data encoded into descriptors.
+
+| Width | Ordered family held RMSE | Control family held RMSE | Ordered promotions / held wins |
+|---|---:|---:|---:|
+| 14D | 1.0000 | .8888 | 0/6 / 0/6 |
+| 32D | 1.1332 | .9056 | 0/6 / 0/6 |
+
+Primary matched actor protocol uses unknown action examples in independent CAL (not FIT). A separate stricter probe removes omitted activity from **both FIT and CAL**, no zero-shot claim for primary. Strict held RMSE 14D ordered1.0108 vs control.8747 (omitted action1.156 vs1.074), 32D1.1230 vs.9149 (omitted1.293 vs1.230); zero ordered promotions and held wins across 12 stricter panels. Simple controls remain preferable.
+
+### Artificial retiming and exploratory segment centroids
+
+Actual held HAPT path vertices reparameterized with clock powers .6/1.65, unchanged overall duration and ordered sensor values. Every common feature exactly preserved, 21,600 feature retiming comparisons across modes/budgets/panels. Each 14/32D arc-chord, arc-multiscale and arc-centroid mode 720/720 bitwise exact under these artificial timing changes, as are simple endpoint moments/covariance/variation and G15 area. Clock chords and Legendre time projection change as intended. Synthetic clock reparameterization is not physical speed robustness (sensor measurements themselves may change); arc invariance is not unique or an answer-quality advantage.
+
+Exploratory post-pilot two centroid variants integrate absolute position over disjoint clock/arc intervals of the continuous piecewise-linear path. Not included in predeclared six-arm family selection. HAPT 32D arc centroid diagnostic .6700 balanced held utility (248/300 top1, 152 correct admissions, 50/60 unknown refusals), clock centroid .6517 (249/300). Slightly above fixed time projection .6567 and stronger than derivative-only candidates, but exploratory on repeated HAPT actors; 14D centroid no gain, future strict32D centroid .9089/.9025 approximately simple controls. Do not retroactively activate. Independent WISDM extension rule fixed before external outcome inspection in GEO09_CENTROID_EXTENSION.md.
+
+No actual HKB/native calls, no graph, no free-language inference. The readout is detached physical label retrieval or observed-future regression. 5/5 new trajectory tests, 49/49 combined geometry suite, including explicit timestamps/source leakage, feature widths, exact common/shuffle separation, continuous projection subdivision, arc retiming and rotation-invariant device-view check. Read-only prior pinned HAPT loader reused unchanged. Results in GEO09_HAPT_RESULTS.json, GEO09_HAPT_STRICT_PREDICTION_RESULTS.json and GEO09_RETIMING_RESULTS.json.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_trajectory_geometry
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_geometry --hapt /path/to/verified/hapt.zip --output GEO09_HAPT_RESULTS.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_geometry --hapt /path/to/verified/hapt.zip --strict-prediction-only --output GEO09_HAPT_STRICT_PREDICTION_RESULTS.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_trajectory_retiming --hapt /path/to/verified/hapt.zip
