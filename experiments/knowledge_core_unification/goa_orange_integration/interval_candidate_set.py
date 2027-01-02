@@ -25,9 +25,11 @@ def lift_candidate_set(calibration,*,candidates,lower,upper):
     for l,h in zip(lower,upper):
         if l is not None and (not np.isfinite(l)or not np.isfinite(h)or abs(l)>1e12 or abs(h)>1e12 or l>h):raise ValueError('finite ordered score interval')
     t=calibration.threshold
+    # A refused relation is not a numeric candidate, even if an insufficient
+    # calibration policy would otherwise return the full finite numeric set.
+    if any(l is None for l in lower):return IntervalCandidateSet('unresolved_candidate_inventory',candidates,(),False,calibration.identity_sha)
     if t is None:return IntervalCandidateSet('insufficient_groups_full_set',candidates,candidates,True,calibration.identity_sha)
     if not np.isfinite(t)or t<0:raise ValueError('finite nonnegative calibration threshold')
-    if any(l is None for l in lower):return IntervalCandidateSet('unresolved_candidate_inventory',candidates,(),False,calibration.identity_sha)
     if all(l==h for l,h in zip(lower,upper)):
         r=apply_candidate_set(calibration,candidates=candidates,distances=lower)
         return IntervalCandidateSet('exact_numeric_set_only',r.candidates,r.candidates,True,calibration.identity_sha)

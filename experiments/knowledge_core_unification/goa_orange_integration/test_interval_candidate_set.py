@@ -21,5 +21,6 @@ def test_unresolved_and_full_policy_distinct():
     p=fit_candidate_set(rows);r=lift_candidate_set(p,candidates=c,lower=(0.,None,2.),upper=(.1,None,2.1))
     assert r.possible==c and r.guaranteed_numeric_inclusion==() and not r.exact_numeric_set
     absent=fit_candidate_set(rows[:4]);r=lift_candidate_set(absent,candidates=c,lower=(0.,None,2.),upper=(.1,None,2.1))
-    assert r.status=='insufficient_groups_full_set'and r.possible==c and not r.factual_match_verified
+    assert r.status=='unresolved_candidate_inventory'and r.possible==c and not r.exact_numeric_set and not r.factual_match_verified
+    r=lift_candidate_set(absent,candidates=c,lower=(0.,1.,2.),upper=(.1,1.1,2.1));assert r.status=='insufficient_groups_full_set'and r.exact_numeric_set
     with pytest.raises(ValueError):lift_candidate_set(p,candidates=c,lower=(0.,1.,2.),upper=(.1,None,2.1))
