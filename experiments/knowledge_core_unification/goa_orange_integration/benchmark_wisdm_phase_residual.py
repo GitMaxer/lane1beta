@@ -17,12 +17,12 @@ def weight(g):
 def standard(x,w):
     m=w@x;s=np.sqrt(w@(x-m)**2);return m,np.maximum(s,1e-8)
 def endpoint_hash(u,a,v,x):return sha256(json.dumps((int(u),str(a),v),separators=(',',':')).encode()+np.asarray(x,dtype='<f8').tobytes()).hexdigest()
-def prepare(cache,out):
+def prepare(cache,out,seeds=SEEDS):
     raw=cache.read_bytes();assert sha256(raw.rstrip(b'\n')).hexdigest()==CACHE_SHA
     source=json.loads(raw);assert source['outer_sha']==OUTER_SHA and source['inner_sha']==INNER_SHA
     rows=source['rows'];actors=sorted({x['person']for x in rows});acts=sorted({x['activity']for x in rows});out.mkdir(parents=True,exist_ok=True)
     cases=[]
-    for seed in SEEDS:
+    for seed in seeds:
         rng=np.random.default_rng(seed);g=rng.permutation(actors);a=rng.permutation(acts)
         split={k:tuple(map(int,v))for k,v in zip(('fit','sel','cal','held'),(g[:24],g[24:30],g[30:40],g[40:]))}
         known=tuple(map(str,a[:12]))
