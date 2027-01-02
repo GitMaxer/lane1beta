@@ -22,14 +22,14 @@ BLOCKS=tuple((i,i+1)for i in range(0,12,2))
 CONFIGS=((1,2),(2,2),(3,2),(2,4),(3,4))
 METHODS=("best","prefix","variance","correlation","random")
 
-def prepare(public,meta):
+def prepare(public,meta,*,family_builder=None):
     if "held_y"in public:raise ValueError("held target not allowed")
     X,Y,g=(public["fit2_"+k]for k in ("x","y","g"))
     if set(g)!=set(meta["fit"])or set(public["cal2_g"])!=set(meta["cal"])or set(public["held_g"])!=set(meta["held"]):
         raise ValueError("explicit participant groups")
     if set(g)&(set(meta["cal"])|set(meta["held"]))or set(meta["cal"])&set(meta["held"]):
         raise ValueError("independent actor split")
-    t0=perf_counter();f=fit_sparse_family(X,Y,g,BLOCKS,sizes=(1,2,3),ranks=(1,2,3,4,6))
+    t0=perf_counter();f=fit_sparse_family(X,Y,g,BLOCKS,sizes=(1,2,3),ranks=(1,2,3,4,6))if family_builder is None else family_builder(X,Y,g)
     fit_ms=1000*(perf_counter()-t0);hx=public["held_x"];cx=public["cal2_x"]
     # Families of subset/rank/λ CV scores are exact selected FIT-only
     # artifacts; model build cache is local numeric arithmetic only.
