@@ -1,0 +1,2146 @@
+{
+  "base": "9499a96206f424f5c5bbfadcd1e4bb08b59b28b0",
+  "native": {
+    "28461": {
+      "status": "complete",
+      "physical_ticks": 1180,
+      "cold_exact": true,
+      "parent_restored": true,
+      "bank_unchanged": true,
+      "ledger_ticks": 1180,
+      "ledger_seconds": 754.8662477390026,
+      "arms": {
+        "stock": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 2.2767756283283234,
+          "committed_write_norm": 2.2767756283283234,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 80,
+          "writer_seconds": 0.24405964900142862,
+          "guard_audit_seconds": 1.130454885999825,
+          "differential_sweeps": 0,
+          "min_final_margin": -0.9138776063919067,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 1.1200904250144958,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 1.580142552000325
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 1.1566852033138275,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 13,
+                  "elapsed": 1.6032068419999632
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 40,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 20,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 20,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 1.125851342869725,
+          "native_projector_entries_changed": 25925752,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 8,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 4,
+            "max_coordinate_l2": 1.2040942240012855,
+            "mean_coordinate_l2": 1.0122540829848836
+          },
+          "final_positive_anchors_after_retained_write": 8,
+          "min_positive_anchors_in_attempted_writes": 4,
+          "max_guard_rank": 0,
+          "max_guard_radial_repair": 1.0
+        },
+        "phase_guard": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 1.399873360991478,
+          "committed_write_norm": 1.399873360991478,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 80,
+          "writer_seconds": 0.25970320600026753,
+          "guard_audit_seconds": 2.013188359999731,
+          "differential_sweeps": 0,
+          "min_final_margin": 0.020192503929138184,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.5257674604654312,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.5896406669999124
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.8741059005260468,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 13,
+                  "elapsed": 1.5170168840004408
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 40,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 20,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 20,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.6444167757240183,
+          "native_projector_entries_changed": 25905639,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 8,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 4,
+            "max_coordinate_l2": 1.2078895139607853,
+            "mean_coordinate_l2": 1.0169739074316082
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 5,
+          "max_guard_radial_repair": 1.0
+        },
+        "differential_open": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 1.775866076350212,
+          "committed_write_norm": 1.775866076350212,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 64,
+          "writer_seconds": 0.24410678399999597,
+          "guard_audit_seconds": 2.046491147000779,
+          "differential_sweeps": 132,
+          "min_final_margin": 0.02019137144088745,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7314657717943192,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.170232500000566
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 1.044400304555893,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 0,
+                    "natural_eos": 4,
+                    "ticks": 24,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 13,
+                  "elapsed": 1.691439059000004
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 0,
+            "natural_eos": 4,
+            "ticks": 24,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 0,
+            "natural_eos": 2,
+            "ticks": 12,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 0,
+            "natural_eos": 2,
+            "ticks": 12,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.8353640754075489,
+          "native_projector_entries_changed": 25896695,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 4,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 0,
+            "max_coordinate_l2": 1.2056938581907264,
+            "mean_coordinate_l2": 1.1051490242155633
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 5,
+          "max_guard_radial_repair": 1.0
+        },
+        "trajectory_guard": {
+          "lessons": 2,
+          "committed_lessons": 0,
+          "attempts": 4,
+          "accepted_attempts": 0,
+          "rejected_attempts": 4,
+          "exact_rejected_rollbacks": 4,
+          "native_updates": 12,
+          "committed_updates": 0,
+          "positive_committed_writes": 0,
+          "attempted_write_norm": 1.8524165004491806,
+          "committed_write_norm": 0,
+          "teacher_margin_improved": 0,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 56,
+          "probe_ticks": 160,
+          "writer_seconds": 0.5565614940005617,
+          "guard_audit_seconds": 4.773011019999103,
+          "differential_sweeps": 230,
+          "min_final_margin": null,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7314657717943192,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.3900996239999586
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.21563571318984032,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.134967582999707
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7164481729269028,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.158121395999842
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.18886684253811836,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.2059146269994017
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 2,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 2,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 0,
+          "native_projector_net_l2": 0.0,
+          "native_projector_entries_changed": 0,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 12,
+            "exact_coordinate_matches": 12,
+            "same_next_winner": 12,
+            "max_coordinate_l2": 0.0,
+            "mean_coordinate_l2": 0.0
+          },
+          "final_positive_anchors_after_retained_write": null,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 5,
+          "max_guard_radial_repair": 0.9999999999999997
+        },
+        "evidence_release": {
+          "lessons": 2,
+          "committed_lessons": 0,
+          "attempts": 4,
+          "accepted_attempts": 0,
+          "rejected_attempts": 4,
+          "exact_rejected_rollbacks": 4,
+          "native_updates": 12,
+          "committed_updates": 0,
+          "positive_committed_writes": 0,
+          "attempted_write_norm": 1.8568343818187714,
+          "committed_write_norm": 0,
+          "teacher_margin_improved": 0,
+          "floor_violations": 0,
+          "release_writes": 2,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 4,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 56,
+          "probe_ticks": 160,
+          "writer_seconds": 0.582299387000603,
+          "guard_audit_seconds": 5.219281278999915,
+          "differential_sweeps": 236,
+          "min_final_margin": null,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7358836531639099,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 2,
+                  "release_writes": 1,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.0245523150006193
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.21563571318984032,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 2,
+                  "release_writes": 1,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.523807315999875
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7164481729269028,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.543569198000114
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.18886684253811836,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 11,
+                  "elapsed": 2.8057482820004225
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 2,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 2,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 0,
+          "native_projector_net_l2": 0.0,
+          "native_projector_entries_changed": 0,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 12,
+            "exact_coordinate_matches": 12,
+            "same_next_winner": 12,
+            "max_coordinate_l2": 0.0,
+            "mean_coordinate_l2": 0.0
+          },
+          "final_positive_anchors_after_retained_write": null,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 5,
+          "max_guard_radial_repair": 0.9999999999999997
+        }
+      },
+      "qualification": {
+        "completed": true,
+        "cases": 4,
+        "ticks": 56
+      },
+      "initial_fit": {
+        "attempts": 4,
+        "complete": 2,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 4,
+        "anchors": 12
+      },
+      "before_revised_fit": {
+        "attempts": 4,
+        "complete": 2,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 4,
+        "anchors": 12
+      },
+      "before_held": {
+        "attempts": 4,
+        "complete": 2,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "before_held_revised": {
+        "attempts": 2,
+        "complete": 0,
+        "first": 2,
+        "natural_eos": 2,
+        "ticks": 28,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "before_held_stable": {
+        "attempts": 2,
+        "complete": 2,
+        "first": 2,
+        "natural_eos": 2,
+        "ticks": 28,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "anchor_coordinate_bytes": 24768,
+      "initial_source_separation": [
+        {
+          "position": 0,
+          "cosine": 1.0,
+          "l2": 0.0,
+          "same_coordinate": true,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 4,
+          "same_source_tags": 4
+        },
+        {
+          "position": 1,
+          "cosine": 0.9991989326279586,
+          "l2": 0.08006603842447103,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 4,
+          "same_afferent": 3,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 3,
+          "same_source_tags": 4
+        },
+        {
+          "position": 2,
+          "cosine": 0.999626061803352,
+          "l2": 0.0547023118615013,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 0,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 0,
+          "same_source_tags": 4
+        }
+      ],
+      "continuation_relation_eligibility": {
+        "revised": {
+          "positive": 2,
+          "total": 2,
+          "eligible_mass": 0.0005234794099977049
+        },
+        "stable": {
+          "positive": 2,
+          "total": 2,
+          "eligible_mass": 0.0005234793386172497
+        }
+      },
+      "post_revision_source_separation": [
+        {
+          "position": 0,
+          "cosine": 1.0,
+          "l2": 0.0,
+          "same_coordinate": true,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 4,
+          "same_source_tags": 4
+        },
+        {
+          "position": 1,
+          "cosine": 0.9991990192020299,
+          "l2": 0.08006171095611495,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 4,
+          "same_afferent": 3,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 3,
+          "same_source_tags": 4
+        },
+        {
+          "position": 2,
+          "cosine": 0.9995398041698683,
+          "l2": 0.060684405268473456,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 0,
+          "shared_frames": 4,
+          "same_spikes": 1,
+          "same_mesh": 0,
+          "same_source_tags": 1
+        }
+      ],
+      "revision_only_trajectory": {
+        "matched_prefix_coordinates": 12,
+        "exact_coordinate_matches": 8,
+        "same_next_winner": 12,
+        "max_coordinate_l2": 0.03375634086163448,
+        "mean_coordinate_l2": 0.005912400335954492
+      },
+      "revision_by_source": {
+        "revised": {
+          "matched_prefix_coordinates": 6,
+          "exact_coordinate_matches": 2,
+          "same_next_winner": 6,
+          "max_coordinate_l2": 0.03375634086163448,
+          "mean_coordinate_l2": 0.011824800671908983
+        },
+        "stable": {
+          "matched_prefix_coordinates": 6,
+          "exact_coordinate_matches": 6,
+          "same_next_winner": 6,
+          "max_coordinate_l2": 0.0,
+          "mean_coordinate_l2": 0.0
+        }
+      },
+      "revision": {
+        "groups": 2,
+        "delta": 1.3993119821607243,
+        "stale_refused": true,
+        "stable_unchanged": true,
+        "role": "relation",
+        "old_chart_stale": true
+      },
+      "revision_only_gate": {
+        "accepted": true,
+        "matched": 4,
+        "total": 4,
+        "changed": 0,
+        "reason": "qualified"
+      },
+      "first_lesson_controls": {
+        "phase_guard_vs_differential_open": {
+          "common_update_slots": 3,
+          "requested_norm_matched": 0,
+          "actual_norm_matched": 0,
+          "max_absolute_actual_norm_difference": 0.11252126097679138,
+          "different_alpha": 3,
+          "genuine_roles": 24,
+          "control_roles": 24,
+          "common_role_slots": 24,
+          "actual_role_dose_matched": 24,
+          "same_base": 24,
+          "same_geometry": 24
+        },
+        "trajectory_guard_vs_evidence_release": {
+          "common_update_slots": 3,
+          "requested_norm_matched": 1,
+          "actual_norm_matched": 1,
+          "max_absolute_actual_norm_difference": 0.0043950676918029785,
+          "different_alpha": 2,
+          "genuine_roles": 24,
+          "control_roles": 24,
+          "common_role_slots": 24,
+          "actual_role_dose_matched": 24,
+          "same_base": 24,
+          "same_geometry": 24
+        }
+      }
+    },
+    "28463": {
+      "status": "complete",
+      "physical_ticks": 1304,
+      "cold_exact": true,
+      "parent_restored": true,
+      "bank_unchanged": true,
+      "ledger_ticks": 1304,
+      "ledger_seconds": 675.6663115549982,
+      "arms": {
+        "stock": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 2.2767013609409332,
+          "committed_write_norm": 2.2767013609409332,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 80,
+          "writer_seconds": 0.268317816002309,
+          "guard_audit_seconds": 1.2457579569963855,
+          "differential_sweeps": 0,
+          "min_final_margin": -1.0461608171463013,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 1.1203485429286957,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 1.5505367020014091
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 1.1563528180122375,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "missing_or_duplicate_trajectory"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 40,
+                    "qualified": 0,
+                    "anchors": 0
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 15,
+                  "elapsed": 2.0426312449999386
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 48,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 24,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 24,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 1.1716968042396085,
+          "native_projector_entries_changed": 25927066,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 8,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 4,
+            "max_coordinate_l2": 1.043345581799095,
+            "mean_coordinate_l2": 0.9621456020378647
+          },
+          "final_positive_anchors_after_retained_write": 8,
+          "min_positive_anchors_in_attempted_writes": 4,
+          "max_guard_rank": 0,
+          "max_guard_radial_repair": 1.0
+        },
+        "phase_guard": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 1.1125383824110031,
+          "committed_write_norm": 1.1125383824110031,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 1,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 112,
+          "writer_seconds": 0.2734830579993286,
+          "guard_audit_seconds": 1.5239859050016094,
+          "differential_sweeps": 0,
+          "min_final_margin": 0.01620328426361084,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.5564291030168533,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 1,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 1.7237290939992818
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.5561092793941498,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": true,
+                    "matched": 4,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "qualified"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 2,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 15,
+                  "elapsed": 1.596858388000328
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.5198543046745102,
+          "native_projector_entries_changed": 25881847,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 10,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 8,
+            "max_coordinate_l2": 1.0478060333456038,
+            "mean_coordinate_l2": 0.9389759581531113
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 12,
+          "max_guard_radial_repair": 1.0
+        },
+        "differential_open": {
+          "lessons": 2,
+          "committed_lessons": 2,
+          "attempts": 2,
+          "accepted_attempts": 2,
+          "rejected_attempts": 0,
+          "exact_rejected_rollbacks": 0,
+          "native_updates": 6,
+          "committed_updates": 6,
+          "positive_committed_writes": 6,
+          "attempted_write_norm": 1.6054833382368088,
+          "committed_write_norm": 1.6054833382368088,
+          "teacher_margin_improved": 6,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 0,
+          "gate_changes_committed": 0,
+          "teach_ticks": 28,
+          "probe_ticks": 112,
+          "writer_seconds": 0.23957700999744702,
+          "guard_audit_seconds": 2.2343225830027222,
+          "differential_sweeps": 134,
+          "min_final_margin": 0.013043999671936035,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7866045087575912,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.2424990290001006
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.8188788294792175,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 1,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 1,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 15,
+                  "elapsed": 1.9095464519996312
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.7864223427435288,
+          "native_projector_entries_changed": 25889917,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 8,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 4,
+            "max_coordinate_l2": 1.0478060333456038,
+            "mean_coordinate_l2": 0.9661151213256335
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 12,
+          "max_guard_radial_repair": 0.9972499177384283
+        },
+        "trajectory_guard": {
+          "lessons": 2,
+          "committed_lessons": 1,
+          "attempts": 3,
+          "accepted_attempts": 1,
+          "rejected_attempts": 2,
+          "exact_rejected_rollbacks": 2,
+          "native_updates": 9,
+          "committed_updates": 3,
+          "positive_committed_writes": 3,
+          "attempted_write_norm": 1.708912916481495,
+          "committed_write_norm": 0.7022021412849426,
+          "teacher_margin_improved": 3,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 1,
+          "gate_changes_committed": 0,
+          "teach_ticks": 42,
+          "probe_ticks": 168,
+          "writer_seconds": 0.3920245450044604,
+          "guard_audit_seconds": 3.195847552993655,
+          "differential_sweeps": 227,
+          "min_final_margin": 0.013097524642944336,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7866045087575912,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.271776953999506
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.22010626643896103,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 1,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.145975601999453
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7022021412849426,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": true,
+                    "matched": 4,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "qualified"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 2,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 1.6052659849992779
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.40659448627499123,
+          "native_projector_entries_changed": 25768107,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 10,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 8,
+            "max_coordinate_l2": 0.8011013991030942,
+            "mean_coordinate_l2": 0.7272896593065096
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 12,
+          "max_guard_radial_repair": 0.9972499177384283
+        },
+        "evidence_release": {
+          "lessons": 2,
+          "committed_lessons": 1,
+          "attempts": 3,
+          "accepted_attempts": 1,
+          "rejected_attempts": 2,
+          "exact_rejected_rollbacks": 2,
+          "native_updates": 9,
+          "committed_updates": 3,
+          "positive_committed_writes": 3,
+          "attempted_write_norm": 1.708912916481495,
+          "committed_write_norm": 0.7022021412849426,
+          "teacher_margin_improved": 3,
+          "floor_violations": 0,
+          "release_writes": 0,
+          "committed_release_writes": 0,
+          "released_slots_attempted": 0,
+          "gate_passes": 1,
+          "gate_changes_committed": 0,
+          "teach_ticks": 42,
+          "probe_ticks": 168,
+          "writer_seconds": 0.3816823930028477,
+          "guard_audit_seconds": 3.4445398859970737,
+          "differential_sweeps": 227,
+          "min_final_margin": 0.013097524642944336,
+          "read_rollback_exact": true,
+          "per_lesson": [
+            {
+              "kind": "revision",
+              "accepted": false,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7866045087575912,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 0,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.028481245999501
+                },
+                {
+                  "scale": 0.25,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.22010626643896103,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": false,
+                    "matched": 0,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "unreleased_decision_changed"
+                  },
+                  "committed": false,
+                  "rollback_exact": true,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 1,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.121436227000231
+                }
+              ]
+            },
+            {
+              "kind": "stable_rehearsal",
+              "accepted": true,
+              "attempts": [
+                {
+                  "scale": 1.0,
+                  "ticks": 14,
+                  "updates": 3,
+                  "positive_writes": 3,
+                  "write_norm": 0.7022021412849426,
+                  "floor_violations": 0,
+                  "teacher_improved": 3,
+                  "released_slots": 0,
+                  "release_writes": 0,
+                  "gate": {
+                    "accepted": true,
+                    "matched": 4,
+                    "total": 4,
+                    "changed": 0,
+                    "reason": "qualified"
+                  },
+                  "committed": true,
+                  "rollback_exact": null,
+                  "probe": {
+                    "attempts": 4,
+                    "complete": 2,
+                    "first": 4,
+                    "natural_eos": 4,
+                    "ticks": 56,
+                    "qualified": 4,
+                    "anchors": 12
+                  },
+                  "role_slots": 24,
+                  "tagged_slots": 6,
+                  "elapsed": 2.3117297730004793
+                }
+              ]
+            }
+          ],
+          "held": {
+            "attempts": 4,
+            "complete": 0,
+            "first": 4,
+            "natural_eos": 4,
+            "ticks": 56,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_revised": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "held_stable": {
+            "attempts": 2,
+            "complete": 0,
+            "first": 2,
+            "natural_eos": 2,
+            "ticks": 28,
+            "qualified": 0,
+            "anchors": 0
+          },
+          "synaptic_tensors_changed": 13,
+          "native_projector_net_l2": 0.40659448627499123,
+          "native_projector_entries_changed": 25768107,
+          "held_trajectory_diagnostic": {
+            "matched_prefix_coordinates": 10,
+            "exact_coordinate_matches": 0,
+            "same_next_winner": 8,
+            "max_coordinate_l2": 0.8011013991030942,
+            "mean_coordinate_l2": 0.7272896593065096
+          },
+          "final_positive_anchors_after_retained_write": 12,
+          "min_positive_anchors_in_attempted_writes": 12,
+          "max_guard_rank": 12,
+          "max_guard_radial_repair": 0.9972499177384283
+        }
+      },
+      "qualification": {
+        "completed": true,
+        "cases": 4,
+        "ticks": 56
+      },
+      "initial_fit": {
+        "attempts": 4,
+        "complete": 2,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 4,
+        "anchors": 12
+      },
+      "before_revised_fit": {
+        "attempts": 4,
+        "complete": 2,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 4,
+        "anchors": 12
+      },
+      "before_held": {
+        "attempts": 4,
+        "complete": 0,
+        "first": 4,
+        "natural_eos": 4,
+        "ticks": 56,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "before_held_revised": {
+        "attempts": 2,
+        "complete": 0,
+        "first": 2,
+        "natural_eos": 2,
+        "ticks": 28,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "before_held_stable": {
+        "attempts": 2,
+        "complete": 0,
+        "first": 2,
+        "natural_eos": 2,
+        "ticks": 28,
+        "qualified": 0,
+        "anchors": 0
+      },
+      "anchor_coordinate_bytes": 24768,
+      "initial_source_separation": [
+        {
+          "position": 0,
+          "cosine": 0.9999999127632164,
+          "l2": 0.0008355956035757365,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 4,
+          "same_source_tags": 4
+        },
+        {
+          "position": 1,
+          "cosine": 0.9999994148322958,
+          "l2": 0.0021643604576530953,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 4,
+          "same_afferent": 3,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 1,
+          "same_source_tags": 4
+        },
+        {
+          "position": 2,
+          "cosine": 0.9999822038851457,
+          "l2": 0.011936186398826846,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 0,
+          "same_source_tags": 4
+        }
+      ],
+      "continuation_relation_eligibility": {
+        "revised": {
+          "positive": 0,
+          "total": 2,
+          "eligible_mass": 0.0
+        },
+        "stable": {
+          "positive": 0,
+          "total": 2,
+          "eligible_mass": 0.0
+        }
+      },
+      "post_revision_source_separation": [
+        {
+          "position": 0,
+          "cosine": 0.99999991396141,
+          "l2": 0.000829837324544965,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 4,
+          "same_source_tags": 4
+        },
+        {
+          "position": 1,
+          "cosine": 0.999999420580611,
+          "l2": 0.0021537035525233655,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 4,
+          "same_afferent": 3,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 1,
+          "same_source_tags": 4
+        },
+        {
+          "position": 2,
+          "cosine": 0.9999835945123269,
+          "l2": 0.011460341626792228,
+          "same_coordinate": false,
+          "same_winner": true,
+          "same_ca3": true,
+          "same_active_zones": true,
+          "delivery_slots": 8,
+          "same_role_geometry": 2,
+          "same_afferent": 2,
+          "shared_frames": 4,
+          "same_spikes": 4,
+          "same_mesh": 0,
+          "same_source_tags": 4
+        }
+      ],
+      "revision_only_trajectory": {
+        "matched_prefix_coordinates": 12,
+        "exact_coordinate_matches": 6,
+        "same_next_winner": 12,
+        "max_coordinate_l2": 0.014853685673109204,
+        "mean_coordinate_l2": 0.0025962898938507047
+      },
+      "revision_by_source": {
+        "revised": {
+          "matched_prefix_coordinates": 6,
+          "exact_coordinate_matches": 0,
+          "same_next_winner": 6,
+          "max_coordinate_l2": 0.014853685673109204,
+          "mean_coordinate_l2": 0.005192579787701409
+        },
+        "stable": {
+          "matched_prefix_coordinates": 6,
+          "exact_coordinate_matches": 6,
+          "same_next_winner": 6,
+          "max_coordinate_l2": 0.0,
+          "mean_coordinate_l2": 0.0
+        }
+      },
+      "revision": {
+        "groups": 2,
+        "delta": 0.9687196959517186,
+        "stale_refused": true,
+        "stable_unchanged": true,
+        "role": "relation",
+        "old_chart_stale": true
+      },
+      "revision_only_gate": {
+        "accepted": true,
+        "matched": 4,
+        "total": 4,
+        "changed": 0,
+        "reason": "qualified"
+      },
+      "first_lesson_controls": {
+        "phase_guard_vs_differential_open": {
+          "common_update_slots": 3,
+          "requested_norm_matched": 0,
+          "actual_norm_matched": 0,
+          "max_absolute_actual_norm_difference": 0.15139640867710114,
+          "different_alpha": 3,
+          "genuine_roles": 24,
+          "control_roles": 24,
+          "common_role_slots": 24,
+          "actual_role_dose_matched": 24,
+          "same_base": 24,
+          "same_geometry": 24
+        },
+        "trajectory_guard_vs_evidence_release": {
+          "common_update_slots": 3,
+          "requested_norm_matched": 3,
+          "actual_norm_matched": 3,
+          "max_absolute_actual_norm_difference": 0.0,
+          "different_alpha": 0,
+          "genuine_roles": 24,
+          "control_roles": 24,
+          "common_role_slots": 24,
+          "actual_role_dose_matched": 24,
+          "same_base": 24,
+          "same_geometry": 24
+        }
+      }
+    }
+  },
+  "refused": [],
+  "focused_regressions_passed": 53,
+  "source_tokenizer_pins_exact": true,
+  "blue_contract": {
+    "exact_pins": 6,
+    "bridge_compatible": true,
+    "physical_ticks": 0,
+    "scope": "synthetic Blue contract fixture"
+  }
+}
