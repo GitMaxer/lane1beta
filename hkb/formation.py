@@ -161,7 +161,7 @@ class Contest:
         return replace(self, candidates=tuple(options), revised_at=len(self.trials),
                        key=digest(["revision.16", self.key, options]))
 
-    def ask(self, menu, *, rng=None, plan=False):
+    def ask(self, menu, *, rng=None, plan=False, challenge=False):
         if not self.candidates:
             raise Unresolved("all_refuted")
         rows = ports(menu)
@@ -170,7 +170,16 @@ class Contest:
         if not len(rows):
             raise Unresolved("empty_menu")
         predictions = predict_all(self.symbol, self.candidates, rows)
-        i = separate(predictions, TOLERANCE, plan=plan) if rng is None else int(rng.integers(len(rows)))
+        if rng is not None:
+            i = int(rng.integers(len(rows)))
+        elif challenge and len(self.candidates) == 1 and not self.revised_at:
+            # Even a single survivor can be wrong. Excite the lowest-degree
+            # omitted cross-term without changing the model or seeing labels.
+            u = self.symbol.values(int(rows.max()))
+            leverage = abs((u[rows[:, 0]]-u[0])*(u[rows[:, 1]]-u[0]))
+            i = int(leverage.round(9).argmax())
+        else:
+            i = separate(predictions, TOLERANCE, plan=plan)
         return Question(self.key, tuple(rows[i].tolist()), tuple(predictions[i].tolist()))
 
     def answer(self, question, observation):

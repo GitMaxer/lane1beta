@@ -45,3 +45,4 @@ from .promotion import promote as promote_revision
 from .formation import Design as TheoryDesign, form as form_theories
 from .theory_book import TheoryBook
 from .grouping import group_laws, assemble as assemble_laws
+from .autonomous import build_theory
