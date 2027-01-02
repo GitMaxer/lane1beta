@@ -11,7 +11,7 @@ class _CurrentFramePool:
     def __init__(self,body,namespace,packets):
         self.body=body;self.namespace=namespace;self.allowed=frozenset(packets)
         self.frames={};self.active=True;self.source_calls=0;self.source_bytes=0;self.source_inspected=0;self.serializations=0
-        self._owner=body._owner;self._journal_size=len(body._journal)
+        self._owner=body._owner;self._journal_size=len(body._journal);self._trace=None
     def qualify(self,body,namespace,packets):
         if not self.active or self.body is not body or self.namespace!=namespace or not set(packets)<=self.allowed:raise ValueError('foreign or closed current frame pool')
     def guard(self):
@@ -23,9 +23,18 @@ class _CurrentFramePool:
             frame=self.body.read(p);self.guard();wire=frame.wire();self.guard()
             self.frames[p]=(frame,sha256(wire).hexdigest(),len(wire))
             self.source_calls+=1;self.serializations+=1;self.source_bytes+=len(p)+len(wire);self.source_inspected+=frame.inspected
+        if self._trace is not None:self._trace[p]=self.frames[p][1]
         return self.frames[p]
+    def start_plan_trace(self):
+        self.guard()
+        if self._trace is not None:raise ValueError("active current plan trace")
+        self._trace={}
+    def finish_plan_trace(self):
+        self.guard()
+        if self._trace is None:raise ValueError("missing current plan trace")
+        deps=tuple(self._trace.items());self._trace=None;return deps
     def close(self):
-        self.active=False;self.frames.clear()
+        self.active=False;self.frames.clear();self._trace=None
 
 class _CurrentFacetScope:
     def __init__(self,body,namespace,spec,refs,candidates,max_reads,_pool=None):

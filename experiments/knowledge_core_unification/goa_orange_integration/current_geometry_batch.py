@@ -103,11 +103,10 @@ def _legacy_binding_row(r):
     return dict(recipe=r.recipe_sha,model=r.model_sha,status=r.status,decision=getattr(r,'decision_sha',None),
                 rows=tuple((x.source.frame_sha,getattr(x,'decision_sha',None),getattr(x,'binding_sha',None),x.reason)for x in r.rows))
 
-def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
+def _batch_preflight(body,namespace,plans,max_reads):
     if type(plans)is not tuple or not 1<=len(plans)<=8 or type(max_reads)is not int or not 1<=max_reads<=4096:raise ValueError('bounded heterogeneous geometry plan')
     if sum(_raw_plan_bytes(p)for p in plans)>16<<20:raise ValueError('global raw packet cap')
     args=[];statuses=[];packets=set();extended=False
-    def refused(status):return CurrentGeometryBatch(status,(),0,0,0,0,0,0,None)
     for p in plans:
         if type(p)is CompactMixedPlan:
             if type(p.precision)is not tuple or (p.weights is not None and type(p.weights)is not tuple):raise ValueError('immutable declared compact plan')
@@ -139,35 +138,49 @@ def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
             statuses.append(status);packets.update(v[5]for v in keys.values())
         else:raise ValueError('unknown explicit geometry operation')
     # Every explicit plan preflight finishes before any source access.
-    if any(s!='ready'for s in statuses):return refused(next(s for s in statuses if s!='ready'))
-    if len(packets)>max_reads:return refused('insufficient_global_read_budget')
+    status=next((s for s in statuses if s!='ready'),'ready')
+    if status=='ready' and len(packets)>max_reads:status='insufficient_global_read_budget'
+    return status,tuple(args),packets,extended
+
+
+def _refused_batch(status):
+    return CurrentGeometryBatch(status,(),0,0,0,0,0,0,None)
+
+
+def _execute_one(body,namespace,entry,pool):
+    kind,func,kw,identity=entry
+    if kind=='pair':
+        p=func
+        scope,k,m,n=_pair_preflight(body,namespace,p.spec,p.request,p.basis_a,p.basis_b,p.depths,p.ratio,p.missing,p.engine,pool)
+        r=_pair_from_scope(scope,k,m,n,p.request,p.basis_a,p.basis_b,p.missing,p.engine)
+        # Individual pair returns None on refused source/precision.
+        calls,bytes_=scope.source_calls,scope.source_bytes
+        row=dict(kind='phase_pair',plan=identity,status='refused'if r is None else 'current',
+                 decision=None if r is None else r.binding_sha,logical_calls=calls,logical_bytes=bytes_)
+    else:
+        r=func(body,**kw,_pool=pool);calls,bytes_=r.source_calls,r.source_bytes
+        if kind=='legacy':row=_legacy_binding_row(r)
+        else:row=dict(kind='multi_scope_phase',plan=identity,recipe=r.recipe_sha,bases=r.basis_sha,
+                      sources=r.source_sha,model=r.model_sha,status=r.status,decision=r.decision_sha)
+    return r,row,calls,bytes_
+
+
+def _finish_batch(namespace,extended,pool,entries):
+    pool.guard()
+    results,bound,calls,bytes_=zip(*entries)
+    # Existing two-op batch preserves its v1 binding exactly. Extended
+    # operations add explicit plan/result tags, including refused pairs.
+    binding=sha256(encode(dict(version='goa.current-geometry-batch.v2'if extended else 'goa.current-geometry-batch.v1',namespace=namespace,
+        results=bound,current_frames=tuple(sorted((sha256(p).hexdigest(),v[1])for p,v in pool.frames.items())),
+        calls=pool.source_calls,bytes=pool.source_bytes))).hexdigest()
+    return CurrentGeometryBatch('current_explicit_batch',results,pool.source_calls,pool.source_bytes,pool.source_inspected,pool.serializations,sum(calls),sum(bytes_),binding)
+
+
+def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
+    status,args,packets,extended=_batch_preflight(body,namespace,plans,max_reads)
+    if status!='ready':return _refused_batch(status)
     pool=_CurrentFramePool(body,namespace,packets)
     try:
-        results=[];bound=[];logical_calls=logical_bytes=0
-        for kind,func,kw,identity in args:
-            if kind=='pair':
-                p=func
-                scope,k,m,n=_pair_preflight(body,namespace,p.spec,p.request,p.basis_a,p.basis_b,p.depths,p.ratio,p.missing,p.engine,pool)
-                r=_pair_from_scope(scope,k,m,n,p.request,p.basis_a,p.basis_b,p.missing,p.engine)
-                # Individual pair returns None on refused source/precision.
-                # Preserve that exact result; scope records actual attempted
-                # logical source accounting even when there is no receipt.
-                logical_calls+=scope.source_calls;logical_bytes+=scope.source_bytes
-                bound.append(dict(kind='phase_pair',plan=identity,status='refused'if r is None else 'current',
-                                  decision=None if r is None else r.binding_sha,
-                                  logical_calls=scope.source_calls,logical_bytes=scope.source_bytes))
-            else:
-                r=func(body,**kw,_pool=pool)
-                logical_calls+=r.source_calls;logical_bytes+=r.source_bytes
-                if kind=='legacy':bound.append(_legacy_binding_row(r))
-                else:bound.append(dict(kind='multi_scope_phase',plan=identity,recipe=r.recipe_sha,bases=r.basis_sha,
-                                       sources=r.source_sha,model=r.model_sha,status=r.status,decision=r.decision_sha))
-            results.append(r)
-        pool.guard()
-        # Existing two-op batch preserves its v1 binding exactly. Extended
-        # operations add explicit plan/result tags, including refused pairs.
-        binding=sha256(encode(dict(version='goa.current-geometry-batch.v2'if extended else 'goa.current-geometry-batch.v1',namespace=namespace,
-            results=tuple(bound),current_frames=tuple(sorted((sha256(p).hexdigest(),v[1])for p,v in pool.frames.items())),
-            calls=pool.source_calls,bytes=pool.source_bytes))).hexdigest()
-        return CurrentGeometryBatch('current_explicit_batch',tuple(results),pool.source_calls,pool.source_bytes,pool.source_inspected,pool.serializations,logical_calls,logical_bytes,binding)
+        entries=tuple(_execute_one(body,namespace,entry,pool)for entry in args)
+        return _finish_batch(namespace,extended,pool,entries)
     finally:pool.close()
