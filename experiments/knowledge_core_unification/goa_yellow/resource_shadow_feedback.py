@@ -100,7 +100,9 @@ class ResourceShadowFeedback(StructuralShadowFeedback):
         fee=HINT_FEE
         if cap<fee:return ShadowAttempt('refused','resource_control_budget',0)
         base=cap-fee
-        try:effective=hint.limit(base,intent.request.owner,world.version)
+        try:
+            effective=ResourceHint.limit(hint,base,intent.request.owner,world.version)
+            if type(effective) is not int or not 0<=effective<=base:raise ValueError('invalid effective resource cap')
         except (ValueError,TypeError):return ShadowAttempt('refused','foreign_or_invalid_resource_hint',2*fee)
         if effective<FEEDBACK_FEE:return ShadowAttempt('refused','resource_budget_no_pair',2*fee)
         a=self._arm_structural(world,intent,effective,self._champion);b=self._arm_structural(world,intent,effective,self._challenger)

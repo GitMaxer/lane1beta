@@ -72,8 +72,9 @@ def dispatch(world,intent,*,budget:int,navigation:NavigationBatch|None=None,reso
     if generation!=world.version:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','stale_generation')
     try:
-        if resources is not None and not isinstance(resources,ResourceHint):raise ValueError('invalid resource hint type')
-        cap=budget if resources is None else resources.limit(budget,owner,generation)
+        if resources is not None and type(resources) is not ResourceHint:raise ValueError('invalid resource hint type')
+        cap=budget if resources is None else ResourceHint.limit(resources,budget,owner,generation)
+        if type(cap) is not int or not 0<=cap<=budget:raise ValueError('invalid effective resource cap')
     except ValueError:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
     return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)

@@ -59,6 +59,7 @@ from .fact_dispatch import FactOnlyQuery
 from .source_diversity import source_diverse_witness, COMPATIBILITY_CONTRACT
 from .proposition_diversity import proposition_diverse_witness, CONTRACT as PROPOSITION_CONTRACT
 from .cardinality_topology import cardinality_compatibility_witness
+from .large_cardinality_admission import LargeCardinalityIntent, read_large_cardinality, PURPOSE as LARGE_CARDINALITY_PURPOSE
 from .operators import (max_clique, maximal_cliques, max_kplex, max_quasiclique,
                         verify_search_result, verify_enumeration_result)
 from .hybrid_clique import hybrid_max_clique, verify_hybrid_result
@@ -694,6 +695,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,MaximalTopologyIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='maximal_topology_witnesses'
+    elif type(intent) is LargeCardinalityIntent:
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose=LARGE_CARDINALITY_PURPOSE
     elif isinstance(intent,CardinalityIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='compatibility_cardinality_witness'
@@ -710,11 +714,14 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if generation!=world.version:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','stale_generation')
     try:
-        if resources is not None and not isinstance(resources,ResourceHint):
+        if resources is not None and type(resources) is not ResourceHint:
             raise ValueError('invalid resource hint type')
-        cap=budget if resources is None else resources.limit(budget,owner,generation)
+        cap=budget if resources is None else ResourceHint.limit(resources,budget,owner,generation)
+        if type(cap) is not int or not 0<=cap<=budget:raise ValueError('invalid effective resource cap')
     except ValueError:
         return CognitiveResult(purpose,owner,generation,context,budget,0,'refused','invalid_resource_hint')
+    if type(intent) is LargeCardinalityIntent:
+        return read_large_cardinality(world,intent,budget=budget,cap=cap,binding=hkb_binding,navigation=navigation,audit_mode=audit_mode,build_mode=build_mode)
     if isinstance(intent,ObservationIntent):
         return _dispatch_current_explicit(world,intent,budget=budget,cap=cap,navigation=navigation,hkb_binding=hkb_binding)
     if isinstance(intent,LogicalReuseIntent):

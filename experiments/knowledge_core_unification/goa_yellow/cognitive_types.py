@@ -18,7 +18,9 @@ class ResourceHint:
     ado_q8: int
 
     def limit(self,base:int,owner:str,generation:str):
-        if self.owner!=owner or self.generation!=generation:
+        if (type(self.owner) is not str or type(self.generation) is not str
+                or type(owner) is not str or type(generation) is not str
+                or self.owner!=owner or self.generation!=generation):
             raise ValueError('foreign or stale resource hint')
         return resource_cap(base,atp_q8=self.atp_q8,ado_q8=self.ado_q8)
 
