@@ -90,9 +90,12 @@ class ExternalAssociationAdapter:
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
         self._owner=owner;self._bank=bank;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
         self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity;self._page_reference_cap=max_page_references
+        from .native_inventory_abi import NativeInventoryABI
+        self._inventory_abi=NativeInventoryABI(self._bank,None) if max_page_references is not None else None
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
     def _inventory_guard(self):
+        if self._inventory_abi is not None:self._inventory_abi.check()
         bounded_native_capacity(self._bank,self._capacity_limit,expected=self._capacity)
         if self._owner.chemistry is not self._chem or self._owner.moe_cortex is not self._cortex:
             raise ValueError('native clock incarnation changed during association')
@@ -118,6 +121,7 @@ class ExternalAssociationAdapter:
         return b
 
     def admit(self,world,env:DAGEnvelope,inputs:tuple[NativeDAGInput,...]):
+        if self._inventory_abi is not None:self._inventory_abi.check_source()
         from ziwago.memory.native_knowledge_core import Event
         from ziwago.memory.native_knowledge_coordinates import CoordinateLease
         if (type(env) is not DAGEnvelope or type(env.leaves) is not tuple or

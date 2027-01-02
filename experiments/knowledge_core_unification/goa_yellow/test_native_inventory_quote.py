@@ -2,7 +2,7 @@
 No physical event claimed, no new training or runtime writes.
 """
 from dataclasses import replace
-from unittest.mock import patch
+import sys
 import unittest
 from .goa_native import quote_native_inventory
 from .test_native_preflight_capacity import RecursiveFixture
@@ -34,14 +34,16 @@ class InventoryQuoteTests(unittest.TestCase):
             rows.append(replace(rr,selected_acquisition=selected(r.batch,rr,page,e,rr.source.observed_event_receipt)))
         r.rows=tuple(rows);r.batch=replace(r.batch,rows=r.rows)
         original=NativeKnowledgeCore.pages.fget;seen=[]
-        def pages(bank):
-            result=original(bank);seen.append((bank,len(result)));return result
+        def profile(frame,event,arg):
+            if frame.f_code is original.__code__ and event=='return':
+                seen.append((frame.f_locals['self'],len(arg)))
         plans=(
             ('nested',h.bank,len(h.env.leaves),0,lambda cap:h.issue(h.guard(max_page_references=cap))),
             ('external_association',s.x.bank,len(s.x.env.leaves),1,lambda cap:s.admit(s.adapter(max_page_references=cap,authenticate_selected=lambda *a:True))),
             ('recursive_association',r.bank,len(r.env.receipts),2,lambda cap:r.issue(r.guard(max_page_references=cap,authenticate_selected=lambda *a:True))))
         metrics=[]
-        with patch.object(NativeKnowledgeCore,'pages',property(pages)):
+        old=sys.getprofile();sys.setprofile(profile)
+        try:
             for kind,bank,count,sel,call in plans:
                 q=quote_native_inventory(kind,count,sel,bank.capacity)
                 with self.assertRaisesRegex(ValueError,'page-reference materialization quote exceeds caller cap'):
@@ -53,6 +55,7 @@ class InventoryQuoteTests(unittest.TestCase):
                 actual=sum(n for b,n in seen)
                 self.assertLessEqual(actual,q.page_references_upper)
                 metrics.append((kind,count,sel,q.bank_capacity,len(seen),actual,q.page_references_upper));seen.clear()
+        finally:sys.setprofile(old)
         print('GOA_NATIVE_INVENTORY_QUOTE',metrics)
     def test_repeat_consumption_cap_is_per_pass_and_bounded_shape(self):
         h=Harness(self.core);q=quote_native_inventory('nested',len(h.env.leaves),0,h.bank.capacity)

@@ -13,16 +13,7 @@ from .proofs import Query, Rule, ReasonResult, reason
 from .adaptive_routing import Mode, Offer, Observation, Signals, AdaptiveRouter
 
 
-@dataclass(frozen=True)
-class Stage:
-    mode: Mode
-    reserve: int
-    measured: int
-    extraction: object
-    verification: object
-    result: ReasonResult | None
-    refusal: str = ''
-
+from .pooled_stage_core import Stage, _limit
 
 @dataclass(frozen=True)
 class ReadResult:
@@ -39,10 +30,6 @@ class ReadResult:
     execution_permitted: bool = False
 
 
-def _limit(cap):
-    if type(cap) is not int or cap < 0:
-        raise ValueError('nonnegative work cap required')
-    return cap
 
 
 def _cost(view):

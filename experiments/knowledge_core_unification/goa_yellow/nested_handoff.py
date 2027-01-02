@@ -203,9 +203,12 @@ class NestedNativeGuard:
         self.capture=capture_current;self.authority=authority;self.clock=clock;self.owner=owner;self.bank=bank;self.view=view
         self.fixture=allow_fixture;self.ticket=None;self.args=None;self.closed=False
         self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity;self._page_reference_cap=max_page_references
+        from .native_inventory_abi import NativeInventoryABI
+        self._inventory_abi=NativeInventoryABI(self.bank,self.view) if max_page_references is not None else None
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
     def _inventory_guard(self):
+        if self._inventory_abi is not None:self._inventory_abi.check()
         bounded_native_capacity(self.bank,self._capacity_limit,expected=self._capacity)
         if self.owner.chemistry is not self._chem or self.owner.moe_cortex is not self._cortex:
             raise ValueError('native clock incarnation changed during DAG handoff')
@@ -235,6 +238,7 @@ class NestedNativeGuard:
         return c
 
     def _preflight(self,world,result,laws,inputs,kwargs):
+        if self._inventory_abi is not None:self._inventory_abi.check_source()
         from ziwago.memory.native_knowledge_coordinates import CoordinateLease,plan_role_read
         self._inventory_guard()
         before=self.capture()

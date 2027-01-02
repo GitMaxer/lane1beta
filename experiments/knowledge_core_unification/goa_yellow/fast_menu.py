@@ -1,7 +1,7 @@
 """Opt-in lightweight explicit HKB menu; other intents lazily use full menu.
 
 No inference of intent from graph shape or a learned policy. Only the exact
-caller-selected observed_fact_only and hkb_visible branches are handled
+caller-selected observed_fact_only, hkb_visible and exact empty-law strict_path branches are handled
 without loading the full cognitive graph/operator arsenal.
 """
 from .cognitive_types import (ResourceHint, RelationIntent, ObservationIntent,
@@ -24,6 +24,17 @@ def _dispatch_current_explicit(world,intent,*,budget,cap,navigation,hkb_binding)
                               total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if isinstance(intent,RelationIntent) and intent.mode=='strict_path' and type(intent.laws) is tuple and not intent.laws:
+        owner,generation,context=intent.owner,intent.generation,intent.context
+        if navigation is not None:raise ValueError('relation identity must be explicit, not inferred from navigation')
+        # Exact GY21 full dispatch strict-path branch. No binding required by
+        # this legacy API; no graph arsenal or learned policy imported.
+        from .path_read import read_path
+        r=read_path(world,owner=owner,context=context,query=intent.query,laws=intent.laws,
+                    budget=cap,audit_laws=intent.audit_laws,independent_plan=True)
+        status=r.result.status if r.result is not None else 'unresolved'
+        return CognitiveResult('fact',owner,generation,context,budget,cap,status,r.stop,r,
+                               relation_work=r.work_units)
     if not isinstance(intent,RelationIntent) or intent.mode!='hkb_visible':
         raise ValueError('explicit visible or observation intent required')
     owner,generation,context=intent.owner,intent.generation,intent.context
@@ -45,7 +56,8 @@ def dispatch(world,intent,*,budget:int,navigation:NavigationBatch|None=None,reso
              audit_mode:str='metered',build_mode:str='exact')->CognitiveResult:
     # Non-fast explicit intents use unchanged full dispatch, including all
     # graph/strict-path/recursive semantics, validation and accounting.
-    if not isinstance(intent,ObservationIntent) and not (isinstance(intent,RelationIntent) and intent.mode=='hkb_visible'):
+    if not isinstance(intent,ObservationIntent) and not (isinstance(intent,RelationIntent) and
+            (intent.mode=='hkb_visible' or (intent.mode=='strict_path' and type(intent.laws) is tuple and not intent.laws))):
         from .cognitive_menu import dispatch as full_dispatch
         return full_dispatch(world,intent,budget=budget,navigation=navigation,resources=resources,
                              hkb_binding=hkb_binding,audit_mode=audit_mode,build_mode=build_mode)

@@ -18,6 +18,10 @@ jobs:
   detached-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +40,7 @@ jobs:
           sparse-checkout: /hkb/core.py
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "${{ matrix.python }}"
       - name: Pin upstream HKB source and install detached test dependencies
         run: |
           test "$(git -C .hkb-reference rev-parse HEAD)" = a262b357b862b295c8ecb9396e82ceeb407b2b15

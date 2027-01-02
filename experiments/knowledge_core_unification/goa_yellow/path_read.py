@@ -6,13 +6,13 @@ law type checks, direct probe, path compile/traversal, independent slot
 verification and bounded proof. A failed gate returns no executable result.
 """
 from dataclasses import dataclass
-from .adaptive_routing import Mode
+from .routing_mode import Mode
 from .extraction import ExtractionBudget, verify_current_view
 from .path_extraction import PathPlan, PathSpec, PlanLimits, extract_path_view
 from .proofs import Query, Rule, reason
 from .path_plan_verify import verify_path_plan
 from .linear_path_extraction import linear_applicable, extract_linear_view
-from .pipeline_pooled import pooled_stage
+from .pooled_stage_core import pooled_stage
 
 
 @dataclass(frozen=True)

@@ -107,9 +107,12 @@ class RecursiveSourceGuard:
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
         self._owner=owner;self._bank=bank;self._view=view;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
         self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity;self._page_reference_cap=max_page_references
+        from .native_inventory_abi import NativeInventoryABI
+        self._inventory_abi=NativeInventoryABI(self._bank,self._view) if max_page_references is not None else None
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex;self._ticket=None;self._args=None;self._closed=False
 
     def _inventory_guard(self):
+        if self._inventory_abi is not None:self._inventory_abi.check()
         bounded_native_capacity(self._bank,self._capacity_limit,expected=self._capacity)
         if self._owner.chemistry is not self._chem or self._owner.moe_cortex is not self._cortex:
             raise ValueError('native clock incarnation changed during recursive association')
@@ -137,6 +140,7 @@ class RecursiveSourceGuard:
         return b
 
     def _preflight(self,binding,world,pin,query,laws,result,env,inputs,kwargs):
+        if self._inventory_abi is not None:self._inventory_abi.check_source()
         from ziwago.memory.native_knowledge_coordinates import CoordinateLease,plan_role_read
         from ziwago.memory.native_knowledge_core import Event
         from .nested_handoff import DAGSource

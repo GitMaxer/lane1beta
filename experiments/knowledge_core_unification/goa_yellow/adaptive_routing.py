@@ -17,11 +17,10 @@ except ImportError:
     from resource_math import resource_cap
 
 
-class Mode(IntEnum):
-    FAST = 0
-    LOCAL = 1
-    STRUCTURAL = 2
-    DEEP = 3
+try:
+    from .routing_mode import Mode
+except ImportError:
+    from routing_mode import Mode
 
 
 def _integer(value: int, name: str, minimum: int = 0) -> int:
