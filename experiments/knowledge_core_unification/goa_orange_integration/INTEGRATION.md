@@ -26,3 +26,5 @@ GOA is a temporary task-context geometric interpreter. HKB remains the factual a
 - Existing Wave42/native source guards unchanged. New GOA-only research CI re-runs detached package contracts and a tiny Flat source-role transport check; no bypass of existing Tests.
 
 Per-phase reports and JSON data reside under the corresponding detached experiment packages. No main/multidimensional integration requested or performed by this branch.
+
+G19 additional explicit target acquisition can prioritize individually current observed target packets using the partial overlap. No inferred complement is returned; incomplete targets remain observed-subset-only. In the controlled rectangular fixtures, candidate ordering was useful at fixed target-only budget but substantially more expensive than full direct HKB reads counting all qualification. Not a default.

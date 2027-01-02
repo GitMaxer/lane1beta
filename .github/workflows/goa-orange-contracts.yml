@@ -28,7 +28,7 @@ jobs:
           python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
           python -m pip install -e .
       - name: Compile detached research
-        run: python -m compileall -q experiments/knowledge_core_unification/goa_orange{,_geometry,_reading,_native,_native_counterfactual,_native_threshold,_native_positive,_native_conjunction,_integration}
+        run: python -m compileall -q experiments/knowledge_core_unification/goa_orange{,_geometry,_reading,_native,_native_counterfactual,_native_threshold,_native_positive,_native_conjunction,_native_discriminative,_integration}
       - name: GOA Atlas, metric, C read, native bridge and integration contracts
         run: >-
           python -m pytest -q --import-mode=importlib -o consider_namespace_packages=true --confcutdir=experiments/knowledge_core_unification
@@ -40,6 +40,7 @@ jobs:
           experiments/knowledge_core_unification/goa_orange_native_threshold
           experiments/knowledge_core_unification/goa_orange_native_positive
           experiments/knowledge_core_unification/goa_orange_native_conjunction
+          experiments/knowledge_core_unification/goa_orange_native_discriminative
           experiments/knowledge_core_unification/goa_orange_integration
       - name: Actual tiny Flat acquired-role selection (transport, not semantics)
         run: |
