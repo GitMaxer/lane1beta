@@ -1,0 +1,524 @@
+{
+  "all_shared_bytes_paid": true,
+  "component": "readout_neutral_only",
+  "gzip_pure_control": [
+    {
+      "compact_bytes": 184690,
+      "engine": "single",
+      "full_bytes": 494896,
+      "methods": {
+        "compact": {
+          "bytes": 54482,
+          "compress_cpu_ms": 4.735719000002803,
+          "decompress_cpu_ms": 0.8119109999995544
+        },
+        "full": {
+          "bytes": 124725,
+          "compress_cpu_ms": 11.054180000002134,
+          "decompress_cpu_ms": 1.95163800000131
+        }
+      }
+    },
+    {
+      "compact_bytes": 215580,
+      "engine": "multi",
+      "full_bytes": 1483502,
+      "methods": {
+        "compact": {
+          "bytes": 55858,
+          "compress_cpu_ms": 17.829416999994407,
+          "decompress_cpu_ms": 1.2850919999962684
+        },
+        "full": {
+          "bytes": 374234,
+          "compress_cpu_ms": 39.405960999999934,
+          "decompress_cpu_ms": 13.05457000000132
+        }
+      }
+    },
+    {
+      "compact_bytes": 216239,
+      "engine": "multi_orientation",
+      "full_bytes": 1483037,
+      "methods": {
+        "compact": {
+          "bytes": 59086,
+          "compress_cpu_ms": 5.7196150000038415,
+          "decompress_cpu_ms": 0.8427970000184359
+        },
+        "full": {
+          "bytes": 373705,
+          "compress_cpu_ms": 31.172945999998092,
+          "decompress_cpu_ms": 4.996925000000374
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "engine": "single",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.208152000705013,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 455.78421999999995,
+          "receive_ms": 456.1978080018889,
+          "send_cpu_ms": 385.6670520000005,
+          "send_ms": 385.9556679999514,
+          "serializations": 308,
+          "total_cpu_ms": 841.4512720000005,
+          "total_ms": 847.3616280025453,
+          "wire_bytes": 184690
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.442321998998523,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 630.3878740000002,
+          "receive_ms": 631.0756220009353,
+          "send_cpu_ms": 382.75444599999986,
+          "send_ms": 382.77033399936045,
+          "serializations": 308,
+          "total_cpu_ms": 1004.6762399999984,
+          "total_ms": 1009.6833409988903,
+          "wire_bytes": 494896
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.963580999377882,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 501.09157400000015,
+          "receive_ms": 503.354987999046,
+          "send_cpu_ms": 356.180578,
+          "send_ms": 356.18513099689153,
+          "serializations": 308,
+          "total_cpu_ms": 851.7449310000006,
+          "total_ms": 860.4425119992811,
+          "wire_bytes": 184690
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 6.667453999398276,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 690.3455369999989,
+          "receive_ms": 693.8378869999724,
+          "send_cpu_ms": 416.3816950000001,
+          "send_ms": 416.38429799786536,
+          "serializations": 308,
+          "total_cpu_ms": 1106.727231999999,
+          "total_ms": 1116.889638997236,
+          "wire_bytes": 184690
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 7.27046599786263,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 507.0406740000024,
+          "receive_ms": 507.25765799870715,
+          "send_cpu_ms": 322.8873830000012,
+          "send_ms": 322.890705003374,
+          "serializations": 308,
+          "total_cpu_ms": 829.9280570000036,
+          "total_ms": 837.4188289999438,
+          "wire_bytes": 184690
+        }
+      },
+      "native_c": "bfb4ae4dd48d58c99a0f9ef41a730060de7d88e8a8f51c4279ad53814a9e1cda",
+      "plans": 2
+    },
+    {
+      "engine": "multi",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 36.22174199699657,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1334.1148599999997,
+          "receive_ms": 1334.162204999302,
+          "send_cpu_ms": 1255.1363509999974,
+          "send_ms": 1263.508535001165,
+          "serializations": 308,
+          "total_cpu_ms": 2762.834772000005,
+          "total_ms": 2813.047573003132,
+          "wire_bytes": 215580
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.36604699867894,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 1408.0961599999996,
+          "receive_ms": 1411.3885949991527,
+          "send_cpu_ms": 935.6514110000021,
+          "send_ms": 939.0293559990823,
+          "serializations": 308,
+          "total_cpu_ms": 2305.7054669999993,
+          "total_ms": 2341.1401660050615,
+          "wire_bytes": 1483502
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 14.182095001160633,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1189.3174570000015,
+          "receive_ms": 1191.49256899982,
+          "send_cpu_ms": 1321.992549000001,
+          "send_ms": 1322.022486001515,
+          "serializations": 308,
+          "total_cpu_ms": 2811.670623000005,
+          "total_ms": 2830.3726200028905,
+          "wire_bytes": 215580
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 14.279480001277989,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 876.6668479999993,
+          "receive_ms": 878.330781000841,
+          "send_cpu_ms": 675.5097239999941,
+          "send_ms": 682.5851620014873,
+          "serializations": 308,
+          "total_cpu_ms": 1552.1765719999935,
+          "total_ms": 1575.1954230036063,
+          "wire_bytes": 215580
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.793987000506604,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1179.102901999997,
+          "receive_ms": 1179.1463150002528,
+          "send_cpu_ms": 611.0286119999984,
+          "send_ms": 611.2246019984013,
+          "serializations": 308,
+          "total_cpu_ms": 1846.826837000002,
+          "total_ms": 1863.1343909983116,
+          "wire_bytes": 215580
+        }
+      },
+      "native_c": "bfb4ae4dd48d58c99a0f9ef41a730060de7d88e8a8f51c4279ad53814a9e1cda",
+      "plans": 6
+    },
+    {
+      "engine": "single",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 6.8068430009589065,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 775.9518520000057,
+          "receive_ms": 790.2913930010982,
+          "send_cpu_ms": 566.911447999999,
+          "send_ms": 566.9335830025375,
+          "serializations": 308,
+          "total_cpu_ms": 1569.3972020000047,
+          "total_ms": 1579.1437810003117,
+          "wire_bytes": 184690
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 13.964403002319159,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 700.8604499999933,
+          "receive_ms": 704.0130589994078,
+          "send_cpu_ms": 719.025146000007,
+          "send_ms": 754.9925849998544,
+          "serializations": 308,
+          "total_cpu_ms": 1419.8855960000003,
+          "total_ms": 1477.4182479995943,
+          "wire_bytes": 494896
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.82872900122311,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 593.0180619999987,
+          "receive_ms": 593.0247579999559,
+          "send_cpu_ms": 539.7553490000035,
+          "send_ms": 545.1295239981846,
+          "serializations": 308,
+          "total_cpu_ms": 1116.1872240000007,
+          "total_ms": 1154.8931739998807,
+          "wire_bytes": 184690
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.669801998010371,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 460.6866670000045,
+          "receive_ms": 460.6903890016838,
+          "send_cpu_ms": 664.0791769999908,
+          "send_ms": 669.1031910013407,
+          "serializations": 308,
+          "total_cpu_ms": 1435.8453109999941,
+          "total_ms": 1446.5053890016861,
+          "wire_bytes": 184690
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 5.381740997108864,
+          "paid_shared_table_bytes": 173464,
+          "receive_cpu_ms": 485.62577100000226,
+          "receive_ms": 485.63192099754815,
+          "send_cpu_ms": 319.8855659999964,
+          "send_ms": 319.9057450001419,
+          "serializations": 308,
+          "total_cpu_ms": 805.5113369999987,
+          "total_ms": 810.3574059969105,
+          "wire_bytes": 184690
+        }
+      },
+      "native_c": "27ca566391d0b0599513f641140357c9dd31740817c1c160a833f33bdd9f7cc0",
+      "plans": 2
+    },
+    {
+      "engine": "multi",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.8721340012562,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1520.9216939999947,
+          "receive_ms": 1531.6579070022271,
+          "send_cpu_ms": 1341.247070999998,
+          "send_ms": 1345.3093809985148,
+          "serializations": 308,
+          "total_cpu_ms": 3210.5689229999966,
+          "total_ms": 3246.191917998658,
+          "wire_bytes": 215580
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.071756002726033,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 1326.7860249999899,
+          "receive_ms": 1342.8639609992388,
+          "send_cpu_ms": 846.4617540000035,
+          "send_ms": 850.4345809997176,
+          "serializations": 308,
+          "total_cpu_ms": 2177.2025319999957,
+          "total_ms": 2274.1944980043627,
+          "wire_bytes": 1483502
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 16.686563001712784,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1479.3628159999912,
+          "receive_ms": 1479.470909001975,
+          "send_cpu_ms": 920.4334890000041,
+          "send_ms": 921.6718569987279,
+          "serializations": 308,
+          "total_cpu_ms": 2363.2531949999984,
+          "total_ms": 2385.4462210001657,
+          "wire_bytes": 215580
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 17.42079099858529,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 1240.579921999995,
+          "receive_ms": 1242.7264280013333,
+          "send_cpu_ms": 696.2409279999946,
+          "send_ms": 696.3064849987859,
+          "serializations": 308,
+          "total_cpu_ms": 2332.25255699999,
+          "total_ms": 2393.490849997761,
+          "wire_bytes": 215580
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 16.984148001938593,
+          "paid_shared_table_bytes": 184061,
+          "receive_cpu_ms": 952.3965319999945,
+          "receive_ms": 952.4648939986946,
+          "send_cpu_ms": 641.9001820000005,
+          "send_ms": 641.9213089975528,
+          "serializations": 308,
+          "total_cpu_ms": 1594.296713999995,
+          "total_ms": 1608.1405089971668,
+          "wire_bytes": 215580
+        }
+      },
+      "native_c": "27ca566391d0b0599513f641140357c9dd31740817c1c160a833f33bdd9f7cc0",
+      "plans": 6
+    },
+    {
+      "engine": "multi_orientation",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 14.043388997379225,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1634.0849499999877,
+          "receive_ms": 1634.110368999245,
+          "send_cpu_ms": 1057.884238999975,
+          "send_ms": 1057.9008120002982,
+          "serializations": 308,
+          "total_cpu_ms": 2691.9691889999626,
+          "total_ms": 2705.907538998872,
+          "wire_bytes": 216239
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 16.120687003422063,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 1504.2129699999975,
+          "receive_ms": 1504.4860260022688,
+          "send_cpu_ms": 1097.7523340000062,
+          "send_ms": 1097.7686639998865,
+          "serializations": 308,
+          "total_cpu_ms": 2632.707713000002,
+          "total_ms": 2648.6892419998185,
+          "wire_bytes": 1483037
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 21.65307299947017,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1967.1528750000107,
+          "receive_ms": 1967.4118069997348,
+          "send_cpu_ms": 2323.096227999997,
+          "send_ms": 2325.8790369982307,
+          "serializations": 308,
+          "total_cpu_ms": 4356.279667999985,
+          "total_ms": 4374.542285993812,
+          "wire_bytes": 216239
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 19.447382997896057,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1406.4908980000155,
+          "receive_ms": 1414.8146570005338,
+          "send_cpu_ms": 786.6401020000069,
+          "send_ms": 788.2877150004788,
+          "serializations": 308,
+          "total_cpu_ms": 2445.7425100000023,
+          "total_ms": 2460.55280300061,
+          "wire_bytes": 216239
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 14.666341001429828,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1531.0826120000058,
+          "receive_ms": 1531.2884259983548,
+          "send_cpu_ms": 960.4693539999971,
+          "send_ms": 960.480904999713,
+          "serializations": 308,
+          "total_cpu_ms": 2853.8186110000083,
+          "total_ms": 2869.6046489967557,
+          "wire_bytes": 216239
+        }
+      },
+      "native_c": "fc8ba1fbdd4ad9b661e71edda1e096a66b0f1d62a60e444f737a2f21fb1c6757",
+      "plans": 6
+    },
+    {
+      "engine": "multi_orientation",
+      "methods": {
+        "expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 17.606769000849454,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 2372.497370000019,
+          "receive_ms": 2372.727281999687,
+          "send_cpu_ms": 1336.7120479999812,
+          "send_ms": 1372.0019970023714,
+          "serializations": 308,
+          "total_cpu_ms": 3709.2094180000004,
+          "total_ms": 3758.6034550004115,
+          "wire_bytes": 216239
+        },
+        "full": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.872956002567662,
+          "paid_shared_table_bytes": 0,
+          "receive_cpu_ms": 1586.1631420000037,
+          "receive_ms": 1586.199912999291,
+          "send_cpu_ms": 988.7414970000066,
+          "send_ms": 988.7698700003966,
+          "serializations": 308,
+          "total_cpu_ms": 2764.0443460000197,
+          "total_ms": 2781.4895839983365,
+          "wire_bytes": 1483037
+        },
+        "reissue_compact": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 15.399166997667635,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1475.0890420000076,
+          "receive_ms": 1475.4134030008572,
+          "send_cpu_ms": 1204.7453770000232,
+          "send_ms": 1204.9375329988834,
+          "serializations": 308,
+          "total_cpu_ms": 2679.8344190000307,
+          "total_ms": 2695.7501029974082,
+          "wire_bytes": 216239
+        },
+        "structured_expand_compare": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 28.409018999809632,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1688.7908260000017,
+          "receive_ms": 1700.450788001035,
+          "send_cpu_ms": 736.4053300000251,
+          "send_ms": 736.4169849970494,
+          "serializations": 308,
+          "total_cpu_ms": 2763.907909000011,
+          "total_ms": 2844.6754819997295,
+          "wire_bytes": 216239
+        },
+        "structured_reissue": {
+          "bytes": 414394,
+          "calls": 308,
+          "commit_ms": 81.319930999598,
+          "paid_shared_table_bytes": 184861,
+          "receive_cpu_ms": 1268.5976329999846,
+          "receive_ms": 1269.1188550015795,
+          "send_cpu_ms": 1202.7625709999938,
+          "send_ms": 1203.1162890016276,
+          "serializations": 308,
+          "total_cpu_ms": 2471.3602039999787,
+          "total_ms": 2553.555075002805,
+          "wire_bytes": 216239
+        }
+      },
+      "native_c": "383fdfb4af973cdfdc35e78f3a2346cac9ab4907d4efb008bdc9a89138878d6e",
+      "plans": 6
+    }
+  ],
+  "physical_ticks_added": 0,
+  "repeats": 3,
+  "semantic_claim": false
+}
