@@ -223,13 +223,15 @@ class Revision:
 
 def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12.,
             cost=None, available=None, seed=0, noise=.00015, floor=0.,
-            language=None, search_limit=12000):
+            language=None, search_limit=12000, stable=False):
     """Plan without witnesses. Only read(index) yields a response for that row."""
     if (opening.units != ("1", "1") or len(opening.inputs) < 12 or
             policy not in ("random", "cover", "adaptive", "frozen", "variance") or
             type(cap) is not int or cap < 0 or budget < 0 or floor < 0 or noise <= 0 or
             not np.isfinite([noise, budget, floor]).all() or source.groups & opening.source.groups):
         raise ValueError("invalid experiment or dependent acquisition")
+    if type(stable) is not bool or (stable and policy != "variance"):
+        raise ValueError("the stability guard requires variance selection")
     menu = matrix(menu, 2).copy()
     n = len(menu)
     prices = np.ones(n) if cost is None else np.asarray(cost, float)
@@ -268,7 +270,7 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
             novelty = distance(menu[eligible]/scale, x/scale).min(axis=1)
             utility = novelty**2
             if policy == "variance":
-                _, utility = contest(base, x, y, menu[eligible], noise, integrated=True)
+                current, utility = contest(base, x, y, menu[eligible], noise, integrated=True)
                 tested += len(POWERS)+1
             elif policy in ("adaptive", "frozen"):
                 _, risk = contest(base, x, y, menu[eligible], noise)
@@ -276,8 +278,18 @@ def explore(opening, menu, source, read, *, policy="adaptive", cap=12, budget=12
                 utility *= 1+np.log1p(risk/FIT**2)
             gain = utility/prices[eligible]
             if gain.max() <= floor:
-                stop = "low_gain"
-                break
+                ready = not stable or len(chosen) >= 4
+                if stable and ready:
+                    for omitted in range(len(opening.inputs), len(x)):
+                        partial, _ = contest(base, np.delete(x, omitted, axis=0),
+                                             np.delete(y, omitted), menu[:1], noise)
+                        tested += len(POWERS)+1
+                        if partial.power != current.power:
+                            ready = False
+                            break
+                if ready:
+                    stop = "stable" if stable else "low_gain"
+                    break
             i = int(eligible[gain.argmax()])
         value = float(read(i))
         if not np.isfinite(value):

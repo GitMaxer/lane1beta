@@ -282,3 +282,18 @@ class ExperimentPrice(unittest.TestCase):
         self.assertEqual(len(chosen), 2)
         self.assertEqual(plan.cost, 3.)
         self.assertNotIn(0, chosen)
+
+    def test_stability_is_checked_before_stopping(self):
+        w = World(12700, "linear")
+
+        def read(i):
+            return w.truth(w.menu[[i]])[0]+w.noise[i]
+
+        kw = dict(policy="variance", floor=1e8)
+        phase = (w.opening, w.menu, Source("probes"), read)
+        raw = explore_validity(*phase, **kw)
+        stable = explore_validity(*phase, **kw, stable=True)
+        self.assertEqual(len(raw.indices), 0)
+        self.assertGreaterEqual(len(stable.indices), 4)
+        self.assertEqual(stable.stopped, "stable")
+        self.assertGreater(stable.tested, raw.tested)
