@@ -1,0 +1,77 @@
+"""Fresh actor-disjoint actual WISDM equal-parameter geometry comparison."""
+import argparse,json,time
+from pathlib import Path
+from hashlib import sha256
+import numpy as np
+from .benchmark_wisdm_phase_residual import prepare,filehash,weight,standard,endpoint_hash
+from .benchmark_contrastive_wisdm import select_model,select_mrr,inventories,REGS
+from .benchmark_wisdm_candidate_set import assess
+from .contrastive_affine_euclidean import affine_dataset,fit_affine_euclidean
+from .candidate_set_calibration import fit_candidate_set
+SEEDS=(27601,27603,27607,27609,27611,27613)
+
+def balanced(rows):
+    groups={}
+    for r in rows:
+        x=np.asarray(r.distances);truth=r.candidates.index(r.observed);rank=int((x<=x[truth]).sum());groups.setdefault(r.group,[]).append((1./rank,float(rank==1)))
+    v=np.asarray([np.mean(z,axis=0)for z in groups.values()])
+    return dict(actor_balanced_mrr=float(v[:,0].mean()),actor_balanced_top1=float(v[:,1].mean()))
+
+def run(root,meta):
+    path=root/meta['source_file'];assert filehash(path)==meta['source_sha']
+    with np.load(path,allow_pickle=False)as f:S={k:f[k]for k in f.files}
+    for k in ('fit','sel','cal','held'):
+        assert all(pin==endpoint_hash(u,a,meta['source'],x)for pin,u,a,x in zip(S[k+'_pins'],S[k+'_g'],S[k+'_a'],S[k+'_x']))
+    sets=[set(S[k+'_g'])for k in ('fit','sel','cal','held')];assert all(not sets[i]&sets[j]for i in range(4)for j in range(i))
+    def target(k):
+        p=root/meta[k+'_target'];assert filehash(p)==meta[k+'_sha']
+        with np.load(p,allow_pickle=False)as f:
+            assert np.array_equal(f['ids'],S[k+'_ids']);y=f['y'];assert all(pin==endpoint_hash(u,a,meta['target'],v)for pin,u,a,v in zip(f['pins'],S[k+'_g'],S[k+'_a'],y,strict=True));return y
+    g,sg=S['fit_g'],S['sel_g'];w=weight(g);xm,xs=standard(S['fit_x'],w);Ty=target('fit');ym,ys=standard(Ty,w)
+    X={k:(S[k+'_x']-xm)/xs for k in ('fit','sel','cal','held')};Y={'fit':(Ty-ym)/ys,'sel':(target('sel')-ym)/ys}
+    source,target_view=meta['source'],meta['target'];D=X['fit'].shape[1]
+    rng=np.random.default_rng(meta['seed']+17601);shuffled=Y['fit'].copy();mismatch=0
+    for actor in sorted(set(g)):
+        ids=np.flatnonzero(g==actor);shift=1+int(rng.integers(max(1,len(ids)-1)));perm=np.roll(ids,shift);mismatch+=int((perm!=ids).sum());shuffled[ids]=Y['fit'][perm]
+    arms={}
+    for sham in (False,True):
+        m,fn,sel,ms=select_model(X['fit'],Y['fit'],g,X['sel'],Y['sel'],sg,'cross_diagonal',source,target_view,fitY=shuffled if sham else Y['fit'])
+        arms['directed'+('_sham'if sham else'')]=(fn,sel,m.model_bytes,ms,dict(parameters=m.coefficients,reg=m.regularization,converged=m.converged))
+    for method,sham in (('contrastive',False),('contrastive',True),('ridge',False)):
+        z=shuffled if sham else Y['fit'];t=time.perf_counter();prepared=affine_dataset(X['fit'],z,g)if method=='contrastive'else None;opts=[]
+        for reg in REGS:
+            m=fit_affine_euclidean(X['fit'],z,g,source_view=source,target_view=target_view,reg=reg,method=method,prepared=prepared)
+            fn=lambda x,y,m=m:m.score(x,y,source_view=source,target_view=target_view)
+            opts.append((select_mrr(fn,X['sel'],Y['sel'],sg),reg,m,fn))
+        sel,_,m,fn=max(opts,key=lambda x:(x[0],x[1]));name='affine'+('_sham'if sham else'')if method=='contrastive'else'ridge_affine'
+        arms[name]=(fn,sel,m.model_bytes,(time.perf_counter()-t)*1000,dict(parameters=(*m.scale,*m.shift),reg=m.regularization,converged=m.converged))
+    ident=lambda x,y:np.mean((x[:,None,:]-y[None,:,:])**2,axis=-1)
+    arms['identity']=(ident,select_mrr(ident,X['sel'],Y['sel'],sg),0,0.,dict(parameters=(),reg=None,converged=True))
+    assert all(v[2]==16*D for k,v in arms.items()if k!='identity')
+    candidates=('directed','affine','ridge_affine');eligible=[k for k in candidates if arms[k][4]['converged']]
+    chosen=max(eligible,key=lambda k:(arms[k][1],-candidates.index(k)))if eligible else None
+    fit_sha=sha256(json.dumps(dict(choice=chosen,arms={k:(v[1],v[2],v[4])for k,v in arms.items()}),sort_keys=True).encode()).hexdigest()
+    # Target CAL and HELD accessed only after fixed selection and digest.
+    Y['cal']=(target('cal')-ym)/ys;Y['held']=(target('held')-ym)/ys
+    allc=np.ones(len(Y['cal']),bool);known=np.isin(S['held_a'],meta['known']);allh=np.ones(len(known),bool)
+    rows=[]
+    for arm,(fn,sel,size,ms,info)in arms.items():
+        C,cm,cc,csha=inventories(fn,X['cal'],Y['cal'],S['cal_g'],allc,allc,meta['seed'],'cal')
+        for scope,mask in (('known',known),('unseen',~known),('mixed',allh)):
+            H,hm,hc,hsha=inventories(fn,X['held'],Y['held'],S['held_g'],mask,mask,meta['seed'],scope)
+            for policy in ('rank','normalized_gap'):
+                cal=fit_candidate_set(C,mode=policy);metrics=dict(assess(H,cal),**balanced(H))
+                rows.append(dict(arm=arm,scope=scope,policy=policy,metrics=metrics,selected=arm==chosen,sel_mrr=sel,model_bytes=size,normalization_bytes=sum(v.nbytes for v in (xm,xs,ym,ys)),
+                    train_ms=ms,score_ms=hm,cal_score_ms=cm,held_comparisons=hc,cal_comparisons=cc,cal_groups=len(cal.groups),calibration_sha=cal.identity_sha,held_sha=hsha,cal_score_sha=csha,info=info,sham_mismatch=mismatch if 'sham'in arm else 0))
+    return dict(seed=meta['seed'],source=source,dimension=D,selected=chosen,fit_sha=fit_sha,rows=rows)
+
+def main():
+    a=argparse.ArgumentParser();a.add_argument('--cache',type=Path);a.add_argument('--shards',type=Path,required=True);a.add_argument('--seed',type=int,choices=SEEDS);p=a.parse_args()
+    if p.cache:prepare(p.cache,p.shards,seeds=SEEDS)
+    if p.seed is None:return
+    manifest=json.loads((p.shards/'manifest.json').read_text());rows=[]
+    for meta in manifest['cases']:
+        if meta['seed']!=p.seed:continue
+        rows.append(run(p.shards,meta));print(meta['seed'],meta['source'],file=__import__('sys').stderr,flush=True)
+    print(json.dumps(dict(manifest=manifest,rows=rows),indent=2,allow_nan=False))
+if __name__=='__main__':main()
