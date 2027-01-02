@@ -10,7 +10,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import LABELS
 
 
-def fixture(seed=41,width=4,nfit=30,ncal=6,nheld=12,shared=False,mode="complementary"):
+def fixture(seed=41,width=4,nfit=30,ncal=6,nheld=12,shared=False,mode="complementary",cal_cluster=1):
     rng=np.random.default_rng(seed);n=nfit+ncal+nheld;a=rng.uniform(-.085,.085,(n,width));b=rng.uniform(-.085,.085,(n,width))
     if mode=="redundant":b=a+rng.normal(0,.002,(n,width))
     ra=np.linalg.qr(rng.normal(size=(width,width)))[0];rb=np.linalg.qr(rng.normal(size=(width,width)))[0]
@@ -19,7 +19,7 @@ def fixture(seed=41,width=4,nfit=30,ncal=6,nheld=12,shared=False,mode="complemen
     for ctx,x in zip(contexts,(a,b,y),strict=True):
         p=[]
         for i,k in enumerate(entities):
-            left=f'{ctx}:{i}';group=i//3 if i<nfit else i
+            left=f'{ctx}:{i}';group=i//3 if i<nfit else (nfit+(i-nfit)//cal_cluster if i<nfit+ncal else i)
             if shared and ctx=='sourceB'and i==nfit:group=0
             # Same actual witness group IDs across both views and target:
             # one actor/session component, never three independent witnesses.

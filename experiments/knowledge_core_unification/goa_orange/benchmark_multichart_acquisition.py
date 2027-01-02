@@ -52,11 +52,12 @@ def extract(path):
     return rows,missing
 
 
-def prepare(path,out):
+def prepare(path,out,*,seeds=SEEDS,cal_count=2):
     out.mkdir(parents=True,exist_ok=True);start=perf_counter();rows,missing=extract(path);extract_ms=1000*(perf_counter()-start)
     cases=[]
-    for seed in SEEDS:
-        rng=np.random.default_rng(seed);u=rng.permutation(np.arange(1,11));aa=rng.permutation(np.arange(1,13));F,C,H=tuple(map(int,u[:5])),tuple(map(int,u[5:7])),tuple(map(int,u[7:]));known=tuple(map(int,aa[:8]))
+    if cal_count not in (2,3):raise ValueError("explicit independent CAL actor count")
+    for seed in seeds:
+        rng=np.random.default_rng(seed);u=rng.permutation(np.arange(1,11));aa=rng.permutation(np.arange(1,13));F,C,H=tuple(map(int,u[:5])),tuple(map(int,u[5:5+cal_count])),tuple(map(int,u[5+cal_count:]));known=tuple(map(int,aa[:8]))
         for target in range(3):
             sources=tuple(i for i in range(3)if i!=target);stem=f'{seed}-{SENSORS[target]}';src=out/(stem+'-src.npz');arrays={};target_info={}
             for name,group in (('fit',F),('cal',C),('held',H)):
