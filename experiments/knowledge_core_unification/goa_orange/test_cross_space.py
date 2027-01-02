@@ -37,7 +37,8 @@ def witness(context, left, target, point, group, *,
 def world(seed=11, *, width=2, nfit=None, ncal=3, nhold=8,
           degenerate=False, contradiction=False, repeated_groups=False,
           noise=0., target_training_only=False, block_rotation=False,
-          fit_exceptions=0, held_exceptions=0):
+          fit_exceptions=0, held_exceptions=0, fit_exception_facet=None,
+          held_exception_facet=None, extra_origins=()):
     rng = np.random.default_rng(seed)
     nfit = width + 3 if nfit is None else nfit
     n = nfit + ncal + nhold
@@ -61,16 +62,24 @@ def world(seed=11, *, width=2, nfit=None, ncal=3, nhold=8,
         # A true local effect differs by context, not a bad HKB witness.
         # Magnitude exceeds fit tolerance; location predetermined by fixture.
         offsets=rng.normal(size=(fit_exceptions,width))
+        if fit_exception_facet is not None:
+            i=2*fit_exception_facet
+            mask=np.ones(width,bool);mask[i:i+2]=False
+            offsets[:,mask]=0.
         offsets*=.13/np.linalg.norm(offsets,axis=1,keepdims=True)
         y[:fit_exceptions]+=offsets
     if held_exceptions:
         offsets=rng.normal(size=(held_exceptions,width))
+        if held_exception_facet is not None:
+            i=2*held_exception_facet
+            mask=np.ones(width,bool);mask[i:i+2]=False
+            offsets[:,mask]=0.
         offsets*=.13/np.linalg.norm(offsets,axis=1,keepdims=True)
         y[nfit+ncal:nfit+ncal+held_exceptions]+=offsets
     contexts = ("left", "right", "other")
     entities = tuple(f"entity{i:04d}" for i in range(n))
     ids = (*entities, "new-target", "extra-origin", "duplicate-origin",
-           *(f"{ctx}:{i}" for ctx in contexts for i in range(n)))
+           *(f"{ctx}:{i}" for ctx in contexts for i in range(n)),*extra_origins)
     body = KnowledgeBody(f"goa-world-{seed}", ids,
                          {"loc": ("observer", "object")})
     data = {}
