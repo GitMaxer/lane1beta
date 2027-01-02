@@ -76,8 +76,8 @@ def _summarize(plan,result,proof_ref):
             independent_score=result.independent_score,shared_score=result.shared_score,decision=result.decision_sha)
     raise ValueError('unknown advisory result')
 
-def issue_geometry_advisory(body,*,namespace,plans,max_reads=4096):
-    batch=execute_current_geometry_batch(body,namespace=namespace,plans=plans,max_reads=max_reads)
+def _advisory_from_batch(namespace,plans,batch):
+    # Private shared canonical serialization; no caller-supplied result API.
     declared,refs=_cue_manifest(plans);proofs={}
     def proof_ref(p):
         v=_proof(p)
@@ -94,6 +94,10 @@ def issue_geometry_advisory(body,*,namespace,plans,max_reads=4096):
     wire=encode(doc)
     if len(wire)>8<<20:raise ValueError('bounded geometry advisory bytes')
     return GeometryAdvisory(batch.status,wire,batch)
+
+def issue_geometry_advisory(body,*,namespace,plans,max_reads=4096):
+    batch=execute_current_geometry_batch(body,namespace=namespace,plans=plans,max_reads=max_reads)
+    return _advisory_from_batch(namespace,plans,batch)
 
 def verify_geometry_advisory(body,*,namespace,plans,wire,max_reads=4096):
     if type(wire)is not bytes or not 1<=len(wire)<=8<<20:raise ValueError('bounded advisory wire')

@@ -237,20 +237,14 @@ def _receiver(adapter):
     return status,out,tuple(missing)
 
 
-def inspect_current_observer(body,*,namespace,plans,wire,receiver,max_reads=4096):
-    """Strict dual-interface diagnostic; never opens or changes either owner.
-
-    Caller serializes an already active stock receiver and external source.
-    G94 exact reissue uses only actual HKB queries from the explicit plans.
-    Native metadata comes only from the actual registered ContextVars and
-    live bank/view (no caller-supplied native receipt or session object).
-    """
+def _observer_request(body,wire,receiver):
     require(type(body)is KnowledgeBody and type(receiver)is NKB2GeometryPort,'explicit external body and exact stock receiver required')
     owner=body._owner;epoch=len(body._journal)
     require(type(wire)is bytes and 1<=len(wire)<=8<<20,"bounded G94 advisory wire")
-    # G94 verification is exactly current reissue + canonical byte comparison.
-    # Keep the actual reissue accounting even if caller wire is stale.
-    current=issue_geometry_advisory(body,namespace=namespace,plans=plans,max_reads=max_reads)
+    return owner,epoch
+
+
+def _finish_current_observer(body,wire,receiver,owner,epoch,current):
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during advisory reissue')
     if current.wire!=wire:return ObserverPreflight('external_advisory_stale_or_altered',None,None,None,(),(),current.batch.actual_calls,None,('exact_current_G94_advisory',*_COMMON_MISSING),None)
     doc=decode(current.wire,8<<20);declarations,proofs=_external(doc);adv=sha256(current.wire).hexdigest()
@@ -267,3 +261,18 @@ def inspect_current_observer(body,*,namespace,plans,wire,receiver,max_reads=4096
                     native=None if native is None else asdict(native),
                     missing=missing+_COMMON_MISSING))
     return ObserverPreflight(status,adv,binding,ext_status,declarations,proofs,calls,native,missing+_COMMON_MISSING,seal)
+
+
+def inspect_current_observer(body,*,namespace,plans,wire,receiver,max_reads=4096):
+    """Strict dual-interface diagnostic; never opens or changes either owner.
+
+    Caller serializes an already active stock receiver and external source.
+    G94 exact reissue uses only actual HKB queries from the explicit plans.
+    Native metadata comes only from the actual registered ContextVars and
+    live bank/view (no caller-supplied native receipt or session object).
+    """
+    owner,epoch=_observer_request(body,wire,receiver)
+    # G94 verification is exactly current reissue + canonical byte comparison.
+    # Keep the actual reissue accounting even if caller wire is stale.
+    current=issue_geometry_advisory(body,namespace=namespace,plans=plans,max_reads=max_reads)
+    return _finish_current_observer(body,wire,receiver,owner,epoch,current)
