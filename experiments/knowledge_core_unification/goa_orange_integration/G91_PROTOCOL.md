@@ -19,3 +19,11 @@ ranking and geometry only, no raw gloss copied to results.
 Source revocation/current digest, conflict/insufficient evidence,
 explicit event/read cap. No production HKB write, native or graph
 search, no fact inference from contextual preference.
+
+Preflight correction before real data run: stock KnowledgeBody
+rejects min_groups=1; do NOT bypass or replicate one corpus into
+two groups. Run real WordNet HKB at unmodified min_groups=2;
+single corpus must remain unqualified. Exact direct alternative
+extractor tested separately on clearly constructed two-witness
+fixtures. Context ranking on external WordNet candidate lists is
+unqualified corpus-only geometry, not a current HKB source result.
