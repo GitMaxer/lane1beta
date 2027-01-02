@@ -35,3 +35,16 @@ repeated-source CAL group forgery, namespace spoof and zero target calls.
 34 targeted existing+new tests before additional CAL control, then four
 provenance-specific tests all passed. Full scoped suite must rerun before
 publication; no edits to HKB or native core, no guard bypass.
+
+## G47 offline structure preflight
+
+After live-boundary fix, add a second early diagnostic guard: rigid align
+checks Region's exact reconstruction from its own receipt table; ranked
+align and relative atlas check only caller-selected FIT/CAL anchors
+against the declared table. Replaced evidence, forged dependence labels
+or inconsistent points cannot create a numerical candidate from a
+structurally inconsistent snapshot. This is **not** authentication of a
+fully fabricated but self-consistent table; current actual HKB re-read
+and exact equality remain mandatory. No widening of ranked requested scope.
+25 targeted cross-space, ranked, provenance, union and relative atlas
+tests pass. Explicit rigid/ranked v2 map digest schema is versioned.

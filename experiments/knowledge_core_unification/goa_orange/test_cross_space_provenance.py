@@ -16,11 +16,9 @@ def test_forged_point_frame_same_query_no_longer_preserves_digest():
     assert not requalify(b,forged).current
     raw=project_batch_current(b,forged,m,h)
     assert not raw.points
-    remap=align(forged,'left','right',fit_anchors=f,validation_anchors=c,tolerance=.01).candidate
-    assert remap
-    result=project_batch_current(b,forged,remap,h)
-    assert result.status=='stale_hkb_regions'and not result.points
-    result=rank_atlas_batch(b,forged,remap,h,c[:1])
+    remap=align(forged,'left','right',fit_anchors=f,validation_anchors=c,tolerance=.01)
+    assert remap.status=='inconsistent_region_evidence'and remap.candidate is None
+    result=rank_atlas_batch(b,forged,m,h,c[:1])
     assert not result.results[0].candidates
 
 def test_forged_target_query_frame_and_own_receipt_both_rejected():
@@ -58,6 +56,16 @@ def test_forged_point_groups_cannot_create_current_independent_cal():
     forged=replace(a,regions=tuple(forge(r)if r.spec.key in ('left','right')else r for r in a.regions))
     # Pure numerical align has no body authority; a forged declaration must
     # not pass subsequent current qualification or contaminate provenance.
-    m=align(forged,'left','right',fit_anchors=f,validation_anchors=c,tolerance=.01).candidate
+    m=align(forged,'left','right',fit_anchors=f,validation_anchors=c,tolerance=.01)
     assert a.digest!=forged.digest and not requalify(b,forged).current
-    if m is not None:assert not project_batch_current(b,forged,m,h).points
+    assert m.status=='inconsistent_region_evidence'and m.candidate is None
+
+def test_ranked_scoped_fit_declared_evidence_consistency_without_widening():
+    from .test_cross_space_ranked import rectangular_world
+    from .cross_space_ranked import align_ranked
+    b,s,a,f,c,h,*_=rectangular_world(nfit=24,ncal=6)
+    region=a.region('source');p=region.point(c[0]);r=p.evidence[0];bad=replace(r,frame=replace(r.frame,pins=tuple(sorted((*r.frame.pins,('forged',999,'fake','a'*64,'b'*64))))))
+    altered=replace(p,evidence=(bad,*p.evidence[1:]))
+    forged=replace(a,regions=tuple(replace(x,points=tuple(altered if v.anchor==p.anchor else v for v in x.points))if x.spec.key=='source'else x for x in a.regions))
+    result=align_ranked(forged,'source','target',fit_anchors=f,validation_anchors=c,tolerance=.05)
+    assert result.status=='inconsistent_region_evidence'and result.candidate is None

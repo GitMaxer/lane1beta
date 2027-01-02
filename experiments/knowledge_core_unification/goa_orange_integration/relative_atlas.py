@@ -10,7 +10,7 @@ from dataclasses import dataclass,field,replace
 import numpy as np
 from ..hkb.contract import encode
 from ..hkb.body import KnowledgeBody
-from ..goa_orange.cross_space import Atlas,Region,extract,_sha
+from ..goa_orange.cross_space import Atlas,Region,extract,_sha,_region_evidence_consistent
 from ..goa_orange.cross_space_ranked import _support_region,_read_subset,coalesce_groups,_group_set
 from .relative_chart_map import RelativeChart,fit_relative_family
 
@@ -69,6 +69,7 @@ def align_relative_atlas(atlas,source,target,*,fit,cal,rank,tolerance,min_covera
     a,b=atlas.region(source),atlas.region(target)
     if a.spec.scope!=b.spec.scope or type(rank)is not int or not 1<=rank<=min(a.width,b.width)or not np.isfinite(tolerance)or tolerance<=0 or not 0<min_coverage<=1 or not 0<=min_gain<1:raise ValueError('explicit relative rank policy')
     if not set(fit+cal)<=({p.anchor for p in a.points}&{p.anchor for p in b.points}):return RelativeAlignment('unverified_overlap')
+    if not _region_evidence_consistent(a,fit+cal)or not _region_evidence_consistent(b,fit+cal):return RelativeAlignment('inconsistent_region_evidence')
     groups=lambda anchors:set().union(*(_group_set(a,b,k)for k in anchors))
     if groups(fit)&groups(cal):return RelativeAlignment('nonindependent_validation_groups')
     fg,fc=_components(a,b,fit);cg,cc=_components(a,b,cal)

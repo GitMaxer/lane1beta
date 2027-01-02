@@ -14,7 +14,7 @@ import numpy as np
 
 from ..hkb.contract import encode,require
 from ..hkb.body import KnowledgeBody
-from .cross_space import Atlas,Region,_region,_sha,extract
+from .cross_space import Atlas,Region,_region,_sha,extract,_region_evidence_consistent
 from .reduced_rank_interspace import RankMap,select_rank_family,FRACTIONS
 
 
@@ -153,6 +153,8 @@ def align_ranked(atlas,source,target,*,fit_anchors,validation_anchors,
     union=fit_anchors+validation_anchors
     if not set(union)<=({p.anchor for p in a.points}&{p.anchor for p in b.points}):
         return RankedAlignment("unverified_overlap",None)
+    if not _region_evidence_consistent(a,union) or not _region_evidence_consistent(b,union):
+        return RankedAlignment("inconsistent_region_evidence",None)
     def all_groups(anchors):
         return set().union(*(_group_set(a,b,k)for k in anchors))
     if all_groups(fit_anchors)&all_groups(validation_anchors):

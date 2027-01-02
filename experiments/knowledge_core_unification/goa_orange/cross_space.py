@@ -206,6 +206,23 @@ def _region(spec, receipts):
     return Region(spec, tuple(points), tuple(sorted(refusals)), receipts)
 
 
+def _region_evidence_consistent(region, anchors=None):
+    """Diagnostic structure check only, NOT current source qualification.
+
+    Public snapshots may be constructed by callers. Refuse numerically
+    using detached/forged Point.evidence outside the region receipt table,
+    including changed group labels. This cannot authenticate a fabricated
+    table; live exact extract/requalify remains mandatory.
+    """
+    if anchors is None:
+        return _region(region.spec,region.receipts)==region
+    wanted=set(anchors)
+    receipts=tuple(r for r in region.receipts if r.frame.anchor in wanted)
+    expected=_region(region.spec,receipts)
+    try:return all(region.point(k)==expected.point(k)for k in anchors)
+    except KeyError:return False
+
+
 def extract(body, specs: tuple[RegionSpec, ...], *, max_requests=_MAX_REQUESTS):
     """Materialize local HKB domains in one bounded single-writer read.
 
@@ -384,6 +401,8 @@ def align(atlas, source, target, *, fit_anchors, validation_anchors, tolerance=.
     if not set(fit_anchors + validation_anchors) <= (
             {p.anchor for p in a.points} & {p.anchor for p in b.points}):
         return Alignment("unverified_overlap", None)
+    if not _region_evidence_consistent(a) or not _region_evidence_consistent(b):
+        return Alignment("inconsistent_region_evidence",None)
     # Independent validation groups are required, not just distinct keys.
     def groups(anchors):
         return {p[2] for k in anchors for r in (a, b) for p in r.point(k).pins}
