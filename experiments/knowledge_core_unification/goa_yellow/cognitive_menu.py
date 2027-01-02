@@ -120,6 +120,28 @@ class RecursiveIntent:
 
 
 @dataclass(frozen=True)
+class RecursiveMultiRootIntent:
+    """Explicit current same-scope typed right-regular root batch.
+
+    Independent root identities/proofs; shared actual current local reads,
+    never a global knowledge graph or candidate identity assertion.
+    """
+    pin: CatalogPin
+    laws: tuple
+    queries: tuple[Query,...]
+    method: str
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.queries) is not tuple or not 1<=len(self.queries)<=128
+                or not all(type(q) is Query and q.object is None and all(type(x) is str and 0<len(x)<=256 and x.strip() and '\x00' not in x for x in (q.subject,q.predicate)) for q in self.queries)
+                or len({q.subject for q in self.queries})!=len(self.queries)
+                or len({q.predicate for q in self.queries})!=1
+                or type(self.method) is not str or self.method not in ('packed','scalar')):
+            raise ValueError('explicit bounded distinct current same-role root queries required')
+
+
+@dataclass(frozen=True)
 class RecursiveWhyNotIntent:
     """Explicit current right-regular unknown-slot diagnosis.
 
@@ -928,6 +950,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif type(intent) is RecursiveHypotheticalIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_finite_hypothetical_completion'
+    elif type(intent) is RecursiveMultiRootIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='recursive_current_multi_root_relation'
     elif type(intent) is RecursiveWhyNotIntent:
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_current_why_not'
@@ -1306,6 +1331,27 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         r=minimal_hypothetical_completion(hkb_binding,world,intent.pin,intent.query,intent.laws,
                     target=intent.target,proposals=intent.proposals,total_work_units=cap,
                     declared_universe=intent.declared_universe,method=intent.method)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
+    if type(intent) is RecursiveMultiRootIntent:
+        if navigation is not None:raise ValueError('multi-root relation requires explicit known roots')
+        if type(hkb_binding) is not HKBReadBinding:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        from .multi_root_regular import MultiRootCertified,MultiRootRegularResult,RootClosure,certified_multi_root_regular_read
+        r=certified_multi_root_regular_read(hkb_binding,world,intent.pin,intent.queries,intent.laws,
+                                           method=intent.method,total_work_units=cap)
+        if (type(r) is not MultiRootCertified or any(type(x) is not int or x<0 for x in (r.work,r.read_work,r.verification_work))
+            or r.work!=r.read_work+r.verification_work or r.work>cap or type(r.complete) is not bool
+            or r.execution_permitted is not False or r.write_permitted is not False or r.hkb_support_qualified is not False
+            or r.complete!=(r.result is not None)
+            or r.complete and (type(r.result) is not MultiRootRegularResult or r.result.complete is not True
+                or r.result.pin!=intent.pin or r.result.queries!=intent.queries or r.result.method!=intent.method
+                or r.result.work!=r.read_work or r.result.execution_permitted is not False
+                or r.result.write_permitted is not False or r.result.hkb_support_qualified is not False
+                or type(r.result.roots) is not tuple or len(r.result.roots)!=len(intent.queries)
+                or any(type(x) is not RootClosure for x in r.result.roots)
+                or tuple(x.query for x in r.result.roots)!=intent.queries)):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_multi_root_certificate_required',relation_work=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work)
     if type(intent) is RecursiveWhyNotIntent:
