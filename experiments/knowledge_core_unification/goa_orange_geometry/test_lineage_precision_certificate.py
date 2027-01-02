@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 from .taxonomy_lineage_geometry import LineageGeometry,MODES,META_WIDTH
 from .taxonomy_prefix_batch import encode_prefix_batch
-from .lineage_precision_certificate import (CODECS,PrecisionCode,_prefix_digest,norm_upper,difference_norm_upper,rounding_cell_radius,relative_noise_radius,screen_bounds,IntervalVerifier,certify_supplied_list)
+from .lineage_precision_certificate import (CODECS,PrecisionCode,_prefix_digest,norm_upper,difference_norm_upper,rounding_cell_radius,relative_noise_radius,screen_bounds,IntervalVerifier,certify_supplied_list,certify_pinned_receipts)
 
 HAS_IV=importlib.util.find_spec('mpmath') is not None
 
@@ -64,6 +64,12 @@ class IntervalCertificateTests(unittest.TestCase):
                 lo,hi=iv.distance_bound(m,qx,qy,dx,dy);score=m.score_distance(x[None,:],y[None,:])[0];tol=5e-10*(1+abs(score));self.assertLessEqual(lo-tol,score);self.assertGreaterEqual(hi+tol,score)
                 lo,hi=iv.distance_bound(m,x,y,0.,0.);self.assertLessEqual(lo-tol,score);self.assertGreaterEqual(hi+tol,score)
         self.assertGreater(iv.peak_prepared_entries,0);iv.clear();self.assertEqual(len(iv._prepared),0)
+
+    def test_pinned_receipt_numeric_ranking(self):
+        m=chart();source='b'*64;ps=[line(),line()[:6],('d__a','p__x','c__x','o__x','f__x','g__x')];rs=[PrecisionCode.from_prefix(m,p,source,c) for p,c in zip(ps,('fp32','fp16','fp64'))];kw=dict(expected_source_version=source,expected_prefix_digests=[r.prefix_digest for r in rs],expected_receipt_digests=[r.digest for r in rs]);result=certify_pinned_receipts(m,rs[0],rs[1:],**kw);self.assertEqual(result.status,'CERTIFIED_NUMERIC_WINNER');self.assertEqual(result.winner_index,0)
+        with self.assertRaises(ValueError):certify_pinned_receipts(m,rs[0],rs[1:],**dict(kw,expected_source_version='c'*64))
+        with self.assertRaises(ValueError):certify_pinned_receipts(m,rs[0],rs[1:][::-1],**kw)
+        with self.assertRaises(ValueError):certify_pinned_receipts(m,rs[0],rs[1:],**dict(kw,expected_receipt_digests=kw['expected_receipt_digests'][:-1]))
 
     def test_unique_winner_cert_and_abstention(self):
         m=chart();q=m.encode(line());cand=np.stack([m.encode(line()[:6]),m.encode(('d__a','p__x','c__x','o__x','f__x','g__x'))]);iv=IntervalVerifier()

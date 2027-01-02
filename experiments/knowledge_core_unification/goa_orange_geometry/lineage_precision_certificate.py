@@ -272,3 +272,36 @@ def certify_supplied_list(model,query,candidates,query_error,candidate_errors,*,
         for p,r in zip(c,e):bounds.append(iv.distance_bound(model,q,p,query_error,float(r)))
     except ValueError:return None,True,None
     b=np.asarray(bounds);j=screen_winner(b[:,0],b[:,1]);return (j if j==candidate else None),True,b
+
+
+@dataclass(frozen=True)
+class ReceiptRanking:
+    source_version:str
+    chart_digest:str
+    query_digest:str
+    candidate_digests:tuple
+    winner_index:int|None
+    screen_passed:bool
+    numeric_bounds:tuple|None
+
+    @property
+    def status(self):return 'CERTIFIED_NUMERIC_WINNER' if self.winner_index is not None else 'ABSTAIN_RE_READ'
+
+
+def certify_pinned_receipts(model,query,candidates,*,expected_source_version,expected_prefix_digests,expected_receipt_digests,verifier=None):
+    """Optional source transport seam: caller's verified exact pins required.
+
+    Order of expected pins is query first, then supplied candidate order.
+    Mixed codecs allowed, each receiver error derived from immutable bytes.
+    This validates transport against caller pins; HKB must independently
+    authorize identities/facts, and the result is only numeric stability.
+    """
+    candidates=tuple(candidates);records=(query,*candidates);prefixes=tuple(expected_prefix_digests);digests=tuple(expected_receipt_digests)
+    if len(candidates)<2 or len(prefixes)!=len(records) or len(digests)!=len(records) or not all(isinstance(r,PrecisionCode) for r in records):raise ValueError('incomplete pinned receipt list')
+    if not _hex(expected_source_version) or not all(_hex(v) for v in prefixes+digests):raise ValueError('invalid expected source pins')
+    decoded=[];errors=[]
+    chart=model.state_digest
+    for r,p,d in zip(records,prefixes,digests):
+        x,e=r.verify_current(source_version=expected_source_version,chart_digest=chart,prefix_digest=p,expected_digest=d);decoded.append(x);errors.append(e)
+    j,screen,b=certify_supplied_list(model,decoded[0],np.stack(decoded[1:]),errors[0],np.asarray(errors[1:]),verifier=verifier)
+    return ReceiptRanking(expected_source_version,chart,digests[0],digests[1:],j,screen,None if b is None else tuple((float(x),float(y)) for x,y in b))
