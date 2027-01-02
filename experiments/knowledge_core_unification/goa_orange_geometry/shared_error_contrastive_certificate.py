@@ -12,6 +12,14 @@ class Compact:
     max_ref:float
     numeric_bytes:int
     bound_mode:str
+    def __post_init__(self):
+        rows=[]
+        for a,s,n in self.packed:
+            b=np.array(a,copy=True,dtype=np.uint8);b.flags.writeable=False;rows.append((b,float(s),int(n)))
+        rr=[]
+        for a in self.radii:
+            b=np.array(a,copy=True,dtype=float);b.flags.writeable=False;rr.append(b)
+        object.__setattr__(self,"packed",tuple(rows));object.__setattr__(self,"radii",tuple(rr))
     def coefficients(self):
         chunks=[decode(p,b)for p,b in zip(self.packed,self.bits)]
         W=chunks[0] if self.layout=='block' else np.stack(chunks[:-1],axis=1).ravel()
