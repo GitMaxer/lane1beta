@@ -1051,3 +1051,75 @@ R20 remains simpler for nearby cues; larger-cap/strong prepared
 comparators are explicit. Raw locked results, summary and runner:
 R21_MULTI_ANCHOR_{PROTOCOL,RESULTS,SUMMARY}.json and
 benchmark_multi_anchor_interaction.py.
+
+## R22 — exact projected spherical-cap anchor
+
+The raw-dot anchor can exploit sign and direction, not merely chord
+distance. Decompose the actual FP32 cue q into t*a+r relative to the
+actual anchor a, where t is finite FP64 and the residual's parallel
+leakage is explicitly bounded. The source's perpendicular norm is
+certified from its stock FP32 dot interval with a and outward source
+norm. The resulting spherical upper envelope is rigorous under the
+existing CPU FP32 contract, including native current norm denominator,
+zero cutoff and rounding. Every final hit is still scored from original
+source data by the stock scorer. No retained basis/extra source arrays,
+cross-call source cache, changed role/ZAP/phase or source authority.
+See ORTHOGONAL_ANCHOR_CERTIFICATE.md for the full derivation.
+
+Locked direct numerical panel (3,072 source rows per regime):
+
+| Cue regime | Chord mean upper−true | Orthogonal mean upper−true |
+|---|---:|---:|
+| Same | .000051 | .000051 |
+| Nearby | .017550 | .014911 |
+| Exact reverse | .998505 | .000051 |
+| Near reverse | .998468 | .014167 |
+| Independent | .921776 | .737493 |
+| Zero | 0 | 0 |
+
+18,432 microbench rows, plus 61,440 certified adversarial row bounds
+and 61,440 independent chord fallback checks on tiny/zero anchors,
+with native near-tie/nextafter threshold/top-k and source mutation
+tests. Full suite89/89. Fallback only to independently certified
+chord when geometry is degenerate; no unsupported bound used.
+
+27,200/27,200 exact held reads: 2,720 direct +24,480 comparisons across
+seven independent synthetic/HAPT/MHEALTH source panels, ten sequence
+regimes, ten arms. Each R22 arm evaluates13,193,148 certified block
+rows (zero fallback needed on actual native unit-role sources; raw
+adversarial tests exercise fallback). Actual per-item source and
+activation pins exactly matched, grouped qualification660 vs2720
+individual diagnostic censuses per arm, qualifier hashes1,817,600B vs
+4,348,928B. All700 representative working-peak samples fit the
+declared envelope. R22 retains exactly the same R20 source arrays
+(max198,752B at C512/2048, at most19.6% energy16 cap); query work and
+local screen traffic charged separately.
+
+Median seven-panel ratios to R20:
+
+| Actual native cue regime | Orthogonal source slices | Cold logical proxy | Orthogonal cold CPU | Min(chord,orthogonal) cold proxy |
+|---|---:|---:|---:|---:|
+| Nearby all | 98.9% | 103.9% | 140.1% | 142.8% |
+| Generic reversed large | 97.3% | 99.8% | 108.8% | 110.4% |
+| Mask/phase drift | 95.3% | 100.7% | 103.6% | 111.2% |
+| Exact all-role negation | 88.9% | 104.0% | 110.8% | 142.6% |
+| Near all-role negation | 85.0% | 101.2% | 120.5% | 139.0% |
+| Mixed-role reversal | 25.2% | 48.0% | 69.7% | 65.3% |
+
+The stock interaction blocks of an all-role sign change are not all
+reversed and R20 can already be selective in aggregate; a tighter
+single-block bound does not imply a proportionate complete-reader gain.
+Generic FPE phase drift remains a negative. Mixed-role reversal is the
+clear niche: HAPT 60.7→45.1ms cold, source slices24%; MHEALTH split1
+298.7→109.8ms, split2 260.2→126.9ms, slices21.6/19.3%; equal-cap
+PCA16 still wins those MHEALTH sequences (91.3/105.0ms). Orthogonal
+alone won equal-cap cold3/7 mixed-reversal panels; min won1/7, with
+higher local traffic. The minimum mode is mathematically never looser
+than chord, but the traffic/execution cost can erase the benefit.
+Measured local fixed-order CPU, not hardware universal; logical proxy
+is not physical memory-bus or energy measure. No default. Explicit
+selective orientation use only, not a learned semantic claim.
+
+Raw locked results, policy, summary and benchmark:
+R22_ORTHOGONAL_ANCHOR_{PROTOCOL,RESULTS,SUMMARY}.json and
+benchmark_orthogonal_anchor.py.

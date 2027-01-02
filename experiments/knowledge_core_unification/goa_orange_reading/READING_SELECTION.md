@@ -152,3 +152,18 @@ worse. Prepared R13/R18 generally outperform it on real source
 panels when their memory is available. Same actual pin qualification,
 original stock scorer, no cross-batch caches or default. See R21
 README, MULTI_ANCHOR_CERTIFICATE.md and raw locked results.
+
+## Optional R22 exact projected spherical anchor
+
+With a known reversal of actual signed coordinate/role orientations,
+R22's outward orthogonal source-residual certificate can be far tighter
+than an additive chord, at exactly the R20 retained source cap. Unlike
+R21, no fresh exhaustive anchor refresh is required. Native mixed-role
+reversal was the principal held gain; generic large FPE drift, ordinary
+nearby cues and full-role negation did not justify broad dispatch.
+The min-with-chord mode proves the tighter of the bounds but has extra
+local traffic. Use the independent chord fallback for undefined
+projection; unsafe arithmetic cannot authorize pruning. Existing
+prepared R13/R18 often win real-source workloads. Exact original
+source score and actual activation/source receipt remain unchanged.
+See ORTHOGONAL_ANCHOR_CERTIFICATE.md and R22 locked results.
