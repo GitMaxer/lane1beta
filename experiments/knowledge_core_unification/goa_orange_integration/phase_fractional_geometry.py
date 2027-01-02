@@ -57,7 +57,11 @@ def _observed(turns,phase_bits,winding_bits):
 
 def lifted_phase_cell(turns,phase_bits,winding_bits):
     p,W=_observed(turns,phase_bits,winding_bits);L=1<<phase_bits
-    w=np.floor(p);code=np.minimum(L-1,np.floor((p-w)*L))
+    # Classify the global dyadic integer first. Computing p-floor(p)
+    # separately can round a negative nextafter boundary into the wrong
+    # cell; exact power-of-two scaling preserves the represented side.
+    index=np.floor(p*L).astype(np.int64)
+    w=np.floor_divide(index,L);code=np.remainder(index,L)
     return LiftedPhaseCell(w+code/L,w+(code+1)/L,len(p)*(phase_bits+winding_bits))
 
 def uniform_lifted_cell(turns,phase_bits,winding_bits):
