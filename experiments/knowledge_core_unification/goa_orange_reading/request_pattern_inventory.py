@@ -1,7 +1,7 @@
 """R25 bounded patterns from explicit actual serialized cue inventory only."""
 from __future__ import annotations
 from dataclasses import dataclass
-import time,math
+import time,math,hashlib
 import numpy as np
 from .joint_signed_group import JointSignedSlabSession,patterns_for,pattern_metadata_bytes,JOINT_BLOCK_GROUP_BYTES,PATTERN_VALUE_BYTES
 from .slab_anchor_envelope import SlabAnchorSession
@@ -22,6 +22,7 @@ class InventoryBatch:
     inventory_preflight_query_bytes:int
     inventory_preflight_stock_interactions:int
     inventory_preflight_cpu_ms:float
+    inventory_pattern_sha:str
     def __getattr__(self,name):return getattr(self.joint,name)
 
 class RequestInventorySession(JointSignedSlabSession):
@@ -75,15 +76,18 @@ class RequestInventorySession(JointSignedSlabSession):
                     chosen.append(key);continue
                 budget_limited.add(key)
             m['omitted_occurrences']+=1
-        self._planned_patterns=tuple(chosen);m['distinct']=len(seen);m['selected']=len(chosen);m['budget_limited']=len(budget_limited)
+        self._planned_patterns=tuple(chosen)
+        encoded=b''.join(bytes((len(ids),*ids,*(int(s>0)for s in signs)))for ids,signs in chosen)
+        m['bytes']+=len(encoded);m['pattern_sha']=hashlib.sha256(encoded).hexdigest()
+        m['distinct']=len(seen);m['selected']=len(chosen);m['budget_limited']=len(budget_limited)
         m['cpu']=(time.process_time_ns()-start)/1e6
     def read_sequence(self,requests,*,grouped_qualification=False):
         if hasattr(self,'_inventory_metrics'):raise RuntimeError('caller serialization required')
-        m=dict(actual_requests=0,valid_requests=0,empty_requests=0,invalid_requests=0,distinct=0,selected=0,omitted_occurrences=0,budget_limited=0,bytes=0,interactions=0,cpu=0.)
+        m=dict(actual_requests=0,valid_requests=0,empty_requests=0,invalid_requests=0,distinct=0,selected=0,omitted_occurrences=0,budget_limited=0,bytes=0,interactions=0,cpu=0.,pattern_sha=hashlib.sha256(b'').hexdigest())
         self._inventory_metrics=m
         try:b=super().read_sequence(requests,grouped_qualification=grouped_qualification)
         finally:
             del self._inventory_metrics
             if hasattr(self,'_planned_patterns'):del self._planned_patterns
         return InventoryBatch(b,self.inventory_cap,m['actual_requests'],m['valid_requests'],m['empty_requests'],m['invalid_requests'],
-             m['distinct'],m['selected'],m['omitted_occurrences'],m['budget_limited'],m['bytes'],m['interactions'],m['cpu'])
+             m['distinct'],m['selected'],m['omitted_occurrences'],m['budget_limited'],m['bytes'],m['interactions'],m['cpu'],m['pattern_sha'])

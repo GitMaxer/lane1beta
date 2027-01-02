@@ -75,6 +75,9 @@ class JointBatch:
     joint_summary_bytes:int
     joint_build_local_bytes:int
     joint_build_macs:int
+    joint_build_rows:int
+    joint_build_groups:int
+    joint_build_blocks:int
     joint_build_cpu_ms:float
     joint_query_work_bytes:int
     joint_query_cpu_ms:float
@@ -222,10 +225,12 @@ class JointSignedSlabSession(SlabAnchorSession):
         if not n:return extra
         patterns=self._pattern_keys(tuple(i for i in ids if i<3));used={i for k in patterns for i in k[0]}
         return extra+n*(len(patterns)*PATTERN_VALUE_BYTES+len(used)*JOINT_BLOCK_GROUP_BYTES)+sum(pattern_metadata_bytes(k)for k in patterns)
+    def _build_joint(self,blocks,starts,ends,keys):
+        return build_joint_summary(blocks,starts,ends,self.full_patterns,keys)
     def _prepare_anchor_extra(self,blocks,offsets):
         extra=super()._prepare_anchor_extra(blocks,offsets);st=time.process_time_ns();m=self._joint_metrics
-        self._joint=build_joint_summary(blocks,self._slab.start,self._slab.end,self.full_patterns,self._pattern_keys(tuple(i for i in blocks if i<3)))
-        m['summary_bytes']=self._joint.logical_bytes;m['patterns']=len(self._joint.patterns);m['build_bytes']=self._joint.build_bytes;m['build_macs']=self._joint.build_macs;m['build_cpu']=(time.process_time_ns()-st)/1e6
+        self._joint=self._build_joint(blocks,self._slab.start,self._slab.end,self._pattern_keys(tuple(i for i in blocks if i<3)))
+        m['summary_bytes']=self._joint.logical_bytes;m['patterns']=len(self._joint.patterns);m['build_bytes']=self._joint.build_bytes;m['build_macs']=self._joint.build_macs;m['build_rows']=int(self._slab.end[-1])if len(self._slab.end)else 0;m['build_groups']=len(self._slab.start);m['build_blocks']=len(self._joint.blocks);m['build_cpu']=(time.process_time_ns()-st)/1e6
         return extra+self._joint.logical_bytes
     def _query_certificate(self,anchor,query):
         base=super()._query_certificate(anchor,query);st=time.process_time_ns();c=joint_query(base);m=self._joint_metrics;m['query_bytes']+=c.work_bytes;m['query_cpu']+=(time.process_time_ns()-st)/1e6
@@ -259,11 +264,11 @@ class JointSignedSlabSession(SlabAnchorSession):
         return tuple(runs),pruned,local
     def read_sequence(self,requests,*,grouped_qualification=False):
         if hasattr(self,'_joint_metrics'):raise RuntimeError('caller serialization required')
-        m=dict(summary_bytes=0,patterns=0,build_bytes=0,build_macs=0,build_cpu=0.,query_bytes=0,query_cpu=0.,scan_bytes=0,bound_cpu=0.,valid=0,pruned=0,fallback=0,unsupported=0,independent=0)
+        m=dict(summary_bytes=0,patterns=0,build_bytes=0,build_macs=0,build_rows=0,build_groups=0,build_blocks=0,build_cpu=0.,query_bytes=0,query_cpu=0.,scan_bytes=0,bound_cpu=0.,valid=0,pruned=0,fallback=0,unsupported=0,independent=0)
         self._joint_metrics=m
         try:b=super().read_sequence(requests,grouped_qualification=grouped_qualification)
         finally:
             del self._joint_metrics
             if hasattr(self,'_joint'):del self._joint
-        return JointBatch(b,m['patterns'],m['summary_bytes'],m['build_bytes'],m['build_macs'],m['build_cpu'],m['query_bytes'],m['query_cpu'],m['scan_bytes'],m['bound_cpu'],
+        return JointBatch(b,m['patterns'],m['summary_bytes'],m['build_bytes'],m['build_macs'],m['build_rows'],m['build_groups'],m['build_blocks'],m['build_cpu'],m['query_bytes'],m['query_cpu'],m['scan_bytes'],m['bound_cpu'],
                           m['valid'],m['pruned'],m['fallback'],m['unsupported'],m['independent'])
