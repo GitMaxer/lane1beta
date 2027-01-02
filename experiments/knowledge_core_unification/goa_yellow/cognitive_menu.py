@@ -109,6 +109,28 @@ class RecursiveIntent:
 
 
 @dataclass(frozen=True)
+class RecursiveWhyNotIntent:
+    """Explicit current right-regular unknown-slot diagnosis.
+
+    target=None requests the open-query unknown status; a named target must
+    be a known entity of the current role target type. Bare census is the
+    cheaper default; cause attribution requires an explicit mode.
+    """
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    target: str|None
+    mode: str='empty_census'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.query) is not Query or self.query.object is not None
+                or self.target is not None and type(self.target) is not str
+                or type(self.mode) is not str or self.mode not in ('empty_census','attributed','attributed_shared')):
+            raise ValueError('explicit bounded current right-regular why-not request required')
+
+
+@dataclass(frozen=True)
 class NestedSourceIntent:
     """Conditional source-group exclusion diagnostic, not empirical support."""
     pin: CatalogPin
@@ -701,6 +723,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,ObservationIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='observation_only'
+    elif type(intent) is RecursiveWhyNotIntent:
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='recursive_current_why_not'
     elif isinstance(intent,RecursiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='recursive_conditional_relation'
@@ -910,6 +935,20 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                   mode=intent.operator,qualification=intent.qualification)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if type(intent) is RecursiveWhyNotIntent:
+        if navigation is not None:raise ValueError('recursive why-not requires explicit current query')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        if intent.mode=='empty_census':
+            from .regular_empty_census import read_right_empty_census
+            r=read_right_empty_census(hkb_binding,world,intent.pin,intent.query,intent.laws,
+                                     total_work_units=cap,target=intent.target)
+        else:
+            from .regular_why_not import explain_right_why_not
+            r=explain_right_why_not(hkb_binding,world,intent.pin,intent.query,intent.laws,
+                                  total_work_units=cap,target=intent.target,shared=intent.mode=='attributed_shared')
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work)
     if isinstance(intent,RecursiveIntent):
         if navigation is not None:raise ValueError('recursive relation requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):
