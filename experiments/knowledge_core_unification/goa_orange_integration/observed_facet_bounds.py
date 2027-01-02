@@ -12,7 +12,7 @@ from hashlib import sha256
 import numpy as np
 from ..goa_orange.cross_space import RegionSpec, Receipt
 from ..hkb.body import KnowledgeBody
-from ..hkb.contract import Query
+from ..hkb.contract import Query,name
 
 
 def facet_bounds(query, rows, *, weights=None):
@@ -44,6 +44,13 @@ def facet_bounds(query, rows, *, weights=None):
     pad=1e-8*np.sum(w)
     return np.maximum(0.,lo-pad),hi+pad,both.sum(-1)
 
+
+def _bounded_name(value):
+    # Precheck character length before UTF-8 conversion to avoid a giant
+    # caller-provided identity/namespace allocation. HKB names remain the
+    # canonical bounded opaque-name contract (not claimed source identity).
+    if type(value)is not str or not 1<=len(value)<=256:raise ValueError('bounded opaque name')
+    return name(value)
 
 @dataclass(frozen=True)
 class FacetRequest:
@@ -100,9 +107,11 @@ def rank_observed_facets(body, *, namespace, spec, queries, candidates, weights=
         raise ValueError('typed current owner and local region required')
     if type(queries)is not tuple or not 1<=len(queries)<=64 or type(candidates)is not tuple or not 1<=len(candidates)<=4032:
         raise ValueError('bounded explicit query/candidate scope required')
+    _bounded_name(namespace)
     all_rows=queries+candidates
     if any(type(r)is not FacetRequest or type(r.anchor)is not str or not r.anchor or type(r.identity)is not str or not r.identity or type(r.packet)is not bytes for r in all_rows):
         raise ValueError('typed expected identity, anchor and packet required')
+    for r in all_rows:_bounded_name(r.anchor);_bounded_name(r.identity)
     if len(set(r.anchor for r in queries))!=len(queries) or len(set(r.anchor for r in candidates))!=len(candidates):
         raise ValueError('unique anchors per explicit scope required')
     if sum(len(r.packet)for r in all_rows)>16<<20:raise ValueError('packet budget exceeded')

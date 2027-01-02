@@ -14,7 +14,7 @@ import numpy as np
 from ..goa_orange.cross_space import RegionSpec,Receipt
 from ..hkb.body import KnowledgeBody
 from ..hkb.contract import Query,encode
-from .observed_facet_bounds import FacetRequest,facet_bounds
+from .observed_facet_bounds import FacetRequest,facet_bounds,_bounded_name
 
 @dataclass(frozen=True)
 class RoleBlock:
@@ -56,6 +56,10 @@ class RoleRefinement:
     recipe_sha:str=""
     receipt_bytes:int=0
     numeric_matrix_bytes:int=0
+    pairwise_method:str='not_requested'
+    pairwise_proofs:tuple=()
+    pairwise_comparisons:int=0
+    pairwise_value_bytes:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 def _field(frame,receipt,request,labels,block,meta=None):
@@ -75,22 +79,36 @@ def _field(frame,receipt,request,labels,block,meta=None):
         elif status!='insufficient_evidence':return None,'unknown_facet_status',proof
     return out,None,proof
 
-def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference'):
+def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='reference',shared_query=False,star_byte_cap=1<<20,star_comparison_cap=4096):
     """All calls including query/base qualification count toward budget.
     Fixed-order control reads the same explicit inventory under same budget.
     Full budget in fixed mode is the strong current full-product baseline.
     The initial base block is caller-declared, never selected on held truth.
     Caller must serialize the current owner against writers for this call.
     """
+    if type(shared_query)is not bool:raise ValueError('explicit shared-query flag required')
+    if type(star_byte_cap)is not int or not 0<=star_byte_cap<=4<<20 or type(star_comparison_cap)is not int or not 0<=star_comparison_cap<=65536:raise ValueError('bounded star memory/work budget required')
     if engine not in ('reference','prepared'):raise ValueError('explicit known numerical engine required')
     prepared=engine=='prepared'
     if type(body)is not KnowledgeBody or type(blocks)is not tuple or not 1<=len(blocks)<=8 or any(type(b)is not RoleBlock or type(b.spec)is not RegionSpec for b in blocks):
         raise ValueError('bounded typed relation blocks required')
     if len({b.spec.key for b in blocks})!=len(blocks)or policy not in ('best_first','fixed','candidate_fixed','base_order'):
         raise ValueError('unique region keys and known read policy required')
+    _bounded_name(namespace)
+    if type(blocks[0].candidates)is not tuple:raise ValueError('explicit candidate tuple required')
     B=len(blocks);N=len(blocks[0].candidates)
     if not 1<=N<=256 or B*(N+1)>4096:raise ValueError('bounded candidate inventory')
     if any(type(b.candidates)is not tuple or len(b.candidates)!=N for b in blocks):raise ValueError('same explicit anchor inventory')
+    # Raw caller request bytes are a separate bound from RegionSpec's
+    # declared inventory. Whitespace aliases canonicalize identically but
+    # still consume parse/cache memory; refuse the entire input before any
+    # parsing or HKB read, including the prepared engine.
+    all_requests=tuple(r for b in blocks for r in (b.query,*b.candidates))
+    if any(type(r)is not FacetRequest or type(r.anchor)is not str or not r.anchor or type(r.identity)is not str or not r.identity or type(r.packet)is not bytes for r in all_requests):
+        raise ValueError('typed current query and candidate expectations')
+    for r in all_requests:_bounded_name(r.anchor);_bounded_name(r.identity)
+    if sum(len(r.packet)for r in all_requests)>16<<20:raise ValueError('raw request packet byte cap')
+    if sum(len(p)for b in blocks for p in b.spec.packets)>16<<20:raise ValueError('scope packet byte cap')
     if type(budget)is not int or not 1<=budget<=4096:raise ValueError('explicit total current-read budget')
     expect={};canonical={};request={};cells={};keys=None;query_identity=None;volume=0
     parsed={};hashes={};roles={}
@@ -130,7 +148,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     mandatory={canonical[j,0]for j in range(B)}|{canonical[0,i]for i in range(1,N+1)}
     if budget<len(mandatory) or budget>len(expect):raise ValueError('budget must cover current query and base; no surplus inventory')
     if body._owner.namespace!=namespace:return RoleRefinement('foreign_namespace',total_inventory_packets=len(expect),recipe_sha=recipe)
-    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0
+    cache={};metadata={};order=[];seen=set();counts=np.zeros(N,dtype=np.int32);proofs={};refusals=[];eligible=np.ones(N,bool);matrix_bytes=0;star_proofs=();star_count=0;star_bytes=0;star_method='not_needed'if shared_query else 'not_requested'
     def read(j,i):
         p=canonical[j,i]
         if p not in cache:
@@ -144,7 +162,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
         r=cache[canonical[j,i]];b=blocks[j]
         return _field(r.frame,r,request[j,i],b.spec.labels,b.spec.key,metadata.get(canonical[j,i]))
     def finish(status,rows=(),possible=(),winner=None,query_evidence=()):
-        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes)
+        return RoleRefinement(status,rows,possible,winner,query_evidence,tuple(refusals),tuple(order),len(cache),sum(r.frame.inspected for r in cache.values()),len(expect),recipe,sum(len(p)+(metadata[p][2]if prepared else len(r.frame.wire()))for p,r in cache.items()),matrix_bytes,star_method,star_proofs,star_count,star_bytes)
     qvalues=[];qe=[]
     for j in range(B):
         assert read(j,0)
@@ -154,6 +172,13 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             return finish('unqualified_query',query_evidence=tuple(qe))
         qvalues.append(x)
     low=np.zeros((N,B));high=np.empty((N,B));matrix_bytes=low.nbytes+high.nbytes
+    star_enabled=shared_query and any(np.isnan(x).any()for x in qvalues)
+    required=N*sum(len(b.spec.labels)for b in blocks)*3*8
+    if star_enabled and required>star_byte_cap:star_enabled=False;star_method='shared_query_value_cap'
+    values=[np.full((N,len(b.spec.labels),3),np.nan)for b in blocks]if star_enabled else []
+    star_bytes=sum(x.nbytes for x in values)
+    if star_enabled:star_method='shared_query_star_unseparated'
+    last_star=None
     plans=[]
     if prepared:
         from .prepared_facet_metric import PreparedFacetMetric
@@ -171,7 +196,9 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
                 seen.add((j,i));counts[i-1]+=1;x,reason,proof=resolve(j,i);proofs[j,i]=proof
                 if reason is not None:
                     eligible[i-1]=False;refusals.append((keys[i-1][0],blocks[j].spec.key,reason,proof.frame_sha))
-                else:pending.setdefault(j,[]).append((i-1,x))
+                else:
+                    if star_enabled:values[j][i-1]=x
+                    pending.setdefault(j,[]).append((i-1,x))
         # Batch each block's numerical work. Fixed/full is not handicapped
         # by a Python scalar score loop; lazy updates only newly read rows.
         for j,rows in pending.items():
@@ -188,6 +215,36 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             best=int(min(done,key=lambda i:(h[i],keys[i][0])))
             if not all(h[best]<l[i]for i in valid if i!=best):best=None
         return l,h,complete,valid,done,best
+    def star_state(l,h,valid,done,best):
+        nonlocal star_count,star_proofs,star_method,last_star
+        # One complete incumbent, smallest independent upper. All its
+        # verified current role frames already exist. Only ambiguous rivals
+        # need shared-query geometry; independent exclusions remain valid.
+        if not star_enabled or best is not None or not len(done)or refusals:return best,set()
+        from .shared_query_star import upper_star
+        i=int(min(done,key=lambda k:(h[k],keys[k][0])))
+        key=(len(seen),i,tuple(map(int,valid)))
+        if last_star is not None and last_star[0]==key:return last_star[1],last_star[2]
+        rival=[int(k)for k in valid if k!=i]
+        ambiguous=[k for k in rival if l[k]<=h[i]]
+        u={k:float(h[i]-l[k])for k in rival if k not in ambiguous}
+        if ambiguous:
+            if star_count+len(ambiguous)*B>star_comparison_cap:
+                star_method='shared_query_work_cap'
+                return best,set()
+            accum=np.zeros(len(ambiguous))
+            for j,b in enumerate(blocks):
+                accum+=upper_star(qvalues[j],values[j][i],values[j][ambiguous],weights=b.weights)
+            star_count+=len(ambiguous)*B
+            u.update(zip(ambiguous,map(float,accum),strict=True))
+        dominated={k for k in rival if u[k]<0}
+        if len(dominated)==len(rival):
+            star_proofs=tuple((keys[i][0],keys[k][0],u[k])for k in sorted(rival,key=lambda k:keys[k][0]))
+            star_method='shared_query_star'
+            last_star=(key,i,dominated)
+            return i,dominated
+        last_star=(key,best,dominated)
+        return best,dominated
     if policy!='best_first':
         if policy=='fixed':planned=((j,i)for j in range(1,B)for i in range(1,N+1))
         else:
@@ -199,17 +256,19 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
     else:
         while len(cache)<budget:
             l,h,complete,valid,done,best=state()
+            best,dominated=star_state(l,h,valid,done,best)
             if best is not None and not refusals:break
             incumbent=min((h[i]for i in done),default=np.inf)
-            todo=[int(i)for i in valid if not complete[i] and l[i]<=incumbent]
+            todo=[int(i)for i in valid if not complete[i] and l[i]<=incumbent and i not in dominated]
             if not todo:break
             i=min(todo,key=lambda z:(l[z],keys[z][0]))
             j=min((j for j in range(B)if(j,i+1)not in seen),key=lambda j:(-(high[i,j]-low[i,j]),j))
             if not read(j,i+1):break
             consume_packets((canonical[j,i+1],))
-    l,h,complete,valid,done,best=state();best_upper=min((h[i]for i in valid),default=np.inf)
+    l,h,complete,valid,done,best=state();best,_=star_state(l,h,valid,done,best);best_upper=min((h[i]for i in valid),default=np.inf)
     possible=tuple(keys[i][0]for i in sorted(valid,key=lambda i:(l[i],keys[i][0]))if l[i]<=best_upper)
     rows=tuple(RoleCandidate(*keys[i],float(l[i]),float(h[i]),tuple(proofs[j,i+1]for j in range(B)if(j,i+1)in seen),tuple(blocks[j].spec.key for j in range(B)if(j,i+1)not in seen))for i in sorted(valid,key=lambda i:(l[i],keys[i][0])))
     winner=keys[best][0]if best is not None and not refusals else None
+    if winner is not None and star_method=='shared_query_star':possible=(winner,)
     status='partial_scope'if refusals else ('separated_all_roles_read'if len(cache)==len(expect)else 'separated_with_unread_roles')if winner else 'ambiguous_geometry'
     return finish(status,rows,possible,winner,tuple(qe))

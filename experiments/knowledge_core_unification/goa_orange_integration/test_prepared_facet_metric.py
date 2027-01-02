@@ -30,3 +30,35 @@ def test_actual_hkb_exact_both_policies_current_refusal_and_aliases():
         a=refine_roles(b,namespace=ns,blocks=z,budget=39,policy='fixed')
         r=refine_roles(b,namespace=ns,blocks=z,budget=39,policy='fixed',engine='prepared')
         assert a==r and r.status=='partial_scope'
+
+def test_raw_alias_aggregate_budget_refuses_before_parse_or_reads(monkeypatch):
+    from ..hkb.contract import Query
+    import pytest
+    b,z=world(n=128,blocks=2);ns=b._owner.namespace
+    # Every individual JSON alias remains under canonical parser cap,
+    # and declared region specs are compact. Aggregate raw requests alone
+    # exceed 16 MiB. No parsing or current source access should occur.
+    def pad(r):return replace(r,packet=r.packet+b' '*(65536-len(r.packet)))
+    zz=tuple(replace(block,query=pad(block.query),candidates=tuple(pad(r)for r in block.candidates))for block in z)
+    assert sum(len(r.packet)for block in zz for r in(block.query,*block.candidates))>16<<20
+    def forbidden(*args,**kwargs):raise AssertionError('preflight must refuse before parsing')
+    monkeypatch.setattr(Query,'parse',forbidden)
+    for engine in ('reference','prepared'):
+        with pytest.raises(ValueError,match='raw request packet byte cap'):
+            refine_roles(b,namespace=ns,blocks=zz,budget=258,engine=engine)
+
+def test_bounded_identity_namespace_preflight(monkeypatch):
+    from ..hkb.contract import Query
+    from .observed_facet_bounds import rank_observed_facets
+    import pytest
+    b,z=world(n=8);ns=b._owner.namespace
+    def forbidden(*args,**kwargs):raise AssertionError('preflight must refuse before parsing')
+    monkeypatch.setattr(Query,'parse',forbidden)
+    for engine in ('reference','prepared'):
+        with pytest.raises(ValueError,match='bounded opaque name'):
+            refine_roles(b,namespace='x'*257,blocks=z,budget=27,engine=engine)
+        wrong=replace(z[0],query=replace(z[0].query,identity='a'*257))
+        with pytest.raises(ValueError,match='bounded opaque name'):
+            refine_roles(b,namespace=ns,blocks=(wrong,*z[1:]),budget=27,engine=engine)
+    with pytest.raises(ValueError,match='bounded opaque name'):
+        rank_observed_facets(b,namespace=ns,spec=z[0].spec,queries=(replace(z[0].query,anchor='a'*257),),candidates=z[0].candidates)
