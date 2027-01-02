@@ -44,15 +44,19 @@ class ObservedCompactMixedResult:
     model_sha:str|None=None
     execution_permitted:bool=field(default=False,init=False)
 
-def observed_compact_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,
-                                        precision,codec='triangle',missing='free',mode='independent',engine='scalar',
-                                        weights=None,max_reads=4096,max_solver_calls=256):
+def _compact_policy(spec,precision,codec,missing,mode,engine,max_solver_calls):
     if codec not in ('triangle','box') or missing not in ('free','refuse')or mode not in ('independent','separate','joint')or engine not in ('scalar','vectorized') or (codec=='box' and mode!='independent')or type(max_solver_calls)is not int or not 0<=max_solver_calls<=256:
         raise ValueError('bounded compact geometry policy')
     k=np.asarray(precision)
     if k.shape!=(len(spec.labels),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>(16 if codec=='triangle'else 8)).any():raise ValueError('bounded explicit precision')
     k=k.astype(np.int64,copy=True)
-    scope,w,refs,groups,original=_prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads)
+    return k
+
+def observed_compact_mixed_intersection(body,*,namespace,spec,positive,exclusions=(),candidates,
+                                        precision,codec='triangle',missing='free',mode='independent',engine='scalar',
+                                        weights=None,max_reads=4096,max_solver_calls=256,_pool=None):
+    k=_compact_policy(spec,precision,codec,missing,mode,engine,max_solver_calls)
+    scope,w,refs,groups,original=_prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads,_pool)
     recipe=sha256(encode(dict(version='goa.observed-compact-mixed.v1',original=original,codec=codec,missing=missing,precision=tuple(map(int,k))))).hexdigest()
     status,anchors,radii,models=_current_mixed_models(scope,refs,groups,w,spec)
     rows=[];solvers=bytes_=bits_=0

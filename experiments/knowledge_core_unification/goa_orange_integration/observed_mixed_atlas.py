@@ -41,7 +41,7 @@ class ObservedMixedResult:
     dual_calls:int
     execution_permitted:bool=field(default=False,init=False)
 
-def _prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads):
+def _prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weights,max_reads,_pool=None):
     if type(exclusions)is not tuple or len(exclusions)>8:raise ValueError('bounded explicit mixed groups')
     groups=(positive,*exclusions)
     if any(type(g)is not MixedGroup or type(g.comparisons)is not tuple or type(g.balls)is not tuple or not 1<=len(g.comparisons)<=15 or not 1<=len(g.balls)<=16 for g in groups):raise ValueError('typed nonempty mixed groups')
@@ -57,7 +57,7 @@ def _prepare_mixed_scope(body,namespace,spec,positive,exclusions,candidates,weig
             refs.append(ball.center)
             if ball.radius_from is not None:refs.append(ball.radius_from)
     refs=tuple(refs)
-    scope=_CurrentFacetScope(body,namespace,spec,refs,candidates,max_reads)
+    scope=_CurrentFacetScope(body,namespace,spec,refs,candidates,max_reads,_pool)
     w=np.ones(len(spec.labels))if weights is None else np.array(weights,dtype=np.float64,copy=True)
     if w.shape!=(len(spec.labels),)or not np.isfinite(w).all()or(w<=0).any()or(w>1e6).any():raise ValueError('bounded positive common ball metric')
     rawgroups=[dict(comparisons=[(scope.ref_wire(c.near),scope.ref_wire(c.far),float(c.slack))for c in g.comparisons],

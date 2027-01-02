@@ -45,15 +45,19 @@ class CurrentPhaseRank:
     exact_score_evals:int
     execution_permitted:bool=field(default=False,init=False)
 
-def observed_phase_ranking(body,*,namespace,spec,query,candidates,basis,depths,ratio=(1,1),k=5,
-                           missing='free',refine_exact=True,max_exact_rows=256,max_reads=4096):
+def _rank_preflight(body,namespace,spec,query,candidates,basis,depths,ratio,k,missing,refine_exact,max_exact_rows,max_reads,_pool=None):
     if type(basis)is not PhaseBasis or basis.matrix.shape[1]!=2*len(spec.labels):raise ValueError('compatible explicit phase basis')
     if type(candidates)is not tuple or not 1<=len(candidates)<=256 or type(k)is not int or not 1<=k<=len(candidates)or type(refine_exact)is not bool or type(max_exact_rows)is not int or not 0<=max_exact_rows<=256 or missing not in ('free','refuse')or type(ratio)is not tuple or len(ratio)!=2:raise ValueError('bounded rank policy')
     m,n=_ratio(*ratio);prec=np.asarray(depths)
     if prec.shape!=(len(spec.labels),)or prec.dtype.kind not in 'iu' or (prec<0).any()or(prec>16).any():raise ValueError('bounded explicit phase precision')
     prec=prec.astype(np.int64,copy=True)
-    scope=_CurrentFacetScope(body,namespace,spec,(query,),candidates,max_reads)
+    scope=_CurrentFacetScope(body,namespace,spec,(query,),candidates,max_reads,_pool)
     if any(scope.packets[query]==scope.packets[r]for r in candidates):raise ValueError('query excluded from explicit candidate inventory')
+    return scope,prec,m,n
+
+def observed_phase_ranking(body,*,namespace,spec,query,candidates,basis,depths,ratio=(1,1),k=5,
+                           missing='free',refine_exact=True,max_exact_rows=256,max_reads=4096,_pool=None):
+    scope,prec,m,n=_rank_preflight(body,namespace,spec,query,candidates,basis,depths,ratio,k,missing,refine_exact,max_exact_rows,max_reads,_pool)
     recipe=sha256(encode(dict(version='goa.current-phase-ranking.v1',namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels,
         basis=basis.digest,query=scope.ref_wire(query),candidates=tuple(scope.ref_wire(r)for r in candidates),depths=tuple(map(int,prec)),ratio=(m,n),k=k,missing=missing,refine=refine_exact,max_exact=max_exact_rows))).hexdigest()
     rows=[];bits=bytes_=score_calls=0;query_proof=None
