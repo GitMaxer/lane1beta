@@ -1,0 +1,416 @@
+{
+  "external": [
+    "__future__",
+    "asyncio",
+    "bisect",
+    "collections",
+    "collections.abc",
+    "dataclasses",
+    "functools",
+    "hashlib",
+    "itertools",
+    "json",
+    "knowledge_core",
+    "math",
+    "numbers",
+    "numpy",
+    "os",
+    "pytest",
+    "scipy.optimize",
+    "struct",
+    "threading",
+    "typed_view",
+    "types",
+    "typing",
+    "unittest",
+    "zlib"
+  ],
+  "files": [
+    {
+      "blob": "f31d4149d8844f2d01a6fc0e3f035880b142b355",
+      "bytes": 23449,
+      "path": "experiments/hmce/typed_atlas/typed_atlas.py",
+      "sha256": "19b54cf735a36c3ed265e7ee946a9e3a1d06731fa476d5765e7afd88e5687e13"
+    },
+    {
+      "blob": "37be6a721322b411b43c9c3c72183435c934dd14",
+      "bytes": 22368,
+      "path": "experiments/knowledge_core_unification/goa_orange/cross_space.py",
+      "sha256": "d5eacddf24a9b6471c89b2ef5966e9b78c6dd783fddf350d33e21df98766b1cf"
+    },
+    {
+      "blob": "86e53eaf6a2846b6d17523caaa92e52077ce73da",
+      "bytes": 15043,
+      "path": "experiments/knowledge_core_unification/goa_orange/test_cross_space.py",
+      "sha256": "31547ca93d29cd378463cf853d7cab5282fb65d30031419b49b9c95cc1881a4a"
+    },
+    {
+      "blob": "a121f7ddeae12d6545b3d29e3ad77f1608a779be",
+      "bytes": 70,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/__init__.py",
+      "sha256": "93145c1589907d967f8fb20c569dd2c73d0326a928cdfe2a4e9fbf2378da4cd8"
+    },
+    {
+      "blob": "fb31952f906d543f392575f4c60d66d39e7d07bf",
+      "bytes": 5366,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/current_facet_scope.py",
+      "sha256": "316e2511b5e284f1f576526c76620841a71ba2886f6238fbf0080b3f91f73526"
+    },
+    {
+      "blob": "86dbe496acf5a1df90f89dd94520ddac5e49851e",
+      "bytes": 10312,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/current_geometry_batch.py",
+      "sha256": "0d0feece35d975d7429ea89aa0fb5fe95cd74e5bc4d29aae0fe1a9d187260199"
+    },
+    {
+      "blob": "5f9e0d4f4fc3b5eda8f0a7796f14a74dc36b042e",
+      "bytes": 7141,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/current_phase_expression.py",
+      "sha256": "1d94b5493349ceb0c3c94fccc6b785c94e3ab686b15bbd31f4f509dcea139983"
+    },
+    {
+      "blob": "3f64139dca291ca6dbc59b8f7c7ee8fa5b5150b5",
+      "bytes": 7490,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/current_phase_image.py",
+      "sha256": "63ed80889e963385a2fcfa6c37dcbcbf9c53dea0c6d113ba6c65ca3cd57af95b"
+    },
+    {
+      "blob": "93fb211de203a980b95556ef4cd7e2d84a86311a",
+      "bytes": 7583,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/current_phase_ranking.py",
+      "sha256": "23d14d7db81a04aeac66505a0220fb2737ec0423409e4c9494ffcaed93839aa4"
+    },
+    {
+      "blob": "667f5c875ae6a0686908caf79cb6af4c8e2456a1",
+      "bytes": 7628,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/geometry_advisory.py",
+      "sha256": "4d1aa820ef07748cc37ddf93fcf928f780980e8e2e233703e4971b6299028a02"
+    },
+    {
+      "blob": "febd8bbf265debb6faec01e37112c6c58c69eb62",
+      "bytes": 6051,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/interval_facet_geometry.py",
+      "sha256": "37069677dda38a21a603f59a011124962bed362ba731ff4023a9a54589ef452b"
+    },
+    {
+      "blob": "9850ffea49532bacd14e54440328ec142d331930",
+      "bytes": 4704,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/joint_triangular_geometry.py",
+      "sha256": "19414612817c2d732a09fbae3ec63c2f951eea4af31834bf216334bc3d2e8464"
+    },
+    {
+      "blob": "d1b9a6868777e01ddc89efebe3cf140c79cb9b96",
+      "bytes": 8215,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/mixed_geometry.py",
+      "sha256": "3d37fb26d83a140dda0d5b15d84660d0e7a13489d1392a00775aa3b41abae94f"
+    },
+    {
+      "blob": "9d20635b496a9ffa149734717540545f5ebe5a12",
+      "bytes": 11991,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/multi_scope_phase_expression.py",
+      "sha256": "57feaddcb3233efb44a00efba10fae2b2ece5832f414d49b1af486cdac4f35b5"
+    },
+    {
+      "blob": "d8c7e1ec1a8aa6b1c2831f94569875494adcc4f1",
+      "bytes": 5534,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/observed_ball_atlas.py",
+      "sha256": "e9bf6acba375060289179326caa93748e6b57183151f712aa9ebccd7191689be"
+    },
+    {
+      "blob": "5075a484ee5e6c62d9c921f82f932d62f21891b3",
+      "bytes": 6109,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/observed_compact_mixed_atlas.py",
+      "sha256": "cd63f4aaa3cc5b271dfdc737e443d7a8e5bbac2f4b64d2538605094124dae429"
+    },
+    {
+      "blob": "4279054b8c07ff56869b51c958f1e9b9ba8d51c7",
+      "bytes": 7478,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/observed_constraint_atlas.py",
+      "sha256": "f43660225e7180c4a095adc7396d68a4d1db54586ff707a5af9a24d6a0f087a9"
+    },
+    {
+      "blob": "29da443f9908fab61855a7813e71f813ae20860b",
+      "bytes": 9678,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/observed_facet_bounds.py",
+      "sha256": "77949ba4b4f81659f43e167808dc1d1748f4e26b8aad1f37d9eae9ba58bb9946"
+    },
+    {
+      "blob": "e5f964aee6745981f13f5394e05fe9765d9b7f8b",
+      "bytes": 6868,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/observed_mixed_atlas.py",
+      "sha256": "7e8cace2316dee5631a89d140296444ec17d996b8c2195e4c5b1e9bd3c4cfe12"
+    },
+    {
+      "blob": "17def43d769541e97a1702bdc69eee39200b7142",
+      "bytes": 6062,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/partial_ball_geometry.py",
+      "sha256": "46e26d8c60820a43d3c60dbc03e07aa490012b446c02385e1a1470b95511a6ad"
+    },
+    {
+      "blob": "9a8c48362371e2e5f73389b700caa6e2a1689b8a",
+      "bytes": 10772,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/partial_constraint_geometry.py",
+      "sha256": "c0fd46bdd1652e7159d759d58cdcc6bfb4fc6abc481a0b0e7273e00d7ecef1d4"
+    },
+    {
+      "blob": "43d0e518e5e09dd418df2699be0d20fcf7949937",
+      "bytes": 7067,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/phase_arc_geometry.py",
+      "sha256": "173076c69fce7c8cae0b9144cf653e21fbca48b6077e2fba60a9360f55d1bc6e"
+    },
+    {
+      "blob": "ca5572275ed2e55e305e56060bf14e801144dd87",
+      "bytes": 5724,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/phase_fractional_geometry.py",
+      "sha256": "b0228961b427688f1c581a95c8ea2168c0c4869d53bf3d392b30f5e2234667e5"
+    },
+    {
+      "blob": "706ecb7a2a622c2b0c59641668e3821f947e7a23",
+      "bytes": 4048,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/phase_lineage.py",
+      "sha256": "de6194d6e3f108e93be7830f18090051767f3f9119321b4078eaa1ed40a0e469"
+    },
+    {
+      "blob": "ea79300d73a7956848b93a3905afa2d33c13ee2e",
+      "bytes": 2074,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/prepared_facet_metric.py",
+      "sha256": "3934a52fa7349653a24faa66f7afe3032b985f571361060c38136084a2472677"
+    },
+    {
+      "blob": "dadcb87d004d9a5ea6c2732c634c3790d28e61b0",
+      "bytes": 5851,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/quantized_facet_wire.py",
+      "sha256": "91fc108e9f7c36d26fcd4813dcf95459cec6f51b99fc8343b33b5d34e47a0d82"
+    },
+    {
+      "blob": "9281ddaf00470688a4f935b75073f90b4767f241",
+      "bytes": 8408,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/region.py",
+      "sha256": "94d3fb12034bb01677ab6c3da2990fefc08a78b2a118aa99fd5fd19323f405de"
+    },
+    {
+      "blob": "6aaca2fc81467e949384a5d2dcd266955db233e4",
+      "bytes": 23711,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/role_refinement.py",
+      "sha256": "227bdd7371051587105f5e549342afd16d27409b485511f5d3ce894f72322522"
+    },
+    {
+      "blob": "bb5374a772003e904e8728359cc38193aae59a86",
+      "bytes": 3956,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/shared_query_bounds.py",
+      "sha256": "756b17aee93818ab6272f1e7d049d186110bb2d9b9a6f726fab351dae3cb1631"
+    },
+    {
+      "blob": "df2ff8b8bcf8300151f9958925a3489b0a1df2df",
+      "bytes": 2092,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/shared_query_star.py",
+      "sha256": "a4e9a397ad371c940be92b0edd9c1056d358c76cdcbb985521f79db20326be5c"
+    },
+    {
+      "blob": "043c4242b7c6d49a78b9d1a1d07f1ae8dad60219",
+      "bytes": 1652,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/star_improvement_ceiling.py",
+      "sha256": "46703a8ab72585c7a0b4db8176e146c765b5c23a4d0692ff0fced90726d55d52"
+    },
+    {
+      "blob": "560f7860c1f04a2b64b4ec29aa1ae149af96de93",
+      "bytes": 2420,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/test_geometry_advisory.py",
+      "sha256": "401215c62ff18543a413118c3c8a483c86e977ada068d8fd6fe80d271b35631e"
+    },
+    {
+      "blob": "a097adcf0671b9b092b7e8ad1cc96853b763bd4a",
+      "bytes": 6669,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/triangular_facet_geometry.py",
+      "sha256": "2952dadbee32e60ba4dbeffd45d9bce61a38e9a0ac8b7c4a182a3e130203dca1"
+    },
+    {
+      "blob": "297fc7a7289cade54d93e5959cd5da9259a735a5",
+      "bytes": 4773,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration/triangular_facet_wire.py",
+      "sha256": "a4245814e25bc9cbdb240a4a1c78a3f899257276afc6c32433427fe459da0369"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration_review/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "blob": "fbad75a7d08eb3ed0b063465ebb92c3962b06bb3",
+      "bytes": 13730,
+      "path": "experiments/knowledge_core_unification/goa_orange_integration_review/test_current_geometry_batch_pool_review.py",
+      "sha256": "482d4e41ea5dfccbf6e9052e56af3aa38b184d729bfed4355929a27b69cad44f"
+    },
+    {
+      "blob": "6b2cbf7785e5c3ae170c5e16fffd30fe07d8737d",
+      "bytes": 78,
+      "path": "experiments/knowledge_core_unification/hkb/__init__.py",
+      "sha256": "7d8ee4fc133d4a89c56ba7e11cf0098480d6fa5c34a718f91435459d29448cc1"
+    },
+    {
+      "blob": "e151bb43a4ba5d63eb2027383b88f1bcbdd59999",
+      "bytes": 4977,
+      "path": "experiments/knowledge_core_unification/hkb/alternatives.py",
+      "sha256": "48dda326c436b012188103082f0dfc282801bb0e831b31fcd80214b3ae28a471"
+    },
+    {
+      "blob": "cc22fffdb686f02f3648382c43d9c5b23513f975",
+      "bytes": 31036,
+      "path": "experiments/knowledge_core_unification/hkb/body.py",
+      "sha256": "9236e4bbe4aecb3a12d67cc2a2963e939d23172a51adfa75f09aa22641671718"
+    },
+    {
+      "blob": "d1bcb8d7c11ddaec81c8d6e099bdd17c80ee9eb1",
+      "bytes": 3500,
+      "path": "experiments/knowledge_core_unification/hkb/certificate.py",
+      "sha256": "9dc9b30daf2d4cb7fccc14cf6d98001dbff016aea82569a98cd84be967ccad9d"
+    },
+    {
+      "blob": "a5117c824e61a19d73488d0b79904aa19c1271c2",
+      "bytes": 3227,
+      "path": "experiments/knowledge_core_unification/hkb/conditional.py",
+      "sha256": "4eddbbb8c4969edcc9106eee4ceb9762dcc690f99eab78e4c88524a1c2722937"
+    },
+    {
+      "blob": "c13a5cf68d66ebaa5989c11f8b78a0e19bf90292",
+      "bytes": 9412,
+      "path": "experiments/knowledge_core_unification/hkb/contract.py",
+      "sha256": "27b6c2d3aec6088fb695339902ddf47f1b80bca87888189dc0063e97b94e1f8a"
+    },
+    {
+      "blob": "25b9493b21c1934da9dc721fb198173f012bcff7",
+      "bytes": 10604,
+      "path": "experiments/knowledge_core_unification/hkb/geometry.py",
+      "sha256": "eaab07fca52dde02c676b06b2870edc1d0e8a10252d7c48da32544574905cb37"
+    },
+    {
+      "blob": "b4cbaf94cbeeb828e1efb123a8f1986789b94068",
+      "bytes": 2698,
+      "path": "experiments/knowledge_core_unification/hkb/lattice.py",
+      "sha256": "6d9e8c7775342e4e6f15fb19334da89ec87b7b5c4ad927e67689b5d36a2a80da"
+    },
+    {
+      "blob": "2ac4a69d614ad82dc3be13e7995d239c4865fc0c",
+      "bytes": 10140,
+      "path": "experiments/knowledge_core_unification/hkb/relation_learning.py",
+      "sha256": "8ae89c78cc14a4230cccd3863f653118a7c3c9b0899d6e48c930e10d720794fc"
+    },
+    {
+      "blob": "74bf45d31181a3002c3ad1896e65b9e4ad13df0c",
+      "bytes": 13115,
+      "path": "experiments/knowledge_core_unification/hkb/relations.py",
+      "sha256": "d6f7c0c62289c6910a632150cc551aef9b80d5a5c0cd828fd2cf95c7cf2a77c2"
+    },
+    {
+      "blob": "634906d4110456fc67c5073bfdd2575413aeea64",
+      "bytes": 15878,
+      "path": "experiments/knowledge_core_unification/hkb/spatial.py",
+      "sha256": "2c443ad5635b5371c20340b918294c3e3dbd0ee63ca335f769037722a5d06220"
+    },
+    {
+      "blob": "1f367811d0f5f61882ea0b27f466338e729a33a3",
+      "bytes": 1419,
+      "path": "experiments/knowledge_core_unification/hmce/__init__.py",
+      "sha256": "6cb6431fcb79bd163150b620597e89f57019db598dd5f5de0ee8063c94d46d88"
+    },
+    {
+      "blob": "10767ee32545865ef8d181153520f5c7a91b25e2",
+      "bytes": 3383,
+      "path": "experiments/knowledge_core_unification/hmce/atlas.py",
+      "sha256": "1383654f0d0e6fd8255bbe856bf549219857e88a92443e04ce61fb421bf516aa"
+    },
+    {
+      "blob": "88cdfbe83a9dbaca31d73d199d1ab241a2979158",
+      "bytes": 6097,
+      "path": "experiments/knowledge_core_unification/hmce/concepts.py",
+      "sha256": "d2ad47813dd30d935e69085d8a2a39ab393dd1376d09b43988e21dc8229591d9"
+    },
+    {
+      "blob": "8960f29503e4ba28e8c312fda4c9cacbc9c95415",
+      "bytes": 9872,
+      "path": "experiments/knowledge_core_unification/hmce/discovery.py",
+      "sha256": "72523dc74ecbefc0ce04cbc99d9eeb6ac3d56115913fab5087a867117bb379d3"
+    },
+    {
+      "blob": "38a9839e846341cf6b374fec00b85d3eb3edf798",
+      "bytes": 10300,
+      "path": "experiments/knowledge_core_unification/hmce/evolution.py",
+      "sha256": "2971679bdcad9b90870d7dc4e17914d5c4294d5fb90354effcc25c2e06b5c377"
+    },
+    {
+      "blob": "ed291501e567d468cc20e6e3be0b070c01cbce3a",
+      "bytes": 6042,
+      "path": "experiments/knowledge_core_unification/hmce/geometry.py",
+      "sha256": "ea615962d504a9e87d76c8c3e51d1ef7f05f7d852eddbbe37dad109fa24b5f03"
+    },
+    {
+      "blob": "f630df863dedc4b8364e94c507f1455c766f0661",
+      "bytes": 12568,
+      "path": "experiments/knowledge_core_unification/hmce/interventions.py",
+      "sha256": "fc8726a829613c4b9aaa88f6a20dcb2f4ee0a54c792d00f2dbb38823b052ad79"
+    },
+    {
+      "blob": "347c5fec45913ac826e11970c3a9d546df047834",
+      "bytes": 13902,
+      "path": "experiments/knowledge_core_unification/hmce/law_evolution.py",
+      "sha256": "7a1a679ad4e92fa6e87c47cfb072eab94c56f385f3eb0294734d885b7d3c38b3"
+    },
+    {
+      "blob": "7cf0388181b1925dc1e46ac93ffe35ea1e377e5d",
+      "bytes": 6519,
+      "path": "experiments/knowledge_core_unification/hmce/laws.py",
+      "sha256": "3a7c705e195e75ed1f0d314785b698954fea66792994e21cad5f7df5d0cb26d3"
+    },
+    {
+      "blob": "9e8ec749e382be2ad8d13fbbb270b6ccea8b59c4",
+      "bytes": 8697,
+      "path": "experiments/knowledge_core_unification/hmce/memory.py",
+      "sha256": "11dfce562d996cd53ec7d7ade832625a00e732e3332cc854ffe269e5de34386a"
+    },
+    {
+      "blob": "ba4129c548bf4b4cbdaf20708bf453eb3738201e",
+      "bytes": 12195,
+      "path": "experiments/knowledge_core_unification/hmce/operators.py",
+      "sha256": "f042631489c5a2df85e434fb8f4b93343c110c5f99e8ea16977d24e370852b07"
+    },
+    {
+      "blob": "30f50ecb5727a6892e5f896d6839f7e3b49feaf6",
+      "bytes": 5111,
+      "path": "experiments/knowledge_core_unification/hmce/rotations.py",
+      "sha256": "b1b174c8c61866098c9d5b1ed061be323178f39a793c04a489878bf856607374"
+    },
+    {
+      "blob": "d12b1a5b4a3b21c9c54073c304965c8413341d16",
+      "bytes": 9382,
+      "path": "experiments/knowledge_core_unification/hmce/schema.py",
+      "sha256": "99590cfcc9a758866bf4c4d65a30a991a70b2931d32dd862cabf7dd87bbaf2de"
+    },
+    {
+      "blob": "ff50017dcbece2b6b7396a17eb150db6487a0c3d",
+      "bytes": 6236,
+      "path": "experiments/knowledge_core_unification/hmce/stream.py",
+      "sha256": "3a73102776ca720a273c75df8a5d8a63992dc9e0f16242e53b0fd9337d9a264e"
+    },
+    {
+      "blob": "b149fd2f20f7ce9f98783167e32f3c9af7ebc6bb",
+      "bytes": 405,
+      "path": "experiments/knowledge_core_unification/microfield/__init__.py",
+      "sha256": "4b0ee82e6c24aab8bc549d8b32ac6291e74766366b16808ee7ea09ea4f2613cf"
+    },
+    {
+      "blob": "cc5c1b9d3deca480873f92039cd899f79170cdf9",
+      "bytes": 7509,
+      "path": "experiments/knowledge_core_unification/microfield/geometry.py",
+      "sha256": "14437972a8a2f28d796a4b87058d913fa7efc46cf223f01b84818d1f5bfa5ba6"
+    },
+    {
+      "blob": "01a12e3ad8617a22b4da78c3de641b0e3a534031",
+      "bytes": 5491,
+      "path": "experiments/knowledge_core_unification/microfield/read_frame.py",
+      "sha256": "bfa975f003eac7362bba1b77c0ee4b7a5c4ccf3a045614018cd95a39fc031695"
+    }
+  ],
+  "remote_commit": "8c3e978aebfd0252b4060bdb3e70a3cb062a76c7",
+  "tree": "d786d42bdc5e70521ece6c6f1eb3ef57bfbceee4"
+}

@@ -1,0 +1,36 @@
+# GOA-YELLOW – recursive observed-leaf external association with actual stock source fixture
+
+Frozen files `observed_source_contract.py`, `recursive_source_association.py`, `test_recursive_source_association_optional.py`; also repaired frozen `recursive_handoff.py`, `test_recursive_handoff.py` and updated `RECURSIVE_HANDOFF_REPORT_RU.md`. No native/other branch modifications or physical execution permission. Shared proof-neutral observed-source verifier uses exact typed observation and existing native source metadata; does not coerce a recursive envelope into a `NestedResult`/`DAGEnvelope` or reuse acyclic proof authority. Existing nested adapter is not silently rewritten; it may reuse this observed-source consistency helper in a future independently qualified integration, while maintaining its own proof and cut checks.
+
+## Exact logical order fix
+
+Actual stock recursive source-association test revealed compact right construction emits terminal before prefix; prior distinct receipt transport list could be f1,f0 although logical body child order is f0,f1. Fixed selected-root traversal in compact export: traverse exact independently verified law children left-to-right, then separate observed guard, emit ordered topological occurrences remapping child/guard indices but retaining original compact expansion ordinal/rank. Original result certificate and all alternatives retained, no result rewrite. All six methods now yield exact canonical f0,f4,f1,f2,f3 in common chain fixture; reversed law child refs and reversed receipt order refuse. 6/6 envelope test methods. Logical proof order **not** chronological physical acquisition or delivery order.
+
+## Common observed-leaf source consistency and recursive guard
+
+`verify_observed_source` accepts one actual current proved FactPin/source group, external supplied acquired Page/Event/observer receipt association, actual stock bank/lease/activation and independently supplied acquisition authenticator. Verifies current actual Map row identity/type/scope/generation/source, Page key/revision/page SHA/event/zone, actual local Event source code/tick/positive spikes/own Mesh tags/energy/delivery, exact current stock address/activation/source/lineage pins. Mandatory callback must attest actual owner acquisition ledger, not SHA/cosine/lexical label/serialized Event; helper never manufactures source identity or native execution.
+
+`RecursiveSourceGuard` independently replays exact current complete recursive result/certificate with caller's explicit selected object and full alternatives, current catalog pin and complete ordered ranked observed leaf occurrences. External `RecursiveAssociationBatch` binds exact current Map object/owner/bank/clock incarnation, supplied monotonic epoch, clock, catalog/proof/envelope seals, explicit selected value and exact alternative set; requires all distinct leaf rows and all ordered `(node, ordinal, rank)` occurrences. Separate per-leaf `ObservedSourceClaim` actual stock acquisition record and source receipt; preserve each group without claiming statistical independence. Repeated logical references to one observed fact use one physical source association, while distinct fact rows cannot reuse a Page, Event identity, source receipt or observer receipt. Detect physical reuse before external authenticator decision. Exact native role plans checked with actual `CoordinateView.validate`, `plan_role_read` and `native_page_geometry`, ordered 3 stock lane bytes per distinct leaf. One-use admission consumes by full proof and stock replay, compares exact current external batch and cut, rejects ABA/same-content other Map/replay. No actual decoder scheduling, no physical ticks, no HKB write; conditional law authority, production association and execution **false** even on a complete result. Association remains per observed leaf, not derived recursive head; multiple alternatives remain multiple, explicit selection is not unique identity.
+
+## Actual stock fixture qualification
+
+CPU torch2.14.1+cpu, exact pinned HKB U16 plus existing tiny actual Flat fixture, fixed seed20261206. Same two predeclared actual stock observe acquisitions, no retrials/data or weight downloads: 2/2 (68 total physical ticks), Event tick22 zone0 with 32 local spikes/18 own Mesh tags and Event tick68 zone1 with 19 spikes/29 tags; actual Event objects obtained directly from separate stock sessions, no manual construction or rehydration. HKB synthetic edge facts and external receipt/cut association labeled FIXTURE, actual stock does not certify these labels. Optional test 1/1 in 7.203s. Class-level tick-denial observer surrounds all association work. Exact full runtime/RNG, bank/weight slots, current clock unchanged after every proof/association/negative control.
+
+| Recursive selected proof | Successful preflights | Selected witness nodes/rank | Logical observed receipt uses | Distinct actual Page/Event receipts | Checked exact stock role lanes |
+|---|---:|---|---:|---:|---:|
+| Generic ranked left/right | 2 | 5 / 3 | 2 | 2 | 6 each |
+| Compact linear left/right | 2 | 5 / 3 | 2 | 2 | 6 each |
+| Compact left/right regular | 2 | 5 / 3 | 2 | 2 | 6 each |
+| Compact right regular repeated extensional leaf | 1 | 4 / 1 | **3** | **2** | **6** |
+
+Repeated witness `edge(a,a), edge(a,a), edge(a,b)` uses first observed leaf twice logically, same physical acquisition association once; dropping one occurrence from external row refuses. Order f0→f1 exact for all ordinary cases; actual lane comparisons 42 (7 preflights ×6) on the same two stock acquired pages, **not** 42 physical deliveries or independent acquisitions. No GOA-fired/attempted preflight ticks. No semantic/physical proof claim.
+
+**29 rejection controls**: wrong selected object; omitted alternatives/leaf, missing row, row/input order, occurrence rank, source/Event permutation; cross-source Event and duplicate observer/source receipt/Page replay checked before independent callback; actual stale lease created prior to second native acquisition, wrong bank revision, swapped lease; wrong catalog/proof/group, same-content other Map identity, foreign clock, authority refusal, fixture attempted live; ABA epoch advance and replay, forged ticket and replay burn, successful ticket replay refusal; omitted repeated occurrence. All 29 have separate exact restored paused parent check and zero physical ticks. Source association callback checks actual Event object identity in corresponding stock session, not a reconstruction from Page.event or a row label.
+
+Current production HKB Ultimate→actual native Page/Event source binding and independent monotonic owner/physical cut service remain external blockers. This is detached verification of supplied fixture association and exact role geometry only; no native output, no decoder invocation or native execution. Default detached CI explicit skip; opt-in stock CPU test source requires existing tiny fixture and pinned actual U16 core.
+
+```bash
+GOA_RUN_STOCK_NATIVE=1 GOA_HKB_CORE_PATH=/path/to/pinned/hkb/core.py \
+GOA_STOCK_TEST_DIR=tests OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' \
+python -m unittest experiments.knowledge_core_unification.goa_yellow.test_recursive_source_association_optional -v
+```

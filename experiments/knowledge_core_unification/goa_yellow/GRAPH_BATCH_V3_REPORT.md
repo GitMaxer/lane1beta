@@ -1,0 +1,32 @@
+# Explicit current graph batch: conditional independent root-witness topology audit
+
+## Scope and actual current admission
+
+Public GraphIntent currently always extracts and builds; there is no sealed external already-built graph authority. This is a **detached explicit same-call two-objective API**, not new public GraphIntent or default. Caller must request both independently optimal maximum compatibility AND verified k=3 structural interval. Exact issued actual HKB binding, explicit version/scope/direct typed request, expected exact Fact/Role components, one paid extraction, request binding, complete independent current local view replay and one exact selected compatibility graph construction in same call. No caller prebuilt graph, boolean, token, or previous witness accepted. Current graph is ephemeral internal to the function, needed for explicitly requested interval regardless of max method; no second HKB and no graph manufacture for max-only. Both objective receipts independently audited; only independently optimal maximum or fully verified interval individually published, `complete_both` requires both; final actual binding/current scope/version rechecked and charged. Lower k3 remains hypothesis, unknown not negative, no native execution or HKB write.
+
+## Exact conditional audit mechanism
+
+New explicit literal `monochromatic_root_topology_audit` (not any automatic policy) preserves V1 whole maximum route: independent monochromatic-edge triangle-free proof; only actual triangle-negative uses existing root core+color exact solver and independent current-graph witness/upper audit in remaining explicit maximum allocation. If root completes with independently closed upper, retain unchanged. If root algorithm completes and its graph witness audit passes but independent root bound still open, spend only still-unspent maximum allocation on existing independent direct topology current actual row/source audit of incumbent witness (`canonical=False`, allowing a valid noncanonical maximum). Independent exact upper MUST equal witness count, else refuse inconsistent/unqualified. No topology producer solve, no duplicated graph build/view verification, and no fallback when mono proof truncated or root witness itself unqualified. Existing V1 and V2 modes and source archived, not reinterpreted. Explicit share33/50 and interval direct/disjoint, unused maximum allowance passed to the verified interval. Independent topology audit consumes some formerly unused work on failed max cases only; test actual downstream interval quality/coverage rather than assuming harmless.
+
+## Result quality and matched budget
+
+Three exact same-objective panels: original64 repeat, prior held64, new independent held2 seeds193151/19315964 (192 actual current HKB maps, 8 motif families ×sizes8/24/64/128 ×2 per fold; 138/192 have≤8 named subjects, detached larger cases not claim public reach).16,128 rows with all prior modes including separate full-current graph-free max+fresh interval, same-call graph-first root/direct topology, topology-first stronger static, original root fallback V1 and full topology fallback V2; same logical cap full1e8,n×150,n×600, both shares and interval methods. Current actual pair oracle, independent exact max, k3 lower hard/deficit and missing-pair checks, n8 brute exact k3 interval and planted large optima. Every old V1 complete-both case1,324 has **identical every recorded field except literal mode** (counts, L/U, all phase work, source/world case, statuses). V3 adds44 complete-both outcomes to1,368, no losses. All1,567 verified interval L/U endpoints unchanged versus V1, no new interval coverage loss. Low n×150 still all0 complete-both, no universal claim; individually valid partial intervals may survive explicit max refusal.
+
+| Direct cover, share50 | repeat | held | held2 |
+|---|---:|---:|---:|
+| full V1 mono→root independent both |62/64|59/64|61/64|
+| full V2 mono→topology both |64/64|64/64|64/64|
+| full V3 conditional audit both |64/64|64/64|64/64|
+| mid V1 both |52/64|48/64|50/64|
+| mid V2 both |45/64|44/64|44/64|
+| mid V3 both |52/64|50/64|50/64|
+| mid strongest topology-first static |46/64|46/64|46/64|
+| mid separate full-current max+interval |44/64|44/64|44/64|
+
+Full direct V3 pooled1,782,114/1,802,829/1,802,335 work vs separate2,242,682/2,239,180/2,241,036 (−20.5/19.5/19.6%) and same-call direct topology2,205,826/2,202,380/2,204,004 (−19.2/18.1/18.2%). All64 same L/U each fold. Mid matched same-interval-quality separate cases36/38/40 ratio 0.688/0.696/0.691, jointly complete42 each; additional gap improvements6/4/2, zero worse in direct cover. Prior disjoint interval quality caveat retained vs separate, not universal choice. No claim independent physical speed or ATP. Full audit and root valid witness work always charged, no omitted graph formation. Fresh max-only direct topology remains appropriate; do not make a secondary graph objective for performance.
+
+## Regression and delivery
+
+5 actual groups pass on final current package: exact both objective and small truth/caps, no external graph or forged/stale authority, exact Fact/Role subclass rejection, conditional audited root-gap real case n64/seed193101 (V1 algorithm_only→V3 exact independent optimum; wrong independent exact upper refuses; direct success doesn't invoke fallback audit), and detached maximum fallback charged. Final compact fixture generator reproduces prior exact actual role/fact/ID/seed ordering and budgets; no dependency on earlier negative block/triangle research modules. Complete16,128-row raw rerun with consolidated fixture/benchmark in latest package byte-identical to frozen V3 prior panel SHA256 `bed550bcb62d6f6c9526efd659e1dd8d2831ce5d1944dd12a3d973e9e7acb957`. Runtime source dependencies introduced only `qualified_graph_batch.py` and `monochromatic_triangle.py`; fixture/test/benchmark detached. No public dispatcher, default route, native fingerprint, HKB state or root checkout changes.
+
+Prior V1/V2 source reports and compressed raw immutable, V3 final source also preserves all earlier explicit control modes. Initial stacked graph-sunk helper accepts only structurally qualified immutable graph from a trusted internal caller; it does not assert owner/current qualification itself. Named `read_graph_batch` owns actual HKB qualification; `read_separate_control`/`read_topology_first_control` are strong static references. No branch push.

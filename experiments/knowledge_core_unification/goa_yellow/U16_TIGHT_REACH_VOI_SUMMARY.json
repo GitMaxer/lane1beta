@@ -1,0 +1,1222 @@
+{
+  "source_sha256": "ec4ed2f7f22e59a06cccf8fb6f9ef45de96d7f9c1b614072c6168069f99e1524",
+  "protocol_sha256": "a152e851512b262965179ef0eda17164452b6fd250962a089b8804c58e90dbd2",
+  "author_pin": "8cfbb195f8884e46a73074b7478d3adc4c03ca13",
+  "source_files": 62,
+  "champion": "guarantee",
+  "bound_ok": true,
+  "headroom_gate": true,
+  "learned_table": [
+    [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        1
+      ],
+      {
+        "n": 21,
+        "lower": 0.366267,
+        "upper": 0.91988,
+        "floor": 0,
+        "reach_upper": 1,
+        "tails": [
+          {
+            "j": 1,
+            "n": 21,
+            "all_success": 14,
+            "any_success": 15,
+            "lower": 0.366267,
+            "upper": 0.91988
+          }
+        ],
+        "per_tail_level": "1/200"
+      }
+    ],
+    [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1.0,
+        1
+      ],
+      {
+        "n": 36,
+        "lower": 0.358927,
+        "upper": 0.990391,
+        "floor": 0,
+        "reach_upper": 1,
+        "tails": [
+          {
+            "j": 1,
+            "n": 36,
+            "all_success": 21,
+            "any_success": 33,
+            "lower": 0.358927,
+            "upper": 0.990391
+          }
+        ],
+        "per_tail_level": "1/200"
+      }
+    ],
+    [
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1.0,
+        1
+      ],
+      {
+        "n": 11,
+        "lower": 1.0,
+        "upper": 1.0,
+        "floor": 1,
+        "reach_upper": 1,
+        "tails": [
+          {
+            "j": 1,
+            "n": 11,
+            "all_success": 11,
+            "any_success": 11,
+            "lower": 0.617753,
+            "upper": 1.0
+          }
+        ],
+        "per_tail_level": "1/200"
+      }
+    ],
+    [
+      [
+        1,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1.0,
+        1
+      ],
+      {
+        "n": 30,
+        "lower": 0.0,
+        "upper": 0.161894,
+        "floor": 0,
+        "reach_upper": 1,
+        "tails": [
+          {
+            "j": 1,
+            "n": 30,
+            "all_success": 0,
+            "any_success": 0,
+            "lower": 0.0,
+            "upper": 0.161894
+          }
+        ],
+        "per_tail_level": "1/200"
+      }
+    ],
+    [
+      [
+        1,
+        1,
+        1,
+        0,
+        2,
+        2,
+        0,
+        1.0,
+        1
+      ],
+      {
+        "n": 19,
+        "lower": 1.0,
+        "upper": 1.0,
+        "floor": 1,
+        "reach_upper": 1,
+        "tails": [
+          {
+            "j": 1,
+            "n": 19,
+            "all_success": 19,
+            "any_success": 19,
+            "lower": 0.756646,
+            "upper": 1.0
+          }
+        ],
+        "per_tail_level": "1/200"
+      }
+    ]
+  ],
+  "cp_tests": 10,
+  "cal_pass": false,
+  "cal_diagnostic": {
+    "metrics": {
+      "n": 63,
+      "quality": 53,
+      "gain": 53,
+      "work": 240908,
+      "switches": 4
+    },
+    "comparisons": {
+      "reach": {
+        "gain": 9,
+        "loss_owners": 0,
+        "matched_old": 198543,
+        "matched_new": 206525,
+        "matched_work_increase": 0.04020287796598218,
+        "group_loss": {}
+      },
+      "completion": {
+        "gain": 11,
+        "loss_owners": 0,
+        "matched_old": 190693,
+        "matched_new": 198712,
+        "matched_work_increase": 0.042051884442533286,
+        "group_loss": {}
+      },
+      "cheapest": {
+        "gain": 13,
+        "loss_owners": 0,
+        "matched_old": 184286,
+        "matched_new": 191482,
+        "matched_work_increase": 0.0390480014759667,
+        "group_loss": {}
+      },
+      "pair": {
+        "gain": 11,
+        "loss_owners": 0,
+        "matched_old": 190693,
+        "matched_new": 198712,
+        "matched_work_increase": 0.042051884442533286,
+        "group_loss": {}
+      },
+      "uniform": {
+        "gain": 20,
+        "loss_owners": 1,
+        "matched_old": 150579,
+        "matched_new": 156731,
+        "matched_work_increase": 0.040855630599220344,
+        "group_loss": {}
+      },
+      "guarantee": {
+        "gain": 2,
+        "loss_owners": 0,
+        "matched_old": 229514,
+        "matched_new": 233318,
+        "matched_work_increase": 0.01657415233929085,
+        "group_loss": {}
+      },
+      "terminal": {
+        "gain": 5,
+        "loss_owners": 0,
+        "matched_old": 218275,
+        "matched_new": 222053,
+        "matched_work_increase": 0.017308441186576567,
+        "group_loss": {}
+      },
+      "upper_safe": {
+        "gain": 5,
+        "loss_owners": 0,
+        "matched_old": 221148,
+        "matched_new": 222053,
+        "matched_work_increase": 0.004092282091630944,
+        "group_loss": {}
+      }
+    },
+    "risk": {
+      "groups": 63,
+      "switched_owners": 4,
+      "switched_loss_owners": 0,
+      "loss_upper": 0.763565,
+      "oracle_opportunity_owners": 9,
+      "missed_opportunity_owners": 7,
+      "miss_upper": 0.990474,
+      "paired_mean_gain_lower": -0.261187,
+      "per_tail_level": "1/320"
+    }
+  },
+  "gate_pass": false,
+  "gate_diagnostic": null,
+  "research_work": {
+    "fit": {
+      "external_literal_audit_work": 31608,
+      "queries": 768,
+      "work": 478917,
+      "external_census_rows": 786675,
+      "external_census_wall_ns": 449250194,
+      "revisions": 192,
+      "revision_wall_ns": 4865507497
+    },
+    "cal": {
+      "external_literal_audit_work": 31686,
+      "queries": 756,
+      "work": 472319,
+      "external_census_rows": 774435,
+      "external_census_wall_ns": 389933213,
+      "revisions": 189,
+      "revision_wall_ns": 4414599878
+    },
+    "gate": {
+      "external_literal_audit_work": 31494,
+      "queries": 768,
+      "work": 478751,
+      "external_census_rows": 786660,
+      "external_census_wall_ns": 393291370,
+      "revisions": 192,
+      "revision_wall_ns": 4742871019
+    },
+    "held": {
+      "external_literal_audit_work": 30906,
+      "queries": 768,
+      "work": 477866,
+      "external_census_rows": 1554705,
+      "external_census_wall_ns": 847277560,
+      "revisions": 192,
+      "revision_wall_ns": 8889097418
+    }
+  },
+  "summary": {
+    "fit": {
+      "eligible": 64,
+      "family_counts": {
+        "mixed": 18,
+        "guarded_shared": 18,
+        "decoy": 17,
+        "reciprocal": 11
+      },
+      "metrics": {
+        "reach": {
+          "n": 64,
+          "quality": 45,
+          "gain": 45,
+          "work": 234053,
+          "switches": 0
+        },
+        "completion": {
+          "n": 64,
+          "quality": 49,
+          "gain": 49,
+          "work": 233733,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 64,
+          "quality": 32,
+          "gain": 32,
+          "work": 234519,
+          "switches": 0
+        },
+        "pair": {
+          "n": 64,
+          "quality": 49,
+          "gain": 49,
+          "work": 233733,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 64,
+          "quality": 39,
+          "gain": 39,
+          "work": 234139,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 64,
+          "quality": 52,
+          "gain": 52,
+          "work": 239959,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 64,
+          "quality": 47,
+          "gain": 47,
+          "work": 239933,
+          "switches": 0
+        },
+        "upper_safe": {
+          "n": 64,
+          "quality": 47,
+          "gain": 47,
+          "work": 243090,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 64,
+          "quality": 59,
+          "gain": 59,
+          "work": 231751,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 64,
+          "quality": 59,
+          "gain": 59,
+          "work": 243601,
+          "switches": 0
+        },
+        "learn": {
+          "n": 64,
+          "quality": 55,
+          "gain": 55,
+          "work": 243980,
+          "switches": 5
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -7,
+          "loss_owners": 7,
+          "matched_old": 213548,
+          "matched_new": 208431,
+          "matched_work_increase": -0.023961825912675372,
+          "group_loss": {
+            "mixed": [
+              10,
+              7
+            ],
+            "guarded_shared": [
+              18,
+              16
+            ],
+            "reciprocal": [
+              7,
+              5
+            ]
+          }
+        },
+        "completion": {
+          "gain": -3,
+          "loss_owners": 6,
+          "matched_old": 206213,
+          "matched_new": 200954,
+          "matched_work_increase": -0.025502756858200016,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              4
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -20,
+          "loss_owners": 20,
+          "matched_old": 165018,
+          "matched_new": 161432,
+          "matched_work_increase": -0.02173096268285884,
+          "group_loss": {
+            "mixed": [
+              10,
+              4
+            ],
+            "guarded_shared": [
+              18,
+              4
+            ]
+          }
+        },
+        "pair": {
+          "gain": -3,
+          "loss_owners": 6,
+          "matched_old": 206213,
+          "matched_new": 200954,
+          "matched_work_increase": -0.025502756858200016,
+          "group_loss": {
+            "reciprocal": [
+              7,
+              4
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -13,
+          "loss_owners": 17,
+          "matched_old": 161217,
+          "matched_new": 157322,
+          "matched_work_increase": -0.024159983128330138,
+          "group_loss": {
+            "mixed": [
+              10,
+              7
+            ],
+            "guarded_shared": [
+              18,
+              10
+            ],
+            "reciprocal": [
+              7,
+              5
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 0,
+          "loss_owners": 0,
+          "matched_old": 239959,
+          "matched_new": 239959,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": -5,
+          "loss_owners": 5,
+          "matched_old": 221323,
+          "matched_new": 221264,
+          "matched_work_increase": -0.00026657871075306226,
+          "group_loss": {
+            "mixed": [
+              10,
+              8
+            ],
+            "guarded_shared": [
+              18,
+              15
+            ]
+          }
+        },
+        "upper_safe": {
+          "gain": -5,
+          "loss_owners": 5,
+          "matched_old": 221323,
+          "matched_new": 224176,
+          "matched_work_increase": 0.012890662064042147,
+          "group_loss": {
+            "mixed": [
+              10,
+              8
+            ],
+            "guarded_shared": [
+              18,
+              15
+            ]
+          }
+        },
+        "oracle_free": {
+          "gain": 7,
+          "loss_owners": 0,
+          "matched_old": 213913,
+          "matched_new": 206434,
+          "matched_work_increase": -0.03496281198431138,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 7,
+          "loss_owners": 0,
+          "matched_old": 213913,
+          "matched_new": 217048,
+          "matched_work_increase": 0.014655490783636338,
+          "group_loss": {}
+        },
+        "learn": {
+          "gain": 3,
+          "loss_owners": 0,
+          "matched_old": 228921,
+          "matched_new": 232751,
+          "matched_work_increase": 0.01673066254297334,
+          "group_loss": {}
+        }
+      }
+    },
+    "cal": {
+      "eligible": 63,
+      "family_counts": {
+        "decoy": 19,
+        "mixed": 13,
+        "reciprocal": 20,
+        "guarded_shared": 12
+      },
+      "metrics": {
+        "reach": {
+          "n": 63,
+          "quality": 44,
+          "gain": 44,
+          "work": 231224,
+          "switches": 0
+        },
+        "completion": {
+          "n": 63,
+          "quality": 42,
+          "gain": 42,
+          "work": 230557,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 63,
+          "quality": 40,
+          "gain": 40,
+          "work": 231819,
+          "switches": 0
+        },
+        "pair": {
+          "n": 63,
+          "quality": 42,
+          "gain": 42,
+          "work": 230557,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 63,
+          "quality": 33,
+          "gain": 33,
+          "work": 230975,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 63,
+          "quality": 51,
+          "gain": 51,
+          "work": 237016,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 63,
+          "quality": 48,
+          "gain": 48,
+          "work": 236850,
+          "switches": 0
+        },
+        "upper_safe": {
+          "n": 63,
+          "quality": 48,
+          "gain": 48,
+          "work": 239966,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 63,
+          "quality": 60,
+          "gain": 60,
+          "work": 229061,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 63,
+          "quality": 60,
+          "gain": 60,
+          "work": 240512,
+          "switches": 0
+        },
+        "learn": {
+          "n": 63,
+          "quality": 53,
+          "gain": 53,
+          "work": 240908,
+          "switches": 4
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -7,
+          "loss_owners": 7,
+          "matched_old": 210664,
+          "matched_new": 205859,
+          "matched_work_increase": -0.022808833023202826,
+          "group_loss": {
+            "mixed": [
+              7,
+              6
+            ],
+            "reciprocal": [
+              15,
+              9
+            ]
+          }
+        },
+        "completion": {
+          "gain": -9,
+          "loss_owners": 11,
+          "matched_old": 188011,
+          "matched_new": 183415,
+          "matched_work_increase": -0.02444537819595662,
+          "group_loss": {
+            "reciprocal": [
+              15,
+              4
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -11,
+          "loss_owners": 11,
+          "matched_old": 195878,
+          "matched_new": 191602,
+          "matched_work_increase": -0.021829914538641398,
+          "group_loss": {
+            "mixed": [
+              7,
+              2
+            ],
+            "guarded_shared": [
+              10,
+              4
+            ]
+          }
+        },
+        "pair": {
+          "gain": -9,
+          "loss_owners": 11,
+          "matched_old": 188011,
+          "matched_new": 183415,
+          "matched_work_increase": -0.02444537819595662,
+          "group_loss": {
+            "reciprocal": [
+              15,
+              4
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -18,
+          "loss_owners": 20,
+          "matched_old": 154215,
+          "matched_new": 150598,
+          "matched_work_increase": -0.023454268391531304,
+          "group_loss": {
+            "mixed": [
+              7,
+              3
+            ],
+            "reciprocal": [
+              15,
+              5
+            ],
+            "guarded_shared": [
+              10,
+              6
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 0,
+          "loss_owners": 0,
+          "matched_old": 237016,
+          "matched_new": 237016,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": -3,
+          "loss_owners": 3,
+          "matched_old": 225938,
+          "matched_new": 225777,
+          "matched_work_increase": -0.000712584868415229,
+          "group_loss": {
+            "mixed": [
+              7,
+              5
+            ],
+            "guarded_shared": [
+              10,
+              9
+            ]
+          }
+        },
+        "upper_safe": {
+          "gain": -3,
+          "loss_owners": 3,
+          "matched_old": 225938,
+          "matched_new": 228748,
+          "matched_work_increase": 0.012437040249980083,
+          "group_loss": {
+            "mixed": [
+              7,
+              5
+            ],
+            "guarded_shared": [
+              10,
+              9
+            ]
+          }
+        },
+        "oracle_free": {
+          "gain": 9,
+          "loss_owners": 0,
+          "matched_old": 203285,
+          "matched_new": 196190,
+          "matched_work_increase": -0.034901738937944266,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 9,
+          "loss_owners": 0,
+          "matched_old": 203285,
+          "matched_new": 206141,
+          "matched_work_increase": 0.014049241213075239,
+          "group_loss": {}
+        },
+        "learn": {
+          "gain": 2,
+          "loss_owners": 0,
+          "matched_old": 229514,
+          "matched_new": 233318,
+          "matched_work_increase": 0.01657415233929085,
+          "group_loss": {}
+        }
+      }
+    },
+    "gate": {
+      "eligible": 64,
+      "family_counts": {
+        "guarded_shared": 18,
+        "reciprocal": 17,
+        "decoy": 10,
+        "mixed": 19
+      },
+      "metrics": {
+        "reach": {
+          "n": 64,
+          "quality": 35,
+          "gain": 35,
+          "work": 234049,
+          "switches": 0
+        },
+        "completion": {
+          "n": 64,
+          "quality": 38,
+          "gain": 38,
+          "work": 233531,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 64,
+          "quality": 28,
+          "gain": 28,
+          "work": 234713,
+          "switches": 0
+        },
+        "pair": {
+          "n": 64,
+          "quality": 38,
+          "gain": 38,
+          "work": 233531,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 64,
+          "quality": 31,
+          "gain": 31,
+          "work": 233985,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 64,
+          "quality": 46,
+          "gain": 46,
+          "work": 240232,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 64,
+          "quality": 40,
+          "gain": 40,
+          "work": 240033,
+          "switches": 0
+        },
+        "upper_safe": {
+          "n": 64,
+          "quality": 40,
+          "gain": 40,
+          "work": 243190,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 64,
+          "quality": 56,
+          "gain": 56,
+          "work": 231805,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 64,
+          "quality": 56,
+          "gain": 56,
+          "work": 243736,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -11,
+          "loss_owners": 11,
+          "matched_old": 198718,
+          "matched_new": 193863,
+          "matched_work_increase": -0.02443160659829507,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              2
+            ],
+            "mixed": [
+              10,
+              6
+            ]
+          }
+        },
+        "completion": {
+          "gain": -8,
+          "loss_owners": 9,
+          "matched_old": 202454,
+          "matched_new": 197016,
+          "matched_work_increase": -0.026860422614519843,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              2
+            ],
+            "mixed": [
+              10,
+              8
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -18,
+          "loss_owners": 18,
+          "matched_old": 172747,
+          "matched_new": 168763,
+          "matched_work_increase": -0.02306262916287982,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              7
+            ],
+            "mixed": [
+              10,
+              2
+            ]
+          }
+        },
+        "pair": {
+          "gain": -8,
+          "loss_owners": 9,
+          "matched_old": 202454,
+          "matched_new": 197016,
+          "matched_work_increase": -0.026860422614519843,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              2
+            ],
+            "mixed": [
+              10,
+              8
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -15,
+          "loss_owners": 19,
+          "matched_old": 153849,
+          "matched_new": 149809,
+          "matched_work_increase": -0.026259514198987317,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              11
+            ],
+            "reciprocal": [
+              9,
+              6
+            ],
+            "mixed": [
+              10,
+              4
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 0,
+          "loss_owners": 0,
+          "matched_old": 240232,
+          "matched_new": 240232,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": -6,
+          "loss_owners": 6,
+          "matched_old": 217864,
+          "matched_new": 217613,
+          "matched_work_increase": -0.001152094884882312,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              13
+            ],
+            "mixed": [
+              10,
+              8
+            ]
+          }
+        },
+        "upper_safe": {
+          "gain": -6,
+          "loss_owners": 6,
+          "matched_old": 217864,
+          "matched_new": 220476,
+          "matched_work_increase": 0.011989130833914736,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              13
+            ],
+            "mixed": [
+              10,
+              8
+            ]
+          }
+        },
+        "oracle_free": {
+          "gain": 10,
+          "loss_owners": 0,
+          "matched_old": 202713,
+          "matched_new": 195123,
+          "matched_work_increase": -0.03744209794142458,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 10,
+          "loss_owners": 0,
+          "matched_old": 202713,
+          "matched_new": 205462,
+          "matched_work_increase": 0.013561044432276174,
+          "group_loss": {}
+        }
+      }
+    },
+    "held": {
+      "eligible": 64,
+      "family_counts": {
+        "reciprocal": 16,
+        "guarded_shared": 20,
+        "decoy": 19,
+        "mixed": 9
+      },
+      "metrics": {
+        "reach": {
+          "n": 64,
+          "quality": 40,
+          "gain": 40,
+          "work": 233449,
+          "switches": 0
+        },
+        "completion": {
+          "n": 64,
+          "quality": 44,
+          "gain": 44,
+          "work": 232761,
+          "switches": 0
+        },
+        "cheapest": {
+          "n": 64,
+          "quality": 34,
+          "gain": 34,
+          "work": 234073,
+          "switches": 0
+        },
+        "pair": {
+          "n": 64,
+          "quality": 44,
+          "gain": 44,
+          "work": 232761,
+          "switches": 0
+        },
+        "uniform": {
+          "n": 64,
+          "quality": 39,
+          "gain": 39,
+          "work": 233403,
+          "switches": 0
+        },
+        "guarantee": {
+          "n": 64,
+          "quality": 47,
+          "gain": 47,
+          "work": 240006,
+          "switches": 0
+        },
+        "terminal": {
+          "n": 64,
+          "quality": 45,
+          "gain": 45,
+          "work": 239784,
+          "switches": 0
+        },
+        "upper_safe": {
+          "n": 64,
+          "quality": 45,
+          "gain": 45,
+          "work": 242928,
+          "switches": 0
+        },
+        "oracle_free": {
+          "n": 64,
+          "quality": 58,
+          "gain": 58,
+          "work": 231068,
+          "switches": 0
+        },
+        "oracle_paid": {
+          "n": 64,
+          "quality": 58,
+          "gain": 58,
+          "work": 243268,
+          "switches": 0
+        }
+      },
+      "delta_champ": {
+        "reach": {
+          "gain": -7,
+          "loss_owners": 7,
+          "matched_old": 213748,
+          "matched_new": 208121,
+          "matched_work_increase": -0.026325392518292568,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              5
+            ],
+            "guarded_shared": [
+              17,
+              16
+            ],
+            "mixed": [
+              2,
+              0
+            ]
+          }
+        },
+        "completion": {
+          "gain": -3,
+          "loss_owners": 7,
+          "matched_old": 198681,
+          "matched_new": 192905,
+          "matched_work_increase": -0.029071728046466447,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              2
+            ]
+          }
+        },
+        "cheapest": {
+          "gain": -13,
+          "loss_owners": 13,
+          "matched_old": 191395,
+          "matched_new": 186716,
+          "matched_work_increase": -0.02444682462969252,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              6
+            ],
+            "mixed": [
+              2,
+              0
+            ]
+          }
+        },
+        "pair": {
+          "gain": -3,
+          "loss_owners": 7,
+          "matched_old": 198681,
+          "matched_new": 192905,
+          "matched_work_increase": -0.029071728046466447,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              2
+            ]
+          }
+        },
+        "uniform": {
+          "gain": -8,
+          "loss_owners": 14,
+          "matched_old": 164917,
+          "matched_new": 160474,
+          "matched_work_increase": -0.026940824778524955,
+          "group_loss": {
+            "reciprocal": [
+              9,
+              7
+            ],
+            "guarded_shared": [
+              17,
+              12
+            ],
+            "mixed": [
+              2,
+              1
+            ]
+          }
+        },
+        "guarantee": {
+          "gain": 0,
+          "loss_owners": 0,
+          "matched_old": 240006,
+          "matched_new": 240006,
+          "matched_work_increase": 0.0,
+          "group_loss": {}
+        },
+        "terminal": {
+          "gain": -2,
+          "loss_owners": 2,
+          "matched_old": 232542,
+          "matched_new": 232282,
+          "matched_work_increase": -0.0011180775945850642,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              15
+            ]
+          }
+        },
+        "upper_safe": {
+          "gain": -2,
+          "loss_owners": 2,
+          "matched_old": 232542,
+          "matched_new": 235328,
+          "matched_work_increase": 0.011980631455823034,
+          "group_loss": {
+            "guarded_shared": [
+              17,
+              15
+            ]
+          }
+        },
+        "oracle_free": {
+          "gain": 11,
+          "loss_owners": 0,
+          "matched_old": 198828,
+          "matched_new": 190983,
+          "matched_work_increase": -0.039456213410586034,
+          "group_loss": {}
+        },
+        "oracle_paid": {
+          "gain": 11,
+          "loss_owners": 0,
+          "matched_old": 198828,
+          "matched_new": 201331,
+          "matched_work_increase": 0.01258877019333293,
+          "group_loss": {}
+        }
+      }
+    }
+  }
+}

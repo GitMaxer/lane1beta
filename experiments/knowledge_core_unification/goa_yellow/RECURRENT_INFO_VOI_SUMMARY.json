@@ -1,0 +1,2650 @@
+{
+  "source_sha256": "6773fd9e946b982551125b33b35ee31031223f0bb25ad4ea8b387a04c32fb682",
+  "protocol_sha256": "f6e4e0f9465020441c9d8071725e0338b4c8ed0945def284041bc6ee3853a3e5",
+  "champion": {
+    "1": "info_minimax",
+    "2": "info_pair"
+  },
+  "opportunity_gate": true,
+  "table": [
+    [
+      [
+        2,
+        "bridge",
+        0,
+        1,
+        2,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 15,
+        "lower": 0.211176,
+        "upper": 1.793501
+      }
+    ],
+    [
+      [
+        2,
+        "bridge",
+        0,
+        2,
+        3,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 29,
+        "lower": 0.380588,
+        "upper": 2.102309
+      }
+    ],
+    [
+      [
+        2,
+        "bridge",
+        0,
+        3,
+        3,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 23,
+        "lower": 1.477849,
+        "upper": 2.95856
+      }
+    ],
+    [
+      [
+        2,
+        "guard",
+        0,
+        0,
+        1,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 12,
+        "lower": 9.9e-05,
+        "upper": 1.404591
+      }
+    ],
+    [
+      [
+        2,
+        "guard",
+        0,
+        2,
+        3,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 10,
+        "lower": 0.89931,
+        "upper": 2.711557
+      }
+    ],
+    [
+      [
+        2,
+        "terminal",
+        0,
+        1,
+        2,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 14,
+        "lower": 0.135373,
+        "upper": 1.628245
+      }
+    ],
+    [
+      [
+        2,
+        "terminal",
+        0,
+        1,
+        3,
+        0,
+        0,
+        3
+      ],
+      {
+        "n": 48,
+        "lower": 0.801353,
+        "upper": 1.910252
+      }
+    ]
+  ],
+  "cp_tests": 42,
+  "cal_pass": false,
+  "cal_diagnostic": {
+    "metric": {
+      "n": 64,
+      "quality": 114,
+      "gain": 114,
+      "work": 2816733,
+      "steps": 118
+    },
+    "switches": 0,
+    "losses": 0,
+    "loss_upper": 1.0,
+    "comparisons": {
+      "cheap_terminal": {
+        "gain": 27,
+        "loss_owners": 9,
+        "matched_old": 139967,
+        "matched_new": 1355635,
+        "matched_work_increase": 8.685390127672951,
+        "group_loss": {
+          "bridge": [
+            59,
+            56
+          ]
+        }
+      },
+      "cheap_unlock": {
+        "gain": 17,
+        "loss_owners": 4,
+        "matched_old": 206600,
+        "matched_new": 2064998,
+        "matched_work_increase": 8.99515004840271,
+        "group_loss": {
+          "decoy": [
+            7,
+            6
+          ]
+        }
+      },
+      "cheap_uniform": {
+        "gain": 31,
+        "loss_owners": 9,
+        "matched_old": 146530,
+        "matched_new": 1335420,
+        "matched_work_increase": 8.11362860847608,
+        "group_loss": {
+          "decoy": [
+            10,
+            6
+          ]
+        }
+      },
+      "rich_reach": {
+        "gain": 26,
+        "loss_owners": 2,
+        "matched_old": 232414,
+        "matched_new": 1984825,
+        "matched_work_increase": 7.540040617174525,
+        "group_loss": {}
+      },
+      "rich_completion": {
+        "gain": 27,
+        "loss_owners": 9,
+        "matched_old": 149522,
+        "matched_new": 1355635,
+        "matched_work_increase": 8.066458447586308,
+        "group_loss": {
+          "bridge": [
+            59,
+            56
+          ]
+        }
+      },
+      "rich_unlock": {
+        "gain": 17,
+        "loss_owners": 4,
+        "matched_old": 224195,
+        "matched_new": 2064998,
+        "matched_work_increase": 8.210722808269587,
+        "group_loss": {
+          "decoy": [
+            7,
+            6
+          ]
+        }
+      },
+      "info_minimax": {
+        "gain": -2,
+        "loss_owners": 6,
+        "matched_old": 2435747,
+        "matched_new": 2381475,
+        "matched_work_increase": -0.022281460266604044,
+        "group_loss": {
+          "bridge": [
+            59,
+            56
+          ]
+        }
+      },
+      "info_optimistic": {
+        "gain": -2,
+        "loss_owners": 6,
+        "matched_old": 2435747,
+        "matched_new": 2381475,
+        "matched_work_increase": -0.022281460266604044,
+        "group_loss": {
+          "bridge": [
+            59,
+            56
+          ]
+        }
+      },
+      "info_pair": {
+        "gain": 0,
+        "loss_owners": 0,
+        "matched_old": 2816317,
+        "matched_new": 2816733,
+        "matched_work_increase": 0.00014771064478892113,
+        "group_loss": {}
+      },
+      "info_robust_pair": {
+        "gain": 0,
+        "loss_owners": 0,
+        "matched_old": 2816317,
+        "matched_new": 2816733,
+        "matched_work_increase": 0.00014771064478892113,
+        "group_loss": {}
+      }
+    }
+  },
+  "gate_pass": false,
+  "gate_diagnostic": null,
+  "summary": {
+    "fit": {
+      "1": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 35,
+            "gain": 35,
+            "work": 150478,
+            "steps": 64
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 44,
+            "gain": 44,
+            "work": 157750,
+            "steps": 64
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 30,
+            "gain": 30,
+            "work": 152331,
+            "steps": 64
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 44,
+            "gain": 44,
+            "work": 166844,
+            "steps": 64
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 35,
+            "gain": 35,
+            "work": 159572,
+            "steps": 64
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 44,
+            "gain": 44,
+            "work": 166844,
+            "steps": 64
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 52,
+            "gain": 52,
+            "work": 1937893,
+            "steps": 64
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 52,
+            "gain": 52,
+            "work": 1937893,
+            "steps": 64
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 45,
+            "gain": 45,
+            "work": 1939837,
+            "steps": 64
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 45,
+            "gain": 45,
+            "work": 1939837,
+            "steps": 64
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 91,
+            "gain": 91,
+            "work": 163330,
+            "steps": 64
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 91,
+            "gain": 91,
+            "work": 153541,
+            "steps": 55
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 91,
+            "gain": 91,
+            "work": 153023,
+            "steps": 55
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 91,
+            "gain": 91,
+            "work": 1935225,
+            "steps": 55
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -17,
+            "loss_owners": 17,
+            "matched_old": 853226,
+            "matched_new": 67269,
+            "matched_work_increase": -0.9211592239336354,
+            "group_loss": {
+              "bridge": [
+                37,
+                5
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -8,
+            "loss_owners": 8,
+            "matched_old": 1707840,
+            "matched_new": 138038,
+            "matched_work_increase": -0.9191739272999813,
+            "group_loss": {
+              "decoy": [
+                8,
+                0
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -22,
+            "loss_owners": 19,
+            "matched_old": 1133028,
+            "matched_new": 89775,
+            "matched_work_increase": -0.9207654179773139,
+            "group_loss": {
+              "guard": [
+                7,
+                4
+              ],
+              "decoy": [
+                8,
+                5
+              ],
+              "bridge": [
+                37,
+                18
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -8,
+            "loss_owners": 8,
+            "matched_old": 1707840,
+            "matched_new": 145988,
+            "matched_work_increase": -0.9145189244894135,
+            "group_loss": {
+              "decoy": [
+                8,
+                0
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -17,
+            "loss_owners": 17,
+            "matched_old": 853226,
+            "matched_new": 71404,
+            "matched_work_increase": -0.9163129112333661,
+            "group_loss": {
+              "bridge": [
+                37,
+                5
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -8,
+            "loss_owners": 8,
+            "matched_old": 1707840,
+            "matched_new": 145988,
+            "matched_work_increase": -0.9145189244894135,
+            "group_loss": {
+              "decoy": [
+                8,
+                0
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1937893,
+            "matched_new": 1937893,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_optimistic": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1937893,
+            "matched_new": 1937893,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_pair": {
+            "gain": -7,
+            "loss_owners": 7,
+            "matched_old": 1734047,
+            "matched_new": 1735972,
+            "matched_work_increase": 0.0011101198525760836,
+            "group_loss": {
+              "decoy": [
+                8,
+                1
+              ]
+            }
+          },
+          "info_robust_pair": {
+            "gain": -7,
+            "loss_owners": 7,
+            "matched_old": 1734047,
+            "matched_new": 1735972,
+            "matched_work_increase": 0.0011101198525760836,
+            "group_loss": {
+              "decoy": [
+                8,
+                1
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 39,
+            "loss_owners": 0,
+            "matched_old": 1086165,
+            "matched_new": 87158,
+            "matched_work_increase": -0.9197562064695511,
+            "group_loss": {}
+          },
+          "greedy_stop": {
+            "gain": 39,
+            "loss_owners": 0,
+            "matched_old": 1086165,
+            "matched_new": 77369,
+            "matched_work_increase": -0.9287686493304425,
+            "group_loss": {}
+          },
+          "oracle_free": {
+            "gain": 39,
+            "loss_owners": 0,
+            "matched_old": 1086165,
+            "matched_new": 77085,
+            "matched_work_increase": -0.9290301197331897,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 39,
+            "loss_owners": 0,
+            "matched_old": 1086165,
+            "matched_new": 1072920,
+            "matched_work_increase": -0.012194279874604688,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "guard": 16,
+          "decoy": 19,
+          "bridge": 14,
+          "chain": 15
+        }
+      },
+      "2": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 72,
+            "gain": 72,
+            "work": 251382,
+            "steps": 128
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 264629,
+            "steps": 119
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 53,
+            "gain": 53,
+            "work": 255713,
+            "steps": 125
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 68,
+            "gain": 68,
+            "work": 278589,
+            "steps": 119
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 72,
+            "gain": 72,
+            "work": 268907,
+            "steps": 128
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 289287,
+            "steps": 119
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 3152436,
+            "steps": 119
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 3152436,
+            "steps": 119
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 116,
+            "gain": 116,
+            "work": 3051783,
+            "steps": 119
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 116,
+            "gain": 116,
+            "work": 3051783,
+            "steps": 119
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 103,
+            "gain": 103,
+            "work": 250580,
+            "steps": 117
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 103,
+            "gain": 103,
+            "work": 177287,
+            "steps": 67
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 132,
+            "gain": 132,
+            "work": 208000,
+            "steps": 88
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 132,
+            "gain": 132,
+            "work": 2913624,
+            "steps": 93
+          },
+          "learn": {
+            "n": 64,
+            "quality": 116,
+            "gain": 116,
+            "work": 3052202,
+            "steps": 119
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -44,
+            "loss_owners": 30,
+            "matched_old": 1171777,
+            "matched_new": 117817,
+            "matched_work_increase": -0.8994544183748273,
+            "group_loss": {
+              "guard": [
+                29,
+                15
+              ],
+              "decoy": [
+                12,
+                11
+              ],
+              "chain": [
+                38,
+                9
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -21,
+            "loss_owners": 12,
+            "matched_old": 2365613,
+            "matched_new": 206164,
+            "matched_work_increase": -0.9128496503866017,
+            "group_loss": {
+              "guard": [
+                29,
+                7
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -63,
+            "loss_owners": 33,
+            "matched_old": 1228828,
+            "matched_new": 115372,
+            "matched_work_increase": -0.9061121654128975,
+            "group_loss": {
+              "guard": [
+                29,
+                14
+              ],
+              "decoy": [
+                12,
+                11
+              ],
+              "bridge": [
+                37,
+                24
+              ],
+              "chain": [
+                38,
+                4
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -48,
+            "loss_owners": 25,
+            "matched_old": 1681530,
+            "matched_new": 170664,
+            "matched_work_increase": -0.8985067170969295,
+            "group_loss": {
+              "decoy": [
+                12,
+                2
+              ],
+              "chain": [
+                38,
+                0
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -44,
+            "loss_owners": 30,
+            "matched_old": 1171777,
+            "matched_new": 125752,
+            "matched_work_increase": -0.8926826520745842,
+            "group_loss": {
+              "guard": [
+                29,
+                15
+              ],
+              "decoy": [
+                12,
+                11
+              ],
+              "chain": [
+                38,
+                9
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -21,
+            "loss_owners": 12,
+            "matched_old": 2365613,
+            "matched_new": 225172,
+            "matched_work_increase": -0.9048145237619171,
+            "group_loss": {
+              "guard": [
+                29,
+                7
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": -2,
+            "loss_owners": 5,
+            "matched_old": 2707835,
+            "matched_new": 2767158,
+            "matched_work_increase": 0.021907907978144903,
+            "group_loss": {
+              "decoy": [
+                12,
+                10
+              ]
+            }
+          },
+          "info_optimistic": {
+            "gain": -2,
+            "loss_owners": 5,
+            "matched_old": 2707835,
+            "matched_new": 2767158,
+            "matched_work_increase": 0.021907907978144903,
+            "group_loss": {
+              "decoy": [
+                12,
+                10
+              ]
+            }
+          },
+          "info_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 3051783,
+            "matched_new": 3051783,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_robust_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 3051783,
+            "matched_new": 3051783,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "greedy": {
+            "gain": -13,
+            "loss_owners": 15,
+            "matched_old": 1359000,
+            "matched_new": 127421,
+            "matched_work_increase": -0.9062391464311994,
+            "group_loss": {
+              "chain": [
+                38,
+                9
+              ]
+            }
+          },
+          "greedy_stop": {
+            "gain": -13,
+            "loss_owners": 15,
+            "matched_old": 1359000,
+            "matched_new": 86331,
+            "matched_work_increase": -0.9364746136865342,
+            "group_loss": {
+              "chain": [
+                38,
+                9
+              ]
+            }
+          },
+          "oracle_free": {
+            "gain": 16,
+            "loss_owners": 0,
+            "matched_old": 2291847,
+            "matched_new": 147930,
+            "matched_work_increase": -0.9354538064713744,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 16,
+            "loss_owners": 0,
+            "matched_old": 2291847,
+            "matched_new": 2165730,
+            "matched_work_increase": -0.05502854248123893,
+            "group_loss": {}
+          },
+          "learn": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 3051783,
+            "matched_new": 3052202,
+            "matched_work_increase": 0.0001372967868292077,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "guard": 16,
+          "decoy": 19,
+          "bridge": 14,
+          "chain": 15
+        }
+      }
+    },
+    "cal": {
+      "1": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 29,
+            "gain": 29,
+            "work": 147607,
+            "steps": 64
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 66,
+            "gain": 66,
+            "work": 167465,
+            "steps": 64
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 40,
+            "gain": 40,
+            "work": 157812,
+            "steps": 64
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 66,
+            "gain": 66,
+            "work": 176553,
+            "steps": 64
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 29,
+            "gain": 29,
+            "work": 156695,
+            "steps": 64
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 66,
+            "gain": 66,
+            "work": 176553,
+            "steps": 64
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 72,
+            "gain": 72,
+            "work": 1919493,
+            "steps": 64
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 72,
+            "gain": 72,
+            "work": 1919493,
+            "steps": 64
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 67,
+            "gain": 67,
+            "work": 1920887,
+            "steps": 64
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 67,
+            "gain": 67,
+            "work": 1920887,
+            "steps": 64
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 101,
+            "gain": 101,
+            "work": 174472,
+            "steps": 64
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 101,
+            "gain": 101,
+            "work": 166875,
+            "steps": 57
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 101,
+            "gain": 101,
+            "work": 166363,
+            "steps": 57
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 101,
+            "gain": 101,
+            "work": 1920572,
+            "steps": 57
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -43,
+            "loss_owners": 24,
+            "matched_old": 1024086,
+            "matched_new": 78222,
+            "matched_work_increase": -0.9236177430411118,
+            "group_loss": {
+              "bridge": [
+                56,
+                8
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -6,
+            "loss_owners": 6,
+            "matched_old": 1743802,
+            "matched_new": 152681,
+            "matched_work_increase": -0.9124436145846834,
+            "group_loss": {
+              "decoy": [
+                6,
+                0
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -32,
+            "loss_owners": 22,
+            "matched_old": 1023172,
+            "matched_new": 82072,
+            "matched_work_increase": -0.9197867025289981,
+            "group_loss": {
+              "decoy": [
+                6,
+                5
+              ],
+              "bridge": [
+                56,
+                21
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -6,
+            "loss_owners": 6,
+            "matched_old": 1743802,
+            "matched_new": 160911,
+            "matched_work_increase": -0.9077240420644087,
+            "group_loss": {
+              "decoy": [
+                6,
+                0
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -43,
+            "loss_owners": 24,
+            "matched_old": 1024086,
+            "matched_new": 83076,
+            "matched_work_increase": -0.9188779067383013,
+            "group_loss": {
+              "bridge": [
+                56,
+                8
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -6,
+            "loss_owners": 6,
+            "matched_old": 1743802,
+            "matched_new": 160911,
+            "matched_work_increase": -0.9077240420644087,
+            "group_loss": {
+              "decoy": [
+                6,
+                0
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1919493,
+            "matched_new": 1919493,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_optimistic": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1919493,
+            "matched_new": 1919493,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_pair": {
+            "gain": -5,
+            "loss_owners": 5,
+            "matched_old": 1769056,
+            "matched_new": 1770981,
+            "matched_work_increase": 0.0010881509686522077,
+            "group_loss": {
+              "decoy": [
+                6,
+                1
+              ]
+            }
+          },
+          "info_robust_pair": {
+            "gain": -5,
+            "loss_owners": 5,
+            "matched_old": 1769056,
+            "matched_new": 1770981,
+            "matched_work_increase": 0.0010881509686522077,
+            "group_loss": {
+              "decoy": [
+                6,
+                1
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 29,
+            "loss_owners": 0,
+            "matched_old": 1272047,
+            "matched_new": 109261,
+            "matched_work_increase": -0.9141061611717177,
+            "group_loss": {}
+          },
+          "greedy_stop": {
+            "gain": 29,
+            "loss_owners": 0,
+            "matched_old": 1272047,
+            "matched_new": 101664,
+            "matched_work_increase": -0.9200784247751852,
+            "group_loss": {}
+          },
+          "oracle_free": {
+            "gain": 29,
+            "loss_owners": 0,
+            "matched_old": 1272047,
+            "matched_new": 101340,
+            "matched_work_increase": -0.9203331323449526,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 29,
+            "loss_owners": 0,
+            "matched_old": 1272047,
+            "matched_new": 1259558,
+            "matched_work_increase": -0.009818033453166432,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "decoy": 16,
+          "bridge": 23,
+          "chain": 9,
+          "guard": 16
+        }
+      },
+      "2": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 87,
+            "gain": 87,
+            "work": 253141,
+            "steps": 128
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 97,
+            "gain": 97,
+            "work": 281173,
+            "steps": 118
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 83,
+            "gain": 83,
+            "work": 270987,
+            "steps": 125
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 88,
+            "gain": 88,
+            "work": 300656,
+            "steps": 118
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 87,
+            "gain": 87,
+            "work": 270645,
+            "steps": 128
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 97,
+            "gain": 97,
+            "work": 305951,
+            "steps": 118
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 116,
+            "gain": 116,
+            "work": 2919000,
+            "steps": 118
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 116,
+            "gain": 116,
+            "work": 2919000,
+            "steps": 118
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 2816317,
+            "steps": 118
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 2816317,
+            "steps": 118
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 270029,
+            "steps": 117
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 192498,
+            "steps": 70
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 133,
+            "gain": 133,
+            "work": 206398,
+            "steps": 83
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 133,
+            "gain": 133,
+            "work": 2710024,
+            "steps": 91
+          },
+          "learn": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 2816733,
+            "steps": 118
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -27,
+            "loss_owners": 20,
+            "matched_old": 1355410,
+            "matched_new": 139967,
+            "matched_work_increase": -0.89673456740027,
+            "group_loss": {
+              "chain": [
+                24,
+                5
+              ],
+              "guard": [
+                28,
+                17
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -17,
+            "loss_owners": 13,
+            "matched_old": 2064701,
+            "matched_new": 206600,
+            "matched_work_increase": -0.8999370853213129,
+            "group_loss": {
+              "guard": [
+                28,
+                10
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -31,
+            "loss_owners": 21,
+            "matched_old": 1335199,
+            "matched_new": 146530,
+            "matched_work_increase": -0.8902560592091516,
+            "group_loss": {
+              "bridge": [
+                56,
+                46
+              ],
+              "chain": [
+                24,
+                4
+              ],
+              "guard": [
+                28,
+                23
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -26,
+            "loss_owners": 13,
+            "matched_old": 1984505,
+            "matched_new": 232414,
+            "matched_work_increase": -0.8828856566246999,
+            "group_loss": {
+              "decoy": [
+                6,
+                4
+              ],
+              "chain": [
+                24,
+                0
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -27,
+            "loss_owners": 20,
+            "matched_old": 1355410,
+            "matched_new": 149522,
+            "matched_work_increase": -0.8896850399510111,
+            "group_loss": {
+              "chain": [
+                24,
+                5
+              ],
+              "guard": [
+                28,
+                17
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -17,
+            "loss_owners": 13,
+            "matched_old": 2064701,
+            "matched_new": 224195,
+            "matched_work_increase": -0.8914152702982175,
+            "group_loss": {
+              "guard": [
+                28,
+                10
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 2,
+            "loss_owners": 4,
+            "matched_old": 2381126,
+            "matched_new": 2435747,
+            "matched_work_increase": 0.022939147277380532,
+            "group_loss": {
+              "guard": [
+                28,
+                27
+              ]
+            }
+          },
+          "info_optimistic": {
+            "gain": 2,
+            "loss_owners": 4,
+            "matched_old": 2381126,
+            "matched_new": 2435747,
+            "matched_work_increase": 0.022939147277380532,
+            "group_loss": {
+              "guard": [
+                28,
+                27
+              ]
+            }
+          },
+          "info_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 2816317,
+            "matched_new": 2816317,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_robust_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 2816317,
+            "matched_new": 2816317,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "greedy": {
+            "gain": 0,
+            "loss_owners": 9,
+            "matched_old": 1478657,
+            "matched_new": 154294,
+            "matched_work_increase": -0.8956526090905463,
+            "group_loss": {
+              "chain": [
+                24,
+                5
+              ]
+            }
+          },
+          "greedy_stop": {
+            "gain": 0,
+            "loss_owners": 9,
+            "matched_old": 1478657,
+            "matched_new": 104570,
+            "matched_work_increase": -0.9292804213553245,
+            "group_loss": {
+              "chain": [
+                24,
+                5
+              ]
+            }
+          },
+          "oracle_free": {
+            "gain": 19,
+            "loss_owners": 0,
+            "matched_old": 2037374,
+            "matched_new": 139826,
+            "matched_work_increase": -0.9313694981873726,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 19,
+            "loss_owners": 0,
+            "matched_old": 2037374,
+            "matched_new": 1929463,
+            "matched_work_increase": -0.0529657294144325,
+            "group_loss": {}
+          },
+          "learn": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 2816317,
+            "matched_new": 2816733,
+            "matched_work_increase": 0.00014771064478892113,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "decoy": 16,
+          "bridge": 23,
+          "chain": 9,
+          "guard": 16
+        }
+      }
+    },
+    "gate": {
+      "1": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 40,
+            "gain": 40,
+            "work": 151428,
+            "steps": 64
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 54,
+            "gain": 54,
+            "work": 165076,
+            "steps": 64
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 32,
+            "gain": 32,
+            "work": 156265,
+            "steps": 64
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 54,
+            "gain": 54,
+            "work": 174166,
+            "steps": 64
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 40,
+            "gain": 40,
+            "work": 160518,
+            "steps": 64
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 54,
+            "gain": 54,
+            "work": 174166,
+            "steps": 64
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 63,
+            "gain": 63,
+            "work": 1943158,
+            "steps": 64
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 63,
+            "gain": 63,
+            "work": 1943158,
+            "steps": 64
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 54,
+            "gain": 54,
+            "work": 1945102,
+            "steps": 64
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 54,
+            "gain": 54,
+            "work": 1945102,
+            "steps": 64
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 177404,
+            "steps": 64
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 166519,
+            "steps": 54
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 166005,
+            "steps": 54
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 95,
+            "gain": 95,
+            "work": 1946545,
+            "steps": 54
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -23,
+            "loss_owners": 23,
+            "matched_old": 855453,
+            "matched_new": 66312,
+            "matched_work_increase": -0.9224831755806573,
+            "group_loss": {
+              "bridge": [
+                47,
+                15
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -9,
+            "loss_owners": 9,
+            "matched_old": 1686785,
+            "matched_new": 142900,
+            "matched_work_increase": -0.9152826234523072,
+            "group_loss": {
+              "decoy": [
+                9,
+                0
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -31,
+            "loss_owners": 25,
+            "matched_old": 959059,
+            "matched_new": 76848,
+            "matched_work_increase": -0.9198714573347416,
+            "group_loss": {
+              "decoy": [
+                9,
+                3
+              ],
+              "bridge": [
+                47,
+                16
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -9,
+            "loss_owners": 9,
+            "matched_old": 1686785,
+            "matched_new": 150703,
+            "matched_work_increase": -0.9106566634159066,
+            "group_loss": {
+              "decoy": [
+                9,
+                0
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -23,
+            "loss_owners": 23,
+            "matched_old": 855453,
+            "matched_new": 70445,
+            "matched_work_increase": -0.9176518172243244,
+            "group_loss": {
+              "bridge": [
+                47,
+                15
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -9,
+            "loss_owners": 9,
+            "matched_old": 1686785,
+            "matched_new": 150703,
+            "matched_work_increase": -0.9106566634159066,
+            "group_loss": {
+              "decoy": [
+                9,
+                0
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1943158,
+            "matched_new": 1943158,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_optimistic": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 1943158,
+            "matched_new": 1943158,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_pair": {
+            "gain": -9,
+            "loss_owners": 9,
+            "matched_old": 1686785,
+            "matched_new": 1688160,
+            "matched_work_increase": 0.0008151602012111799,
+            "group_loss": {
+              "decoy": [
+                9,
+                0
+              ]
+            }
+          },
+          "info_robust_pair": {
+            "gain": -9,
+            "loss_owners": 9,
+            "matched_old": 1686785,
+            "matched_new": 1688160,
+            "matched_work_increase": 0.0008151602012111799,
+            "group_loss": {
+              "decoy": [
+                9,
+                0
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 32,
+            "loss_owners": 0,
+            "matched_old": 1227514,
+            "matched_new": 108854,
+            "matched_work_increase": -0.911321581668315,
+            "group_loss": {}
+          },
+          "greedy_stop": {
+            "gain": 32,
+            "loss_owners": 0,
+            "matched_old": 1227514,
+            "matched_new": 97969,
+            "matched_work_increase": -0.9201890976396195,
+            "group_loss": {}
+          },
+          "oracle_free": {
+            "gain": 32,
+            "loss_owners": 0,
+            "matched_old": 1227514,
+            "matched_new": 97654,
+            "matched_work_increase": -0.9204457138574387,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 32,
+            "loss_owners": 0,
+            "matched_old": 1227514,
+            "matched_new": 1215411,
+            "matched_work_increase": -0.009859765346871807,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "chain": 11,
+          "guard": 16,
+          "decoy": 17,
+          "bridge": 20
+        }
+      },
+      "2": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 79,
+            "gain": 79,
+            "work": 256905,
+            "steps": 128
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 94,
+            "gain": 94,
+            "work": 284015,
+            "steps": 121
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 71,
+            "gain": 71,
+            "work": 269211,
+            "steps": 127
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 76,
+            "gain": 76,
+            "work": 301638,
+            "steps": 121
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 79,
+            "gain": 79,
+            "work": 274416,
+            "steps": 128
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 94,
+            "gain": 94,
+            "work": 309625,
+            "steps": 121
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 3018597,
+            "steps": 121
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 114,
+            "gain": 114,
+            "work": 3018597,
+            "steps": 121
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 113,
+            "gain": 113,
+            "work": 2922293,
+            "steps": 121
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 113,
+            "gain": 113,
+            "work": 2922293,
+            "steps": 121
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 103,
+            "gain": 103,
+            "work": 274125,
+            "steps": 117
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 103,
+            "gain": 103,
+            "work": 181851,
+            "steps": 62
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 129,
+            "gain": 129,
+            "work": 204738,
+            "steps": 80
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 129,
+            "gain": 129,
+            "work": 2771987,
+            "steps": 90
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -34,
+            "loss_owners": 25,
+            "matched_old": 1053300,
+            "matched_new": 110052,
+            "matched_work_increase": -0.8955169467388209,
+            "group_loss": {
+              "chain": [
+                30,
+                4
+              ],
+              "guard": [
+                27,
+                15
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -19,
+            "loss_owners": 12,
+            "matched_old": 2241436,
+            "matched_new": 214719,
+            "matched_work_increase": -0.9042047151915111,
+            "group_loss": {
+              "guard": [
+                27,
+                7
+              ],
+              "bridge": [
+                49,
+                47
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -42,
+            "loss_owners": 27,
+            "matched_old": 1273435,
+            "matched_new": 119794,
+            "matched_work_increase": -0.9059284533564729,
+            "group_loss": {
+              "chain": [
+                30,
+                9
+              ],
+              "guard": [
+                27,
+                21
+              ],
+              "bridge": [
+                49,
+                31
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -37,
+            "loss_owners": 19,
+            "matched_old": 1856614,
+            "matched_new": 206854,
+            "matched_work_increase": -0.8885853494587459,
+            "group_loss": {
+              "chain": [
+                30,
+                0
+              ],
+              "decoy": [
+                7,
+                2
+              ],
+              "bridge": [
+                49,
+                47
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -34,
+            "loss_owners": 25,
+            "matched_old": 1053300,
+            "matched_new": 117391,
+            "matched_work_increase": -0.88854932118105,
+            "group_loss": {
+              "chain": [
+                30,
+                4
+              ],
+              "guard": [
+                27,
+                15
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -19,
+            "loss_owners": 12,
+            "matched_old": 2241436,
+            "matched_new": 234126,
+            "matched_work_increase": -0.8955464264873054,
+            "group_loss": {
+              "guard": [
+                27,
+                7
+              ],
+              "bridge": [
+                49,
+                47
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 1,
+            "loss_owners": 5,
+            "matched_old": 2430575,
+            "matched_new": 2455398,
+            "matched_work_increase": 0.010212809726093619,
+            "group_loss": {
+              "guard": [
+                27,
+                26
+              ]
+            }
+          },
+          "info_optimistic": {
+            "gain": 1,
+            "loss_owners": 5,
+            "matched_old": 2430575,
+            "matched_new": 2455398,
+            "matched_work_increase": 0.010212809726093619,
+            "group_loss": {
+              "guard": [
+                27,
+                26
+              ]
+            }
+          },
+          "info_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 2922293,
+            "matched_new": 2922293,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_robust_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 2922293,
+            "matched_new": 2922293,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "greedy": {
+            "gain": -10,
+            "loss_owners": 11,
+            "matched_old": 1581464,
+            "matched_new": 168775,
+            "matched_work_increase": -0.8932792652883658,
+            "group_loss": {
+              "chain": [
+                30,
+                4
+              ]
+            }
+          },
+          "greedy_stop": {
+            "gain": -10,
+            "loss_owners": 11,
+            "matched_old": 1581464,
+            "matched_new": 115998,
+            "matched_work_increase": -0.9266515077169003,
+            "group_loss": {
+              "chain": [
+                30,
+                4
+              ]
+            }
+          },
+          "oracle_free": {
+            "gain": 16,
+            "loss_owners": 0,
+            "matched_old": 2251145,
+            "matched_new": 155588,
+            "matched_work_increase": -0.9308849496589513,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 16,
+            "loss_owners": 0,
+            "matched_old": 2251145,
+            "matched_new": 2099778,
+            "matched_work_increase": -0.06724000453102755,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "chain": 11,
+          "guard": 16,
+          "decoy": 17,
+          "bridge": 20
+        }
+      }
+    },
+    "held": {
+      "1": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 25,
+            "gain": 25,
+            "work": 151456,
+            "steps": 64
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 61,
+            "gain": 61,
+            "work": 209480,
+            "steps": 64
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 33,
+            "gain": 33,
+            "work": 167239,
+            "steps": 64
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 61,
+            "gain": 61,
+            "work": 218574,
+            "steps": 64
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 25,
+            "gain": 25,
+            "work": 160550,
+            "steps": 64
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 61,
+            "gain": 61,
+            "work": 218574,
+            "steps": 64
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 64,
+            "gain": 64,
+            "work": 4726737,
+            "steps": 64
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 64,
+            "gain": 64,
+            "work": 4726737,
+            "steps": 64
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 61,
+            "gain": 61,
+            "work": 4731803,
+            "steps": 64
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 61,
+            "gain": 61,
+            "work": 4731803,
+            "steps": 64
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 90,
+            "gain": 90,
+            "work": 204213,
+            "steps": 64
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 90,
+            "gain": 90,
+            "work": 189019,
+            "steps": 50
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 90,
+            "gain": 90,
+            "work": 188501,
+            "steps": 50
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 90,
+            "gain": 90,
+            "work": 4711342,
+            "steps": 50
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -39,
+            "loss_owners": 28,
+            "matched_old": 1976482,
+            "matched_new": 55646,
+            "matched_work_increase": -0.9718459363657246,
+            "group_loss": {
+              "bridge": [
+                43,
+                8
+              ],
+              "guard": [
+                6,
+                3
+              ],
+              "decoy": [
+                15,
+                9
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -3,
+            "loss_owners": 3,
+            "matched_old": 4415160,
+            "matched_new": 198826,
+            "matched_work_increase": -0.9549674303988983,
+            "group_loss": {
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -31,
+            "loss_owners": 23,
+            "matched_old": 2332074,
+            "matched_new": 85492,
+            "matched_work_increase": -0.9633407859270332,
+            "group_loss": {
+              "bridge": [
+                43,
+                14
+              ],
+              "guard": [
+                6,
+                5
+              ],
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -3,
+            "loss_owners": 3,
+            "matched_old": 4415160,
+            "matched_new": 207491,
+            "matched_work_increase": -0.9530048741155474,
+            "group_loss": {
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -39,
+            "loss_owners": 28,
+            "matched_old": 1976482,
+            "matched_new": 59205,
+            "matched_work_increase": -0.9700452622386645,
+            "group_loss": {
+              "bridge": [
+                43,
+                8
+              ],
+              "guard": [
+                6,
+                3
+              ],
+              "decoy": [
+                15,
+                9
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -3,
+            "loss_owners": 3,
+            "matched_old": 4415160,
+            "matched_new": 207491,
+            "matched_work_increase": -0.9530048741155474,
+            "group_loss": {
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 4726737,
+            "matched_new": 4726737,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_optimistic": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 4726737,
+            "matched_new": 4726737,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_pair": {
+            "gain": -3,
+            "loss_owners": 3,
+            "matched_old": 4415160,
+            "matched_new": 4417092,
+            "matched_work_increase": 0.00043758323594161934,
+            "group_loss": {
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "info_robust_pair": {
+            "gain": -3,
+            "loss_owners": 3,
+            "matched_old": 4415160,
+            "matched_new": 4417092,
+            "matched_work_increase": 0.00043758323594161934,
+            "group_loss": {
+              "decoy": [
+                15,
+                12
+              ]
+            }
+          },
+          "greedy": {
+            "gain": 26,
+            "loss_owners": 0,
+            "matched_old": 3287241,
+            "matched_new": 146655,
+            "matched_work_increase": -0.9553865992788482,
+            "group_loss": {}
+          },
+          "greedy_stop": {
+            "gain": 26,
+            "loss_owners": 0,
+            "matched_old": 3287241,
+            "matched_new": 131461,
+            "matched_work_increase": -0.9600087124734694,
+            "group_loss": {}
+          },
+          "oracle_free": {
+            "gain": 26,
+            "loss_owners": 0,
+            "matched_old": 3287241,
+            "matched_new": 131095,
+            "matched_work_increase": -0.9601200520436439,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 26,
+            "loss_owners": 0,
+            "matched_old": 3287241,
+            "matched_new": 3256800,
+            "matched_work_increase": -0.009260349332464519,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "chain": 13,
+          "bridge": 16,
+          "guard": 12,
+          "decoy": 23
+        }
+      },
+      "2": {
+        "metrics": {
+          "cheap_terminal": {
+            "n": 64,
+            "quality": 78,
+            "gain": 78,
+            "work": 302868,
+            "steps": 128
+          },
+          "cheap_unlock": {
+            "n": 64,
+            "quality": 108,
+            "gain": 108,
+            "work": 381214,
+            "steps": 117
+          },
+          "cheap_uniform": {
+            "n": 64,
+            "quality": 68,
+            "gain": 68,
+            "work": 291488,
+            "steps": 123
+          },
+          "rich_reach": {
+            "n": 64,
+            "quality": 78,
+            "gain": 78,
+            "work": 388779,
+            "steps": 117
+          },
+          "rich_completion": {
+            "n": 64,
+            "quality": 78,
+            "gain": 78,
+            "work": 320393,
+            "steps": 128
+          },
+          "rich_unlock": {
+            "n": 64,
+            "quality": 108,
+            "gain": 108,
+            "work": 418938,
+            "steps": 117
+          },
+          "info_minimax": {
+            "n": 64,
+            "quality": 118,
+            "gain": 118,
+            "work": 6622391,
+            "steps": 117
+          },
+          "info_optimistic": {
+            "n": 64,
+            "quality": 118,
+            "gain": 118,
+            "work": 6622391,
+            "steps": 117
+          },
+          "info_pair": {
+            "n": 64,
+            "quality": 121,
+            "gain": 121,
+            "work": 6418385,
+            "steps": 117
+          },
+          "info_robust_pair": {
+            "n": 64,
+            "quality": 121,
+            "gain": 121,
+            "work": 6418385,
+            "steps": 117
+          },
+          "greedy": {
+            "n": 64,
+            "quality": 98,
+            "gain": 98,
+            "work": 316351,
+            "steps": 113
+          },
+          "greedy_stop": {
+            "n": 64,
+            "quality": 98,
+            "gain": 98,
+            "work": 210531,
+            "steps": 58
+          },
+          "oracle_free": {
+            "n": 64,
+            "quality": 130,
+            "gain": 130,
+            "work": 255493,
+            "steps": 79
+          },
+          "oracle_paid": {
+            "n": 64,
+            "quality": 130,
+            "gain": 130,
+            "work": 5974712,
+            "steps": 87
+          }
+        },
+        "delta_champ": {
+          "cheap_terminal": {
+            "gain": -43,
+            "loss_owners": 23,
+            "matched_old": 3187299,
+            "matched_new": 185988,
+            "matched_work_increase": -0.9416471438669545,
+            "group_loss": {
+              "chain": [
+                37,
+                5
+              ],
+              "guard": [
+                19,
+                9
+              ],
+              "decoy": [
+                22,
+                20
+              ]
+            }
+          },
+          "cheap_unlock": {
+            "gain": -13,
+            "loss_owners": 5,
+            "matched_old": 5787375,
+            "matched_new": 361549,
+            "matched_work_increase": -0.9375279811658999,
+            "group_loss": {
+              "guard": [
+                19,
+                6
+              ]
+            }
+          },
+          "cheap_uniform": {
+            "gain": -53,
+            "loss_owners": 28,
+            "matched_old": 3307459,
+            "matched_new": 166009,
+            "matched_work_increase": -0.9498076922495486,
+            "group_loss": {
+              "chain": [
+                37,
+                6
+              ],
+              "bridge": [
+                43,
+                28
+              ],
+              "guard": [
+                19,
+                16
+              ],
+              "decoy": [
+                22,
+                18
+              ]
+            }
+          },
+          "rich_reach": {
+            "gain": -43,
+            "loss_owners": 19,
+            "matched_old": 4319220,
+            "matched_new": 293252,
+            "matched_work_increase": -0.9321053338334236,
+            "group_loss": {
+              "chain": [
+                37,
+                0
+              ],
+              "decoy": [
+                22,
+                16
+              ]
+            }
+          },
+          "rich_completion": {
+            "gain": -43,
+            "loss_owners": 23,
+            "matched_old": 3187299,
+            "matched_new": 195578,
+            "matched_work_increase": -0.9386383266835022,
+            "group_loss": {
+              "chain": [
+                37,
+                5
+              ],
+              "guard": [
+                19,
+                9
+              ],
+              "decoy": [
+                22,
+                20
+              ]
+            }
+          },
+          "rich_unlock": {
+            "gain": -13,
+            "loss_owners": 5,
+            "matched_old": 5787375,
+            "matched_new": 397358,
+            "matched_work_increase": -0.931340547312037,
+            "group_loss": {
+              "guard": [
+                19,
+                6
+              ]
+            }
+          },
+          "info_minimax": {
+            "gain": -3,
+            "loss_owners": 5,
+            "matched_old": 5589602,
+            "matched_new": 5682454,
+            "matched_work_increase": 0.016611558390024907,
+            "group_loss": {
+              "decoy": [
+                22,
+                18
+              ]
+            }
+          },
+          "info_optimistic": {
+            "gain": -3,
+            "loss_owners": 5,
+            "matched_old": 5589602,
+            "matched_new": 5682454,
+            "matched_work_increase": 0.016611558390024907,
+            "group_loss": {
+              "decoy": [
+                22,
+                18
+              ]
+            }
+          },
+          "info_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 6418385,
+            "matched_new": 6418385,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "info_robust_pair": {
+            "gain": 0,
+            "loss_owners": 0,
+            "matched_old": 6418385,
+            "matched_new": 6418385,
+            "matched_work_increase": 0.0,
+            "group_loss": {}
+          },
+          "greedy": {
+            "gain": -23,
+            "loss_owners": 13,
+            "matched_old": 4017065,
+            "matched_new": 225485,
+            "matched_work_increase": -0.9438682221970518,
+            "group_loss": {
+              "chain": [
+                37,
+                5
+              ]
+            }
+          },
+          "greedy_stop": {
+            "gain": -23,
+            "loss_owners": 13,
+            "matched_old": 4017065,
+            "matched_new": 151277,
+            "matched_work_increase": -0.9623414109555111,
+            "group_loss": {
+              "chain": [
+                37,
+                5
+              ]
+            }
+          },
+          "oracle_free": {
+            "gain": 9,
+            "loss_owners": 0,
+            "matched_old": 5371471,
+            "matched_new": 220569,
+            "matched_work_increase": -0.9589369466948625,
+            "group_loss": {}
+          },
+          "oracle_paid": {
+            "gain": 9,
+            "loss_owners": 0,
+            "matched_old": 5371471,
+            "matched_new": 4927741,
+            "matched_work_increase": -0.08260865599013753,
+            "group_loss": {}
+          }
+        },
+        "family_counts": {
+          "chain": 13,
+          "bridge": 16,
+          "guard": 12,
+          "decoy": 23
+        }
+      }
+    }
+  },
+  "research_work": {
+    "fit": {
+      "query_modes": 1752,
+      "work": 8903598,
+      "conflict_calls": 280,
+      "completion_calls": 755,
+      "external_singleton_checks": 16626,
+      "external_pair_checks": 12432,
+      "info_attempts": 291,
+      "info_complete": 291,
+      "census_rows": 13346,
+      "revision_wall_ns": 96768792,
+      "reveals": 812
+    },
+    "cal": {
+      "query_modes": 1700,
+      "work": 8619265,
+      "conflict_calls": 277,
+      "completion_calls": 737,
+      "external_singleton_checks": 16046,
+      "external_pair_checks": 11808,
+      "info_attempts": 288,
+      "info_complete": 288,
+      "census_rows": 12832,
+      "revision_wall_ns": 108042216,
+      "reveals": 786
+    },
+    "gate": {
+      "query_modes": 1712,
+      "work": 8730145,
+      "conflict_calls": 278,
+      "completion_calls": 737,
+      "external_singleton_checks": 16096,
+      "external_pair_checks": 11496,
+      "info_attempts": 289,
+      "info_complete": 289,
+      "census_rows": 13011,
+      "revision_wall_ns": 87865191,
+      "reveals": 792
+    },
+    "held": {
+      "query_modes": 1728,
+      "work": 19736887,
+      "conflict_calls": 276,
+      "completion_calls": 541,
+      "info_attempts": 291,
+      "census_rows": 21099,
+      "revision_wall_ns": 147590433,
+      "reveals": 800,
+      "external_singleton_checks": 9254,
+      "info_complete": 152,
+      "external_pair_checks": 3144
+    }
+  },
+  "production_admitted": false
+}

@@ -1,0 +1,3 @@
+# G136 — convergence sensitivity, not a new held selection
+
+After primary G135 observed contrastive affine chosen fits converged 9/12, run the exact same fixed seeds, cases, FIT/SEL/CAL/HELD split, role/normalization/sham permutation, regularization grid, mode family and selection rule with equal 256-step max for **both** directed and affine contrastive arms. No change to training target or selection, no held retuning, no new primary claim. Compare converged counts, SEL choice, matched held MRR/top1, training and scoring CPU. Preserve 96-step main results. Ridge/identity unchanged; confirm all prior non-optimizer input commitments. If higher limit changes difference, report sensitivity. Detached numeric sensor inference only; no native/fact claim.

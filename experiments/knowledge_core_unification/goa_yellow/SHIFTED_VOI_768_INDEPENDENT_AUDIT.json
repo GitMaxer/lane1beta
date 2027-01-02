@@ -1,0 +1,413 @@
+{
+  "author_reference_blobs": 62,
+  "fit_table_exact": true,
+  "pins": {
+    "U16_SHIFTED_BROAD_VOI_PROTOCOL.md": "a8862c4a6c1f31f43c01e84bed84d7c045910f773427d779ef1ac415d1929093",
+    "U16_SHIFTED_BROAD_VOI_RESULTS.json.gz": "a454b91046dba1a1690defe5fac6146d23d14efa5a4fc50fe080840750403ebd",
+    "U16_ZERO_FILTER_VOI_PROTOCOL.md": "50509c573a39a3f4da77875a2171a16471c6f8381061a05d6b310afbe611d1a8",
+    "benchmark_u16_shifted_broad_voi.py": "cd14972c5ef9f9daef5bb95979ada450af164ef3d0cd9fc18c9f29c22cc4d997",
+    "benchmark_u16_zero_filter_voi.py": "39737338d79d6fae956a2f00589b16a558dc77ba2549740f9d4d3c518da307d5",
+    "frozen_voi_zero_filter_shadow.py": "67786672405c5a7979165f1f1d234dbf62f2f87731945870bc65d8606db9063f"
+  },
+  "production_admitted": false,
+  "results": {
+    "completion_losses": [
+      {
+        "choices": {
+          "cheapest": 0,
+          "completion": 1,
+          "guarantee": 0,
+          "learn": 0,
+          "pair": 1,
+          "reach": 0,
+          "terminal": 0,
+          "uniform": 0,
+          "upper_safe": 1
+        },
+        "completion_action": {
+          "affected": 1,
+          "external": 17,
+          "features": {
+            "cheapest": 602,
+            "completion": 1.0,
+            "guaranteed": 0,
+            "guard": 0,
+            "guard_paths": 0,
+            "guard_total": 0,
+            "pair": 1,
+            "reach": 1,
+            "role": "b",
+            "terminal": 0,
+            "upper": 1
+          },
+          "gain": 1,
+          "new_slots_affected": 1,
+          "post_work": 1818,
+          "quality": 1,
+          "unaffected": 2
+        },
+        "completion_result": {
+          "action": 1,
+          "cap": 8445,
+          "gain": 1,
+          "quality": 1,
+          "work": 3639
+        },
+        "family": "guarded_shared",
+        "guard_bucket": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1.0,
+          0
+        ],
+        "guard_bucket_supported": false,
+        "oracle_subset": false,
+        "planned_index": 610,
+        "policy_result": {
+          "action": 0,
+          "cap": 8445,
+          "gain": 0,
+          "quality": 0,
+          "work": 3807
+        },
+        "seed": 759031,
+        "selected_action": {
+          "affected": 1,
+          "external": 17,
+          "features": {
+            "cheapest": 568,
+            "completion": 1.0,
+            "guaranteed": 0,
+            "guard": 1,
+            "guard_paths": 0,
+            "guard_total": 2,
+            "pair": 0,
+            "reach": 1,
+            "role": "mode",
+            "terminal": 0,
+            "upper": 0
+          },
+          "gain": 0,
+          "new_slots_affected": 2,
+          "post_work": 1837,
+          "quality": 0,
+          "unaffected": 2
+        },
+        "switched": false,
+        "third_action_unresolved": true
+      }
+    ],
+    "counts": {
+      "eligible": 768,
+      "non_switch": 709,
+      "oracle_subset_eligible": 192,
+      "oracle_subset_planned": 192,
+      "reveals": 1855,
+      "shadow_parity": 768,
+      "switches": 59
+    },
+    "diagnostic_gate_pass": false,
+    "family_counts": {
+      "decoy": 196,
+      "guarded_shared": 202,
+      "mixed": 189,
+      "reciprocal": 181
+    },
+    "family_risk_descriptive": {
+      "decoy": {
+        "groups": 196,
+        "loss_upper": 1.0,
+        "paired_mean_gain_lower": -0.087006,
+        "risk_level": "1/320",
+        "switched_loss_owners": 0,
+        "switched_owners": 0,
+        "switched_tie_owners": 0,
+        "switched_win_owners": 0
+      },
+      "guarded_shared": {
+        "groups": 202,
+        "loss_upper": 0.22182,
+        "paired_mean_gain_lower": -0.023386,
+        "risk_level": "1/320",
+        "switched_loss_owners": 0,
+        "switched_owners": 23,
+        "switched_tie_owners": 0,
+        "switched_win_owners": 23
+      },
+      "mixed": {
+        "groups": 189,
+        "loss_upper": 0.148054,
+        "paired_mean_gain_lower": -0.054871,
+        "risk_level": "1/320",
+        "switched_loss_owners": 0,
+        "switched_owners": 36,
+        "switched_tie_owners": 21,
+        "switched_win_owners": 15
+      },
+      "reciprocal": {
+        "groups": 181,
+        "loss_upper": 1.0,
+        "paired_mean_gain_lower": -0.094101,
+        "risk_level": "1/320",
+        "switched_loss_owners": 0,
+        "switched_owners": 0,
+        "switched_tie_owners": 0,
+        "switched_win_owners": 0
+      }
+    },
+    "learn_vs_static": {
+      "cheapest": {
+        "gain": 204,
+        "group_loss": {},
+        "loss_owners": 0,
+        "matched_new": 2143483,
+        "matched_old": 2055612,
+        "matched_work_increase": 0.04274688024782887
+      },
+      "completion": {
+        "gain": 87,
+        "group_loss": {
+          "guarded_shared": [
+            202,
+            201
+          ]
+        },
+        "loss_owners": 1,
+        "matched_new": 2577143,
+        "matched_old": 2462413,
+        "matched_work_increase": 0.046592509055142256
+      },
+      "guarantee": {
+        "gain": 38,
+        "group_loss": {},
+        "loss_owners": 0,
+        "matched_new": 2775030,
+        "matched_old": 2729309,
+        "matched_work_increase": 0.016751859170214878
+      },
+      "pair": {
+        "gain": 87,
+        "group_loss": {
+          "guarded_shared": [
+            202,
+            201
+          ]
+        },
+        "loss_owners": 1,
+        "matched_new": 2577143,
+        "matched_old": 2462413,
+        "matched_work_increase": 0.046592509055142256
+      },
+      "reach": {
+        "gain": 131,
+        "group_loss": {},
+        "loss_owners": 0,
+        "matched_new": 2419642,
+        "matched_old": 2316384,
+        "matched_work_increase": 0.0445772376255405
+      },
+      "terminal": {
+        "gain": 77,
+        "group_loss": {},
+        "loss_owners": 0,
+        "matched_new": 2627452,
+        "matched_old": 2582927,
+        "matched_work_increase": 0.017238195272262825
+      },
+      "uniform": {
+        "gain": 148,
+        "group_loss": {},
+        "loss_owners": 24,
+        "matched_new": 2170664,
+        "matched_old": 2076751,
+        "matched_work_increase": 0.04522111702365859
+      },
+      "upper_safe": {
+        "gain": 76,
+        "group_loss": {},
+        "loss_owners": 1,
+        "matched_new": 2623645,
+        "matched_old": 2612947,
+        "matched_work_increase": 0.004094227705345727
+      }
+    },
+    "metrics": {
+      "cheapest": {
+        "gain": 354,
+        "n": 768,
+        "quality": 354,
+        "switches": 0,
+        "work": 2799083
+      },
+      "completion": {
+        "gain": 471,
+        "n": 768,
+        "quality": 471,
+        "switches": 0,
+        "work": 2785088
+      },
+      "guarantee": {
+        "gain": 520,
+        "n": 768,
+        "quality": 520,
+        "switches": 0,
+        "work": 2870632
+      },
+      "learn": {
+        "gain": 558,
+        "n": 768,
+        "quality": 558,
+        "switches": 59,
+        "work": 2918477
+      },
+      "pair": {
+        "gain": 471,
+        "n": 768,
+        "quality": 471,
+        "switches": 0,
+        "work": 2785088
+      },
+      "reach": {
+        "gain": 427,
+        "n": 768,
+        "quality": 427,
+        "switches": 0,
+        "work": 2790993
+      },
+      "terminal": {
+        "gain": 481,
+        "n": 768,
+        "quality": 481,
+        "switches": 0,
+        "work": 2869965
+      },
+      "uniform": {
+        "gain": 410,
+        "n": 768,
+        "quality": 410,
+        "switches": 0,
+        "work": 2790884
+      },
+      "upper_safe": {
+        "gain": 482,
+        "n": 768,
+        "quality": 482,
+        "switches": 0,
+        "work": 2907511
+      }
+    },
+    "oracle_subset_metrics": {
+      "cheapest": {
+        "gain": 47,
+        "n": 192,
+        "quality": 47,
+        "switches": 0,
+        "work": 701338
+      },
+      "completion": {
+        "gain": 113,
+        "n": 192,
+        "quality": 113,
+        "switches": 0,
+        "work": 700315
+      },
+      "guarantee": {
+        "gain": 97,
+        "n": 192,
+        "quality": 97,
+        "switches": 0,
+        "work": 716324
+      },
+      "learn": {
+        "gain": 114,
+        "n": 192,
+        "quality": 114,
+        "switches": 23,
+        "work": 728190
+      },
+      "oracle_free": {
+        "gain": 156,
+        "n": 192,
+        "quality": 156,
+        "switches": 0,
+        "work": 694258
+      },
+      "oracle_paid": {
+        "gain": 156,
+        "n": 192,
+        "quality": 156,
+        "switches": 0,
+        "work": 728569
+      },
+      "pair": {
+        "gain": 113,
+        "n": 192,
+        "quality": 113,
+        "switches": 0,
+        "work": 700315
+      },
+      "reach": {
+        "gain": 92,
+        "n": 192,
+        "quality": 92,
+        "switches": 0,
+        "work": 700769
+      },
+      "terminal": {
+        "gain": 78,
+        "n": 192,
+        "quality": 78,
+        "switches": 0,
+        "work": 716709
+      },
+      "uniform": {
+        "gain": 93,
+        "n": 192,
+        "quality": 93,
+        "switches": 0,
+        "work": 700706
+      },
+      "upper_safe": {
+        "gain": 78,
+        "n": 192,
+        "quality": 78,
+        "switches": 0,
+        "work": 726132
+      }
+    },
+    "oracle_subset_risk": {
+      "groups": 192,
+      "loss_upper": 0.22182,
+      "miss_upper": 0.856302,
+      "missed_opportunity_owners": 42,
+      "oracle_opportunity_owners": 59,
+      "paired_mean_gain_lower": -0.046958,
+      "per_tail_level": "1/320",
+      "switched_loss_owners": 0,
+      "switched_owners": 23
+    },
+    "risk": {
+      "groups": 768,
+      "loss_upper": 0.093141,
+      "paired_mean_gain_lower": 0.008152,
+      "risk_level": "1/320",
+      "switched_loss_owners": 0,
+      "switched_owners": 59,
+      "switched_tie_owners": 21,
+      "switched_win_owners": 38
+    },
+    "sums": {
+      "new_slots": 2177,
+      "reveal_work": 3401845,
+      "screen_work": 1506734,
+      "unaffected": 3710
+    }
+  },
+  "row_proof_independently_replayed": false,
+  "zero_filter_source_order_check": true
+}

@@ -1,0 +1,780 @@
+{
+  "budget_lattice": {
+    "incorrect": 0,
+    "min_qualified": 648,
+    "qualified": 1401,
+    "tested_caps": 2049
+  },
+  "budgets": [
+    128,
+    256,
+    512,
+    1024,
+    4096
+  ],
+  "calibration": {
+    "fixed_targeted": {
+      "0.4": [
+        156,
+        105135,
+        270
+      ],
+      "0.6": [
+        152,
+        105236,
+        270
+      ],
+      "0.8": [
+        152,
+        105242,
+        270
+      ]
+    },
+    "guard_first": {
+      "0.4": [
+        194,
+        70008,
+        270
+      ],
+      "0.6": [
+        194,
+        70014,
+        270
+      ],
+      "0.8": [
+        194,
+        70036,
+        270
+      ]
+    },
+    "guard_retry": {
+      "0.4": [
+        204,
+        62819,
+        270
+      ],
+      "0.6": [
+        204,
+        62850,
+        270
+      ],
+      "0.8": [
+        204,
+        62871,
+        270
+      ]
+    },
+    "recurrent": {
+      "0.4": [
+        157,
+        106909,
+        270
+      ],
+      "0.6": [
+        152,
+        107047,
+        270
+      ],
+      "0.8": [
+        152,
+        107049,
+        270
+      ]
+    },
+    "static_minimal": {
+      "0.4": [
+        138,
+        117500,
+        270
+      ],
+      "0.6": [
+        136,
+        117604,
+        270
+      ],
+      "0.8": [
+        136,
+        117658,
+        270
+      ]
+    }
+  },
+  "calibration_seeds": [
+    96101,
+    96107
+  ],
+  "chosen_split_calibration_only": {
+    "fixed_targeted": 0.4,
+    "guard_first": 0.4,
+    "guard_retry": 0.4,
+    "recurrent": 0.4,
+    "static_minimal": 0.4
+  },
+  "full_budget_median_work": {
+    "active_large": {
+      "fixed_targeted": 934,
+      "guard_first": 632,
+      "guard_retry": 631,
+      "recurrent": 1146,
+      "static_minimal": 721
+    },
+    "both_active": {
+      "fixed_targeted": 2472,
+      "guard_first": 1081,
+      "guard_retry": 1080,
+      "recurrent": 2151.0,
+      "static_minimal": 1035
+    },
+    "conflict_guard": {
+      "fixed_targeted": 211,
+      "guard_first": 107,
+      "guard_retry": 103,
+      "recurrent": 183,
+      "static_minimal": 926
+    },
+    "direct": {
+      "fixed_targeted": 34,
+      "guard_first": 34,
+      "guard_retry": 34,
+      "recurrent": 34,
+      "static_minimal": 34
+    },
+    "heavy_guard": {
+      "fixed_targeted": 785,
+      "guard_first": 799,
+      "guard_retry": 538,
+      "recurrent": 1206,
+      "static_minimal": 753
+    },
+    "inactive_large": {
+      "fixed_targeted": 535,
+      "guard_first": 230,
+      "guard_retry": 229,
+      "recurrent": 722,
+      "static_minimal": 798
+    },
+    "missing_guard": {
+      "fixed_targeted": 193,
+      "guard_first": 85,
+      "guard_retry": 85,
+      "recurrent": 168,
+      "static_minimal": 872
+    },
+    "stale_inactive": {
+      "fixed_targeted": 440,
+      "guard_first": 15,
+      "guard_retry": 15,
+      "recurrent": 136,
+      "static_minimal": 482
+    },
+    "unguarded": {
+      "fixed_targeted": 386,
+      "guard_first": 221,
+      "guard_retry": 221,
+      "recurrent": 450,
+      "static_minimal": 221
+    }
+  },
+  "held": {
+    "fixed_targeted": {
+      "abstain": 169,
+      "attempts": 405,
+      "correct": 236,
+      "unsafe": 0,
+      "work": 159807
+    },
+    "guard_first": {
+      "abstain": 117,
+      "attempts": 405,
+      "correct": 288,
+      "unsafe": 0,
+      "work": 106075
+    },
+    "guard_retry": {
+      "abstain": 105,
+      "attempts": 405,
+      "correct": 300,
+      "unsafe": 0,
+      "work": 99816
+    },
+    "recurrent": {
+      "abstain": 163,
+      "attempts": 405,
+      "correct": 242,
+      "unsafe": 0,
+      "work": 159472
+    },
+    "static_minimal": {
+      "abstain": 201,
+      "attempts": 405,
+      "correct": 204,
+      "unsafe": 0,
+      "work": 174649
+    }
+  },
+  "held_by_budget": {
+    "1024": {
+      "fixed_targeted": {
+        "abstain": 14,
+        "attempts": 81,
+        "correct": 67,
+        "unsafe": 0,
+        "work": 40250
+      },
+      "guard_first": {
+        "abstain": 12,
+        "attempts": 81,
+        "correct": 69,
+        "unsafe": 0,
+        "work": 26936
+      },
+      "guard_retry": {
+        "abstain": 10,
+        "attempts": 81,
+        "correct": 71,
+        "unsafe": 0,
+        "work": 25467
+      },
+      "recurrent": {
+        "abstain": 20,
+        "attempts": 81,
+        "correct": 61,
+        "unsafe": 0,
+        "work": 40674
+      },
+      "static_minimal": {
+        "abstain": 25,
+        "attempts": 81,
+        "correct": 56,
+        "unsafe": 0,
+        "work": 47873
+      }
+    },
+    "128": {
+      "fixed_targeted": {
+        "abstain": 61,
+        "attempts": 81,
+        "correct": 20,
+        "unsafe": 0,
+        "work": 9247
+      },
+      "guard_first": {
+        "abstain": 53,
+        "attempts": 81,
+        "correct": 28,
+        "unsafe": 0,
+        "work": 7960
+      },
+      "guard_retry": {
+        "abstain": 44,
+        "attempts": 81,
+        "correct": 37,
+        "unsafe": 0,
+        "work": 7684
+      },
+      "recurrent": {
+        "abstain": 55,
+        "attempts": 81,
+        "correct": 26,
+        "unsafe": 0,
+        "work": 9008
+      },
+      "static_minimal": {
+        "abstain": 71,
+        "attempts": 81,
+        "correct": 10,
+        "unsafe": 0,
+        "work": 9317
+      }
+    },
+    "256": {
+      "fixed_targeted": {
+        "abstain": 57,
+        "attempts": 81,
+        "correct": 24,
+        "unsafe": 0,
+        "work": 17281
+      },
+      "guard_first": {
+        "abstain": 31,
+        "attempts": 81,
+        "correct": 50,
+        "unsafe": 0,
+        "work": 12730
+      },
+      "guard_retry": {
+        "abstain": 31,
+        "attempts": 81,
+        "correct": 50,
+        "unsafe": 0,
+        "work": 12692
+      },
+      "recurrent": {
+        "abstain": 50,
+        "attempts": 81,
+        "correct": 31,
+        "unsafe": 0,
+        "work": 16252
+      },
+      "static_minimal": {
+        "abstain": 62,
+        "attempts": 81,
+        "correct": 19,
+        "unsafe": 0,
+        "work": 17781
+      }
+    },
+    "4096": {
+      "fixed_targeted": {
+        "abstain": 4,
+        "attempts": 81,
+        "correct": 77,
+        "unsafe": 0,
+        "work": 63863
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 81,
+        "correct": 81,
+        "unsafe": 0,
+        "work": 39568
+      },
+      "guard_retry": {
+        "abstain": 0,
+        "attempts": 81,
+        "correct": 81,
+        "unsafe": 0,
+        "work": 35254
+      },
+      "recurrent": {
+        "abstain": 3,
+        "attempts": 81,
+        "correct": 78,
+        "unsafe": 0,
+        "work": 66594
+      },
+      "static_minimal": {
+        "abstain": 0,
+        "attempts": 81,
+        "correct": 81,
+        "unsafe": 0,
+        "work": 69405
+      }
+    },
+    "512": {
+      "fixed_targeted": {
+        "abstain": 33,
+        "attempts": 81,
+        "correct": 48,
+        "unsafe": 0,
+        "work": 29166
+      },
+      "guard_first": {
+        "abstain": 21,
+        "attempts": 81,
+        "correct": 60,
+        "unsafe": 0,
+        "work": 18881
+      },
+      "guard_retry": {
+        "abstain": 20,
+        "attempts": 81,
+        "correct": 61,
+        "unsafe": 0,
+        "work": 18719
+      },
+      "recurrent": {
+        "abstain": 35,
+        "attempts": 81,
+        "correct": 46,
+        "unsafe": 0,
+        "work": 26944
+      },
+      "static_minimal": {
+        "abstain": 43,
+        "attempts": 81,
+        "correct": 38,
+        "unsafe": 0,
+        "work": 30273
+      }
+    }
+  },
+  "held_by_family": {
+    "active_large": {
+      "fixed_targeted": {
+        "abstain": 31,
+        "attempts": 45,
+        "correct": 14,
+        "unsafe": 0,
+        "work": 30604
+      },
+      "guard_first": {
+        "abstain": 26,
+        "attempts": 45,
+        "correct": 19,
+        "unsafe": 0,
+        "work": 23211
+      },
+      "guard_retry": {
+        "abstain": 26,
+        "attempts": 45,
+        "correct": 19,
+        "unsafe": 0,
+        "work": 23136
+      },
+      "recurrent": {
+        "abstain": 34,
+        "attempts": 45,
+        "correct": 11,
+        "unsafe": 0,
+        "work": 32734
+      },
+      "static_minimal": {
+        "abstain": 27,
+        "attempts": 45,
+        "correct": 18,
+        "unsafe": 0,
+        "work": 24107
+      }
+    },
+    "both_active": {
+      "fixed_targeted": {
+        "abstain": 34,
+        "attempts": 45,
+        "correct": 11,
+        "unsafe": 0,
+        "work": 37623
+      },
+      "guard_first": {
+        "abstain": 28,
+        "attempts": 45,
+        "correct": 17,
+        "unsafe": 0,
+        "work": 25731
+      },
+      "guard_retry": {
+        "abstain": 28,
+        "attempts": 45,
+        "correct": 17,
+        "unsafe": 0,
+        "work": 25713
+      },
+      "recurrent": {
+        "abstain": 33,
+        "attempts": 45,
+        "correct": 12,
+        "unsafe": 0,
+        "work": 34844
+      },
+      "static_minimal": {
+        "abstain": 28,
+        "attempts": 45,
+        "correct": 17,
+        "unsafe": 0,
+        "work": 24918
+      }
+    },
+    "conflict_guard": {
+      "fixed_targeted": {
+        "abstain": 7,
+        "attempts": 45,
+        "correct": 38,
+        "unsafe": 0,
+        "work": 8969
+      },
+      "guard_first": {
+        "abstain": 9,
+        "attempts": 45,
+        "correct": 36,
+        "unsafe": 0,
+        "work": 5004
+      },
+      "guard_retry": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 4635
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 7925
+      },
+      "static_minimal": {
+        "abstain": 26,
+        "attempts": 45,
+        "correct": 19,
+        "unsafe": 0,
+        "work": 22882
+      }
+    },
+    "direct": {
+      "fixed_targeted": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1325
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1325
+      },
+      "guard_retry": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1325
+      },
+      "recurrent": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1325
+      },
+      "static_minimal": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 1325
+      }
+    },
+    "heavy_guard": {
+      "fixed_targeted": {
+        "abstain": 29,
+        "attempts": 45,
+        "correct": 16,
+        "unsafe": 0,
+        "work": 22697
+      },
+      "guard_first": {
+        "abstain": 28,
+        "attempts": 45,
+        "correct": 17,
+        "unsafe": 0,
+        "work": 25447
+      },
+      "guard_retry": {
+        "abstain": 25,
+        "attempts": 45,
+        "correct": 20,
+        "unsafe": 0,
+        "work": 19684
+      },
+      "recurrent": {
+        "abstain": 32,
+        "attempts": 45,
+        "correct": 13,
+        "unsafe": 0,
+        "work": 28063
+      },
+      "static_minimal": {
+        "abstain": 28,
+        "attempts": 45,
+        "correct": 17,
+        "unsafe": 0,
+        "work": 24717
+      }
+    },
+    "inactive_large": {
+      "fixed_targeted": {
+        "abstain": 23,
+        "attempts": 45,
+        "correct": 22,
+        "unsafe": 0,
+        "work": 16962
+      },
+      "guard_first": {
+        "abstain": 11,
+        "attempts": 45,
+        "correct": 34,
+        "unsafe": 0,
+        "work": 9202
+      },
+      "guard_retry": {
+        "abstain": 11,
+        "attempts": 45,
+        "correct": 34,
+        "unsafe": 0,
+        "work": 9168
+      },
+      "recurrent": {
+        "abstain": 25,
+        "attempts": 45,
+        "correct": 20,
+        "unsafe": 0,
+        "work": 20667
+      },
+      "static_minimal": {
+        "abstain": 27,
+        "attempts": 45,
+        "correct": 18,
+        "unsafe": 0,
+        "work": 22271
+      }
+    },
+    "missing_guard": {
+      "fixed_targeted": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 8539
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 3825
+      },
+      "guard_retry": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 3825
+      },
+      "recurrent": {
+        "abstain": 6,
+        "attempts": 45,
+        "correct": 39,
+        "unsafe": 0,
+        "work": 7574
+      },
+      "static_minimal": {
+        "abstain": 27,
+        "attempts": 45,
+        "correct": 18,
+        "unsafe": 0,
+        "work": 23030
+      }
+    },
+    "stale_inactive": {
+      "fixed_targeted": {
+        "abstain": 19,
+        "attempts": 45,
+        "correct": 26,
+        "unsafe": 0,
+        "work": 15732
+      },
+      "guard_first": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 675
+      },
+      "guard_retry": {
+        "abstain": 0,
+        "attempts": 45,
+        "correct": 45,
+        "unsafe": 0,
+        "work": 675
+      },
+      "recurrent": {
+        "abstain": 4,
+        "attempts": 45,
+        "correct": 41,
+        "unsafe": 0,
+        "work": 6913
+      },
+      "static_minimal": {
+        "abstain": 23,
+        "attempts": 45,
+        "correct": 22,
+        "unsafe": 0,
+        "work": 19744
+      }
+    },
+    "unguarded": {
+      "fixed_targeted": {
+        "abstain": 20,
+        "attempts": 45,
+        "correct": 25,
+        "unsafe": 0,
+        "work": 17356
+      },
+      "guard_first": {
+        "abstain": 15,
+        "attempts": 45,
+        "correct": 30,
+        "unsafe": 0,
+        "work": 11655
+      },
+      "guard_retry": {
+        "abstain": 15,
+        "attempts": 45,
+        "correct": 30,
+        "unsafe": 0,
+        "work": 11655
+      },
+      "recurrent": {
+        "abstain": 23,
+        "attempts": 45,
+        "correct": 22,
+        "unsafe": 0,
+        "work": 19427
+      },
+      "static_minimal": {
+        "abstain": 15,
+        "attempts": 45,
+        "correct": 30,
+        "unsafe": 0,
+        "work": 11655
+      }
+    }
+  },
+  "held_seeds": [
+    96113,
+    96119,
+    96127
+  ],
+  "held_unique_structural_triple_sets": 77,
+  "held_worlds": 81,
+  "hkb_blob_git_sha1": "c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31",
+  "paired_retry_vs_controls": {
+    "fixed_targeted": {
+      "both": 235,
+      "control_only": 1,
+      "neither": 104,
+      "retry_only": 65
+    },
+    "guard_first": {
+      "both": 288,
+      "control_only": 0,
+      "neither": 105,
+      "retry_only": 12
+    },
+    "recurrent": {
+      "both": 242,
+      "control_only": 0,
+      "neither": 105,
+      "retry_only": 58
+    },
+    "static_minimal": {
+      "both": 204,
+      "control_only": 0,
+      "neither": 105,
+      "retry_only": 96
+    }
+  },
+  "retry_fraction_fixed": 0.35,
+  "retry_status_counts": {
+    "extended_verified": 19,
+    "extension_partial": 12,
+    "new_view_work_budget": 2,
+    "not_requested": 372
+  },
+  "scope": "fresh structurally randomized synthetic facts on actual pinned HKB core; detached read-only, no native or learned law claim",
+  "unsafe_discrepancies": []
+}

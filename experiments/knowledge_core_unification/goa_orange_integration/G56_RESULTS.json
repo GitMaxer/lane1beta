@@ -1,0 +1,875 @@
+{
+  "caveat": "Actual HKB current source API over controlled explicit multi-query roles, per-plan result objects identical to serial. Packet+frame bytes are logical current cache volume, not RSS. No cross-call authority, geometric only, no source truth of unread.",
+  "summary": {
+    "1": {
+      "best_first": {
+        "panels": 6,
+        "serial_calls": 150,
+        "actual_calls": 150,
+        "serial_inspected": 150,
+        "actual_inspected": 150,
+        "serial_bytes": 225712,
+        "actual_bytes": 225712,
+        "correct": 6,
+        "median_speed": 0.8745534691967776,
+        "wins": 2
+      },
+      "fixed": {
+        "panels": 6,
+        "serial_calls": 378,
+        "actual_calls": 378,
+        "serial_inspected": 378,
+        "actual_inspected": 378,
+        "serial_bytes": 569137,
+        "actual_bytes": 569137,
+        "correct": 6,
+        "median_speed": 0.8668378854269504,
+        "wins": 1
+      },
+      "lazy_vs_full_union": {
+        "lazy_actual": 150,
+        "full_actual": 378,
+        "median_full_over_lazy": 1.4139454247569618
+      }
+    },
+    "4": {
+      "best_first": {
+        "panels": 6,
+        "serial_calls": 600,
+        "actual_calls": 232,
+        "serial_inspected": 600,
+        "actual_inspected": 232,
+        "serial_bytes": 903176,
+        "actual_bytes": 348827,
+        "correct": 24,
+        "median_speed": 1.051038085193472,
+        "wins": 3
+      },
+      "fixed": {
+        "panels": 6,
+        "serial_calls": 1512,
+        "actual_calls": 432,
+        "serial_inspected": 1512,
+        "actual_inspected": 432,
+        "serial_bytes": 2276768,
+        "actual_bytes": 650081,
+        "correct": 24,
+        "median_speed": 1.7145885640893699,
+        "wins": 6
+      },
+      "lazy_vs_full_union": {
+        "lazy_actual": 232,
+        "full_actual": 432,
+        "median_full_over_lazy": 1.0445644735742903
+      }
+    },
+    "8": {
+      "best_first": {
+        "panels": 6,
+        "serial_calls": 1200,
+        "actual_calls": 336,
+        "serial_inspected": 1200,
+        "actual_inspected": 336,
+        "serial_bytes": 1806281,
+        "actual_bytes": 504830,
+        "correct": 48,
+        "median_speed": 1.05749615416195,
+        "wins": 3
+      },
+      "fixed": {
+        "panels": 6,
+        "serial_calls": 3024,
+        "actual_calls": 504,
+        "serial_inspected": 3024,
+        "actual_inspected": 504,
+        "serial_bytes": 4553467,
+        "actual_bytes": 757955,
+        "correct": 48,
+        "median_speed": 1.52119062519936,
+        "wins": 5
+      },
+      "lazy_vs_full_union": {
+        "lazy_actual": 336,
+        "full_actual": 504,
+        "median_full_over_lazy": 1.0699410687480455
+      }
+    },
+    "16": {
+      "best_first": {
+        "panels": 6,
+        "serial_calls": 2400,
+        "actual_calls": 526,
+        "serial_inspected": 2400,
+        "actual_inspected": 526,
+        "serial_bytes": 3614039,
+        "actual_bytes": 791244,
+        "correct": 96,
+        "median_speed": 1.3407870613349693,
+        "wins": 6
+      },
+      "fixed": {
+        "panels": 6,
+        "serial_calls": 6048,
+        "actual_calls": 648,
+        "serial_inspected": 6048,
+        "actual_inspected": 648,
+        "serial_bytes": 9108586,
+        "actual_bytes": 975211,
+        "correct": 96,
+        "median_speed": 1.6447839143599419,
+        "wins": 6
+      },
+      "lazy_vs_full_union": {
+        "lazy_actual": 526,
+        "full_actual": 648,
+        "median_full_over_lazy": 1.6194149774270332
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 23003,
+      "n": 8,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 13,
+        "actual_calls": 13,
+        "serial_inspected": 13,
+        "actual_inspected": 13,
+        "serial_bytes": 19472,
+        "actual_bytes": 19472,
+        "serial_ms": 6.503859998701955,
+        "batch_ms": 10.221971999271773,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 19472
+      },
+      "fixed": {
+        "serial_calls": 27,
+        "actual_calls": 27,
+        "serial_inspected": 27,
+        "actual_inspected": 27,
+        "serial_bytes": 40460,
+        "actual_bytes": 40460,
+        "serial_ms": 11.226134998651105,
+        "batch_ms": 13.321768999958294,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 40460
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 8,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 52,
+        "actual_calls": 24,
+        "serial_inspected": 52,
+        "actual_inspected": 24,
+        "serial_bytes": 77908,
+        "actual_bytes": 35965,
+        "serial_ms": 28.185275001305854,
+        "batch_ms": 25.511837000522064,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 35965
+      },
+      "fixed": {
+        "serial_calls": 108,
+        "actual_calls": 36,
+        "serial_inspected": 108,
+        "actual_inspected": 36,
+        "serial_bytes": 161784,
+        "actual_bytes": 53937,
+        "serial_ms": 41.971480000938755,
+        "batch_ms": 31.58894799889822,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 53937
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 8,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 104,
+        "actual_calls": 42,
+        "serial_inspected": 104,
+        "actual_inspected": 42,
+        "serial_bytes": 155761,
+        "actual_bytes": 62909,
+        "serial_ms": 113.04046000077506,
+        "batch_ms": 57.973569999376195,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 62909
+      },
+      "fixed": {
+        "serial_calls": 216,
+        "actual_calls": 48,
+        "serial_inspected": 216,
+        "actual_inspected": 48,
+        "serial_bytes": 323505,
+        "actual_bytes": 71897,
+        "serial_ms": 89.93717699922854,
+        "batch_ms": 64.80332700084546,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 71897
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 8,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 208,
+        "actual_calls": 72,
+        "serial_inspected": 208,
+        "actual_inspected": 72,
+        "serial_bytes": 311838,
+        "actual_bytes": 108109,
+        "serial_ms": 138.58497499859368,
+        "batch_ms": 102.61529399940628,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 108109
+      },
+      "fixed": {
+        "serial_calls": 432,
+        "actual_calls": 72,
+        "serial_inspected": 432,
+        "actual_inspected": 72,
+        "serial_bytes": 647239,
+        "actual_bytes": 108109,
+        "serial_ms": 381.9844249992457,
+        "batch_ms": 163.62140100136457,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 108109
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 32,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 37,
+        "actual_calls": 37,
+        "serial_inspected": 37,
+        "actual_inspected": 37,
+        "serial_bytes": 55793,
+        "actual_bytes": 55793,
+        "serial_ms": 18.55341499867791,
+        "batch_ms": 21.204691998718772,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 55793
+      },
+      "fixed": {
+        "serial_calls": 99,
+        "actual_calls": 99,
+        "serial_inspected": 99,
+        "actual_inspected": 99,
+        "serial_bytes": 149270,
+        "actual_bytes": 149270,
+        "serial_ms": 31.372153000120306,
+        "batch_ms": 52.860468000289984,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 149270
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 32,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 148,
+        "actual_calls": 50,
+        "serial_inspected": 148,
+        "actual_inspected": 50,
+        "serial_bytes": 223114,
+        "actual_bytes": 75312,
+        "serial_ms": 77.04437700158451,
+        "batch_ms": 77.25419099915598,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 75312
+      },
+      "fixed": {
+        "serial_calls": 396,
+        "actual_calls": 108,
+        "serial_inspected": 396,
+        "actual_inspected": 108,
+        "serial_bytes": 596998,
+        "actual_bytes": 162733,
+        "serial_ms": 198.9748129999498,
+        "batch_ms": 105.10722799881478,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 162733
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 32,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 296,
+        "actual_calls": 68,
+        "serial_inspected": 296,
+        "actual_inspected": 68,
+        "serial_bytes": 446191,
+        "actual_bytes": 102326,
+        "serial_ms": 184.23379000159912,
+        "batch_ms": 201.73359899854404,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 102326
+      },
+      "fixed": {
+        "serial_calls": 792,
+        "actual_calls": 120,
+        "serial_inspected": 792,
+        "actual_inspected": 120,
+        "serial_bytes": 1194003,
+        "actual_bytes": 180704,
+        "serial_ms": 431.0943530017539,
+        "batch_ms": 206.1866710009781,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 180704
+      }
+    },
+    {
+      "seed": 23003,
+      "n": 32,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 592,
+        "actual_calls": 104,
+        "serial_inspected": 592,
+        "actual_inspected": 104,
+        "serial_bytes": 892626,
+        "actual_bytes": 156645,
+        "serial_ms": 588.2079870007146,
+        "batch_ms": 276.45853600006376,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 156645
+      },
+      "fixed": {
+        "serial_calls": 1584,
+        "actual_calls": 144,
+        "serial_inspected": 1584,
+        "actual_inspected": 144,
+        "serial_bytes": 2388462,
+        "actual_bytes": 216942,
+        "serial_ms": 590.713744999448,
+        "batch_ms": 454.5855100004701,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 216942
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 8,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 13,
+        "actual_calls": 13,
+        "serial_inspected": 13,
+        "actual_inspected": 13,
+        "serial_bytes": 19468,
+        "actual_bytes": 19468,
+        "serial_ms": 6.679361998976674,
+        "batch_ms": 7.641071000762167,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 19468
+      },
+      "fixed": {
+        "serial_calls": 27,
+        "actual_calls": 27,
+        "serial_inspected": 27,
+        "actual_inspected": 27,
+        "serial_bytes": 40431,
+        "actual_bytes": 40431,
+        "serial_ms": 9.490397000263329,
+        "batch_ms": 10.22648900107015,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 40431
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 8,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 52,
+        "actual_calls": 28,
+        "serial_inspected": 52,
+        "actual_inspected": 28,
+        "serial_bytes": 77913,
+        "actual_bytes": 41940,
+        "serial_ms": 26.940912999634747,
+        "batch_ms": 23.781526999300695,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 41940
+      },
+      "fixed": {
+        "serial_calls": 108,
+        "actual_calls": 36,
+        "serial_inspected": 108,
+        "actual_inspected": 36,
+        "serial_bytes": 161806,
+        "actual_bytes": 53923,
+        "serial_ms": 36.47494500000903,
+        "batch_ms": 26.46315899983165,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 53923
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 8,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 104,
+        "actual_calls": 44,
+        "serial_inspected": 104,
+        "actual_inspected": 44,
+        "serial_bytes": 155822,
+        "actual_bytes": 65917,
+        "serial_ms": 53.99376300010772,
+        "batch_ms": 43.918110999584314,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 65917
+      },
+      "fixed": {
+        "serial_calls": 216,
+        "actual_calls": 48,
+        "serial_inspected": 216,
+        "actual_inspected": 48,
+        "serial_bytes": 323582,
+        "actual_bytes": 71911,
+        "serial_ms": 85.81016999960411,
+        "batch_ms": 102.62858100031735,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 71911
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 8,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 208,
+        "actual_calls": 72,
+        "serial_inspected": 208,
+        "actual_inspected": 72,
+        "serial_bytes": 311892,
+        "actual_bytes": 108102,
+        "serial_ms": 117.3222919987893,
+        "batch_ms": 88.19567899990943,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 108102
+      },
+      "fixed": {
+        "serial_calls": 432,
+        "actual_calls": 72,
+        "serial_inspected": 432,
+        "actual_inspected": 72,
+        "serial_bytes": 647487,
+        "actual_bytes": 108102,
+        "serial_ms": 192.22054700003355,
+        "batch_ms": 124.13424199985457,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 108102
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 32,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 37,
+        "actual_calls": 37,
+        "serial_inspected": 37,
+        "actual_inspected": 37,
+        "serial_bytes": 55778,
+        "actual_bytes": 55778,
+        "serial_ms": 30.826145000901306,
+        "batch_ms": 26.362598000559956,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 55778
+      },
+      "fixed": {
+        "serial_calls": 99,
+        "actual_calls": 99,
+        "serial_inspected": 99,
+        "actual_inspected": 99,
+        "serial_bytes": 149254,
+        "actual_bytes": 149254,
+        "serial_ms": 30.120370000076946,
+        "batch_ms": 39.267954000024474,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 149254
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 32,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 148,
+        "actual_calls": 52,
+        "serial_inspected": 148,
+        "actual_inspected": 52,
+        "serial_bytes": 223175,
+        "actual_bytes": 78347,
+        "serial_ms": 90.97205299985944,
+        "batch_ms": 167.46774300008838,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 78347
+      },
+      "fixed": {
+        "serial_calls": 396,
+        "actual_calls": 108,
+        "serial_inspected": 396,
+        "actual_inspected": 108,
+        "serial_bytes": 597088,
+        "actual_bytes": 162751,
+        "serial_ms": 226.25866800080985,
+        "batch_ms": 101.04140499970526,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 162751
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 32,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 296,
+        "actual_calls": 68,
+        "serial_inspected": 296,
+        "actual_inspected": 68,
+        "serial_bytes": 446348,
+        "actual_bytes": 102381,
+        "serial_ms": 186.8909849999909,
+        "batch_ms": 220.75165899877902,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 102381
+      },
+      "fixed": {
+        "serial_calls": 792,
+        "actual_calls": 120,
+        "serial_inspected": 792,
+        "actual_inspected": 120,
+        "serial_bytes": 1194195,
+        "actual_bytes": 180735,
+        "serial_ms": 269.8023990014917,
+        "batch_ms": 167.11455999939062,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 180735
+      }
+    },
+    {
+      "seed": 23011,
+      "n": 32,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 592,
+        "actual_calls": 106,
+        "serial_inspected": 592,
+        "actual_inspected": 106,
+        "serial_bytes": 892825,
+        "actual_bytes": 159647,
+        "serial_ms": 376.5991650016076,
+        "batch_ms": 312.9638150003302,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 159647
+      },
+      "fixed": {
+        "serial_calls": 1584,
+        "actual_calls": 144,
+        "serial_inspected": 1584,
+        "actual_inspected": 144,
+        "serial_bytes": 2388602,
+        "actual_bytes": 216947,
+        "serial_ms": 1261.3983690007444,
+        "batch_ms": 724.4925239992881,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 216947
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 8,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 13,
+        "actual_calls": 13,
+        "serial_inspected": 13,
+        "actual_inspected": 13,
+        "serial_bytes": 19462,
+        "actual_bytes": 19462,
+        "serial_ms": 9.348674999273499,
+        "batch_ms": 12.801500999557902,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 19462
+      },
+      "fixed": {
+        "serial_calls": 27,
+        "actual_calls": 27,
+        "serial_inspected": 27,
+        "actual_inspected": 27,
+        "serial_bytes": 40427,
+        "actual_bytes": 40427,
+        "serial_ms": 15.115963999051019,
+        "batch_ms": 14.735263999682502,
+        "inventory": 27,
+        "correct": 1,
+        "actual_frame_cache_bytes": 40427
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 8,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 52,
+        "actual_calls": 26,
+        "serial_inspected": 52,
+        "actual_inspected": 26,
+        "serial_bytes": 77919,
+        "actual_bytes": 38962,
+        "serial_ms": 85.37239100041916,
+        "batch_ms": 75.50549000006868,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 38962
+      },
+      "fixed": {
+        "serial_calls": 108,
+        "actual_calls": 36,
+        "serial_inspected": 108,
+        "actual_inspected": 36,
+        "serial_bytes": 161829,
+        "actual_bytes": 53943,
+        "serial_ms": 113.24392299866304,
+        "batch_ms": 73.72113000019453,
+        "inventory": 36,
+        "correct": 4,
+        "actual_frame_cache_bytes": 53943
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 8,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 104,
+        "actual_calls": 42,
+        "serial_inspected": 104,
+        "actual_inspected": 42,
+        "serial_bytes": 155831,
+        "actual_bytes": 62936,
+        "serial_ms": 134.4065289995342,
+        "batch_ms": 146.28806300061115,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 62936
+      },
+      "fixed": {
+        "serial_calls": 216,
+        "actual_calls": 48,
+        "serial_inspected": 216,
+        "actual_inspected": 48,
+        "serial_bytes": 323636,
+        "actual_bytes": 71930,
+        "serial_ms": 109.20700799943006,
+        "batch_ms": 64.97859100090864,
+        "inventory": 48,
+        "correct": 8,
+        "actual_frame_cache_bytes": 71930
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 8,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 208,
+        "actual_calls": 68,
+        "serial_inspected": 208,
+        "actual_inspected": 68,
+        "serial_bytes": 311912,
+        "actual_bytes": 102140,
+        "serial_ms": 386.64446199982194,
+        "batch_ms": 137.60138299949176,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 102140
+      },
+      "fixed": {
+        "serial_calls": 432,
+        "actual_calls": 72,
+        "serial_inspected": 432,
+        "actual_inspected": 72,
+        "serial_bytes": 647557,
+        "actual_bytes": 108127,
+        "serial_ms": 326.49751499957347,
+        "batch_ms": 123.39873000018997,
+        "inventory": 72,
+        "correct": 16,
+        "actual_frame_cache_bytes": 108127
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 32,
+      "queries": 1,
+      "best_first": {
+        "serial_calls": 37,
+        "actual_calls": 37,
+        "serial_inspected": 37,
+        "actual_inspected": 37,
+        "serial_bytes": 55739,
+        "actual_bytes": 55739,
+        "serial_ms": 53.56261300039478,
+        "batch_ms": 41.70737599997665,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 55739
+      },
+      "fixed": {
+        "serial_calls": 99,
+        "actual_calls": 99,
+        "serial_inspected": 99,
+        "actual_inspected": 99,
+        "serial_bytes": 149295,
+        "actual_bytes": 149295,
+        "serial_ms": 117.88141599936353,
+        "batch_ms": 132.30463800027792,
+        "inventory": 99,
+        "correct": 1,
+        "actual_frame_cache_bytes": 149295
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 32,
+      "queries": 4,
+      "best_first": {
+        "serial_calls": 148,
+        "actual_calls": 52,
+        "serial_inspected": 148,
+        "actual_inspected": 52,
+        "serial_bytes": 223147,
+        "actual_bytes": 78301,
+        "serial_ms": 134.628881000026,
+        "batch_ms": 236.91913199945702,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 78301
+      },
+      "fixed": {
+        "serial_calls": 396,
+        "actual_calls": 108,
+        "serial_inspected": 396,
+        "actual_inspected": 108,
+        "serial_bytes": 597263,
+        "actual_bytes": 162794,
+        "serial_ms": 281.9962840003427,
+        "batch_ms": 142.39187500061234,
+        "inventory": 108,
+        "correct": 4,
+        "actual_frame_cache_bytes": 162794
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 32,
+      "queries": 8,
+      "best_first": {
+        "serial_calls": 296,
+        "actual_calls": 72,
+        "serial_inspected": 296,
+        "actual_inspected": 72,
+        "serial_bytes": 446328,
+        "actual_bytes": 108361,
+        "serial_ms": 202.77012299993658,
+        "batch_ms": 169.5101289988088,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 108361
+      },
+      "fixed": {
+        "serial_calls": 792,
+        "actual_calls": 120,
+        "serial_inspected": 792,
+        "actual_inspected": 120,
+        "serial_bytes": 1194546,
+        "actual_bytes": 180778,
+        "serial_ms": 305.30242699933297,
+        "batch_ms": 213.81136200034234,
+        "inventory": 120,
+        "correct": 8,
+        "actual_frame_cache_bytes": 180778
+      }
+    },
+    {
+      "seed": 23017,
+      "n": 32,
+      "queries": 16,
+      "best_first": {
+        "serial_calls": 592,
+        "actual_calls": 104,
+        "serial_inspected": 592,
+        "actual_inspected": 104,
+        "serial_bytes": 892946,
+        "actual_bytes": 156601,
+        "serial_ms": 368.2617710001068,
+        "batch_ms": 276.6712299999199,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 156601
+      },
+      "fixed": {
+        "serial_calls": 1584,
+        "actual_calls": 144,
+        "serial_inspected": 1584,
+        "actual_inspected": 144,
+        "serial_bytes": 2389239,
+        "actual_bytes": 216984,
+        "serial_ms": 632.3254380004073,
+        "batch_ms": 455.48889600104303,
+        "inventory": 144,
+        "correct": 16,
+        "actual_frame_cache_bytes": 216984
+      }
+    }
+  ]
+}

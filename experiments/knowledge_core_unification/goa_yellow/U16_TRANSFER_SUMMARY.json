@@ -1,0 +1,1200 @@
+{
+  "reference_commit": "8cfbb195f8884e46a73074b7478d3adc4c03ca13",
+  "source_files_pinned": 62,
+  "fixture_rows": 918,
+  "actual_upstream_learnt_laws": [
+    {
+      "key": "h/mode/day",
+      "path": [
+        "a",
+        "b"
+      ],
+      "head": "h",
+      "guard": [
+        "mode",
+        "day"
+      ],
+      "fit_versions": [
+        [
+          "area/00",
+          "28007071c469235bc78706a9d6367431fa2eb9d29d89653b294279083a9c4636"
+        ],
+        [
+          "area/01",
+          "b7eb226b345909677d404983b3bb9d122c53170c2d0b196bac8c500ea89ed9d5"
+        ]
+      ],
+      "sources": [
+        "area/00/a",
+        "area/00/b",
+        "area/00/d",
+        "area/00/h",
+        "area/00/mode",
+        "area/01/a",
+        "area/01/b",
+        "area/01/d",
+        "area/01/h",
+        "area/01/mode"
+      ]
+    },
+    {
+      "key": "h/mode/night",
+      "path": [
+        "b",
+        "a"
+      ],
+      "head": "h",
+      "guard": [
+        "mode",
+        "night"
+      ],
+      "fit_versions": [
+        [
+          "area/00",
+          "28007071c469235bc78706a9d6367431fa2eb9d29d89653b294279083a9c4636"
+        ],
+        [
+          "area/01",
+          "b7eb226b345909677d404983b3bb9d122c53170c2d0b196bac8c500ea89ed9d5"
+        ]
+      ],
+      "sources": [
+        "area/00/a",
+        "area/00/b",
+        "area/00/d",
+        "area/00/h",
+        "area/00/mode",
+        "area/01/a",
+        "area/01/b",
+        "area/01/d",
+        "area/01/h",
+        "area/01/mode"
+      ]
+    }
+  ],
+  "group_counts": {
+    "chess_bundle": 4,
+    "scope:test_source_regression": 2,
+    "scope:test_learning_sources_cannot_confirm": 2,
+    "scope:test_dependent_mismatch": 1,
+    "scope:test_missing_path": 1,
+    "scope:test_multiple_independent_witnesses": 1,
+    "scope:test_conflicting_head_and_premise": 2,
+    "scope:test_membership_is_open": 1,
+    "scope:test_set_paths_and_budget": 3,
+    "scope:test_two_laws": 1,
+    "benchmark:held": 100,
+    "benchmark:clean": 100,
+    "benchmark:bad_law": 100,
+    "benchmark:bad_head": 100,
+    "benchmark:bad_mode": 100,
+    "benchmark:missing_guard": 100,
+    "benchmark:missing_head": 100,
+    "benchmark:shared_source": 100,
+    "benchmark:restored": 100
+  },
+  "oracle_counts": {
+    "inferred": 114,
+    "supported": 648,
+    "collision": 122,
+    "unknown": 13,
+    "dependent_match": 15,
+    "dependent_mismatch": 1,
+    "map_conflict": 2,
+    "deferred": 1,
+    "path_conflict": 1,
+    "law_conflict": 1
+  },
+  "direct_equal": 918,
+  "verdicts": {
+    "primary": {
+      "endpoint_match": 776,
+      "empty_match": 128,
+      "direct_observed_fact_vs_law_unknown": 12,
+      "semantic_difference": 1
+    },
+    "nested": {
+      "endpoint_match": 776,
+      "refused_or_unqualified": 128,
+      "direct_observed_fact_vs_law_unknown": 12,
+      "semantic_difference": 1
+    },
+    "recursive": {
+      "refused_or_unqualified": 915,
+      "semantic_difference": 1,
+      "endpoint_match": 1
+    }
+  },
+  "held_truth_match": 100,
+  "held_count": 100,
+  "upstream_audit_restored": true,
+  "raw_results_sha256": "4b08f16b39c5b344264d6c75e0ccb7c4ee8818c7ff2b8c66d125bb7aab8e6777",
+  "group_verdicts": {
+    "benchmark:bad_head": {
+      "oracle": {
+        "collision": 11,
+        "supported": 89
+      },
+      "primary": {
+        "empty_match": 11,
+        "endpoint_match": 89
+      },
+      "nested": {
+        "refused_or_unqualified": 11,
+        "endpoint_match": 89
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:bad_law": {
+      "oracle": {
+        "collision": 99,
+        "supported": 1
+      },
+      "primary": {
+        "empty_match": 99,
+        "endpoint_match": 1
+      },
+      "nested": {
+        "refused_or_unqualified": 99,
+        "endpoint_match": 1
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:bad_mode": {
+      "oracle": {
+        "collision": 11,
+        "supported": 89
+      },
+      "primary": {
+        "empty_match": 11,
+        "endpoint_match": 89
+      },
+      "nested": {
+        "refused_or_unqualified": 11,
+        "endpoint_match": 89
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:clean": {
+      "oracle": {
+        "supported": 100
+      },
+      "primary": {
+        "endpoint_match": 100
+      },
+      "nested": {
+        "endpoint_match": 100
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:held": {
+      "oracle": {
+        "inferred": 100
+      },
+      "primary": {
+        "endpoint_match": 100
+      },
+      "nested": {
+        "endpoint_match": 100
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:missing_guard": {
+      "oracle": {
+        "unknown": 11,
+        "supported": 89
+      },
+      "primary": {
+        "direct_observed_fact_vs_law_unknown": 11,
+        "endpoint_match": 89
+      },
+      "nested": {
+        "direct_observed_fact_vs_law_unknown": 11,
+        "endpoint_match": 89
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:missing_head": {
+      "oracle": {
+        "inferred": 11,
+        "supported": 89
+      },
+      "primary": {
+        "endpoint_match": 100
+      },
+      "nested": {
+        "endpoint_match": 100
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:restored": {
+      "oracle": {
+        "supported": 100
+      },
+      "primary": {
+        "endpoint_match": 100
+      },
+      "nested": {
+        "endpoint_match": 100
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "benchmark:shared_source": {
+      "oracle": {
+        "dependent_match": 11,
+        "supported": 89
+      },
+      "primary": {
+        "endpoint_match": 100
+      },
+      "nested": {
+        "endpoint_match": 100
+      },
+      "recursive": {
+        "refused_or_unqualified": 100
+      }
+    },
+    "chess_bundle": {
+      "oracle": {
+        "inferred": 1,
+        "supported": 1,
+        "collision": 1,
+        "unknown": 1
+      },
+      "primary": {
+        "endpoint_match": 2,
+        "empty_match": 2
+      },
+      "nested": {
+        "endpoint_match": 2,
+        "refused_or_unqualified": 2
+      },
+      "recursive": {
+        "refused_or_unqualified": 4
+      }
+    },
+    "scope:test_conflicting_head_and_premise": {
+      "oracle": {
+        "map_conflict": 2
+      },
+      "primary": {
+        "empty_match": 2
+      },
+      "nested": {
+        "refused_or_unqualified": 2
+      },
+      "recursive": {
+        "refused_or_unqualified": 2
+      }
+    },
+    "scope:test_dependent_mismatch": {
+      "oracle": {
+        "dependent_mismatch": 1
+      },
+      "primary": {
+        "empty_match": 1
+      },
+      "nested": {
+        "refused_or_unqualified": 1
+      },
+      "recursive": {
+        "refused_or_unqualified": 1
+      }
+    },
+    "scope:test_learning_sources_cannot_confirm": {
+      "oracle": {
+        "dependent_match": 2
+      },
+      "primary": {
+        "endpoint_match": 2
+      },
+      "nested": {
+        "endpoint_match": 2
+      },
+      "recursive": {
+        "refused_or_unqualified": 2
+      }
+    },
+    "scope:test_membership_is_open": {
+      "oracle": {
+        "inferred": 1
+      },
+      "primary": {
+        "semantic_difference": 1
+      },
+      "nested": {
+        "semantic_difference": 1
+      },
+      "recursive": {
+        "semantic_difference": 1
+      }
+    },
+    "scope:test_missing_path": {
+      "oracle": {
+        "unknown": 1
+      },
+      "primary": {
+        "direct_observed_fact_vs_law_unknown": 1
+      },
+      "nested": {
+        "direct_observed_fact_vs_law_unknown": 1
+      },
+      "recursive": {
+        "refused_or_unqualified": 1
+      }
+    },
+    "scope:test_multiple_independent_witnesses": {
+      "oracle": {
+        "supported": 1
+      },
+      "primary": {
+        "endpoint_match": 1
+      },
+      "nested": {
+        "endpoint_match": 1
+      },
+      "recursive": {
+        "refused_or_unqualified": 1
+      }
+    },
+    "scope:test_set_paths_and_budget": {
+      "oracle": {
+        "inferred": 1,
+        "deferred": 1,
+        "path_conflict": 1
+      },
+      "primary": {
+        "endpoint_match": 1,
+        "empty_match": 1
+      },
+      "nested": {
+        "endpoint_match": 1,
+        "refused_or_unqualified": 1
+      },
+      "recursive": {
+        "endpoint_match": 1,
+        "refused_or_unqualified": 1
+      }
+    },
+    "scope:test_source_regression": {
+      "oracle": {
+        "dependent_match": 2
+      },
+      "primary": {
+        "endpoint_match": 2
+      },
+      "nested": {
+        "endpoint_match": 2
+      },
+      "recursive": {
+        "refused_or_unqualified": 2
+      }
+    },
+    "scope:test_two_laws": {
+      "oracle": {
+        "law_conflict": 1
+      },
+      "primary": {
+        "empty_match": 1
+      },
+      "nested": {
+        "refused_or_unqualified": 1
+      },
+      "recursive": {
+        "refused_or_unqualified": 1
+      }
+    }
+  },
+  "reasons": {
+    "nested": {
+      "functional_or_competing_path_conflict|None": 127,
+      "no_complete_conditional_or_observed_path|snapshot_changed": 1
+    },
+    "recursive": {
+      "functional_derived_role_unqualified|None": 915
+    }
+  },
+  "differences": [
+    {
+      "case": "scope:test_missing_path",
+      "scope": "Б",
+      "subject": "конь",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "missing_path",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "дерево"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "дерево",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 236,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "дерево"
+        ],
+        "verified": true,
+        "work": 50,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 29,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "scope:test_membership_is_open",
+      "scope": "В",
+      "subject": "конь",
+      "oracle_budget": 256,
+      "oracle_status": "inferred",
+      "oracle_values": [
+        "медь"
+      ],
+      "oracle_independence": [
+        [
+          "inferred",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "дерево"
+      ],
+      "primary": {
+        "status": "conditional_derived",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "дерево",
+            "observed"
+          ],
+          [
+            "медь",
+            "conditional"
+          ]
+        ],
+        "qualified": true,
+        "work": 257,
+        "verdict": "semantic_difference"
+      },
+      "nested": {
+        "status": "conditional_derived",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "дерево",
+          "медь"
+        ],
+        "verified": true,
+        "work": 61,
+        "verdict": "semantic_difference"
+      },
+      "recursive": {
+        "status": "conditional_derived",
+        "reason": "least_fixed_point_observed_guard_semantics",
+        "verification_reason": "current_ranked_witnesses_and_final_closure",
+        "values": [
+          "дерево",
+          "медь"
+        ],
+        "verified": true,
+        "work": 99,
+        "verdict": "semantic_difference"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.0",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.1"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.1",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.1"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.9",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.49"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.49",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.49"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.18",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.10"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.10",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.10"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.27",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.29"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.29",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.29"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.36",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.32"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.32",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.32"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/02",
+      "subject": "n.1701.2.45",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.2.18"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.2.18",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.2.18"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/03",
+      "subject": "n.1701.3.4",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.3.46"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.3.46",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.3.46"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/03",
+      "subject": "n.1701.3.13",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.3.13"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.3.13",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.3.13"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/03",
+      "subject": "n.1701.3.22",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.3.14"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.3.14",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.3.14"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/03",
+      "subject": "n.1701.3.31",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.3.41"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.3.41",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.3.41"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    },
+    {
+      "case": "benchmark:missing_guard",
+      "scope": "area/03",
+      "subject": "n.1701.3.40",
+      "oracle_budget": 256,
+      "oracle_status": "unknown",
+      "oracle_values": [],
+      "oracle_independence": [
+        [
+          "unknown_guard",
+          false
+        ],
+        [
+          "unknown_guard",
+          false
+        ]
+      ],
+      "direct_status": "returned",
+      "direct_equal": true,
+      "observed": [
+        "n.1701.3.21"
+      ],
+      "primary": {
+        "status": "fact",
+        "reason": "independent_current_flat_endpoint_union",
+        "operator": "flat",
+        "values": [
+          [
+            "n.1701.3.21",
+            "observed"
+          ]
+        ],
+        "qualified": true,
+        "work": 491,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "nested": {
+        "status": "fact",
+        "reason": "explicit_acyclic_law_dag",
+        "verification_reason": "independent_current_semantic_closure",
+        "values": [
+          "n.1701.3.21"
+        ],
+        "verified": true,
+        "work": 87,
+        "verdict": "direct_observed_fact_vs_law_unknown"
+      },
+      "recursive": {
+        "status": "refused",
+        "reason": "functional_derived_role_unqualified",
+        "verification_reason": null,
+        "values": [],
+        "verified": false,
+        "work": 124,
+        "verdict": "refused_or_unqualified"
+      }
+    }
+  ],
+  "conflict_positive": 0,
+  "oracle_status_independence_counts": {
+    "inferred|False": 114,
+    "supported|True": 648,
+    "collision|True": 122,
+    "unknown|False": 13,
+    "dependent_match|False": 15,
+    "dependent_mismatch|False": 1,
+    "map_conflict|False": 2,
+    "deferred|False": 1,
+    "path_conflict|False": 1,
+    "law_conflict|False": 1
+  },
+  "goa_source_sha256": {
+    "hkb_direct": "e65c777b9e7ea7df43f84a16210d8e0ac60729d30cbc8a268200c068bc60880f",
+    "logical_orchestration": "9499011e8a3982f9bb06b2475978f60727ba85bcd8aab79a967320f10144d72d",
+    "nested_reasoning": "bfbc9dfcf38af66c844b9095e64610279536972378297ee4a4494de8d3673cb1",
+    "nested_closure_verifier": "17d94a022b4f44f06852da1873ad67a3cfcd28a2574769f4f377d59507adea19",
+    "recursive_reasoning": "e010356f5d4ae3d35fd651cef8219ebea3f4ccaad95243e4cfbe2a2dc57f198c",
+    "law_catalog": "3034553aee6fd2bb387917620fd68ded23cb9e4f68e893b8f8a56db10fb5d361",
+    "extraction": "fbf8af39fa0c4ed95328c00301e2fbc407036f51233daa60997c52c150eb7a83"
+  }
+}

@@ -1,0 +1,966 @@
+{
+  "fresh_cases": 24,
+  "equal_pooled_certified_caps": {
+    "32768": {
+      "static_replay": 8,
+      "indexed_replay": 8,
+      "static_partition": 8,
+      "indexed_partition": 9
+    },
+    "131072": {
+      "static_replay": 11,
+      "indexed_replay": 12,
+      "static_partition": 13,
+      "indexed_partition": 16
+    },
+    "524288": {
+      "static_replay": 18,
+      "indexed_replay": 19,
+      "static_partition": 19,
+      "indexed_partition": 22
+    },
+    "1000000": {
+      "static_replay": 22,
+      "indexed_replay": 24,
+      "static_partition": 24,
+      "indexed_partition": 24
+    }
+  },
+  "rows": [
+    {
+      "depth": 4,
+      "variant": "convergent",
+      "rep": 0,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 27269,
+        "read_work": 12168,
+        "verification_work": 15101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 24194,
+        "read_work": 9093,
+        "verification_work": 15101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 21833,
+        "read_work": 12168,
+        "verification_work": 9665,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 18758,
+        "read_work": 9093,
+        "verification_work": 9665,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "convergent",
+      "rep": 1,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 27321,
+        "read_work": 12192,
+        "verification_work": 15129,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 24226,
+        "read_work": 9097,
+        "verification_work": 15129,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 21861,
+        "read_work": 12192,
+        "verification_work": 9669,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 18766,
+        "read_work": 9097,
+        "verification_work": 9669,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "branching",
+      "rep": 0,
+      "expected_status": "unknown",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 25598,
+        "read_work": 11853,
+        "verification_work": 13745,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 20387,
+        "read_work": 6642,
+        "verification_work": 13745,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 18669,
+        "read_work": 11853,
+        "verification_work": 6816,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 13458,
+        "read_work": 6642,
+        "verification_work": 6816,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "branching",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 23306,
+        "read_work": 10431,
+        "verification_work": 12875,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 14
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 20493,
+        "read_work": 7618,
+        "verification_work": 12875,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 14
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 18425,
+        "read_work": 10431,
+        "verification_work": 7994,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 14
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 15612,
+        "read_work": 7618,
+        "verification_work": 7994,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 14
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "guarded",
+      "rep": 0,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 32,
+      "static_replay": {
+        "complete": true,
+        "work": 24930,
+        "read_work": 11001,
+        "verification_work": 13929,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 22
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 22393,
+        "read_work": 8464,
+        "verification_work": 13929,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 22
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 20162,
+        "read_work": 11001,
+        "verification_work": 9161,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 22
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 17625,
+        "read_work": 8464,
+        "verification_work": 9161,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 22
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "guarded",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 32,
+      "static_replay": {
+        "complete": true,
+        "work": 32448,
+        "read_work": 14389,
+        "verification_work": 18059,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 28
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 28501,
+        "read_work": 10442,
+        "verification_work": 18059,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 28
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 25918,
+        "read_work": 14389,
+        "verification_work": 11529,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 28
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 21971,
+        "read_work": 10442,
+        "verification_work": 11529,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 28
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "derived_clash",
+      "rep": 0,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 25837,
+        "read_work": 11629,
+        "verification_work": 14208,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 22417,
+        "read_work": 8209,
+        "verification_work": 14208,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 16
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 20254,
+        "read_work": 11629,
+        "verification_work": 8625,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 16834,
+        "read_work": 8209,
+        "verification_work": 8625,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 16
+      }
+    },
+    {
+      "depth": 4,
+      "variant": "derived_clash",
+      "rep": 1,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 16,
+      "static_replay": {
+        "complete": true,
+        "work": 19908,
+        "read_work": 8963,
+        "verification_work": 10945,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 13
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 16780,
+        "read_work": 5835,
+        "verification_work": 10945,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 13
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 15096,
+        "read_work": 8963,
+        "verification_work": 6133,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 13
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 11968,
+        "read_work": 5835,
+        "verification_work": 6133,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 13
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "convergent",
+      "rep": 0,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 175481,
+        "read_work": 81455,
+        "verification_work": 94026,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 141469,
+        "read_work": 47443,
+        "verification_work": 94026,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 133620,
+        "read_work": 81455,
+        "verification_work": 52165,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 99608,
+        "read_work": 47443,
+        "verification_work": 52165,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "convergent",
+      "rep": 1,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 175711,
+        "read_work": 81568,
+        "verification_work": 94143,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 141590,
+        "read_work": 47447,
+        "verification_work": 94143,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 133737,
+        "read_work": 81568,
+        "verification_work": 52169,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 99616,
+        "read_work": 47447,
+        "verification_work": 52169,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "branching",
+      "rep": 0,
+      "expected_status": "unknown",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 55595,
+        "read_work": 26102,
+        "verification_work": 29493,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 23
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 44557,
+        "read_work": 15064,
+        "verification_work": 29493,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 23
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 40979,
+        "read_work": 26102,
+        "verification_work": 14877,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 23
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 29941,
+        "read_work": 15064,
+        "verification_work": 14877,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 23
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "branching",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 175555,
+        "read_work": 82990,
+        "verification_work": 92565,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 136500,
+        "read_work": 43935,
+        "verification_work": 92565,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 64
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 129558,
+        "read_work": 82990,
+        "verification_work": 46568,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 90503,
+        "read_work": 43935,
+        "verification_work": 46568,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 64
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "guarded",
+      "rep": 0,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 128,
+      "static_replay": {
+        "complete": true,
+        "work": 82846,
+        "read_work": 37841,
+        "verification_work": 45005,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 45
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 67327,
+        "read_work": 22322,
+        "verification_work": 45005,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 45
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 63492,
+        "read_work": 37841,
+        "verification_work": 25651,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 45
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 47973,
+        "read_work": 22322,
+        "verification_work": 25651,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 45
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "guarded",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 128,
+      "static_replay": {
+        "complete": true,
+        "work": 190282,
+        "read_work": 88136,
+        "verification_work": 102146,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 104
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 152055,
+        "read_work": 49909,
+        "verification_work": 102146,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 104
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 144839,
+        "read_work": 88136,
+        "verification_work": 56703,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 104
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 106612,
+        "read_work": 49909,
+        "verification_work": 56703,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 104
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "derived_clash",
+      "rep": 0,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 143648,
+        "read_work": 67925,
+        "verification_work": 75723,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 52
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 109732,
+        "read_work": 34009,
+        "verification_work": 75723,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 52
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 103826,
+        "read_work": 67925,
+        "verification_work": 35901,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 52
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 69910,
+        "read_work": 34009,
+        "verification_work": 35901,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 52
+      }
+    },
+    {
+      "depth": 6,
+      "variant": "derived_clash",
+      "rep": 1,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 64,
+      "static_replay": {
+        "complete": true,
+        "work": 90829,
+        "read_work": 42453,
+        "verification_work": 48376,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 33
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 69857,
+        "read_work": 21481,
+        "verification_work": 48376,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 33
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 65600,
+        "read_work": 42453,
+        "verification_work": 23147,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 33
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 44628,
+        "read_work": 21481,
+        "verification_work": 23147,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 33
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "convergent",
+      "rep": 0,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": false,
+        "work": 999966,
+        "read_work": 511465,
+        "verification_work": 488501,
+        "reason": "independent_repair_replay_incomplete"
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 825084,
+        "read_work": 254956,
+        "verification_work": 570128,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 256
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 795584,
+        "read_work": 511465,
+        "verification_work": 284119,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 539075,
+        "read_work": 254956,
+        "verification_work": 284119,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "convergent",
+      "rep": 1,
+      "expected_status": "invariant_conditional",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": false,
+        "work": 999992,
+        "read_work": 510609,
+        "verification_work": 489383,
+        "reason": "independent_repair_replay_incomplete"
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 824212,
+        "read_work": 254948,
+        "verification_work": 569264,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 256
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 794720,
+        "read_work": 510609,
+        "verification_work": 284111,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 539059,
+        "read_work": 254948,
+        "verification_work": 284111,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "branching",
+      "rep": 0,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": true,
+        "work": 434147,
+        "read_work": 210046,
+        "verification_work": 224101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 106
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 324657,
+        "read_work": 100556,
+        "verification_work": 224101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 106
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 297901,
+        "read_work": 210046,
+        "verification_work": 87855,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 106
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 188411,
+        "read_work": 100556,
+        "verification_work": 87855,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 106
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "branching",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": true,
+        "work": 526289,
+        "read_work": 252468,
+        "verification_work": 273821,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 144
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 404282,
+        "read_work": 130461,
+        "verification_work": 273821,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 144
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 380346,
+        "read_work": 252468,
+        "verification_work": 127878,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 144
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 258339,
+        "read_work": 130461,
+        "verification_work": 127878,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 144
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "guarded",
+      "rep": 0,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 512,
+      "static_replay": {
+        "complete": true,
+        "work": 698926,
+        "read_work": 328001,
+        "verification_work": 370925,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 256
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 546060,
+        "read_work": 175135,
+        "verification_work": 370925,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 256
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 524920,
+        "read_work": 328001,
+        "verification_work": 196919,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 372054,
+        "read_work": 175135,
+        "verification_work": 196919,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 256
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "guarded",
+      "rep": 1,
+      "expected_status": "alternatives",
+      "expected_local_or_global_repairs": 512,
+      "static_replay": {
+        "complete": true,
+        "work": 722521,
+        "read_work": 340361,
+        "verification_work": 382160,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 261
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 555157,
+        "read_work": 172997,
+        "verification_work": 382160,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 261
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 536346,
+        "read_work": 340361,
+        "verification_work": 195985,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 261
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 368982,
+        "read_work": 172997,
+        "verification_work": 195985,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 261
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "derived_clash",
+      "rep": 0,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": true,
+        "work": 342125,
+        "read_work": 161654,
+        "verification_work": 180471,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 105
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 257603,
+        "read_work": 77132,
+        "verification_work": 180471,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 105
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 246776,
+        "read_work": 161654,
+        "verification_work": 85122,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 105
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 162254,
+        "read_work": 77132,
+        "verification_work": 85122,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 105
+      }
+    },
+    {
+      "depth": 8,
+      "variant": "derived_clash",
+      "rep": 1,
+      "expected_status": "repair_conflict_hypothesis",
+      "expected_local_or_global_repairs": 256,
+      "static_replay": {
+        "complete": true,
+        "work": 742375,
+        "read_work": 354274,
+        "verification_work": 388101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 208
+      },
+      "indexed_replay": {
+        "complete": true,
+        "work": 550983,
+        "read_work": 162882,
+        "verification_work": 388101,
+        "reason": "current_witnesses_and_complete_repair_replay",
+        "cases": 208
+      },
+      "static_partition": {
+        "complete": true,
+        "work": 533456,
+        "read_work": 354274,
+        "verification_work": 179182,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 208
+      },
+      "indexed_partition": {
+        "complete": true,
+        "work": 342064,
+        "read_work": 162882,
+        "verification_work": 179182,
+        "reason": "current_witnesses_and_independent_leaf_closure",
+        "cases": 208
+      }
+    }
+  ],
+  "errors": []
+}

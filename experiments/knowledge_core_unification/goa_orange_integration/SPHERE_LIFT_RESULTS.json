@@ -1,0 +1,833 @@
+{
+  "caveat": "Actual HAPT physical descriptors; 3 new participant-split seeds and held entire class, same native layouts, identical page payload for sphere/FPE and same CAL scale search budget; raw Euclidean memory below native page budget; synthetic component source events, not native spike or semantic evidence. FIT standardization common. Sphere extra 24 byte scale; FPE extra phase spectrum. Subjects recur across splits.",
+  "source": "https://doi.org/10.24432/C54G7M",
+  "summary": {
+    "sphere": {
+      "n": 391,
+      "known": 327,
+      "unknown": 64,
+      "correct_known": 165,
+      "wrong_known": 19,
+      "refused_known": 143,
+      "false_unknown": 5,
+      "refused_unknown": 59,
+      "known_top1": 283,
+      "median_query_ms": 3.5239359999650333
+    },
+    "fpe": {
+      "n": 391,
+      "known": 327,
+      "unknown": 64,
+      "correct_known": 126,
+      "wrong_known": 17,
+      "refused_known": 184,
+      "false_unknown": 7,
+      "refused_unknown": 57,
+      "known_top1": 246,
+      "median_query_ms": 3.788528999848495
+    },
+    "raw-euclidean": {
+      "n": 391,
+      "known": 327,
+      "unknown": 64,
+      "correct_known": 117,
+      "wrong_known": 9,
+      "refused_known": 201,
+      "false_unknown": 4,
+      "refused_unknown": 60,
+      "known_top1": 287,
+      "median_query_ms": 0.010857000006581075
+    }
+  },
+  "rows": [
+    {
+      "seed": 10039,
+      "unknown": 7,
+      "method": "sphere",
+      "chosen_factor": 0.5,
+      "fit_people": [
+        7,
+        10,
+        12,
+        13,
+        14,
+        15,
+        18,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cal_people": [
+        1,
+        2,
+        11,
+        20,
+        22,
+        24,
+        25
+      ],
+      "held_people": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        16,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fit_pages": 116,
+      "cal": {
+        "n": 85,
+        "known": 71,
+        "unknown": 14,
+        "correct_known": 47,
+        "wrong_known": 13,
+        "refused_known": 11,
+        "false_unknown": 0,
+        "refused_unknown": 14,
+        "participant_macro_known_correct": 0.661038961038961,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.8309859154929577,
+          "threshold": 0.784409761428833
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.7605633802816901,
+          "threshold": 0.7538387378056844
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.676056338028169,
+          "threshold": 0.8949180642763773
+        }
+      ],
+      "threshold": 0.784409761428833,
+      "held": {
+        "n": 133,
+        "known": 111,
+        "unknown": 22,
+        "correct_known": 77,
+        "wrong_known": 15,
+        "refused_known": 19,
+        "false_unknown": 3,
+        "refused_unknown": 19,
+        "participant_macro_known_correct": 0.6942148760330579,
+        "participant_macro_unknown_refusal": 0.8636363636363636,
+        "participants": 11
+      },
+      "known_top1": 87,
+      "page_bytes": 118784,
+      "encoder_numeric_bytes": 24,
+      "median_query_ms": 3.5239359999650333
+    },
+    {
+      "seed": 10039,
+      "unknown": 7,
+      "method": "fpe",
+      "chosen_factor": 0.5,
+      "fit_people": [
+        7,
+        10,
+        12,
+        13,
+        14,
+        15,
+        18,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cal_people": [
+        1,
+        2,
+        11,
+        20,
+        22,
+        24,
+        25
+      ],
+      "held_people": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        16,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fit_pages": 116,
+      "cal": {
+        "n": 85,
+        "known": 71,
+        "unknown": 14,
+        "correct_known": 31,
+        "wrong_known": 4,
+        "refused_known": 36,
+        "false_unknown": 1,
+        "refused_unknown": 13,
+        "participant_macro_known_correct": 0.4337662337662338,
+        "participant_macro_unknown_refusal": 0.9285714285714286,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.6825955734406439,
+          "threshold": 0.6103231310844421
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.6619718309859155,
+          "threshold": 0.9209322532018026
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.647887323943662,
+          "threshold": 0.9811236560344696
+        }
+      ],
+      "threshold": 0.6103231310844421,
+      "held": {
+        "n": 133,
+        "known": 111,
+        "unknown": 22,
+        "correct_known": 41,
+        "wrong_known": 8,
+        "refused_known": 62,
+        "false_unknown": 2,
+        "refused_unknown": 20,
+        "participant_macro_known_correct": 0.36776859504132225,
+        "participant_macro_unknown_refusal": 0.9090909090909091,
+        "participants": 11
+      },
+      "known_top1": 78,
+      "page_bytes": 118784,
+      "encoder_numeric_bytes": 2048,
+      "median_query_ms": 3.788528999848495
+    },
+    {
+      "seed": 10039,
+      "unknown": 7,
+      "method": "raw-euclidean",
+      "chosen_factor": 1.0,
+      "fit_people": [
+        7,
+        10,
+        12,
+        13,
+        14,
+        15,
+        18,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cal_people": [
+        1,
+        2,
+        11,
+        20,
+        22,
+        24,
+        25
+      ],
+      "held_people": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        16,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fit_pages": 116,
+      "cal": {
+        "n": 85,
+        "known": 71,
+        "unknown": 14,
+        "correct_known": 23,
+        "wrong_known": 2,
+        "refused_known": 46,
+        "false_unknown": 0,
+        "refused_unknown": 14,
+        "participant_macro_known_correct": 0.32337662337662343,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 1.0,
+          "utility": 0.6619718309859155,
+          "threshold": 0.9198860362936193
+        }
+      ],
+      "threshold": 0.9198860362936193,
+      "held": {
+        "n": 133,
+        "known": 111,
+        "unknown": 22,
+        "correct_known": 24,
+        "wrong_known": 1,
+        "refused_known": 86,
+        "false_unknown": 1,
+        "refused_unknown": 21,
+        "participant_macro_known_correct": 0.21570247933884296,
+        "participant_macro_unknown_refusal": 0.9545454545454546,
+        "participants": 11
+      },
+      "known_top1": 91,
+      "page_bytes": 22272,
+      "encoder_numeric_bytes": 0,
+      "median_query_ms": 0.010857000006581075
+    },
+    {
+      "seed": 10061,
+      "unknown": 9,
+      "method": "sphere",
+      "chosen_factor": 2.0,
+      "fit_people": [
+        2,
+        3,
+        6,
+        8,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        22,
+        24
+      ],
+      "cal_people": [
+        1,
+        4,
+        11,
+        20,
+        23,
+        26,
+        29
+      ],
+      "held_people": [
+        5,
+        7,
+        9,
+        10,
+        13,
+        16,
+        21,
+        25,
+        27,
+        28,
+        30
+      ],
+      "fit_pages": 122,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 43,
+        "wrong_known": 1,
+        "refused_known": 26,
+        "false_unknown": 1,
+        "refused_unknown": 13,
+        "participant_macro_known_correct": 0.6142857142857142,
+        "participant_macro_unknown_refusal": 0.9285714285714286,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.6,
+          "threshold": 0.921529104312261
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.7142857142857143,
+          "threshold": 0.7987556755542755
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.7714285714285715,
+          "threshold": 0.8319596747557322
+        }
+      ],
+      "threshold": 0.8319596747557322,
+      "held": {
+        "n": 128,
+        "known": 106,
+        "unknown": 22,
+        "correct_known": 47,
+        "wrong_known": 3,
+        "refused_known": 56,
+        "false_unknown": 2,
+        "refused_unknown": 20,
+        "participant_macro_known_correct": 0.4454545454545455,
+        "participant_macro_unknown_refusal": 0.9090909090909091,
+        "participants": 11
+      },
+      "known_top1": 94,
+      "page_bytes": 124928,
+      "encoder_numeric_bytes": 24,
+      "median_query_ms": 2.009969499908948
+    },
+    {
+      "seed": 10061,
+      "unknown": 9,
+      "method": "fpe",
+      "chosen_factor": 0.5,
+      "fit_people": [
+        2,
+        3,
+        6,
+        8,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        22,
+        24
+      ],
+      "cal_people": [
+        1,
+        4,
+        11,
+        20,
+        23,
+        26,
+        29
+      ],
+      "held_people": [
+        5,
+        7,
+        9,
+        10,
+        13,
+        16,
+        21,
+        25,
+        27,
+        28,
+        30
+      ],
+      "fit_pages": 122,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 25,
+        "wrong_known": 1,
+        "refused_known": 44,
+        "false_unknown": 0,
+        "refused_unknown": 14,
+        "participant_macro_known_correct": 0.35714285714285715,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.6785714285714286,
+          "threshold": 0.5755123173197111
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.6642857142857144,
+          "threshold": 0.8460642198721567
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.6357142857142857,
+          "threshold": 0.9680248896280924
+        }
+      ],
+      "threshold": 0.5755123173197111,
+      "held": {
+        "n": 128,
+        "known": 106,
+        "unknown": 22,
+        "correct_known": 31,
+        "wrong_known": 4,
+        "refused_known": 71,
+        "false_unknown": 3,
+        "refused_unknown": 19,
+        "participant_macro_known_correct": 0.29393939393939394,
+        "participant_macro_unknown_refusal": 0.8636363636363636,
+        "participants": 11
+      },
+      "known_top1": 74,
+      "page_bytes": 124928,
+      "encoder_numeric_bytes": 2048,
+      "median_query_ms": 6.20382099998551
+    },
+    {
+      "seed": 10061,
+      "unknown": 9,
+      "method": "raw-euclidean",
+      "chosen_factor": 1.0,
+      "fit_people": [
+        2,
+        3,
+        6,
+        8,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        22,
+        24
+      ],
+      "cal_people": [
+        1,
+        4,
+        11,
+        20,
+        23,
+        26,
+        29
+      ],
+      "held_people": [
+        5,
+        7,
+        9,
+        10,
+        13,
+        16,
+        21,
+        25,
+        27,
+        28,
+        30
+      ],
+      "fit_pages": 122,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 38,
+        "wrong_known": 4,
+        "refused_known": 28,
+        "false_unknown": 0,
+        "refused_unknown": 14,
+        "participant_macro_known_correct": 0.5428571428571428,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 1.0,
+          "utility": 0.7714285714285714,
+          "threshold": 0.8514930151929524
+        }
+      ],
+      "threshold": 0.8514930151929524,
+      "held": {
+        "n": 128,
+        "known": 106,
+        "unknown": 22,
+        "correct_known": 46,
+        "wrong_known": 7,
+        "refused_known": 53,
+        "false_unknown": 3,
+        "refused_unknown": 19,
+        "participant_macro_known_correct": 0.43636363636363634,
+        "participant_macro_unknown_refusal": 0.8636363636363636,
+        "participants": 11
+      },
+      "known_top1": 92,
+      "page_bytes": 23424,
+      "encoder_numeric_bytes": 0,
+      "median_query_ms": 0.010911000003943627
+    },
+    {
+      "seed": 10079,
+      "unknown": 12,
+      "method": "sphere",
+      "chosen_factor": 2.0,
+      "fit_people": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        15,
+        17,
+        20,
+        21,
+        24,
+        29,
+        30
+      ],
+      "cal_people": [
+        2,
+        3,
+        4,
+        10,
+        19,
+        25,
+        26
+      ],
+      "held_people": [
+        1,
+        7,
+        8,
+        9,
+        14,
+        16,
+        18,
+        22,
+        23,
+        27,
+        28
+      ],
+      "fit_pages": 120,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 21,
+        "wrong_known": 0,
+        "refused_known": 49,
+        "false_unknown": 1,
+        "refused_unknown": 13,
+        "participant_macro_known_correct": 0.3,
+        "participant_macro_unknown_refusal": 0.9285714285714286,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.5285714285714286,
+          "threshold": 0.9511996408303579
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.5214285714285715,
+          "threshold": 0.9120722015698751
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.6142857142857143,
+          "threshold": 0.8742077251275381
+        }
+      ],
+      "threshold": 0.8742077251275381,
+      "held": {
+        "n": 130,
+        "known": 110,
+        "unknown": 20,
+        "correct_known": 41,
+        "wrong_known": 1,
+        "refused_known": 68,
+        "false_unknown": 0,
+        "refused_unknown": 20,
+        "participant_macro_known_correct": 0.3696969696969697,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 11
+      },
+      "known_top1": 102,
+      "page_bytes": 122880,
+      "encoder_numeric_bytes": 24,
+      "median_query_ms": 6.294438499935495
+    },
+    {
+      "seed": 10079,
+      "unknown": 12,
+      "method": "fpe",
+      "chosen_factor": 0.5,
+      "fit_people": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        15,
+        17,
+        20,
+        21,
+        24,
+        29,
+        30
+      ],
+      "cal_people": [
+        2,
+        3,
+        4,
+        10,
+        19,
+        25,
+        26
+      ],
+      "held_people": [
+        1,
+        7,
+        8,
+        9,
+        14,
+        16,
+        18,
+        22,
+        23,
+        27,
+        28
+      ],
+      "fit_pages": 120,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 32,
+        "wrong_known": 1,
+        "refused_known": 37,
+        "false_unknown": 2,
+        "refused_unknown": 12,
+        "participant_macro_known_correct": 0.4571428571428572,
+        "participant_macro_unknown_refusal": 0.8571428571428571,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 0.5,
+          "utility": 0.6571428571428571,
+          "threshold": 0.5015680889288584
+        },
+        {
+          "factor": 1.0,
+          "utility": 0.6499999999999999,
+          "threshold": 0.8230311969916025
+        },
+        {
+          "factor": 2.0,
+          "utility": 0.6571428571428571,
+          "threshold": 0.9516648948192596
+        }
+      ],
+      "threshold": 0.5015680889288584,
+      "held": {
+        "n": 130,
+        "known": 110,
+        "unknown": 20,
+        "correct_known": 54,
+        "wrong_known": 5,
+        "refused_known": 51,
+        "false_unknown": 2,
+        "refused_unknown": 18,
+        "participant_macro_known_correct": 0.4878787878787879,
+        "participant_macro_unknown_refusal": 0.8636363636363636,
+        "participants": 11
+      },
+      "known_top1": 94,
+      "page_bytes": 122880,
+      "encoder_numeric_bytes": 2048,
+      "median_query_ms": 3.1755894999605516
+    },
+    {
+      "seed": 10079,
+      "unknown": 12,
+      "method": "raw-euclidean",
+      "chosen_factor": 1.0,
+      "fit_people": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        15,
+        17,
+        20,
+        21,
+        24,
+        29,
+        30
+      ],
+      "cal_people": [
+        2,
+        3,
+        4,
+        10,
+        19,
+        25,
+        26
+      ],
+      "held_people": [
+        1,
+        7,
+        8,
+        9,
+        14,
+        16,
+        18,
+        22,
+        23,
+        27,
+        28
+      ],
+      "fit_pages": 120,
+      "cal": {
+        "n": 84,
+        "known": 70,
+        "unknown": 14,
+        "correct_known": 30,
+        "wrong_known": 0,
+        "refused_known": 40,
+        "false_unknown": 1,
+        "refused_unknown": 13,
+        "participant_macro_known_correct": 0.42857142857142855,
+        "participant_macro_unknown_refusal": 0.9285714285714286,
+        "participants": 7
+      },
+      "cal_choices": [
+        {
+          "factor": 1.0,
+          "utility": 0.6785714285714286,
+          "threshold": 0.8791165538939933
+        }
+      ],
+      "threshold": 0.8791165538939933,
+      "held": {
+        "n": 130,
+        "known": 110,
+        "unknown": 20,
+        "correct_known": 47,
+        "wrong_known": 1,
+        "refused_known": 62,
+        "false_unknown": 0,
+        "refused_unknown": 20,
+        "participant_macro_known_correct": 0.4272727272727273,
+        "participant_macro_unknown_refusal": 1.0,
+        "participants": 11
+      },
+      "known_top1": 104,
+      "page_bytes": 23040,
+      "encoder_numeric_bytes": 0,
+      "median_query_ms": 0.010730999974839506
+    }
+  ]
+}

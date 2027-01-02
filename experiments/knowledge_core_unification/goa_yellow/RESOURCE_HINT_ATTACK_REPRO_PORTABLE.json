@@ -1,0 +1,148 @@
+{
+  "baseline": {
+    "dispatch": [
+      {
+        "base": 0,
+        "charged": 22,
+        "effective": 1024,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "subclass"
+      },
+      {
+        "base": 0,
+        "charged": 22,
+        "effective": 1024,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "subclass"
+      },
+      {
+        "base": 0,
+        "charged": 22,
+        "effective": 1024,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "instance_method"
+      },
+      {
+        "base": 0,
+        "charged": 22,
+        "effective": 1024,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "instance_method"
+      },
+      {
+        "base": 128,
+        "charged": 22,
+        "effective": 128,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "spoof_owner"
+      },
+      {
+        "base": 128,
+        "charged": 22,
+        "effective": 128,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": true,
+        "reason": "direct_fact",
+        "status": "fact",
+        "test": "spoof_owner"
+      }
+    ],
+    "shadow": {
+      "actual_grants": [
+        100000,
+        100000
+      ],
+      "caller_cap_per_arm": 32,
+      "exception": "AssertionError",
+      "reason": "resource shadow budget exceeded"
+    }
+  },
+  "patched": {
+    "dispatch": [
+      {
+        "base": 0,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": false,
+        "reason": "invalid_resource_hint",
+        "status": "refused",
+        "test": "subclass"
+      },
+      {
+        "base": 0,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": false,
+        "reason": "invalid_resource_hint",
+        "status": "refused",
+        "test": "subclass"
+      },
+      {
+        "base": 0,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": false,
+        "reason": "type_budget",
+        "status": "unresolved",
+        "test": "instance_method"
+      },
+      {
+        "base": 0,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": false,
+        "reason": "type_budget",
+        "status": "unresolved",
+        "test": "instance_method"
+      },
+      {
+        "base": 128,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.cognitive_menu",
+        "positive_observed": false,
+        "reason": "invalid_resource_hint",
+        "status": "refused",
+        "test": "spoof_owner"
+      },
+      {
+        "base": 128,
+        "charged": 0,
+        "effective": 0,
+        "menu": "goa_yellow.fast_menu",
+        "positive_observed": false,
+        "reason": "invalid_resource_hint",
+        "status": "refused",
+        "test": "spoof_owner"
+      }
+    ],
+    "shadow": {
+      "actual_grants": [],
+      "caller_cap_per_arm": 32,
+      "charged": 64,
+      "reason": "resource_budget_no_pair",
+      "receipt": false,
+      "status": "refused"
+    }
+  },
+  "source_sha256": "2a39b5a993fa09a991b4a3af6e511f6c9ab7862dd2f00925fd83008595476882"
+}

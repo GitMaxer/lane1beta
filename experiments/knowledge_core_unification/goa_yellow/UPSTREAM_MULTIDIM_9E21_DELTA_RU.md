@@ -1,0 +1,18 @@
+# Shared multidimensional — read-only compatibility delta, 9e21e3e0
+
+[Exact compare](https://github.com/GitMaxer/lane1beta/compare/845013891fc8b6c7f13df0cd22f93f4cf19840eb...9e21e3e0c96782e112e1dfddd71fb6452e97f9d1), GitHub connector: +1 commit, −0, all 16 files newly added under `experiments/knowledge_core_unification/agn9b_phase_margin_boundary/`; no modified stock/HKB/GOA runtime files. File inventory: AGGREGATE.json, REPORT_RU.md, REPRODUCE.sh, SHA256SUMS, boundary_19373.json, boundary_19379.json, margin_guard.py, native_consensus.py, native_margin_guard.py, phase_consensus.py, test_margin_guard.py, test_phase_consensus.py, trajectory_boundary.py, verify_boundary.py, verify_consensus.py, verify_margin_guard.py. Read exact report and four relevant adapter/operator sources, not raw boundary/weights or rerun.
+
+[Actual report](https://github.com/GitMaxer/lane1beta/blob/9e21e3e0c96782e112e1dfddd71fb6452e97f9d1/experiments/knowledge_core_unification/agn9b_phase_margin_boundary/REPORT_RU.md), blob ce1b81f9d95bc09327886e6616a93df3e77edf7a. Published experiment evaluates local FIT phase consensus and approximate margin protection, independent native CAL gates fail (no promoted winners/writes). Report distinguishes actual delivered conductance differences with identical spike/Mesh outputs from other regime in which action map outputs coincide on observed features. It explicitly does not claim semantic/EOS efficacy or native default changes. Not a GOA/HKB source producer.
+
+Exact [phase_consensus.py](https://github.com/GitMaxer/lane1beta/blob/9e21e3e0c96782e112e1dfddd71fb6452e97f9d1/experiments/knowledge_core_unification/agn9b_phase_margin_boundary/phase_consensus.py) blob a33a28ea537ef256df33b95333af3d61aad3f549 computes minimum-norm convex hull direction over locally observed phases and post-rank alignment, abstains on contradictory alignment. [margin_guard.py](https://github.com/GitMaxer/lane1beta/blob/9e21e3e0c96782e112e1dfddd71fb6452e97f9d1/experiments/knowledge_core_unification/agn9b_phase_margin_boundary/margin_guard.py) blob 548f041b11e6e8ac57666ece81bf8cbc0d1fbf62 uses local paired context-margin measurements and conservative projection/scale. Actual `native_consensus.py` blob 019ec6807df2c366b8b349ce6c942b9a76085e68 and `native_margin_guard.py` blob 795cb2af8a3aa10d47cfda86db6f8e3f76695385 are opt-in experiment runners, not current joint HKB Fact↔actual native original selected source/individual Page/Event receipt issuer, and not owner-issued Orange 64D candidate geometry. No production source binding/semantic identity authority found. No reimplementation; useful boundary supports maintaining GOA epistemic-vs-physical separation.
+
+Independently checked 7 exact current stock source blob SHAs at new shared commit; **7/7 unchanged** from prior exact cross-branch audit, including hard ABI three:
+- native_knowledge_core.py 567c6456afabd49adf919f30be2b02cfb153eca4
+- native_knowledge_coordinates.py f19189b0ac1cc8e8b8f1e6925d9c684701e4f44f
+- native_knowledge_port.py 446c8120ab97bc2c6196780921943cd4a1e4118d
+- native_role_resonance.py 9a5a43402092356bde06173e6aa2a693716cfd83
+- native_geometric_cognition.py 08c9ce7d20f18f20272ee3eea2ef05066d00c931
+- organism/flat.py 947a807c9b37cfa88b89627b2d444132a089575d
+- organism/physiology.py 25698eb8e7af19b6ad69a058a4335abdc8f83227
+
+No new HKB/Orange authority seam in this shared delta. Therefore retain existing GY28 fixture-only native contract and no physics. No other branch writes, no tests/physical runs. This audit only covers specified shared commit comparison, not any subsequent/other branch change.

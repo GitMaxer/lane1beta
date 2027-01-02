@@ -1,0 +1,528 @@
+{
+  "detached_actual_HKB_revisions": 12,
+  "cold_and_adversarial_pairs": 24,
+  "rows": [
+    {
+      "orientation": "left",
+      "case": "delete_last_grounding",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x0": "conditional_law",
+          "x1": "observed",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "unknown",
+        {}
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 428,
+        "after_cold_work": 207,
+        "after_full_cold_plus_pin_work": 227,
+        "after_complete": true,
+        "after_status": "unknown",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 82,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 351,
+        "after_cold_work": 222,
+        "after_full_cold_plus_pin_work": 242,
+        "after_complete": true,
+        "after_status": "unknown",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 110,
+        "repin_reason": "observed_seed_mismatch"
+      }
+    },
+    {
+      "orientation": "left",
+      "case": "delete_one_independent_grounding",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x0": "conditional_law",
+          "x1": "observed",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x0": "conditional_law",
+          "x1": "observed",
+          "x2": "conditional_law"
+        }
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 431,
+        "after_cold_work": 428,
+        "after_full_cold_plus_pin_work": 448,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 83,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 355,
+        "after_cold_work": 351,
+        "after_full_cold_plus_pin_work": 371,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 113,
+        "repin_reason": "observed_seed_mismatch"
+      }
+    },
+    {
+      "orientation": "left",
+      "case": "add_competing_head",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x0": "conditional_law",
+          "x1": "observed",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x0": "conditional_law",
+          "x1": "observed",
+          "x2": "conditional_law",
+          "x3": "observed"
+        }
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 428,
+        "after_cold_work": 478,
+        "after_full_cold_plus_pin_work": 498,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 155,
+        "repin_reason": "omitted_current_observation"
+      },
+      "specialized": {
+        "before_cold_work": 351,
+        "after_cold_work": 381,
+        "after_full_cold_plus_pin_work": 401,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 141,
+        "repin_reason": "omitted_current_observed_seed"
+      }
+    },
+    {
+      "orientation": "left",
+      "case": "add_conflicting_guard",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "refused",
+        {}
+      ],
+      "pin_work_before": 32,
+      "pin_work_after": 32,
+      "generic": {
+        "before_cold_work": 449,
+        "after_cold_work": 136,
+        "after_full_cold_plus_pin_work": 168,
+        "after_complete": false,
+        "after_status": "refused",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 119,
+        "repin_reason": "observed_conflict"
+      },
+      "specialized": {
+        "before_cold_work": 395,
+        "after_cold_work": 147,
+        "after_full_cold_plus_pin_work": 179,
+        "after_complete": false,
+        "after_status": "refused",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 147,
+        "repin_reason": "observed_functional_conflict"
+      }
+    },
+    {
+      "orientation": "left",
+      "case": "add_new_edge",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law",
+          "x3": "conditional_law"
+        }
+      ],
+      "pin_work_before": 29,
+      "pin_work_after": 29,
+      "generic": {
+        "before_cold_work": 420,
+        "after_cold_work": 493,
+        "after_full_cold_plus_pin_work": 522,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 205,
+        "repin_reason": "omitted_current_observation"
+      },
+      "specialized": {
+        "before_cold_work": 371,
+        "after_cold_work": 411,
+        "after_full_cold_plus_pin_work": 440,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 181,
+        "repin_reason": "missing_enabled_product_state"
+      }
+    },
+    {
+      "orientation": "left",
+      "case": "delete_one_edge_source",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "pin_work_before": 29,
+      "pin_work_after": 29,
+      "generic": {
+        "before_cold_work": 423,
+        "after_cold_work": 420,
+        "after_full_cold_plus_pin_work": 449,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 112,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 375,
+        "after_cold_work": 371,
+        "after_full_cold_plus_pin_work": 400,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 150,
+        "repin_reason": "hop_receipt_mismatch"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "delete_last_grounding",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "unknown",
+        {}
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 527,
+        "after_cold_work": 419,
+        "after_full_cold_plus_pin_work": 439,
+        "after_complete": true,
+        "after_status": "unknown",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 88,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 358,
+        "after_cold_work": 344,
+        "after_full_cold_plus_pin_work": 364,
+        "after_complete": true,
+        "after_status": "unknown",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 181,
+        "repin_reason": "observed_terminal_witness"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "delete_one_independent_grounding",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law"
+        }
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 530,
+        "after_cold_work": 527,
+        "after_full_cold_plus_pin_work": 547,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 89,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 362,
+        "after_cold_work": 358,
+        "after_full_cold_plus_pin_work": 378,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 185,
+        "repin_reason": "observed_terminal_witness"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "add_competing_head",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x3": "observed"
+        }
+      ],
+      "pin_work_before": 20,
+      "pin_work_after": 20,
+      "generic": {
+        "before_cold_work": 527,
+        "after_cold_work": 639,
+        "after_full_cold_plus_pin_work": 659,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 178,
+        "repin_reason": "omitted_current_observation"
+      },
+      "specialized": {
+        "before_cold_work": 358,
+        "after_cold_work": 374,
+        "after_full_cold_plus_pin_work": 394,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 189,
+        "repin_reason": "output_not_exact"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "add_conflicting_guard",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "refused",
+        {}
+      ],
+      "pin_work_before": 32,
+      "pin_work_after": 32,
+      "generic": {
+        "before_cold_work": 618,
+        "after_cold_work": 136,
+        "after_full_cold_plus_pin_work": 168,
+        "after_complete": false,
+        "after_status": "refused",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 119,
+        "repin_reason": "observed_conflict"
+      },
+      "specialized": {
+        "before_cold_work": 509,
+        "after_cold_work": 164,
+        "after_full_cold_plus_pin_work": 196,
+        "after_complete": false,
+        "after_status": "refused",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 146,
+        "repin_reason": "observed_functional_conflict"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "add_new_edge",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law",
+          "x3": "conditional_law"
+        }
+      ],
+      "pin_work_before": 29,
+      "pin_work_after": 29,
+      "generic": {
+        "before_cold_work": 572,
+        "after_cold_work": 761,
+        "after_full_cold_plus_pin_work": 790,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 279,
+        "repin_reason": "omitted_current_observation"
+      },
+      "specialized": {
+        "before_cold_work": 463,
+        "after_cold_work": 544,
+        "after_full_cold_plus_pin_work": 573,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 233,
+        "repin_reason": "missing_enabled_product_state"
+      }
+    },
+    {
+      "orientation": "right",
+      "case": "delete_one_edge_source",
+      "expected_before": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "expected_after": [
+        "conditional_derived",
+        {
+          "x1": "conditional_law",
+          "x2": "conditional_law"
+        }
+      ],
+      "pin_work_before": 29,
+      "pin_work_after": 29,
+      "generic": {
+        "before_cold_work": 575,
+        "after_cold_work": 572,
+        "after_full_cold_plus_pin_work": 601,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 112,
+        "repin_reason": "receipt_mismatch"
+      },
+      "specialized": {
+        "before_cold_work": 469,
+        "after_cold_work": 463,
+        "after_full_cold_plus_pin_work": 492,
+        "after_complete": true,
+        "after_status": "conditional_derived",
+        "stale_rejected": true,
+        "stale_work": 0,
+        "repin_rejected": true,
+        "repin_work": 142,
+        "repin_reason": "hop_receipt_mismatch"
+      }
+    }
+  ],
+  "errors": [],
+  "warning": "No warm recursive fact reuse, no production HKB revision. Rehashed old witness deliberately forged only for current independent verifier challenge."
+}

@@ -1,0 +1,12 @@
+# Actual historical Event.key collisions: negative detached contract regression
+
+Public metadata only, from [Orange N19 report](https://github.com/GitMaxer/lane1beta/blob/d43b3964d6c10ec6e2186c8df5608bc10d02c2f1/experiments/knowledge_core_unification/goa_orange_native_current_compatibility/REPORT_RU.md), exact Git blob 8788c4341143cac718712c3d9c695a5ace6e22cc. Three actual historical selected Event keys repeat across independent owners in N12/N15 (13811/14111), N13/N14 (13911/14011), N14/N15 (14013/14113). Test copies only report's three declared key strings and owner seed labels as historical metadata. No archived Event reconstructed, no raw payload/weights or prior native state loaded. N19 already shows physical owner identity cannot be inferred from local tick/zone/source key; archive seed also not live authority.
+
+Independent detached fixture pairs reproduce the *shape* of the collision: equal Event value/key, equal stock bank fingerprint and same-content HKB Map version but distinct Event object, owner, bank, clock and Map pointer. This is a separate synthetic test, not reproduction of historical physiology. Using current SourceCorrelationVerifier, SourceRefreshVerifier and ExternalAssociationAdapter:
+- Foreign selected receipt and equal-valued Event rejected; even permissive capture callback cannot override owner/bank/clock mismatch.
+- Foreign reservation+commit rejected despite equal Event key and complete current-looking metadata.
+- External commit callback advances trusted monotonic epoch by +2 while exact Map pointer/content and physical tick remain A; post-commit recheck rejects A→B→A transition.
+- Foreign full nested source adapter batch refused before generic Event authorization.
+- Public archived metadata is never passed as a current source association.
+
+**3/3 tests in 0.055s**, six negative checks, zero physical ticks. No implementation/runtime changes; existing current owner/clock cut guard works for these controls. Exact owner, bank, external authority, clock and Map identities are required. Monotonic external epoch is issuer-owned: an unreported ABA or replacement of internal chemistry/cortex while a dishonest external provider keeps same identity/cut is not detectable from this detached verifier. A genuine external issuer must change incarnation/epoch on restore or replacement and authenticate original physical capture and current source. No claim of cryptographic security or global replay detection without that owner. No production authorization.

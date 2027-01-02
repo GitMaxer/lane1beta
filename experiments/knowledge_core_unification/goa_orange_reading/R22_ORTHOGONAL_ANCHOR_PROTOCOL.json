@@ -1,0 +1,11 @@
+{
+  "stage":"R22 exact spherical-cap orthogonal raw-dot anchor envelope",
+  "method":"Use actual FP32 anchor/query values and stock source dot + norm. Project actual current q onto original anchor a with finite representable coefficient t. Bound true residual r=q−t*a and its parallel leakage |r·a| using outward FP64 intervals; lower bound |a·p| from stock dot error and derive upper source perpendicular norm. Use outward t*stockdot + scaled dot error + residual*source_perp + leakage*source_projection + current stock dot error. Reproduce current stock denominator/cutoff and outward division. Exact final stock score always.",
+  "optional_bound_arms":["orthogonal-only when certified else chord","minimum of chord and orthogonal where certified"],
+  "unsafe_policy":"Explicit chord fallback only if orthogonal geometry undefined/unsupported, and reject if ordinary chord also unsafe. No approximate result or default. Anchor cap exactly R20, no extra retained source arrays.",
+  "controls":["R20 chord single","R21 2/4 anchors","direct grouped","R13 energy16/32 cold/warm grouped","R18 PCA16/32 cold/warm grouped"],
+  "regimes":["nearby_all","nearby_fragmented","reversed_large","mask_phase_drift","piecewise_two","piecewise_four","alternating_two","exact_sign_reverse","near_sign_reverse","mixed_role_reverse"],
+  "source_panels":"same data pins/source actor held sets as R20/R21; synthetic independent seeds 22101/22103/22107/22109, 2 synthetic bases,4 real, length16 synthetic,12 real",
+  "thresholds":"alternate .2/.6, top2, actual role masks and ZAP; exact sign reverse by independently creating valid native C input with all roles negated (pair signs follow stock operator), no forged physical events. Mixed-role reverse and near reverse explicit new code; same requests all arms.",
+  "measure":"exact source and numerical score parity; true degenerate/near tie/zero norm/cancellation/adversarial tests; bound tightness vs chord in adversarial panels; source score bytes and setup, actual grouped censuses/hashes, local/query traffic, fallback counts, retained and sampled working memory, cold/warm process CPU. No HELD optimization, no default."
+}

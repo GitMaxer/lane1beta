@@ -1,0 +1,38 @@
+# GOA-YELLOW: internal delta-verified compatibility certificate continuation
+
+**Qualified narrowly for explicit three-stage continuation.** Do not replace strong one-shot or two-stage full-audit solver. Keep independent final full certificate audit, and explicit caller intent. This is structural compatibility only, no fact, identity, geometry, HKB write or native execution authority.
+
+## Public issuer / trust boundary
+
+issue_delta_interval(binding,world,view,owner,token,verification_budget,total_budget) is public entry. Exact pinned HKB binding/current Map and complete bounded GraphView independently verified using actual current slot/provenance checks; then query-local edge IDs materialized and actual internal pair classification plus selected metered validating graph constructor built in same call. Setup receipt charges identity, verification, ID materialization, pair and constructor work; remaining session budget = total − setup. A fabricated FactGraph/receipt/digest is not accepted as a public issuer input. Closed view completeness is only for declared selected seeds/roles/depth, not global knowledge. Benchmark private _issue_trusted_current_graph seam is explicitly for internally constructed already independently qualified current graph, not authentication of arbitrary FactGraph. Exact object/current owner snapshot and query token checked; revision/foreign view/graph refused.
+
+No external caller state, proof flags or booleans. Session's prior immutable verified certificate and exact current graph private. Public advance only world/token/budget; final request has separate method. Same-process trust, not protection against arbitrary hostile Python process code. Detached forged receipt cannot be injected into continuation.
+
+## Delta verifier
+
+- Prior full/current verified partition frozen; local producer proposes **only** operation or candidate vertex. Private _DeltaVerifier owns every committed mutation and independently derives new state from actual graph and prior verified state: greedy addition/eligible mask, independent color addition/completion, branch root, actual active parent split with adjacent include and exclude child. New descendants' masks and root-color-restricted upper bounds recomputed inside verifier, never passed in by producer. Exact heap key and partition maintained; previously inactive leaf bound≤monotone incumbent remains safe. Both children always retained, no hidden removal.
+- All mutation and width-word/heap/shape/identity/materialization costs paid prospectively. Immutable state snapshots reissued only after internal delta validation, publish independently qualified partial inequality. Independent full QA audit reconstructs from graph and complete branch split log without trusting verifier history. **Exact equality never published without fresh full independent audit**, and explicit final result always fully audited. If exact delta finds equality with insufficient final full audit, retain private verified state for later full audit but expose only prior independently valid interval; structural audit rejection closes, not retained.
+- Pure delta every stage adds unnecessary verification on first/final and loses on one/two-stage. Therefore **hybrid lifecycle**: advance_hybrid first stage old full verifier, subsequent middle delta verification; advance_final_hybrid uses strong old producer+fresh full verifier. Middle prospective mutation protects cumulative budget for later mandatory final old-solver thaw, identity, shape, output materialization and audit. Caller must offer remaining budget to final; repeated arbitrary subsequent calls can consume budget, no false final claim. No learned selector. This fixes tiny-cap unavailable finals from pure delta and avoids duplicate first/final checks.
+
+## Actual HKB paired validation + two independent panels
+
+- Paired prior768 cases (8 owner seed groups ×8 fact regimes ×n13/25/65 ×4 cap factors20/60/200/600); fresh576 n17/33/67; wholly new independent confirmation576 n19/35/69. All actual typed-source HKB fact graphs complete pair classification and independently validated metered constructor; structured odd-cycle compatibility included; independent raw pair classification and exact feasible-subset optimum. Same total cap each arm incl common setup. Private benchmark uses trusted same-call graph seam; public issuer separately tested.
+- Candidate architecture chosen before independent confirmation: first+final full, middle delta for explicit three-stage. Gate requires group noninferiority of final valid interval, independent exact optimum and tolerated interval across owner, family, graph size and cap, plus >2% post-build work improvement. Final valid counts require full audit. Offline independent full audit of **every emitted intermediate** (not policy work), separately recorded. No interim-only promotion.
+
+| Panel | Old three exact / tolerated / final valid | Hybrid exact / tolerated / final valid | Old post-build work | Hybrid post-build work | Savings |
+|---|---:|---:|---:|---:|---:|
+| Paired768 |418 /548 /768|434 /558 /768|2,170,341|2,068,805|4.68%|
+| Fresh576 |313 /421 /576|319 /422 /576|1,832,218|1,743,894|4.82%|
+| Independent confirmation576 |315 /417 /576|317 /421 /576|1,957,453|1,859,421|5.01%|
+
+**Zero regressing owner/family/size/cap subgroups in all three panels.** All final results audited, exact opt contained, no budget overrun. 5,423 offline full intermediate QA audits of hybrid outputs (2,157/1,628/1,638), all exact bounds matched; actual QA cost separately1,052,370/891,535/957,321 and not claimed as runtime saving. Old vs hybrid full end-to-end logical work incl common graph: paired11,106,337→11,004,801, fresh9,474,318→9,385,994, confirmation10,056,373→9,958,341 (about0.9–1.0% total savings). Do not advertise 5% end-to-end; this is post-build repeated certificate continuation cost.
+
+Full audit work confirmation old877,885→hybrid663,752; delta verified transitions454,484 additional, solver work741,185 (total1,859,421). This is not a reduction of combined verifier components alone: delta verifier derives children instead of duplicate producer/verifier work, and avoids repeated full partition reconstruction. Final exact coverage improves modestly.
+
+### Negative and boundary results
+
+- Pure delta all stages: paired three433 exact/560 tolerated **765** final valid vs old768, work2,082,709; fresh320/422 **569** vs576, work1,749,126. Missing finals confined randomized tiny cap20n; no false exact. Hybrid fixes this without held tuning. Pure delta one/two more expensive or weaker than old, no admission.
+- New hybrid three still loses one-shot baseline in postbuild work (paired1,840,769 old once and441 exact; confirmation1,658,011/319 exact). Use only when caller genuinely requires intermediate staged interval handoffs, not to manufacture extra stages. Low cap escrow remains separate strong policy for tolerated interval. No learner warranted from these explicit multi-stage deterministic gains.
+- 8/8 tests: actual public current-view issue and combined cap, forged/incomplete/omitted view and caller FactGraph reject, stale/foreign token and revision, independently replayed intermediate bounds and prefix, n65 width-word, exact withheld pending full audit, detached forged receipt cannot inject, protected final across small/large budgets, insufficient setup refuses.
+
+Artifacts: incremental_interval_delta.py, benchmark_interval_delta.py, interval_delta_metrics.json, test_interval_delta.py. Source pins in metrics. Private snapshot source copies not publication. Retain existing incremental_interval.py / strong one-shot and full-audit continuation, and only use hybrid first/middle/final lifecycle when explicitly requested.
