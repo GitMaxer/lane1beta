@@ -92,7 +92,9 @@ class Point:
 
     def wire(self):
         return dict(identity=self.identity, anchor=self.anchor,
-                    coordinate=self.coordinate, evidence=[r.key for r in self.evidence],
+                    coordinate=self.coordinate,
+                    # Bind the actual referenced frame, not only its query key.
+                    evidence=[(r.key, _sha(r.frame.wire())) for r in self.evidence],
                     execution_permitted=False)
 
 
@@ -122,7 +124,7 @@ class Region:
 
     def wire(self):
         s = self.spec
-        return dict(key=s.key, scope=s.scope, context=s.context, time=s.time,
+        return dict(version="goa.cross-space-region.v2", key=s.key, scope=s.scope, context=s.context, time=s.time,
                     labels=s.labels, points=[p.wire() for p in self.points],
                     refusals=self.refusals,
                     receipts=[(r.key, _sha(r.frame.wire())) for r in self.receipts],
@@ -149,7 +151,7 @@ class Atlas:
 
     @property
     def digest(self):
-        return _sha(encode(dict(version="goa.cross-space.v1", namespace=self.namespace,
+        return _sha(encode(dict(version="goa.cross-space.v2", namespace=self.namespace,
                                 regions=[r.wire() for r in self.regions],
                                 execution_permitted=False)))
 
@@ -305,7 +307,10 @@ def requalify(body, atlas, *, regions=None):
                 and len(regions) == len(set(regions)), "explicit region set")
         prior = tuple(atlas.region(k) for k in sorted(regions))
     rebuilt = extract(body, tuple(r.spec for r in prior))
-    return Freshness(all(a.digest == b.digest for a, b in zip(prior, rebuilt.regions, strict=True)),
+    # Compare exact reconstructed region contents as well as digest. A
+    # caller may construct public frozen dataclasses with replaced point
+    # evidence even when its separate receipt table is unchanged.
+    return Freshness(all(a == b and a.digest == b.digest for a, b in zip(prior, rebuilt.regions, strict=True)),
                      rebuilt.hkb_calls, rebuilt.hkb_inspected)
 
 

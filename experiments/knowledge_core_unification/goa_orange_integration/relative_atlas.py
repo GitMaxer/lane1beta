@@ -9,6 +9,7 @@ No absolute target point, no hidden target read or authority.
 from dataclasses import dataclass,field,replace
 import numpy as np
 from ..hkb.contract import encode
+from ..hkb.body import KnowledgeBody
 from ..goa_orange.cross_space import Atlas,Region,extract,_sha
 from ..goa_orange.cross_space_ranked import _support_region,_read_subset,coalesce_groups,_group_set
 from .relative_chart_map import RelativeChart,fit_relative_family
@@ -109,7 +110,8 @@ class RelativePairBatch:
     execution_permitted:bool=field(default=False,init=False)
 
 def project_relative_current(body,atlas,map_,pairs):
-    if type(atlas)is not Atlas or type(map_)is not RelativeAtlasMap or type(pairs)is not tuple or not 1<=len(pairs)<=128 or len(set(pairs))!=len(pairs)or any(type(p)is not tuple or len(p)!=2 or p[0]==p[1]for p in pairs):raise ValueError('bounded explicit relative pairs')
+    if type(body)is not KnowledgeBody or type(atlas)is not Atlas or type(map_)is not RelativeAtlasMap or type(pairs)is not tuple or not 1<=len(pairs)<=128 or len(set(pairs))!=len(pairs)or any(type(p)is not tuple or len(p)!=2 or p[0]==p[1]for p in pairs):raise ValueError('bounded explicit relative pairs')
+    if body._owner.namespace!=atlas.namespace:return RelativePairBatch('foreign_atlas_namespace')
     try:a=atlas.region(map_.source_support.spec.key);b=atlas.region(map_.target_support.spec.key);sa=_support_region(a,map_.fit+map_.cal);sb=_support_region(b,map_.fit+map_.cal)
     except KeyError:return RelativePairBatch('wrong_support_generation')
     if (sa.digest,sb.digest)!=(map_.source_support.digest,map_.target_support.digest):return RelativePairBatch('wrong_support_generation')

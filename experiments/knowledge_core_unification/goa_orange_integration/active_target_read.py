@@ -40,6 +40,7 @@ def acquire(body,atlas,map_,query_anchor,requests,*,budget,policy='overlap',seed
     """
     if type(requests)is not tuple or not 0<len(requests)<=4096 or type(budget)is not int or not 1<=budget<=len(requests) or policy not in ('overlap','fixed','random'):
         raise ValueError('bounded request and acquisition policy required')
+    if body._owner.namespace!=atlas.namespace:return Acquisition('foreign_atlas_namespace')
     source=atlas.region(map_.source_support.spec.key);target=atlas.region(map_.target_support.spec.key)
     if any(type(p)is not bytes for _,p in requests) or sum(len(p) for _,p in requests)>16<<20:
         raise ValueError('bounded packet volume required')
@@ -105,6 +106,7 @@ def acquire_direct_batch(body,atlas,map_,query_anchors,requests):
     from ..goa_orange.cross_space import _region
     if type(query_anchors)is not tuple or not 1<=len(query_anchors)<=64 or len(set(query_anchors))!=len(query_anchors):
         raise ValueError('bounded unique target query anchors required')
+    if body._owner.namespace!=atlas.namespace:return AcquisitionBatch(tuple(Acquisition('foreign_atlas_namespace')for _ in query_anchors),0,0,0)
     source=atlas.region(map_.source_support.spec.key);target=atlas.region(map_.target_support.spec.key)
     if type(requests)is not tuple or not 1<=len(requests)<=4096:
         raise ValueError('bounded targets required')

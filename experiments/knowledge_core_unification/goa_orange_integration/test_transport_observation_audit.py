@@ -20,3 +20,9 @@ def test_observed_unknown_complement_not_filled_by_path():
     b,s,a,m,h,y=transport_world(mode='mixed');r=tuple(zip(h,s[2].packets[60:],strict=True))
     out=audit_transport_target(b,a,m,r,overlap_errors=(.005,.005),intermediate_radii=(1.2,))
     assert all(v.status=='observed_within_declared_bound'and len(v.observed.coordinate)==2 and len(v.conditional.coordinates)==1 and v.conditional.unknown_rank==1 for v in out.rows)
+
+def test_foreign_atlas_label_never_reads_target_under_wrong_namespace():
+    from dataclasses import replace
+    b,s,a,m,h,y=transport_world();r=tuple(zip(h,s[2].packets[60:],strict=True))
+    out=audit_transport_target(b,replace(a,namespace='foreign-namespace'),m,r)
+    assert out.path_status=='foreign_atlas_namespace'and out.hkb_calls==out.target_calls==0 and all(v.observed is None for v in out.rows)

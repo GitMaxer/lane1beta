@@ -63,6 +63,7 @@ class PartialRanking:
 
 def rank_partial_conditional(body,atlas,map_,anchors,query_anchor,*,epsilon,method="ball"):
     if type(map_)is not RankedAtlasMap or not np.isfinite(epsilon)or epsilon<0 or method not in ('ball','simplex'):raise ValueError('typed partial map and explicit nonnegative epsilon required')
+    if body._owner.namespace!=atlas.namespace:return PartialRanking('foreign_atlas_namespace')
     target=atlas.region(map_.target_support.spec.key)
     try:q=target.point(query_anchor)
     except KeyError:return PartialRanking('unverified_query_anchor')

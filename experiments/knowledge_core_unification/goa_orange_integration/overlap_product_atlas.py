@@ -96,6 +96,7 @@ def _separate_factor_tables(body,factors,queries,scopes,c):
     for i,f in enumerate(factors):
         active=tuple(int(j)for j in np.flatnonzero(c[:,i]>0))
         if not active:counts.append((f.name,0,0));continue
+        if f.atlas.namespace!=body._owner.namespace:tables[i]=({},{});counts.append((f.name,0,0));continue
         target=f.atlas.region(f.map.target_support.spec.key);known={}
         for j in active:
             try:known[j]=target.point(queries[j])
@@ -122,6 +123,7 @@ def _shared_factor_tables(body,factors,queries,scopes,c):
     for i,f in enumerate(factors):
         active=tuple(int(j)for j in np.flatnonzero(c[:,i]>0))
         if not active:continue
+        if f.atlas.namespace!=body._owner.namespace:tables[i]=({},{});continue
         target=f.atlas.region(f.map.target_support.spec.key);known={}
         for j in active:
             try:known[j]=target.point(queries[j])

@@ -37,6 +37,7 @@ def audit_transport_target(body,atlas,maps,requests,*,max_leak=1e-10,overlap_err
         raise ValueError('explicit bounded source path and target requests')
     pairs=dict(requests)
     if len(pairs)!=len(requests)or any(type(k)is not str or not k or type(p)is not bytes for k,p in requests)or len(set(pairs.values()))!=len(pairs)or sum(len(p)for p in pairs.values())>16<<20:raise ValueError('unique bounded typed target packets')
+    if body._owner.namespace!=atlas.namespace:return TargetAuditBatch(tuple(TargetAudit(k,'foreign_atlas_namespace')for k in pairs),'foreign_atlas_namespace',0,0,0)
     target=atlas.region(maps[-1].target_support.spec.key);source=atlas.region(maps[0].source_support.spec.key)
     # Exact target scope/time/roles, same as map's observed target support.
     q0=Query.parse(maps[-1].target_support.spec.packets[0]);o0=q0.orientations[0]

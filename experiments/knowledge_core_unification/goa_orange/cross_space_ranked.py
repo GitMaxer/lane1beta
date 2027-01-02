@@ -13,6 +13,7 @@ from dataclasses import dataclass,field,replace
 import numpy as np
 
 from ..hkb.contract import encode,require
+from ..hkb.body import KnowledgeBody
 from .cross_space import Atlas,Region,_region,_sha,extract
 from .reduced_rank_interspace import RankMap,select_rank_family,FRACTIONS
 
@@ -292,6 +293,7 @@ def prepare_ranked(body,atlas,map_):
     from ..hkb.body import KnowledgeBody
     require(type(body)is KnowledgeBody and type(atlas)is Atlas and type(map_)is RankedAtlasMap,
             "typed exact current support owner")
+    if body._owner.namespace!=atlas.namespace:return RankedPreparation("foreign_atlas_namespace")
     try:
         prior_a=_support_region(atlas.region(map_.source_support.spec.key),
                                 map_.fit_anchors+map_.validation_anchors)
@@ -342,6 +344,8 @@ def _project_ranked_current(body,atlas,map_,anchors,*,prepared=None):
     not widened to new observations automatically. Combined HKB reads
     amortized; no held target query needed.
     """
+    require(type(body)is KnowledgeBody and type(atlas)is Atlas,"typed current atlas owner")
+    if body._owner.namespace!=atlas.namespace:return RankedProjectionBatch("foreign_atlas_namespace")
     req=_projection_request(atlas,map_,anchors)
     if type(req)is RankedProjectionBatch:return req
     current=extract(body,req[-1])
@@ -455,7 +459,8 @@ def project_ranked_many_current(body,atlas,requests,*,reuse_numerical=True):
     """
     require(type(atlas)is Atlas and type(requests)is tuple and 1<=len(requests)<=16 and
             all(type(v)is tuple and len(v)==2 for v in requests),"bounded explicit ranked map requests")
-    require(type(reuse_numerical)is bool,"explicit numerical reuse policy")
+    require(type(reuse_numerical)is bool and type(body)is KnowledgeBody,"explicit numerical reuse policy/current owner")
+    if body._owner.namespace!=atlas.namespace:return MultiRankedProjectionBatch(tuple(RankedProjectionBatch("foreign_atlas_namespace")for _ in requests),0,0,0)
     plans=[];specs={}
     for m,anchors in requests:
         r=_projection_request(atlas,m,anchors);plans.append(r)
