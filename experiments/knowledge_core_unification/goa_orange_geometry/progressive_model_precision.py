@@ -61,8 +61,14 @@ def direct(t,layout,bits):
     if layout=='block':
         sc=np.array([max(np.max(abs(v[:-1]))/lim,np.finfo(float).tiny),max(np.max(abs(v[-1]))/lim,np.finfo(float).tiny)]);sm=np.r_[np.repeat(sc[0],D),sc[1]]
     else:sc=np.maximum(np.max(abs(v),axis=1)/lim,np.finfo(float).tiny);sm=sc
-    a=np.clip(np.rint(v/sm[:,None]),-lim,lim)*sm[:,None];r=np.nextafter(sm*.5,np.inf)
-    return np.r_[a[:-1].T.ravel(),a[-1]],r,(D+1)*D*bits//8+sc.nbytes+9
+    q=np.clip(np.rint(v/sm[:,None]),-lim,lim).astype(np.int32)
+    if bits==12:
+        h=(q//16).astype(np.int8);l=np.stack([pack4(z)for z in q%16]);qq=h.astype(np.int32)*16+np.stack([unpack4(z)for z in l]);payload=h.nbytes+l.nbytes
+    elif bits==16:
+        h=q.astype("<i2");qq=h.astype(np.int32);payload=h.nbytes
+    else:raise ValueError("fixed direct tier")
+    a=qq*sm[:,None];r=np.nextafter(sm*.5,np.inf)
+    return np.r_[a[:-1].T.ravel(),a[-1]],r,payload+sc.nbytes+9
 
 def gap(x,y,theta,rad,max_ref,k):
     """Single query complete finite candidate array. Return strict set, ambiguity contributions."""
