@@ -218,3 +218,38 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 ```
 
 Full per-panel setup, source and CAL pin digests, parity, top32, bytes, timing, active-key and domain-stress receipts in `GEO07_CONDITIONAL_CACHE_RESULTS.json`.
+
+## GEO08L — optional shared exact source lineage (separate from root G08/G11 codecs)
+
+Detached reserve/effect models duplicate FIT/CAL source strings; GEO05 showed ~200 KB of identifier metadata despite a 4 KB numerical rank budget. Instead of duplicating HKB data or using a probabilistic filter, this optional storage owner keeps separate exact UTF-8 evidence-ID and source-group dictionaries in append-only sorted front-coded pages. Restart offsets permit exact point search and batch scanning without a full retained hash index. Existing indices remain stable when later pages append. An immutable lineage handle contains consumed-ID/group bitsets, exact owner source version, prefix generation and SHA-256 content-chain pin. Old prefix handles stay valid against a later owner with the same exact prefix; different owners, versions or invalid bit range refuse. Source membership/replay is decided by exact canonical UTF-8 byte equality, **not** by a hash fingerprint. SHA is an owner identity pin, not the membership predicate or source authority. Distinct input objects with intentionally colliding Python hashes are distinguished; repeated textual group with a new evidence ID still refuses. No Unicode normalization (different exact bytes remain different identities).
+
+An atomic shared-batch operation resolves each exact source batch once across several consumer handles, preflights every handle for evidence or group replay, appends new dictionary keys only after preflight, and creates immutable new bitsets. A failure changes neither owner nor handles. Repeated groups *within* one observed batch can be represented, but replay across previously consumed groups is forbidden. Identical immutable handles may be shared. Caller is responsible for defining truly correlated groups and source authorization; compressed lineage does not make repeated observations independent or prove source truth. Not wired into reserve/effect classes, HKB, G08/G11 or native code; root source owner can consider using an equivalent optional receipt store without changing its existing authority/codec.
+
+### Metadata campaigns and memory/latency tradeoff
+
+Three exact source metadata families, four append generations and four deliberately differing consumer trajectories, restart intervals 8/16/32:
+
+- GEO05 synthetic source-ID/group schema: 6,000 evidence IDs / 1,500 groups.
+- Actual HAPT: 3,048 evidence IDs / 101 paired-participant groups from the pinned 174 events, 29 participants and four disjoint partitions. Pair groups sharing a participant are not independent within a split. Source IDs include actual source events; this benchmark consumes metadata only, not a sensor quality or native result.
+- Actual WISDM: 1,798 phone/watch interval evidence IDs from 899 paired rows, 51 participant groups. Metadata from the existing `goa.wisdm-descriptor.v1` atlas extraction; referenced inner archive SHA-256 independently verified `1cf32e8d3a0ecc101bd299fba22545273dcb7de1c9565e0b7844abdfbc6b1695`. Descriptor SHA pinned in result JSON. Same-person phone/watch and repeated activities share one participant group. Source metadata derived from recorded device intervals, not a claim that the source IDs are existing HKB receipt keys. Public [WISDM UCI 507](https://archive.ics.uci.edu/dataset/507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset).
+
+At restart16 (compromise storage profile), encoded owner **plus all four handles** compared against even a single copy of unique raw UTF-8 IDs/groups:
+
+| Metadata | Unique raw UTF-8 | Compact owner + four handles | Reduction | Retained Python allocations, compact / raw four sets | Peak temporary *above retained*, compact / raw |
+|---|---:|---:|---:|---:|---:|
+| GEO05 synthetic | 210,540 B | 42,198 B | 80.0% | 63,497 / 985,368 B | 551,065 / 139,872 B |
+| HAPT | 193,035 B | 52,980 B | 72.6% | 66,031 / 475,416 B | 302,278 / 98,912 B |
+| WISDM | 275,499 B | 108,725 B | 60.5% | 119,639 / 238,872 B | 192,888 / 65,632 B |
+
+Encoded bytes count compressed data, exact restart tables, cached ranges, page digests, generation histories and handle prefix/bitset fields; Python tracemalloc compares newly allocated memory with input strings already present, and not a process RSS measurement. Raw baseline retains references to preexisting strings, no raw string allocation counted in that trace. Compact **temporary** peak exceeds raw extra temporary peak in all three; total Python allocation peak compact/raw ~615KB/1,125KB synthetic, 368KB/574KB HAPT, **313KB/305KB WISDM** (slightly worse despite smaller retained allocation). Therefore compact owner is a retained/storage option, not always better for peak update RAM. Restart32 further reduces four-handle encoded bytes to 34,983 / 47,615 / 103,149 B respectively, but point lookup tends slower; restart8 is larger and often faster. Explicit raw shared UTF-8, per-arm duplicated UTF-8, string objects, pointer sets and all timings stored in JSON.
+
+Across nine panels **126,534/126,534** materialized evidence/group entries across handles were exact, **27,000/27,000** point evidence and **27,000/27,000** bulk evidence membership queries exact, **9,912/9,912** group lookups exact. All nine rejected full replay and new-ID/old-group replay atomically, preserved old prefix handles and shared-batch results equal sequential handle processing. Shared one-resolution update across four handles accelerates sequential compressed updates 1.56–2.74×, but still slower than Python sets. At restart16 total campaign updates compact ~65.1/25.8/20.7ms versus raw sets 2.9/.56/.43ms; 3,000 mixed point lookups compact ≈43/237/56ms vs raw ≈.09/.16/.13ms (shared CPU); bulk exact lookup ~8.1/7.2/5.2ms vs raw .12/.30/.18ms. Group-only new-ID/old-group replay refuses before any proposed append (median ~.015–.034ms). Optional compact lineage belongs to archival/shared receipt storage and infrequent qualification updates, **not hot per-resonance reads**. Use an existing hot exact source index if latency matters, never pretend compression alone makes reads faster.
+
+7/7 compact lineage tests (44/44 total including GEO07), explicit shared append atomicity, stable exact source indices, Unicode and caller-hash collision replay guards. Reproduce (WISDM descriptor/inner archive paths supplied by existing atlas extraction owner):
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_source_lineage
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_source_lineage --hapt /path/to/verified/hapt.zip --wisdm-descriptor /path/to/atlas-descriptors.json --wisdm-archive /path/to/wisdm-dataset.zip
+```
+
+Full raw rows `GEO08L_LINEAGE_RESULTS.json`. No production G08/G11 or WitnessedMetricSession changes, no actual HKB/native calls, no authority or causal outcome claims.

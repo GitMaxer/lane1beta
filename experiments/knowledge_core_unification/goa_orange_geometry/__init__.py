@@ -14,3 +14,6 @@ __all__ += ["ConditionalCurvatureMetric", "GlobalHybridMetric", "SplitEuclideanM
 
 from .conditional_read_cache import ConditionalReadPin, ConditionalPreparedBank, pinned_direct_strong, ephemeral_score
 __all__ += ["ConditionalReadPin", "ConditionalPreparedBank", "pinned_direct_strong", "ephemeral_score"]
+
+from .source_lineage import LineageOwner, LineageHandle
+__all__ += ["LineageOwner", "LineageHandle"]
