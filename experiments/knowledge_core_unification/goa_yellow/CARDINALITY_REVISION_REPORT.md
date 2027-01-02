@@ -1,0 +1,49 @@
+# External current direct-view cardinality structural revision repair (research only)
+
+**Narrow exact benefit, audit-dominated; no public/default integration recommendation.** Exact scratch archived GOA commit `91c6df07a532baf3c763096364992f466b918831`, tree `71ebe0289bf7820dfa2be075806301c4f8124f56`, actual pinned external HKB core. Prior `incremental_compatibility.py` reuses verified pair-mask graph frontier ≤512; weighted/core/support delta handles internal solver state rather than externally revised HKB views. Neither covers explicit >512 graph-free structural counts. This experiment is distinct, no earlier module/default/native/branch changed.
+
+## Mechanism and authority
+
+`cardinality_revision_chain(steps,binding,owner,max_local_rows,mode)` inside a single bounded call, ≤16 steps, explicit positive row cap≤4096, direct typed ≤8 seeds/16 roles, exact issued current HKB binding and Map type. Caller supplies actual revised immutable world/request/GraphView/current verification budget/per-step work cap; no external previous receipt accepted, versions can be any current externally supplied snapshots (not claiming causal revision history). Same query owner/context/ordered roles/subjects/depth/domain dispatch anchor. Each request explicit current generation/scope pin, existing request-view association, complete independent current view verification (indexed lookup replay all demanded current slots including empty; no reuse of prior slot evidence). Existing generic graph cap unchanged, no pair graph, no global Map scan. No HKB write or new evidence fact. Any refusal clears prior; late stale binding/snapshot suppresses result/audit and preserves incurred debit separately. Returned historical step results each pinned to their actual generation/scope, do not confer later fact authority.
+
+Current rows regroup from authenticated EdgeRefs and actual role lookup into `(source, proposition, functional, domain, target)` keys with **current** row ID lists. Prior ephemeral normalized counts and structural summary/winner descriptor only after independent current optimum/witness audit; no old row IDs/view/witness reused as current evidence. Current normalized group equality including schema implies structural count objective and legacy tie descriptor unchanged; actual witness rebuilt from current row ID lists (renumber/retract-reacquire same proposition tested), independently re-read actual current rows and canonical optimum via existing opposite sorted `_audit` each step. Structural count representation stores global proposition cardinalities, source-subject nonfunctional sum plus independent max multiplicity per functional role, directed bundle counts; exact same theorem as previous graph-free cardinality (max three distinct subjects with directed cycle, pair one bundle + unrestricted target, multisource only identical proposition). Delta changes affected props/bundles/singles/functional slot maxima, recomputes sparse count-topology candidates if count inventory changed, reuses winner descriptor if normalized counts identical, current canonical witness only. Obvious empty-old/current no reusable groups gate full rebuild, both empty trivial reuse. Current role functional/domain/target change treated as changed keys, not stale schema. Meanings source labels and observation multiplicity are not empirical independence or verified fact inference. Ephemeral count state mutated only within call, discarded on any failure; no global or persistent second memory. Exact independent audit is full, not incremental; no hidden authority from matching counts.
+
+Strong controls: existing full large graph-free current operator; existing full legacy ≤512; full compressed count rebuild using same representation/sparse count topology and current audit (isolates delta effect from more compact production). Every mode same request/chain fee, actual current verification, independent audit, external actual extraction cost charged in benchmark. API per-step budget covers operator after externally produced extraction; no trust external extraction as proof. Scalar work accounting only, not CPU/memory/energy. O(group-count) additional local prior summary storage not measured in bytes; can cost memory vs single full read. No byte cap/digest/native transport experiment here.
+
+## Exactness
+
+4 targeted package test groups passed: actual 16/128/1024/4096 9-revision sequences all families, all current modes exact canonical witness parity; 64 fresh small actual Maps ×3 revisions with independent exhaustive actual pair-classifier subset oracle; same normalized counts but new actual row ID, old witness excluded and current canonical witness exact; complete demanded empty slot deletion/restore, omitted empty slot refused, late lost binding refuses with exact incurred ledger; valid current but foreign direct seed view, stale view, wrong query signature/current binding/step cap, exact and one-under prior/current budget, failure clears prior; actual pair classifier/CompatibilityGraph path patched to fail on new/full graph-free execution. All passed. Current verifier independently checks actual schema/slot references, independent `_audit` checks actual sorted optimum and witness compatibility. No request-level inferred truth or native result.
+
+## Fresh matched actual revision panel
+
+Two seeds881139/881157, n128/512/1024/4096, three families (functional-pair duplicate-heavy, source-rich unique labels, sparse unique proposition+source), 24 actual externally supplied snapshot chains ×9 steps: base, irrelevant other scope, irrelevant current scope outside direct depth1, same structural counts/new observation identity, changed source, changed object, removed entire demanded slot (missing; source-rich local view becomes zero), restore slot with new IDs + current role functional schema flip, all source labels dirty. Direct seeds/roles fixed. Independent actual weighted representative oracle exact for duplicate families; unique source => identical-proposition maximum for source-rich/sparse. Main 2,268 rows at equal **total** n×100/300/10000 logical cap including actual extraction, every previous/current admissibility and audit, base included. No hidden amortized prior setup. All high cases exact. Legacy control only ≤512 supported. No CPU/heap/physical claims, actual synthetic Maps not externally authored use-case need evidence.
+
+| Cap | Mode | Certified / step cases | Aggregate declared work (incl refuses) |
+|---|---|---:|---:|
+|n×100|existing full large|80/216|28,330,945|
+|n×100|full count rebuild|80/216|27,024,182|
+|n×100|count delta|80/216|27,020,526|
+|n×300 / full|existing full large|216/216|44,611,485|
+|n×300 / full|full count rebuild|216/216|44,407,742|
+|n×300 / full|count delta|216/216|42,622,163|
+
+Old legacy common ≤512 108/108 exact at middle/full (4,889,991 units),40/108 low. No quality gain at any cap, no false certification. Low cap exactly same80 certified steps (and40 common); on identical certified outcomes delta8,729,198 vs full large9,047,561 (−3.52%), count rebuild8,732,870 (only−3,672 ~0.042%). No pretending cheaper refusal = speed. Middle/full identical exact outcomes, delta −4.46% vs existing full large, −4.02% vs full count rebuild; **independent audit31,464,566 identical across all three, ~73.8% of delta total**. Full count rebuild itself slightly lower aggregate vs existing full large (~0.46%) but heterogeneous, not attributable to revision reuse.
+
+High same-quality per phase, delta / reference logical work ratio (<1 favorable):
+
+| Revision phase | Cases | Delta / existing large | Delta / count rebuild |
+|---|---:|---:|---:|
+|Initial base|24|0.9968|1.0000|
+|Unchanged (irrelevant scopes/row identity)|72|0.8900|0.8929|
+|Small changed (source/object)|48|0.9294|0.9324|
+|Empty demanded slot|24|0.9551|0.9853|
+|Restore + schema flip|24|1.0250|1.0283|
+|All source labels dirty|24|1.0927|1.0962|
+
+All72 unchanged steps reused certified descriptor, all72 cheaper vs full count rebuild; small changed48/48 cheaper. Dirty24/24 worse vs count rebuild; restore only4/24 cheaper vs rebuild; no adaptive default. At low cap, only24 successful reused-winner steps (some previous refusals prevent reuse), no improved exact yield. Delta vs count rebuild aggregate by family: duplicate-heavy0.9996 (no substantive reuse benefit), source-rich0.9277 (−7.23%), sparse0.9732 (−2.68%). Audit share71.7%/74.4%/74.3%. Existing full remains stronger on dirty and many schema changes; reusable count structure not a general replacement.
+
+## Decision
+
+Structural revision count repair is exact and narrowly useful for stable external repeated-view workloads, but audit/current validation still dominate and no certified-yield improvement; small total savings ~4% across favorable 9-revision panel, dirty negative and no demonstrated authored real repeated-large-query need. Do not expose public/default stateful mode, no native or persistent cache. Research artifact only, not duplicate pair-mask revision mechanism. A future caller with actual stable repeated direct workload may choose further qualification; improving full current audit semantics would need independent evidence and cannot skip current rows/empty slots merely to improve performance. No more microvariant tuning on this panel. Root may retain report/code as detached research, not automatic runtime integration.
+
+Files `cardinality_revision_counts.py`, `test_cardinality_revision_counts.py`, protocol, benchmark, summary script/raw/summary JSON, report. Test package requires external pinned HKB core; benchmark package `python -m experiments.knowledge_core_unification.goa_yellow.benchmark_cardinality_revision_counts` with `GOA_HKB_CORE_PATH` as existing fixture workflow. No branch writes. All outcome/certification exact, logical work ratios not observed CPU/time/ATP.

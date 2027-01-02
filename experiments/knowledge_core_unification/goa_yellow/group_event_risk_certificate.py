@@ -8,7 +8,10 @@ for this method; if both risk methods are considered, preallocate separately.
 from dataclasses import dataclass
 from fractions import Fraction as F
 from collections import defaultdict
-from computation_risk_certificate import assess as assess_mean, _digest
+try:
+    from .computation_risk_certificate import assess as assess_mean, _digest
+except ImportError:
+    from computation_risk_certificate import assess as assess_mean, _digest
 
 
 def _tail_leq(n,k,a,b,level):
