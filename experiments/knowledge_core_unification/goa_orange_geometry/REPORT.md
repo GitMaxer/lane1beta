@@ -590,3 +590,54 @@ Full reproducible GEO15_ORDERED_SO3_RESULTS.json; 6 new tests incl controlled or
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_ordered_so3 --mhealth /path/to/verified/mhealth.zip --hapt /path/to/verified/hapt.zip
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_ordered_so3_geometry
+
+## GEO16 — learned cross-role positive coupling on exact G30 next-window task (negative default)
+
+Distinct local metric from ordered SO(3)/topology. Reuse **exact read-only G30** MHEALTH source and triplet split (benchmark_mhealth_context.py SHA256 23178bfc1e113619f1dd0f0224e7e65ce788c487d50ac56b8ef7b2dda1cfa21d, relative_orientation.py d34dc12d2e3e1acd55554eed36604d93ad299b59a66548b1aff800abe5ffba55, G30 origin commit1f8d1e4). Source [Banos et al., MHEALTH](https://doi.org/10.24432/C5TW22), CC BY4.0, archive pin from GEO14/G30. 480 explicit two-second windows, source acceleration only (three sensor roles, no ECG/health measures), first second 3×6D mean/std descriptor, next second observed target-device physical distance preference, exclude near ties, FIT-only standardization. Exactly original8 repeated seeds, 5FIT/2CAL/3HELD actors disjoint per split, whole activity omitted **both FIT and CAL**, actual held preference triplets16,568. Source actors repeated across panels, two CAL actors not independent new cohorts. No causal effect or verified physical cross-device alignment: δ_b are standardized displacements in separately mounted sensor feature axes. No graph traversal/expansion, no HKB/native use, no fact inference.
+
+### Explicit positive metric and comparable parameters
+
+For task context j and 3 supplied six-coordinate roles, squared metric
+
+    d_j²(δ) = Σ_b w_jb ||δ_b||² + Σ_(b,c) γ_jbc ||δ_b−δ_c||²
+    w_jb > 0, γ_jbc ≥ 0 (three fixed pair terms).
+
+Equivalent symmetric role matrix Q diagonal w+incident γ, offdiag −γ, repeated over six coordinates. Underlying square root is a metric for SPD, squared value is geometry score. Convex context mixtures preserve positivity; source roles remain explicit and independent of readout. Same-six-parameter context controls: separate mean/std per-device diagonal groups, generic symmetric SPD3 role matrix (offdiag both signs), plus positive product3, original G30 FIT simplex grid, FIT-best one-factor, fixed uniform and direct same-device partial score. Direct one-factor is not a full SPD metric but strong baseline when target device present. Larger-budget 18D diagonal and full18×18 SPD as separate stronger flexibility audit.
+
+Motivations: [Weinberger & Saul, Mahalanobis metric learning](https://www.jmlr.org/papers/v10/weinberger09a.html), [Xing et al., convex metric learning](https://proceedings.neurips.cc/paper/2002/hash/c3e4035af2a1cde9f21e1ae1951ac80b-Abstract.html), [Spielman, positive Laplacian quadratic forms](https://cs-www.cs.yale.edu/homes/spielman/sagt/sagt.pdf). Our fixed three role differences and actor-weighted logistic observed preference objective are not graph algorithms or reproduction of LMNN. Same normalized margin and source weights as G30, FIT-only prior identity or w=1,γ=0, λ=.002/.02/.2 independent CAL search. Positive weights L-BFGS-B; generic SPD convex projected accelerated gradient, monotone restart, orthonormal symmetric-vector/Frobenius ridge and spectral box [.01,128] (upper includes all bounded Lap w,γ≤32, so not weakened role matrix). Source/context version and exact FIT inventory/metric digest, immutable coefficients; pure context ID or convex context shares validated, no authority from self-issued pin. Explicit squared_distance and margin functions, no decoder/consumer changes.
+
+Controlled diagnostic identical role/group norms with chosen aligned versus opposite pair relation, independently synthetic FIT/HELD actor groups: Lap6 and generic role PSD6 both100% held preference agreement, diagonal6/product3 50% ties (180/180). This verifies ability to express true supplied coupling, not evidence that cross-sensor relation is useful in G30.
+
+### Real G30 exact replay, no learned coupling promotion
+
+Original same-device median HELD .879179 replayed exactly (and same16,568 triplets); fixed same-device equals FIT-best single in these panels. Primary CAL comparator includes equal/smaller-budget controls (4 panels same-device, 4 G30 grid; grid inclusion differs from original G30 control selection). CAL promote Lap only >3pp accuracy improvement and both CAL actors positive, identical guard, no held tuning.
+
+| Metric / control | Mean HELD actor-weighted preference accuracy | Median HELD | Stored learned bytes |
+|---|---:|---:|---:|
+| Fixed direct same-device | **.87895** | **.87918** | 0 |
+| CAL-selected equal/smaller budget strongest | .87620 | .87405 | 0 or grid72 |
+| Fixed uniform | .82399 | .82277 | 0 |
+| Product3 positive | .86051 | .85641 | 72 |
+| **Pair Laplacian6** | .86444 | .86195 | 144 |
+| Diagonal6 mean/std groups | .86002 | .85949 | 144 |
+| Generic role SPD6 | .86018 | .85640 | 144 |
+| Larger diagonal18 | .86285 | .86104 | 432 |
+| Larger full SPD18 | .86256 | .86144 | 4,104 |
+| CAL-selected larger-budget audit | .86323 | .85668 | 432/4,104 |
+
+**0/8 CAL promotions, 0/8 HELD wins vs strongest equal/smaller and vs fixed direct same-device; both CAL actors negative Lap relative to selected control in all8.** Guarded remains control, no read complexity justified. Mean held per task context Lap .8419/.8899/.8615 versus fixed same-device .8570/.9016/.8783. Lap wins5/8 against selected larger-budget audit, may represent compact regularization bias, but not a meaningful gain over direct task device. All72 FIT context/ridge fits **per mode** converged, incl full18 SPD (max projected residual1.99e−7, max720 iterations, role SPD max100 iterations), no weak optimization explanation. Original G30 fixed λ diagonal reference median .84428, CAL-regularized diagonal18 stronger .86104 but still not direct device.
+
+### Mechanism specificity and source-context locality
+
+Only7/72 possible γ links active (>1e−6), three panels all zero gamma, total gamma2.759 vs product weight sum302.351. Zero-coupling ablation at frozen learned w held mean .86396 vs original .86444, negligible ~.05 percentage points. Role-axis permutations within each mean/std triple (direct norm design parity max4.44e−16), refit frozen ridge: Lap mean .864437, generic SPD .86082 vs originals .86444/.86018. No demonstrated chosen cross-role coordinate alignment benefit. Balanced FIT preference reversal within actor/context (same group counts/coordinate distribution), freeze original λ, yields Lap mean .78837, so source preference signal matters but does not support pair coupling. Synthetic explicit aligned/opposite role teacher above demonstrates implementation can learn nonzero γ when supplied relation requires it. Do not equate role difference pairing with physical common-axis alignment.
+
+Artificial context2-only FIT preference revision and new experiment source-version pin, frozen λ: other two context rows **bitwise identical** in all8, 11,113/11,113 other pure-context HELD margins bitwise preserved; all5,455 revised-context margins change, 16/16 stale original/new version cross-reads refuse. No new source truth from shuffle or actual HKB transaction. Convex mixed contexts involving revised task not protected. Immutable metric full FIT digest binds numeric source inventory, actor groups and version; source authority outside experiment.
+
+Resource tradeoff: learned state 144B equals diag6/SPD role (18 coefficients), no retained frame/entity table; product72B, fullSPD4104B. Mean local HELD margin CPU times (input triplets already supplied, not HKB I/O): Lap2.96ms, diag6 2.33ms, roleSPD4.55ms, product1.84ms, diag18 1.26ms, fullSPD7.76ms, fixed same-device .59ms (benchmark even computes all role factor features before selecting; exact direct score need only target role). Actual Lap all positive product weights still depend on all three source roles, no omitted reads from tiny γ. Mean selected FIT total three context solves Lap9.51ms, diag6 10.44, roleSPD86.13, fullSPD560.63; max temporary per-context design bytes Lap/diag6/roleSPD28,512, diag18 85,536, fullSPD812,592 plus Gram233,928 (numeric arrays, not peak RSS). No source HKB calls measured, no energy or native claims. Direct role partial score strongest and simplest when available. Stop coupled metric complexity for this observed task; preserve explicit positive local metric as research primitive, not runtime default or causal interaction model.
+
+Full machine-readable GEO16_ROLE_COUPLING_RESULTS.json; four new tests for positive metric equivalence/convex mixtures/version pins, symmetric feature parity, explicit coupling teacher and frozen context locality/full PSD. 86/86 combined geometry suite. Detached SciPy optional positive fit tests skip if absent; all evaluated with scipy1.17.0.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_cross_role_metric --mhealth /path/to/verified/mhealth.zip
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_cross_role_metric
+
+Use verified integrated G30 dependency bytes above, no root module changes.
