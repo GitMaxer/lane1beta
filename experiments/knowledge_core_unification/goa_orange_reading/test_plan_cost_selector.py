@@ -1,5 +1,5 @@
 import unittest
-from .plan_cost_selector import (ARMS,Workload,retained_upper,fit_models,memory_estimate,simple_choice,should_profile,recommend)
+from .plan_cost_selector import (ARMS,Workload,retained_upper,fit_models,memory_estimate,simple_choice,should_profile,recommend,gated_advice)
 from .evaluate_plan_cost import evaluate_workloads,summarize,cal_gate,actual_cost
 from .benchmark_plan_cost import load_policy
 
@@ -34,3 +34,4 @@ class CostSelectorTests(unittest.TestCase):
     g=cal_gate(s);self.assertIn('enabled',g)
     fake={'common_covered':10,'policies':{m:{'total_cpu_common_ms':100.,'cap_misses':0,'coverage':1.,'mean_regret_common':.1}for m in ('model_profile','simple','fixed_direct','fixed_full','fixed_hybrid','fixed_energy')}}
     self.assertFalse(cal_gate(fake)['enabled'])
+    a=gated_advice(model,w,cal_gate(fake),profile=p['profile']);self.assertTrue(a['advice_only']);self.assertIsNone(a['recommended_plan']);self.assertFalse(a['profile_requested'])

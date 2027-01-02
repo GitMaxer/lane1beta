@@ -793,3 +793,131 @@ source reads but is not a new decoder, persistent HKB or geometry authority.
 All other constraints unchanged. Detailed per-CAL/HELD/source/local/basis/
 query peak/setup/one-off negative and positive results in
 `R18_PROJECTION_RESULTS.json`; complete certificate proof separately.
+
+## R19 · detached exact-read amortized plan cost advice — independent CAL gate fails
+
+No new score variant. R19's advisory model receives declared source page
+count/native payload width, selected page fraction/authorized contiguous run
+fragmentation, actual query threshold, anticipated N reads and explicit
+incremental memory cap including retained plus setup/query/qualification
+scratch proxy. It compares previously verified direct R01, canonical R10
+hybrid, R11 full slab, R13 energy16/32 with R14 fragmented/R15 explicit
+very-high threshold, R18 certified pair PCA16/32. No HKB write, native
+activation, score, source receipt, runtime dispatcher or learned authority.
+All measured reads exact native and live qualified.
+
+Locked protocol before outcomes (bdf818a, SHA
+4a373b797cc2e86626d8a909c48c901b356d9a6e8b5e13ea12f6d2ccd2b0bb48).
+Six new-seed development synthetic native source banks varying 128–2048
+pages, C256/C512, isotropic/correlated/mixed source. Independent CAL three
+shifted synthetic banks and both prelocked MHEALTH CAL actor panels;
+HELD three more new shifted/skewed/unknown synthetic banks plus HAPT and
+MHEALTH independent actor-held source windows (same pinned sources/FIT
+splits, new fixed workload samples36 per real panel; not independent new
+sensor corpora). Actual thresholds .2/.6/.85/.96, all/contiguous-half/
+alternating-half scopes, top2. No HELD outcome fitting. Workload grid
+N1/4/16/64/256 and four explicit incremental retained+scratch budgets,
+actual measured setup plus N times fixed-regime score+live qualification
+mean, selector and any profile charged. These grid estimates reuse the
+same underlying observations; **not independent repeated query executions
+or elapsed runtime**.
+
+Simple per-arm log-ridge cost fits on development only, setup from n,D;
+query+qualification from declared selected pages, D, runs, fraction and
+threshold. Fixed regularization, measured dev 10/90% residual envelopes.
+Optional source-only <=64 authorized source rows native pair covariance
+energy probe, actual sampled bytes/one census/CPU/peak charged when invoked
+(N>=16, below high threshold, feasible medium/fragmented options), even if
+advice retains simple. No held/query outcomes in profile. Actual retained
+cap formula plus conservative dev scratch envelope (setup peak includes
+retained, query peak adds retained, both observed allocation proxies not
+RSS/worst-case guarantees). Frozen dev model before CAL in f975d5f (model
+SHA 8ed4ee1709f764e0a5bcb5dfa39de3830e2c9507d4f522aa49add04713f3b638).
+Offline fit21.14ms, dev measurement CPU ~33.91s (research/profiling cost,
+not free runtime training). Dev per-arm median relative query-fit error
+16–35%, wide residual envelopes; profile not uniformly better.
+
+Guarded candidate switches from explicit R16-like simple policy only when
+predicted nominal gain >15% and conservative candidate upper cost (incl
+profile/selector) below .98× simple lower cost. Compare direct/fixed-full/
+fixed-hybrid/fixed-energy, same memory envelope, oracle cheapest actually
+measured feasible arm. Independent CAL must improve total actual expected
+CPU >=2% vs simple and best fixed on common covered workloads, zero observed
+cap misses, coverage/regret not worse. **Frozen CAL decision fails** (3eb1488,
+SHA b3409d4c4cd7397e2a557356e3149e9527902d3f90458c9a2af2754f4488cc81);
+HELD choices hypothetical only, no tunings. `gated_advice` returns
+`recommended_plan=None` and requests no profile when gate failed; explicit
+simple option/predictions diagnostic only.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_plan_cost_selector
+# Reproduce phases in separate runs; freeze dev model and CAL gate before HELD.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_plan_cost --phase dev --output /tmp/R19_DEV_MEASUREMENTS.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_plan_cost --phase cal --mhealth /path/to/mhealth.zip --frozen-model /tmp/R19_FROZEN_DEV_MODEL.json --output /tmp/R19_CAL_MEASUREMENTS.json
+python -m experiments.knowledge_core_unification.goa_orange_reading.evaluate_plan_cost --measurements /tmp/R19_CAL_MEASUREMENTS.json --model /tmp/R19_FROZEN_DEV_MODEL.json --summary /tmp/R19_CAL_GATE.json --raw /tmp/R19_CAL_WORKLOADS.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_plan_cost --phase held --hapt /path/to/HAPT.zip --mhealth /path/to/mhealth.zip --frozen-model /tmp/R19_FROZEN_DEV_MODEL.json --frozen-gate /tmp/R19_CAL_GATE.json --output /tmp/R19_HELD_MEASUREMENTS.json
+python -m experiments.knowledge_core_unification.goa_orange_reading.evaluate_plan_cost --measurements /tmp/R19_HELD_MEASUREMENTS.json --model /tmp/R19_FROZEN_DEV_MODEL.json --frozen-gate /tmp/R19_CAL_GATE.json --summary /tmp/R19_HELD_SUMMARY.json --raw /tmp/R19_HELD_WORKLOADS.json
+```
+
+**2/2 new tests, 79/79 full local suite** plus targeted gate-advisory rerun.
+All actual benchmark source banks unchanged, 27,216 live-qualified exact
+component reads (3,888 direct references + **23,328/23,328 prepared exact
+comparisons**, including10,368 HELD prepared). Zero repeated scoring
+authority accesses, 27,216 consumer qualification censuses. Actual research
+measurement process CPU (sum score+qual/setup/profile, not wall) DEV33.9s,
+CAL51.1s, HELD77.3s; workload grid costs below are **modeled amortized totals**,
+not those measured elapsed times.
+
+| Common covered workload estimates | CAL (1140/1200) | HELD (1380/1440) |
+|---|---:|---:|
+| Measured-feasible oracle CPU total | 406.51s | 736.00s |
+| Explicit simple policy | 491.45s | 936.08s |
+| Fixed direct | 1110.67s | 1859.02s |
+| Fixed full else direct | 881.23s | 1286.36s |
+| Fixed hybrid else direct | 524.19s | 1176.98s |
+| Fixed energy else hybrid/direct | 529.93s | 1051.74s |
+| Guarded no-profile model (hypothetical) | 490.49s | 922.27s |
+| Guarded profile model (hypothetical) | 490.50s | 922.33s |
+| Profiled model vs simple | **−0.19%** | **−1.47%** |
+
+CAL improves vs best fixed hybrid but fails material >=2% simple gate;
+HELD improvement still below2%, no promotion. Mean oracle regret simple
+25.9→24.5% CAL /38.2→34.1% HELD, p90 62.4→51.5% /116.7→102.2%;
+wrong plan vs measured oracle356→340 /522→497. Only21 CAL and38 HELD
+guarded switches although nominal candidate differs in234/283 workloads.
+Chosen predicted cost median/p90 absolute relative error22.1%/53.1% CAL,
+35.0%/69.1% shifted HELD. Actual observed cap misses0, but conservative
+memory envelope excludes1260 CAL and1860 HELD arm-workloads that actually
+fit sampled peaks; 60 workloads per phase abstain despite at least one
+actual feasible reader. Not a guaranteed memory bound or safety approval.
+
+Profiling was invoked30 CAL/24 HELD, 28/22 no switch; **zero final plan
+choices differ from no-profile model** in either phase. Adds70/73ms process
+CPU,1.868/1.573MB sampled source bytes and30/24 source censuses, all
+included, plus selection CPU271/342ms (simple32/42ms). Oracle picked PCA
+34 CAL/72 HELD workloads, but neither guarded model chose PCA or energy16:
+its uncertainty/memory envelope cannot reliably exploit the niche source
+geometry advantage. This is a cost-selector negative, not a refutation of
+R18's exact low-rank source pruning result.
+
+Concrete HELD decisions: shifted synthetic192-page alternating/.2, N16,
+cap557,056B explicit hybrid238.3ms expected vs model direct65.9ms,
+oracle energy32 45.6ms (model improves but still not optimum). Adverse
+MHEALTH split2 alternating/.2, N256, cap6,553,600B explicit energy32
+=oracle1087.6ms vs model full1335.5ms (+22.8%), profile charged. Same
+fragmented full-view misprediction appeared on CAL, so no HELD adaptation.
+Across common coverage, source-score workload traffic model vs simple
+~−34.8MB CAL/−12.1MB HELD but local logical matrix traffic **+150.9MB/
++87.8MB**, setup source +11.25/+7.39MB and extra profile bytes, same
+source/qualifier hash traffic. These are expected logical operation-byte
+sums over repeated workload grid, not physical bus/RSS or energy gain.
+
+**Conclusion:** retain explicit R16 workload guidance and direct exact
+fallback. R19 makes tradeoffs and measured uncertainty inspectable but
+does not justify learned plan dispatch or automatic profiling; do not
+infer a threshold, source truth or current activation from a cost model.
+Use `PLAN_COST_GUIDANCE.md`, no automatic default, no hardware-universal
+timing claim. Raw measured source/query/setup/memory results in
+`R19_{DEV,CAL,HELD}_MEASUREMENTS.json`, dev model, frozen CAL gate,
+HELD summary and compressed per-workload estimates
+`R19_{CAL,HELD}_WORKLOADS.json.gz`; reproducible evaluator and tests.

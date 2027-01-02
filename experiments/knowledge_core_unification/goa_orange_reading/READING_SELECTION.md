@@ -111,3 +111,14 @@ fewer exact source slices at same cap but mixed CPU, especially fragmented
 or wider views. Never activate by default. See R18 README,
 PROJECTION_CERTIFICATE.md and R18_PROJECTION_RESULTS.json. Refuse uncertified
 basis, unsupported arithmetic or stale source; direct exact fallback explicit.
+
+## R19 detached cost advice (gate failed; no plan dispatcher)
+
+Independent CAL did not clear required2% material advantage over explicit
+simple guidance (−0.19% modeled amortized CPU, HELD −1.47% hypothetical).
+No automatic selector or profiling. Profile features changed zero final
+choices vs no-profile, despite charged source/CPU cost; model uncertainty
+and conservative memory envelope missed some useful exact options. Use
+PLAN_COST_GUIDANCE.md and existing explicit R16 decision guidance.
+The gated advisory API returns no eligible model recommendation when CAL
+fails. All authority/native scorer contracts remain unchanged.

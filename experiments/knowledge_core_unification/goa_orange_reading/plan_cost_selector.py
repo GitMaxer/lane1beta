@@ -126,3 +126,20 @@ def recommend(model,w,profile=None,use_profile=True):
     guard=supported and candidate!=simple and nominal_gain>.15 and pr[2]+pcost+spent<.98*simple_pred[1]
     return dict(choice=candidate if guard else simple,simple=simple,candidate=candidate,reason='conservative predicted gain'if guard else 'retain explicit policy / insufficient measured advantage',
                 switched=guard,supported=supported,profile_requested=requested,profile_used=used,predictions={m:list(v)for m,v in predictions.items()},simple_prediction=list(simple_pred),predicted_nominal_gain=float(nominal_gain))
+
+def gated_advice(model,w,gate,profile=None):
+    """Public research advisory honoring frozen independent CAL decision.
+
+    Never authorizes execution. If CAL failed, no model plan is returned as
+    an eligible recommendation and no profile is requested by this wrapper.
+    The explicit simple option and no-profile predictions are diagnostic.
+    """
+    if not isinstance(gate,dict) or type(gate.get('enabled')) is not bool:raise ValueError('typed independent CAL gate required')
+    if not gate['enabled']:
+        raw=recommend(model,w,use_profile=False)
+        return dict(advice_only=True,cal_enabled=False,recommended_plan=None,explicit_simple=raw['simple'],
+                    hypothetical_no_profile_choice=raw['choice'],profile_requested=False,predictions=raw['predictions'],
+                    reason='independent CAL gate failed; abstain from model selection')
+    raw=recommend(model,w,profile=profile,use_profile=True)
+    return dict(advice_only=True,cal_enabled=True,recommended_plan=raw['choice'],explicit_simple=raw['simple'],profile_requested=raw['profile_requested'],
+                predictions=raw['predictions'],reason=raw['reason'])
