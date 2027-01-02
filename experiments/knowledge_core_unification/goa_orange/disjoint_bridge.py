@@ -112,6 +112,9 @@ class BridgePredictor:
         def mb(m):return m.model_bytes
         return sum(mb(m)for m in self.maps)+(self.adapter.model_bytes if self.adapter else 0)+(self.classifier.model_bytes if self.classifier else 0)+(self.context_values.nbytes if self.context_values is not None else 0)
     @property
+    def retained_numeric_bytes(self):
+        return self.model_bytes+sum(getattr(m,'stored_numeric_bytes',m.model_bytes)-m.model_bytes for m in self.maps)
+    @property
     def digest(self):
         h=sha256(repr((self.name,self.gated)).encode())
         for m in self.maps:
