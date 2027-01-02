@@ -57,5 +57,5 @@ def main():
         for engine in (('gated_reuse','gated_exclusion')if i%2==0 else('gated_exclusion','gated_reuse')):
             engines[engine]=run_panel(p.shards,meta,lock,engine)
         compare(engines['gated_reuse'],engines['gated_exclusion']);result['panels'].append(engines)
-        p.out.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n');print('R33 current HELD',meta['seed'],meta['source'],len(engines['gated_exclusion']['records']),sum(x['witness_excluded_rows']for x in engines['gated_exclusion']['records']),flush=True)
+        p.out.write_text(json.dumps(result,separators=(',',':'),allow_nan=False)+'\n');print('R33 current HELD',meta['seed'],meta['source'],len(engines['gated_exclusion']['records']),sum(x['witness_excluded_rows']for x in engines['gated_exclusion']['records']),flush=True)
 if __name__=='__main__':main()
