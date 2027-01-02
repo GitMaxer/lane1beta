@@ -409,3 +409,96 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_un
 | Very-high .96 all | 96,111→792 | 531→192 | 39.1% | .78 /1.53 /.76ms |
 
 HAPT .85 all 88/177 queries still have hits (89 empty); .96 only6/177 have hits, 113/177 avoid all stock query pair ops, 171 empty. Exact source rescoring payload identical to R14 in these panels. Noncontiguous scratch copies2.21MB for HAPT .85 all are charged; despite reducing pair rows, this makes .85 slower than canonical hybrid and slightly slower than eager residual. **R15 is not a broad accelerator.** High synthetic .85 arms returned no hits, so negative exact rejections only; very-high .96 synthetic all rows canonical-rejected and all pair query ops skipped, local proxy24.4–37.6% eager. Broad .2 rejects no canonical rows and adds filter overhead. Thus keep R12/R13 for ordinary prepared rank, R14 only fragmented runs, R15 only an explicit very-selective threshold path if a residual view already exists; R10 canonical-only remains a strong lower-memory alternative for many high/refusal queries. No automatic/default policy, physical memory-bus or novelty/semantic improvement claim. Detailed exact source, scratch, operator and timing controls in `LAZY_RESIDUAL_THRESHOLD_RESULTS.json`.
+
+## R16 · locked independent held qualification and integration consolidation (no new mechanism)
+
+Before reading raw MHEALTH descriptors, committed `CONSOLIDATION_POLICY.json`
+(local lock 70a5edf, file SHA256
+0982e99efd00a7603cc215184320a99a05281515d02884a49b416fd046cbcdbb).
+The benchmark verifies this hash and the official
+[MHEALTH archive DOI](https://doi.org/10.24432/C5TW22), archive SHA256
+16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0.
+Only acceleration columns (ankle 5–7, arm14–16, chest0–2) and activity label23
+are loaded, **no ECG, vital, gyroscope or magnetometer measurements**. Source
+windows are 100 samples (2s), non-overlapping uniform nonzero activity; label
+used only for stratification and detached correspondence reporting, never
+query ZAP or feature fit. FIT-only feature normalization; three sensor
+descriptors expressed through native C64 FPE chart plus stock C256 pair
+operator. This is actual observation geometry in a detached source fixture,
+not real Flat spikes or language/semantic learning.
+
+Two predeclared splits each 6 FIT /2 CAL /2 HELD actors; held actor sets
+[6,4] and [8,3] disjoint, FIT actors overlap between splits. Only ten actors
+total, CAL only two per split: limited generalization. Activity12 excluded
+from all FIT pages as an out-of-support control. Neither CAL nor HELD is used
+to tune the locked HAPT-derived policy. Each split 1056 observed FIT source
+windows /144 CAL /144 HELD, from 3313 uniform windows in verified archive.
+Thresholds .2/.6/.85/.96, all/alternating actual ZAP scopes, top2. Locked
+consensus: direct R01, canonical R10, full slab R11, medium-cap energy32 R13,
+same residual with R14 reuse only fragmented and R15 lazy only explicit
+threshold >=.96. No runtime default selection.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_mhealth_consolidation
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_mhealth_consolidation --mhealth /path/to/mhealth.zip --output experiments/knowledge_core_unification/goa_orange_reading/MHEALTH_CONSOLIDATION_RESULTS.json
+```
+
+**23,040 exact source-current reads**, consisting of 4,608 direct oracles
+plus **18,432/18,432** exact prepared comparisons, independently split CAL and
+HELD (9,216 prepared HELD comparisons). All exact source keys/revisions/event
+fingerprints, native per-role/pair scores, weighted ranks and threshold results
+agree with direct. 48 additional actual stock `bank.recall` top2 checks
+match exactly, with exhaustive threshold oracle for sampled completeness
+claims. Each result gets live qualification, 23,040 query qualification
+censuses and zero repeated score-authority accesses; each setup one source
+census, no hot-cache qualification bypass. The bank fingerprint is unchanged
+through benchmark reads.
+
+| Locked HELD all-zone threshold .2 | Split1 median CPU | Split2 median CPU | Retained array cap / actual used | Exact source score slice bytes vs direct |
+|---|---:|---:|---:|---:|
+| Direct R01 | 23.50ms | 27.36ms | 0 prepared | 100% |
+| Canonical R10 | 4.19ms | 3.84ms | 283,008 B | 20.2–21.3% |
+| Full FP32 slab R11 | 1.81ms | 2.01ms | 1,157,376 B | ~0.7% |
+| Medium residual energy32 R13 | 2.83ms | 2.58ms | 752,256 B | 3.8–4.0% |
+| Locked consolidated R13/R14/R15 | 2.66ms | 2.60ms | same 752,256 B | 3.8–4.0% |
+
+Medium residual uses ~35.0% less retained numeric memory than full, at
+8.8–10.5× ordinary all-zone direct CPU in these two held splits (full still
+faster at its higher cap). Setup CPU hybrid24.1–35.6ms, full53.9–55.5ms,
+residual47.4–97.2ms; one-off preparation can lose. Logical score-byte proxy
+at .2 all still medium2.47–2.49× direct, full3.74–3.77×, hybrid1.12–1.13×;
+these are distinct from source slice savings, no physical bus/energy gain.
+
+Fragmented alternating .2 held: residual4.17→3.50ms and4.16→3.67ms with
+R14 reuse, same exact source slices, query gather442,368→110,592 B per
+split (−75%); canonical hybrid4.44/3.30ms can win. For .96 all, locked
+R15 reduces logical proxy residual2.70→1.20× and2.66→1.26× direct,
+stock query pair ops432→315/336, same exact source rescoring. CPU modest
+1.51→1.44ms and1.87→1.82ms; canonical hybrid/full remain competitive.
+Alternating .96 combined R14+R15 4.33→3.51 and4.17→3.19ms; hybrid
+1.79/2.61ms better. No universal accelerator or automatic default.
+
+Incidental known-activity correspondence under ordinary .2 all retrieval:
+245/264 HELD top1 shares the recorded activity (physical descriptor
+similarity only); all24 withheld activity12 windows still return a nearest
+known-source hit, so **novel semantic recognition is not solved**. Threshold
+.85 refuses23/24 withheld, but .96 refuses24/24 at only124/264 known windows
+admitted (122/124 same-activity). This is an exact threshold/coverage tradeoff,
+not proof of learned unknown semantics or a recommended default threshold.
+No source page/activity labels influence the scoring operators themselves.
+
+After both read benchmarks, independently revised one detached source slot's
+ankle role using a later genuinely observed window of the same subject/
+activity (both original/donor raw hashes recorded), exact CAS revision0→1,
+other two role fields unchanged. All **2110/2110 unrelated native page objects
+and hashes preserved**, **6/6 old/foreign receipt/prepared-view refusals**,
+**16/16 fresh exact reads** from newly prepared current owner. This is a
+verified source-side change in detached test HKB, not organism live learning
+or automatic fact correction.
+
+Final integration guidance in `READING_SELECTION.md`; combined rank is not
+a role-specific RACR address, use independent R09 receipts for that native
+boundary. No automatic dispatch, no physical native activation and no
+semantic-learning claim. 68 targeted reading tests including 2 new locked
+policy/budget/revision fixture checks; all outputs and per-CAL/HELD/per-scope
+metrics in `MHEALTH_CONSOLIDATION_RESULTS.json`.

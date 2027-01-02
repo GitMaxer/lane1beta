@@ -1,0 +1,98 @@
+# GOA Orange exact reading integration map (R01–R15)
+
+This package adds optional **read-side** operators over a real immutable HKB
+page census. C uses the original 64D HarmonicCode entrance and native
+CountSketch role/pair payload. ZAP is the actual separately issued current
+activation, not a geometric score or a new source selector. No path changes
+HKB facts, persists a duplicate knowledge store, generates graph edges, or
+changes native synaptic weights. Local FPE orientation is optional and its
+source/query/shift fingerprint remains distinct from the original entrance
+and activation fingerprint. Real HAPT FPE semantic proxy was weaker than
+strong Euclidean control (R01), so no FPE default follows.
+
+## Explicit operator choice, not an automatic policy
+
+| Actual workload | Candidate |
+|---|---|
+| One/few queries, tiny source view, no preparation budget | R01 LocalReadingSession.read (direct progressive exact native) |
+| Role-specific native RACR consumer | R01 or R04 PreparedRoleSession.read_screened; R09 batch when multiple independent roles are required |
+| Combined multi-role rank, existing canonical-only prepared role views | R10 HybridScreenSession.read_hybrid_C (lazy original pair refinement) |
+| Repeated combined top-k, full prepared budget available | R08/R11 MultiScreenSession.prepare_C with packing="slab" and current authorized scope |
+| Repeated combined top-k, middle budget between canonical and full | R12/R13 ResidualScreenSession, source-only selection_policy="energy" and explicit measured width (32 on C256 was useful) |
+| Fragmented *current* selected zones in residual screen | R14 reuse_query_context=True; no benefit for one contiguous run |
+| Explicit very selective caller threshold (e.g. HAPT 0.96), existing residual view | Optional R15 lazy_pair_threshold=True; R10 often faster for high-only reads, do not infer a threshold from top-k |
+| Exact complete intersection of independent threshold clauses | R05 ConjunctiveSession; R06/R07 cost-order only if independent CAL/complete receipts already exist; refuse top-k/partial completeness claims |
+| Selected-zone staged top-k | R03 carried exact incumbent and unseen-zone certificate; uniform energy can be worse than whole direct |
+
+A combined multi-role score **must not** be passed off as an independent
+role-specific RACR address. R09 returns separate exact per-role receipts
+under the same actual cue/activation and retains every source/role identity.
+Consumers must use the existing typed native gate rather than a new decoder.
+
+All prepared views are ephemeral, explicit owner-bound options. For N C256
+pages the FP32 role/full/residual32 retained numeric array budget is
+respectively 268*N, 1096*N, 712*N+384 bytes (residual includes actual
+selected+complement uint16 index arrays; role/pair preparation does not include
+Python page-reference/view objects, temporary build scratch or live HKB
+payload itself). On C512 recompute actual layout slices. The live retained
+cap is enforced; temporary setup/promotion/gather/interval buffers are
+separately measured and can increase total working memory. Full/slab
+preparation reads only the currently permitted source scope; later read
+sessions may select a subset, never dormant source rows. Source data volume,
+local matrix bytes and query/copy/promotion logical traffic are different
+quantities, not a measured physical bus-energy figure.
+
+~~~python
+# Current real Bank, original current 64D code and stock ZAP activation.
+session = ResidualScreenSession(bank, max_prepared_bytes=explicit_cap)
+roles = tuple(session.prepare_role(i, code, activation,
+                                   storage="fp32", packing="slab")
+              for i in (0, 1, 2))
+residual = session.prepare_residual(code, activation,
+                                    coordinates=32,
+                                    selection_policy="energy")
+read = session.read_residual_C(roles, residual, code, activation,
+                               threshold=caller_threshold, limit=2,
+                               reuse_query_context=explicit_fragment_choice,
+                               lazy_pair_threshold=explicit_selective_choice)
+receipt = session.qualify_result(read.receipt, activation=activation)
+# At the receiving boundary, preserve source/role/actual activation identity.
+# This combined score is not a role-specific address or decoder output.
+~~~
+
+No cross-call source digest, query projection or activation cache bypasses
+authority. Prepared view source mutation invalidates the session; rebuild from
+current native pages and demand a fresh activation. Every result used by a
+consumer must be qualified on the same live issuer; multi-role batches use
+qualify_results(*receipts, activation=activation) with whole page census and
+all current winner hashes. Partial stages and threshold intersections retain
+their explicit completeness/uncertainty semantics. A complete exact top-k
+answer does not imply semantic truth or a complete threshold set.
+
+## Qualification limits
+
+R01–R15 tests and component benchmarks establish exact source identity,
+native numerical scores/order, selective local matrix/role/pair work and
+strict guard behavior, not native spike changes, trained language/readout,
+knowledge acquisition, health inference, or new semantic geometry. Every
+optimization is opt-in. HAPT source descriptors are genuine observations but
+fixture events are detached; no live Flat training in this package.
+CONSOLIDATION_POLICY.json fixes the independent MHEALTH actor-held validation
+before raw acceleration descriptor extraction. The policy is a frozen
+benchmark design, **not an automatic runtime dispatch default**.
+
+
+## Independent qualification outcome
+
+The frozen MHEALTH qualification is complete: two participant-disjoint HELD
+sets, 18,432/18,432 prepared results matched direct across CAL+HELD (9,216
+HELD), 48 exact stock-native oracle checks, and 2,110/2,110 unrelated pages
+preserved after actual detached source revisions with all stale/foreign
+guards. Medium-cap energy32 is useful for repeated broad all-zone ranks:
+752,256 B vs1,157,376 B full view, ordinary HELD CPU ~2.6ms vs direct
+23.5–27.36ms (full ~1.8–2.0ms). Fragmented context reuse has an incremental
+benefit; canonical-only hybrid can be better on fragmented/high thresholds.
+Very high threshold lazy screening reduces logical work, but does not solve
+unknown semantics and may discard many known windows; no broad default.
+See README R16 and detailed MHEALTH_CONSOLIDATION_RESULTS.json for all
+negative/positive controls, source bytes, setup and memory tradeoffs.
