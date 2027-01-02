@@ -46,3 +46,5 @@ from .formation import Design as TheoryDesign, form as form_theories
 from .theory_book import TheoryBook
 from .grouping import group_laws, assemble as assemble_laws
 from .autonomous import build_theory
+from .experimental import Setup as LivingSetup, setting
+from .living import LivingBook, discover as discover_system

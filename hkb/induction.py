@@ -18,8 +18,8 @@ class CommonAxis:
         return np.column_stack([np.asarray(x) @ w for x, w in zip(views, self.weights)])
 
 
-def intersection(views, *, single=False):
-    """Estimate the common line without any target or recurrence information."""
+def common_basis(views):
+    """Singular directions of a sum of projectors, before choosing rank."""
     matrices = tuple(np.asarray(x, dtype=float) for x in views)
     if (len(matrices) < 2 or any(x.ndim != 2 or x.shape[1] < 1 or
             len(x) != len(matrices[0]) or len(x) < 4*x.shape[1] or
@@ -35,6 +35,12 @@ def intersection(views, *, single=False):
     # of the sum of projectors. No n by n array is needed.
     vectors, values, _ = np.linalg.svd(np.hstack(bases), full_matrices=False)
     spectrum = values**2/len(bases)
+    return matrices, bases, vectors, spectrum
+
+
+def intersection(views, *, single=False):
+    """Estimate the common line without any target or recurrence information."""
+    matrices, bases, vectors, spectrum = common_basis(views)
     if not single:
         if spectrum[0] < .9998:
             raise Unresolved("no_common_line")
