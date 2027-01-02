@@ -1,6 +1,6 @@
 """R33 current exact strict exclusion plus remaining hypothetical worlds."""
 from __future__ import annotations
-from dataclasses import dataclass,field
+from dataclasses import dataclass,field,replace
 import hashlib,time
 import numpy as np
 from ..goa_orange_integration.directed_score_bounds import PreparedDirectedScore,_poly
@@ -72,7 +72,7 @@ def verify_current_exclusions(context,prepared,x,theta,rad,max_ref,current_prefi
     if possible!=context.possible or pairs!=context.pairs or _proof_digest(scope,context.gap_bytes,possible,pairs)!=context.proof_sha:raise ValueError('current exclusion proof tampered')
     return possible,pairs,count+len(context.gap_bytes)+len(repr((possible,pairs)).encode())
 
-def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,*,best_points=None):
+def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,*,best_points=None,retain_geometry=False):
     from .missing_ambiguity_witness import IrreducibleWitness
     n=len(cells);setup=time.process_time_ns()
     possible,current,checkbytes=verify_current_exclusions(context,prepared,x,theta,rad,max_ref,current_prefix,known,available,source,target)
@@ -88,13 +88,18 @@ def prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,c
     basebytes=wb+(n+m)*(16+FACES*8)+2*FACES*8
     # Current pairs are universal over all admitted completions; remaining
     # rows only acquire constructive witness, all best competitors retained.
-    contextbytes=context.context_bytes+checkbytes
+    contextbytes=context.context_bytes+checkbytes;box=None
     def result(pairs,npairs,logical,gate):
         pairs=tuple(sorted(current+tuple(pairs)))
-        return IrreducibleWitness(len(pairs)==n,pairs,tuple(best),tuple(worst),n+m,npairs,wb,logical,gate,setupms,reviewbytes,arraybytes,current,len(current),contextbytes,verifyms,best_points if best_points is not None else())
+        r=IrreducibleWitness(len(pairs)==n,pairs,tuple(best),tuple(worst),n+m,npairs,wb,logical,gate,setupms,reviewbytes,arraybytes,current,len(current),contextbytes,verifyms,best_points if best_points is not None else())
+        if not retain_geometry:return r
+        if r.certified:return r,None
+        from .reuse_convex_witness import retain_failed_geometry
+        st=time.process_time_ns();retained=retain_failed_geometry(context,possible,current,tuple(best),tuple(worst),batch,b,box,cells)
+        return replace(r,reuse_retained_bytes=retained.retained_bytes,reuse_integrity_bytes=retained.integrity_bytes,reuse_retention_cpu_ms=(time.process_time_ns()-st)/1e6),retained
     if not rectangular_center_gate(b.lower,b.upper,possible):
         return result((),0,basebytes+(n+m)*8,'negative')
-    lo,hi=reviewed_coordinate_box(prepared,batch);boxbytes=lo.nbytes+hi.nbytes
+    lo,hi=reviewed_coordinate_box(prepared,batch);box=(lo,hi);boxbytes=lo.nbytes+hi.nbytes
     independent=rectangular_independent_pairs(x,theta,rad,max_ref,b.lower,b.upper,lo,hi,possible)
     if len(independent)==m:return result(independent,0,basebytes+boxbytes+(n+m)*8+3*m*8,'positive')
     gap=rectangular_witness_gaps(x,theta,rad,max_ref,b.lower,b.upper,b.facet_width,lo,hi,m)

@@ -37,6 +37,11 @@ class IrreducibleWitness:
     interior_logical_bytes:int=0
     interior_cpu_ms:float=0.
     interior_locations:tuple=()
+    reused_center_rows:int=0
+    recomputed_center_rows:int=0
+    reuse_retained_bytes:int=0
+    reuse_integrity_bytes:int=0
+    reuse_retention_cpu_ms:float=0.
     execution_permitted:bool=field(default=False,init=False)
 
 def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square',current_prefix=None,current_context=None):
@@ -47,7 +52,7 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     current known cells and shared model radius. It is not a statement
     about the actual missing point or the actual numerical winner.
     """
-    if engine not in ('square','cross','gated','gated_reuse','gated_exclusion','gated_interior'):raise ValueError('explicit witness engine')
+    if engine not in ('square','cross','gated','gated_reuse','gated_exclusion','gated_interior','gated_interior_reuse'):raise ValueError('explicit witness engine')
     if type(prepared)is not PreparedDirectedScore or type(cells)is not tuple:raise ValueError('explicit bounded witness geometry')
     n=len(cells);known=np.asarray(known);avail=np.asarray(available)
     if known.shape!=(n,FACES)or known.dtype!=np.bool_ or avail.shape!=(n,)or avail.dtype!=np.bool_:raise ValueError('typed witness availability')
@@ -55,14 +60,14 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engin
     if not 2<=n<=128 or avail.size==0 or not avail.all()or known.all():return empty
     if any(type(c)is not TriangleEnvelope or len(c.depths)!=FACES for c in cells):raise ValueError('compatible explicit witness cells')
     if any(not known[i,j]and cells[i].depths[j]!=0 for i in range(n)for j in range(FACES)):raise ValueError('missing facet cannot carry an observed prefix')
-    if engine in ('gated_exclusion','gated_interior'):
+    if engine in ('gated_exclusion','gated_interior','gated_interior_reuse'):
         rr=np.asarray(rad)
         if rr.shape!=(D+1,)or np.any(rr>1e6):engine='gated_reuse'
         else:
             if type(current_context)is not tuple or len(current_context)!=3:raise ValueError('explicit current strict exclusion context')
-            if engine=='gated_interior':
+            if engine in ('gated_interior','gated_interior_reuse'):
                 from .convex_hypothetical_minimum import prove_convex_fallback
-                return prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context)
+                return prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context,reuse=engine=='gated_interior_reuse')
             from .current_exclusion_witness import prove_current_exclusion
             return prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,avail,current_prefix,*current_context)
     setup=time.process_time_ns()

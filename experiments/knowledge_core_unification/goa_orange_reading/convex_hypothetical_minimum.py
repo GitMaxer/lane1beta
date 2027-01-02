@@ -70,13 +70,20 @@ def minimum_points(prepared,known):
     logical+=FACES*3*8
     return tuple(pts),improved,logical,tuple(locations)
 
-def prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target):
+def prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,*,reuse=False):
     # Incumbent exact R33 always first; no re-evaluation after a proof.
-    base=prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target)
+    if reuse:
+        base,retained=prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,retain_geometry=True)
+    else:
+        base=prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target)
+        retained=None
     if base.certified:return base
     start=time.process_time_ns();pts,improved,logical,locations=minimum_points(prepared,known)
     if not improved:return replace(base,local_numeric_bytes=base.local_numeric_bytes+logical,interior_attempts=1,interior_logical_bytes=logical,interior_cpu_ms=(time.process_time_ns()-start)/1e6)
-    alt=prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,best_points=pts)
+    if reuse:
+        from .reuse_convex_witness import prove_reused_fallback
+        alt=prove_reused_fallback(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,retained,pts)
+    else:alt=prove_current_exclusion(prepared,x,theta,rad,max_ref,cells,known,available,current_prefix,context,source,target,best_points=pts)
     keep=alt if alt.certified else base
     return replace(keep,center_evaluations=base.center_evaluations+alt.center_evaluations,pair_evaluations=base.pair_evaluations+alt.pair_evaluations,
         hypothetical_packet_bytes=base.hypothetical_packet_bytes+alt.hypothetical_packet_bytes,local_numeric_bytes=base.local_numeric_bytes+alt.local_numeric_bytes+logical,
@@ -84,4 +91,6 @@ def prove_convex_fallback(prepared,x,theta,rad,max_ref,cells,known,available,cur
         geometry_array_bytes=base.geometry_array_bytes+alt.geometry_array_bytes,excluded_rows=base.excluded_rows+alt.excluded_rows,
         context_bytes=base.context_bytes+alt.context_bytes-context.context_bytes,context_verify_cpu_ms=base.context_verify_cpu_ms+alt.context_verify_cpu_ms,
         interior_attempts=1,interior_checks=1,interior_proofs=int(alt.certified),interior_improved_facets=improved,interior_logical_bytes=logical,
-        interior_cpu_ms=(time.process_time_ns()-start)/1e6,interior_locations=locations if alt.certified else())
+        interior_cpu_ms=(time.process_time_ns()-start)/1e6,interior_locations=locations if alt.certified else(),
+        reused_center_rows=alt.reused_center_rows,recomputed_center_rows=alt.recomputed_center_rows,reuse_retained_bytes=base.reuse_retained_bytes,
+        reuse_integrity_bytes=base.reuse_integrity_bytes+alt.reuse_integrity_bytes,reuse_retention_cpu_ms=base.reuse_retention_cpu_ms)

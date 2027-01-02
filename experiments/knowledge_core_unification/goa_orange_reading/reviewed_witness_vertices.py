@@ -150,3 +150,51 @@ def reviewed_coordinate_box(prepared,batch):
     lo=down(lo-err).reshape(len(batch.depths),D);hi=up(hi+err).reshape(len(batch.depths),D)
     if not np.isfinite(np.r_[lo.ravel(),hi.ravel()]).all()or (lo>hi).any()or np.max(abs(np.r_[lo.ravel(),hi.ravel()]))>1e6:raise ValueError('unsupported normalized cell extent')
     return lo,hi
+
+def patch_reviewed_best(batch,known,worst_ids,best_vertices,best_points):
+    """Call-local patch of only changed hypothetical best rows.
+
+    The base batch is already reviewed against current immutable prefix.
+    Verify its digest before selecting any row; no external source access.
+    Returned patch has canonical row IDs in original rectangular order.
+    """
+    _check_batch(batch)
+    k=np.asarray(known);n=len(k);m=len(worst_ids)
+    if k.shape!=(n,FACES)or k.dtype!=np.bool_ or len(batch.depths)!=m+n or type(worst_ids)is not tuple or tuple(sorted(set(worst_ids)))!=worst_ids or any(type(i)is not int or not 0<=i<n for i in worst_ids):raise ValueError('explicit reviewed patch scope')
+    if type(best_vertices)is not tuple or len(best_vertices)!=FACES or any(type(i)is not int or not 0<=i<3 for i in best_vertices):raise ValueError('explicit best corner inventory')
+    if type(best_points)is not tuple or len(best_points)!=FACES or any(type(v)is not tuple or len(v)!=3 for v in best_points):raise ValueError('explicit legal hypothetical points')
+    bp=np.asarray(best_points,np.float64)
+    if bp.shape!=(FACES,3)or not np.isfinite(bp).all()or (bp<0.).any()or (bp>1.).any()or not np.all(abs(bp.sum(axis=1)-1.)<=1e-12):raise ValueError('hypothetical points outside simplex')
+    changed=np.any(bp!=np.eye(3)[list(best_vertices)],axis=1)
+    ids=tuple(map(int,np.flatnonzero(np.any(~k&changed[None,:],axis=1))))
+    if not ids:return (),None
+    tmpl=triangular_envelope(bp,np.full(FACES,16,dtype=int),engine='vectorized')
+    rows=tuple(m+i for i in ids);vertices=batch.vertices[list(rows)].copy();d=[];c=[]
+    for row,i in enumerate(ids):
+        dd=list(batch.depths[m+i]);cc=list(batch.codes[m+i])
+        for j in np.flatnonzero(~k[i]&changed):
+            j=int(j)
+            if dd[j]!=16:raise ValueError('retained hypothetical precision changed')
+            cc[j]=tmpl.codes[j];vertices[row,j]=tmpl.vertices[j]
+        d.append(tuple(dd));c.append(tuple(cc))
+    packets=tuple(_wire(x,y)for x,y in zip(d,c,strict=True));frozen=_frozen(vertices)
+    # Explicit patch allocation: input fp64 points, template arrays,
+    # fancy-index temporary, copied and frozen patch arrays.
+    arraybytes=bp.nbytes+tmpl.vertices.nbytes+tmpl.offset.nbytes+tmpl.scales.nbytes+3*vertices.nbytes
+    patch=_ReviewedSynthetic(tuple(d),tuple(c),frozen,packets,0,arraybytes,_digest(tuple(d),tuple(c),frozen,packets))
+    return rows,patch
+
+def merge_center_rows(base,patch,rows):
+    if type(base)is not FastDirectedBounds or type(patch)is not FastDirectedBounds or type(rows)is not tuple or len(rows)!=len(patch.lower)or tuple(sorted(set(rows)))!=rows or any(type(i)is not int or not 0<=i<len(base.lower)for i in rows):raise ValueError('exact center row merge scope')
+    vals=[]
+    for k in ('lower','upper','box_lower','box_upper','logical_bits','facet_width'):
+        a=list(getattr(base,k));b=getattr(patch,k)
+        for i,v in zip(rows,b,strict=True):a[i]=v
+        vals.append(tuple(a))
+    return FastDirectedBounds(*vals)
+
+def merge_coordinate_rows(base,patch,rows):
+    a,b=base;c,d=patch
+    if a.shape!=b.shape or c.shape!=d.shape or a.ndim!=2 or a.shape[1]!=D or c.shape!=(len(rows),D)or any(not 0<=i<len(a)for i in rows):raise ValueError('exact coordinate row scope')
+    lo=a.copy();hi=b.copy();lo[list(rows)]=c;hi[list(rows)]=d
+    return lo,hi
