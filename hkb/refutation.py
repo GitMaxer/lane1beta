@@ -164,6 +164,26 @@ class Revision:
         return digest([self.plan.original.key, self.plan.candidate.key,
                        [(r.name, r.chart.key, r.approved) for r in self.regions]])
 
+    def explain(self, point, *, units, mode, withdrawn=()):
+        """A JSON-safe conditional reading. No write path to the fact map."""
+        x = matrix([point], 2)
+        prediction, (label,) = self.read(x, units=units, mode=mode, withdrawn=withdrawn)
+        report = dict(revision=self.key, point=x[0].tolist(), units=list(units), mode=mode,
+                      status="unsupported", value=None, evidence=[])
+        for r in self.regions:
+            revoked = sorted(r.chart.origin.groups.intersection(withdrawn))
+            item = dict(region=r.name, law=r.model.key, chart=r.chart.key, withdrawn=revoked)
+            if not revoked:
+                check = r.chart.inspect(x, units=units, mode=mode)
+                item.update(groups=sorted(r.chart.origin.groups), radius=r.chart.radius,
+                            nearby=int(check.density[0]), local_rms=float(check.local_rms[0]),
+                            tolerance=r.chart.tolerance, global_rms=r.errors, approved=r.approved,
+                            counterexamples=len(r.chart.counterexamples))
+            report["evidence"].append(item)
+        if label != "unsupported":
+            report.update(status="conditional", region=label, value=float(prediction[0]))
+        return report
+
     def read(self, x, *, units, mode, withdrawn=()):
         x = matrix(x, 2)
         bounds = np.asarray(self.plan.opening.inputs)

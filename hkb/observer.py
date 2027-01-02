@@ -25,6 +25,7 @@ class Observer:
     margin: float
     records: tuple = ()
     excluded: frozenset = frozenset()
+    reference: frozenset = frozenset()
 
     def __post_init__(self):
         _names(*self.causes)
@@ -38,6 +39,8 @@ class Observer:
 
     @property
     def compatible(self):
+        if self.reference & self.excluded:
+            return tuple(range(len(self.causes)))
         return tuple(i for i in range(len(self.causes)) if all(
             path.source.groups & self.excluded or abs(path.response[i]-value) <= self.margin
             for path, value in self.records))
@@ -56,6 +59,8 @@ class Observer:
         return replace(self, excluded=self.excluded | {group})
 
     def _usable(self, path):
+        if self.reference & self.excluded:
+            return False
         if len(path.response) != len(self.causes):
             raise ValueError("response signature does not match vocabulary")
         return path.available and not self.groups.intersection(path.source.groups)
@@ -91,7 +96,7 @@ def from_stream(result, causes, signatures, sources, margin=.15):
     values = tuple((a+b)/2 for a, b in zip(result.windows[0].effect, result.windows[1].effect))
     if abs(values[0]) < .08:
         raise Unresolved("no_reference_contrast")
-    view = Observer(causes, margin)
+    view = Observer(causes, margin, reference=sources[0].groups)
     for source, response, v in zip(sources, signatures, values, strict=True):
         view = view.record(Path(source, response), v/values[0])
     return view

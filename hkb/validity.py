@@ -25,6 +25,17 @@ class Sample:
     units: tuple
     mode: str
 
+    def __post_init__(self):
+        if (type(self.inputs) is not tuple or type(self.units) is not tuple or not self.units
+                or type(self.outputs) is not tuple or not isinstance(self.source, Source)
+                or any(type(a) is not tuple for a in self.inputs)):
+            raise ValueError("immutable source, readings and units required")
+        _names(self.mode, *self.units)
+        matrix(self.inputs, len(self.units))
+        if (np.shape(self.outputs) != (len(self.inputs),) or
+                not np.isfinite(self.outputs).all()):
+            raise ValueError("invalid observations")
+
     @classmethod
     def read(cls, source, x, y, units=("1", "1"), mode="lab"):
         x = matrix(x, len(units))
@@ -106,7 +117,7 @@ class Chart:
     @property
     def key(self):
         return digest([self.law, self.mode, self.units, self.points, self.errors,
-                       self.radius, self.tolerance, sorted(self.origin.groups)])
+                       self.radius, self.tolerance, sorted(self.origin.groups), sorted(self.origin.facts)])
 
     def inspect(self, x, *, units, mode, withdrawn=()):
         if self.origin.groups.intersection(withdrawn):
