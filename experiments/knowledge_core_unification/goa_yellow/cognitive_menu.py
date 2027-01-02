@@ -24,6 +24,8 @@ from .left_regular import certified_left_regular_read
 from .recursive_portfolio import recursive_portfolio_read
 from .qualified_right_continuation import read_right_staged
 from .nested_evidence_obligations import plan_nested_evidence
+from .nested_evidence_schedule import EvidenceTarget,schedule_nested_evidence
+from .repair_reasoning import certified_repair_analysis
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
 from .nested_source_batch import SourceExclusionRequest,qualify_nested_source_batch
@@ -134,6 +136,48 @@ class NestedSourceIntent:
                 or self.qualification not in ('external_replay','fused_once')
                 or self.operator=='auto' and self.qualification!='fused_once'):
             raise ValueError('exact caller-catalog source diagnostic intent required')
+
+
+@dataclass(frozen=True)
+class LocalRepairIntent:
+    """Explicit hypothesis over every complete local observed conflict repair.
+
+    No repair is written to HKB; invariance is conditional on the declared
+    scope/grammar/repair semantics, never empirical authority.
+    """
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+
+    def __post_init__(self):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None:
+            raise ValueError('exact explicit caller repair catalog and open query required')
+
+
+@dataclass(frozen=True)
+class NestedScheduleIntent:
+    """Bounded external evidence plan utility; never performs observation."""
+    pin: CatalogPin
+    catalog: LawCatalog
+    laws: tuple
+    query: Query
+    observation_budget:int
+    targets:tuple|None=None
+    include_revalidation:bool=False
+    exclusions:tuple=()
+    pairwise_distinct_leaves:bool=False
+    method:str='components'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog
+            or type(self.laws) is not tuple or not isinstance(self.query,Query)
+            or self.query.object is not None or type(self.observation_budget) is not int
+            or not 0<=self.observation_budget<=8192 or (self.targets is not None and
+            (type(self.targets) is not tuple or not all(type(t) is EvidenceTarget for t in self.targets)))
+            or type(self.include_revalidation) is not bool or type(self.exclusions) is not tuple
+            or type(self.pairwise_distinct_leaves) is not bool
+            or self.method not in ('components','factored_components','exact_union','greedy')):
+            raise ValueError('explicit bounded conditional evidence schedule required')
 
 
 @dataclass(frozen=True)
@@ -377,6 +421,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,LocalRepairIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='local_repair_hypotheses'
+    elif isinstance(intent,NestedScheduleIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='nested_conditional_evidence_schedule'
     elif isinstance(intent,RightContinuationIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='right_recursive_continuation'
@@ -433,6 +483,22 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                               total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if isinstance(intent,LocalRepairIntent):
+        if navigation is not None:raise ValueError('repair query requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=certified_repair_analysis(hkb_binding,world,intent.pin,intent.query,intent.laws,
+                    total_work_units=cap,shared=True,indexed=True,completeness_mode='partition')
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if isinstance(intent,NestedScheduleIntent):
+        if navigation is not None:raise ValueError('evidence schedule requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=schedule_nested_evidence(world,intent.query,binding=hkb_binding,catalog=intent.catalog,pin=intent.pin,laws=intent.laws,
+                total_work_units=cap,observation_budget=intent.observation_budget,targets=intent.targets,
+                include_revalidation=intent.include_revalidation,method=intent.method,caller_exclusions=intent.exclusions,
+                pairwise_distinct_leaves=intent.pairwise_distinct_leaves)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
     if isinstance(intent,RightContinuationIntent):
         if navigation is not None:raise ValueError('continuation requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):

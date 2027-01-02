@@ -391,3 +391,35 @@ class TestQualifiedCatalog(unittest.TestCase):
         self.assertTrue(x.result.frontier_independently_verified)
         self.assertTrue(x.result.routes)
         self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted or x.result.write_permitted)
+
+    def test_explicit_repair_invariance_never_fact(self):
+        from .benchmark_repair_reasoning import named,S
+        from .cognitive_menu import LocalRepairIntent
+        name,w,q,laws=next(x for x in named(self.h) if x[0]=='invariant_converging_conflict')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        intent=LocalRepairIntent(pin,laws,q)
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'invariant_conditional')
+        self.assertTrue(x.result.complete)
+        self.assertEqual(x.result.result.invariant,('d',))
+        self.assertEqual(x.result.result.repair_assignments,2)
+        self.assertFalse(x.result.hkb_support or x.execution_permitted or x.result.write_permitted)
+        low=dispatch(w,intent,budget=x.charged-1,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete)
+        self.assertIsNone(low.result.result)
+
+    def test_schedule_conditional_external_union_no_execution(self):
+        from .test_nested_source_independence import fixture
+        from .cognitive_menu import NestedScheduleIntent
+        from dataclasses import replace
+        w,laws,q=fixture(self.h,safe=False)
+        # Explicit test-only unpinned declarations; no auto-repin after a revision.
+        laws=tuple(replace(l,fit_versions=()) for l in laws)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        x=dispatch(w,NestedScheduleIntent(pin,catalog,laws,q,observation_budget=8,method='factored_components'),
+                   budget=200000,hkb_binding=self.binding)
+        self.assertIn(x.status,('schedule_complete','no_actionable_plan','no_affordable_plan'))
+        self.assertTrue(x.result.final_current_pin_verified)
+        self.assertLessEqual(x.result.observation_count,8)
+        self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted or x.result.write_permitted)

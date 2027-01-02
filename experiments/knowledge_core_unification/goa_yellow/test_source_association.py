@@ -99,3 +99,27 @@ class SourceAssociation(unittest.TestCase):
         r=replace(s.batch.rows[0],observed_event_receipt='e'*64)
         s.ledger[r.fact.id]=r;s.batch=replace(s.batch,rows=(r,)+s.batch.rows[1:])
         with self.assertRaises(ValueError):g.consume(t)
+
+
+    def test_live_requires_selected_lane_before_legacy_event_auth(self):
+        from .live_cut_guard import LIVE,FIXTURE
+        from .selected_acquisition_lane import SelectedAcquisition,SelectedLane
+        s=SourceHarness(self.c);b=s.batch;r=b.rows[0];page=next(p for p in s.x.bank.pages if p.event==r.acquisition_event.key);e=r.acquisition_event
+        # A detached fixture receipt cannot enter LIVE by switching batch
+        # origin, even if its Event and current Page otherwise match.
+        lane=SelectedLane(e.tick,e.zone,'source','object',0,'a'*64,'b'*64,'b'*64,0.,None)
+        receipt=SelectedAcquisition(FIXTURE,b.authority,b.clock,b.owner,b.bank,0,0,'c'*64,True,e.source,e,lane,('d'*64,)*3,(e.spikes,e.mesh_tags),e.energy,page.key,page.revision,page.fingerprint,page.event,r.observed_event_receipt)
+        controls=((None,None,'independent selected acquisition lane authority'),
+                  (None,lambda *a:True,'receipt for every leaf'),
+                  (object(),lambda *a:True,'origin/authority mismatch'),
+                  (receipt,lambda *a:True,'origin/authority mismatch'))
+        for claimed,auth,msg in controls:
+            s.batch=replace(b,origin=LIVE,rows=(replace(r,selected_acquisition=claimed),)+b.rows[1:])
+            with self.assertRaisesRegex(ValueError,msg):s.admit(s.adapter(authenticate_selected=auth))
+        # Test strict per-leaf selected-lane gate in FIXTURE without
+        # pretending generated capture values came from real observation.
+        old=replace(receipt,lane=replace(lane,record='old-page',old_page=('old-page',0,'e'*64,'old-event','f'*64)))
+        s.batch=replace(b,rows=(replace(r,selected_acquisition=old),)+b.rows[1:])
+        with self.assertRaisesRegex(ValueError,'existing Page'):
+            s.admit(s.adapter(authenticate_selected=lambda *a:True))
+        self.assertEqual(s.calls,0)

@@ -42,7 +42,8 @@ class RecursiveStockAssociationOptional(unittest.TestCase):
         from .recursive_source_association import RecursiveSourceGuard,RecursiveAssociationBatch,RecursiveAssociationRow,RecursiveNativeInput
         from .observed_source_contract import ObservedSourceClaim
         from .nested_handoff import DAGSource
-        from .live_cut_guard import FIXTURE
+        from .live_cut_guard import FIXTURE,LIVE
+        from .selected_acquisition_lane import SelectedAcquisition,SelectedLane
         from .goa_native import NativeBinding
         random.seed(20261206);np.random.seed(20261206);torch.manual_seed(20261206);torch.set_num_threads(1)
         core=tiny_core();bank=NativeKnowledgeCore(2,Layout(),capacity=2);view=CoordinateView(core,bank)
@@ -182,6 +183,25 @@ class RecursiveStockAssociationOptional(unittest.TestCase):
                     else:
                         with self.assertRaises(ValueError):run()
                     unchanged()
+            # Actual runtime/HKB fixture still cannot be promoted just by
+            # setting LIVE on a generic Event/source callback. No fake live
+            # authority, only early rejection of a deliberately invalid origin.
+            p,e,_,_=captured[0]
+            lane=SelectedLane(e.tick,e.zone,'source','object',0,'a'*64,'b'*64,'b'*64,0.,None)
+            receipt=SelectedAcquisition(FIXTURE,authority,incarnation,core,bank,0,0,'c'*64,True,e.source,e,lane,('d'*64,)*3,(e.spikes,e.mesh_tags),e.energy,p.key,p.revision,p.fingerprint,p.event,r0.source.observed_event_receipt)
+            for claimed,auth,msg in ((None,None,'independent selected acquisition lane authority'),
+                (None,lambda *a:True,'receipt for every leaf'),
+                (object(),lambda *a:True,'origin/authority mismatch'),
+                (receipt,lambda *a:True,'origin/authority mismatch')):
+                invalid=replace(batch,origin=LIVE,rows=(replace(r0,selected_acquisition=claimed),r1))
+                g=RecursiveSourceGuard(read_batch=lambda:invalid,authenticate_acquisition=lambda *a: (_ for _ in ()).throw(AssertionError('generic Event auth bypass')),authority=authority,clock=incarnation,owner=core,bank=bank,view=view,allow_fixture=True,authenticate_selected=auth)
+                with self.assertRaisesRegex(ValueError,msg):g.issue(*args,result,env,items,**opts)
+                unchanged()
+            old=replace(receipt,lane=replace(lane,record='old-page',old_page=('old-page',0,'e'*64,'old-event','f'*64)))
+            invalid=replace(batch,rows=(replace(r0,selected_acquisition=old),r1))
+            g=RecursiveSourceGuard(read_batch=lambda:invalid,authenticate_acquisition=lambda *a: (_ for _ in ()).throw(AssertionError('generic Event auth bypass')),authority=authority,clock=incarnation,owner=core,bank=bank,view=view,allow_fixture=True,authenticate_selected=lambda *a:True)
+            with self.assertRaisesRegex(ValueError,'existing Page'):g.issue(*args,result,env,items,**opts)
+            unchanged()
             # Separate exact cut transition and one-use tests. Provider's
             # fixture ledger still authenticates actual rows, but new epoch
             # cannot consume prior admitted ticket.
@@ -196,4 +216,4 @@ class RecursiveStockAssociationOptional(unittest.TestCase):
             unchanged();g=guard();t=g.issue(*args,result,env,items,**opts);g.consume(t)
             with self.assertRaises(ValueError):g.consume(t)
             unchanged()
-        print('GOA_RECURSIVE_STOCK_ASSOC_END',dict(success=success,controls=len(controls)+6,actual_ticks=clock[0],preflight_ticks=0,state_unchanged=True,fixture_only=True,execution_permitted=False))
+        print('GOA_RECURSIVE_STOCK_ASSOC_END',dict(success=success,controls=len(controls)+11,actual_ticks=clock[0],preflight_ticks=0,state_unchanged=True,fixture_only=True,execution_permitted=False))

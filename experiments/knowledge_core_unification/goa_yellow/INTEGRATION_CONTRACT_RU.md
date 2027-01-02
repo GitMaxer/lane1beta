@@ -50,3 +50,6 @@ Scoped stock fixture подтверждает preflight read-only noninterferenc
 6. Независимо реализовать обязательный production source/event/cut/law join. Затем require actual, dose-matched, source-qualified native A/B with sham, eventful delivery, full native response and natural EOS before proposing execution. Until all pass, keep default-off.
 
 Reference current API: [manifest](INTEGRATION_MANIFEST.json), [demo](integration_demo_v2.py), [all reports](README.md).
+
+### GY15 mandatory LIVE migration
+Upstream Orange N13/N14 demonstrates Event input source stamp can differ from actual selected acquisition record. Both nested and recursive external adapters require separate original selected-acquisition lane receipt and independent authenticator, including exact actual selected record/frame/tick/zone/current external owner/cut; generic source/authentication callback alone is insufficient. Old selected Page must refuse before generic auth even if the new stamp looks correct. Read [migration](LIVE_SELECTED_LANE_MIGRATION_RU.md) and [upstream report](UPSTREAM_FINAL_CONTRACT_REPORT_RU.md). Fixture compatibility is explicitly fixture-only, not production admission. Existing diagnostic DAGCut is not production authorization.

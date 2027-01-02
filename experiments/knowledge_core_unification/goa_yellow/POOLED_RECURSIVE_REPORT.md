@@ -1,0 +1,28 @@
+# GOA-YELLOW: bounded pooled recursive certificate scheduling (negative gate)
+
+## Contract
+The unit of reward is a completed independently verified current-map recursive certificate with exact semantic agreement against an independent bottom-up HKB oracle. A paused or producer-ready continuation receives zero reward; no partial result is exported. Each episode has 2–4 explicit independently scoped queries, separately constructed immutable actual pinned HKB Maps, caller-catalog pins, law tuples and private session tokens. The runner retains no facts or geometry across intents; no HKB writes, native execution or physiological claim. Work is one global hard cap for all pin issuance, actual grammar admission, remaining producer stages, independent verifier, and dispatch/feature/selection. Verification reserve is an explicit conservative per-session bound; actual global remaining work bounds every call. A completed producer is only a pending verification candidate. No external resume state or receipt authority.
+
+## Panels and policies
+FIT 108 independent current Maps across 6 synthetic owner-group seeds. CAL/GATE/HELD each 36 distinct episodes with 108 distinct current Maps, replayed at three caps 8192/32768/131072 => 108 episode-arm attempts, 324 intent-arm attempts per part. Baseline topology families chain, cycle, branch, guarded, narrow-right, empty-seed. Independent seeded interior edge removals/extras/source groups preserve all x0 outgoing slot cardinalities; held size 13–97 vs development 9–65, new guarded narrow variant, changed depth/order distribution. All Maps and law catalogs are actual HKB, source-group seeds are fixture groups rather than real independent users. No actual user/workload transfer or biology claim. Oracle used only to score.
+
+Strong controls: exact static same-call recursive portfolio in serial order, FIT cost-estimated shortest order (frozen declaration-only median), equal share with/without shortest order; actual continuation serial, round robin, shortest estimate and ready-first shortest. Every pending continuation retains already paid work but must fully close and independently verify. FIT profile learner chooses mean-like median or conservative upper-quartile residual verified completion cost using paid stage features (ready flag, buckets of spent work, state/closed-slot counts), declared law count/path length/guard count and actual remaining pool. No hidden graph size, topology, family, source identities or answer values. Features/metadata cached once, incremental decision fee paid. FIT 108 verified profiles / 286 stage labels / 59 supported bins; actual profiling 596,523 work and table accumulation 1,576 work. Training is separately reported (already enough to reject online application). No factual answer retained. Prior stage progress is a predictor only, not a reward.
+
+CAL freezes `portfolio_shortest` and `learned_conservative`. Strict gate: at least +2 complete certified intents, no group regressions (fixture group, cap, intent count, phase, family, depth), total online work nonincreasing. Held cannot choose model or change thresholds.
+
+| Arm | CAL exact / work | GATE exact / work | HELD exact / work |
+|---|---:|---:|---:|
+| Portfolio serial | 261 / 1,381,852 | 261 / 1,390,111 | 253 / 1,577,181 |
+| Portfolio shortest | **283 / 1,414,484** | **280 / 1,431,587** | **254 / 1,614,854** |
+| Portfolio equal | 252 / 1,343,874 | 249 / 1,354,414 | 232 / 1,545,373 |
+| Portfolio shortest equal | 251 / 1,422,423 | 250 / 1,436,302 | 228 / 1,594,409 |
+| Serial continuation | 258 / 1,446,913 | 256 / 1,450,805 | 251 / 1,611,593 |
+| Fair continuation | 229 / 1,454,510 | 228 / 1,458,060 | 224 / 1,620,118 |
+| Shortest continuation | 278 / 1,485,831 | 278 / 1,489,988 | 252 / 1,655,240 |
+| Ready-shortest continuation | 278 / 1,485,831 | 278 / 1,489,988 | 252 / 1,655,240 |
+| Learned median | 275 / 1,498,704 | 276 / 1,501,729 | 246 / 1,669,001 |
+| Learned conservative | 277 / 1,494,847 | 276 / 1,502,453 | 243 / 1,667,692 |
+
+All arms zero unsafe, cap overrun, incorrect certificate or changed map. Gate 280→276 exact, +4.95% total work; held 254→243, +3.27% total work. Gate low cap 64→60 exact; held low cap 39→29. Prior no-progress/partial certificates never counted. Online learner also loses to shortest continuation itself (gate 278→276, held252→243, increased work). No model activation. This does not invalidate previous positive same-intent continuation vs repeated restart; it shows that under these independent-intent pools a semantically specialized exact one-shot portfolio with frozen shortest ordering retains stronger certificate throughput, while arbitrary interleaving consumes dispatch/verification overhead. The one-shot portfolio can use the stronger eligible narrow specialist, while actual resumed method is right-regular only. Caller fairness is a distinct objective not optimized by count maximization.
+
+Four tests passed: actual bounded no-mutation pool across all policies/tiny caps, full actual independent completion across four intents, feature invariance to hidden fixture metadata, same-root same grammar independent interior Map versions. Preliminary v1/v2 had repeating topology despite distinct group seeds; explicitly invalid as qualification. Final randomized topology rerun is authoritative (`pooled_recursive_metrics.json`), exact source SHA256 `5ab2971892697cff8edbe46d233e7853d5f6f171822241d0fb367f741264345a`. No production module or default activation. Future work: if callers request explicit per-intent deadlines/priority, evaluate conservative deterministic allocation under that separate objective; this benchmark supports no learned scheduler claim.

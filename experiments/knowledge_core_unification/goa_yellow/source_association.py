@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from .nested_handoff import DAGEnvelope,DAGLeaf,DAGSource,DAGCut,NativeDAGInput,MAX_RECEIPTS
 from .goa_native import FactPin,NativeBinding,_sha
 from .live_cut_guard import LIVE,FIXTURE,_int
+from .selected_acquisition_lane import SelectedAcquisition,require_selected_lane_authority,verify_association_selected_lane
 
 
 @dataclass(frozen=True,slots=True)
@@ -20,6 +21,7 @@ class AssociationRow:
     native:DAGSource  # supplied by external owner; never rebuilt from similarity
     acquisition_event:object  # actual stock Event (value alone not authenticated)
     observed_event_receipt:str # independent local observer receipt, not Event.key
+    selected_acquisition:SelectedAcquisition|None=None # required for LIVE
 
 
 @dataclass(frozen=True,slots=True,eq=False)
@@ -79,13 +81,13 @@ class ExternalAssociationAdapter:
     Repeated HKB independence groups are retained with all observed rows;
     reused physical event/page/receipt across distinct leaf rows refuses.
     """
-    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False):
+    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False,authenticate_selected=None):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         if (not callable(read_batch) or not callable(authenticate_acquisition) or authority is None or
                 clock is None or owner is None or type(bank) is not NativeKnowledgeCore or type(allow_fixture) is not bool):
             raise ValueError('external acquisition owner and observer authority required')
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
-        self._owner=owner;self._bank=bank;self._fixture=allow_fixture
+        self._owner=owner;self._bank=bank;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
 
     def _checked_batch(self,world,env):
         b=self._read()
@@ -95,6 +97,7 @@ class ExternalAssociationAdapter:
             world.version!=env.snapshot.generation or world.scope_versions.get(env.snapshot.context)!=env.snapshot.scope_version or
             b.bank_revision!=self._bank.revision or type(b.rows) is not tuple or len(b.rows)!=len(env.leaves)):
             raise ValueError('external association cut/Map/law catalog mismatch')
+        require_selected_lane_authority(b,self._authenticate_selected)
         if b.origin==FIXTURE:
             if not self._fixture:raise ValueError('detached association cannot enter live mode')
         else:
@@ -147,6 +150,7 @@ class ExternalAssociationAdapter:
                 raise ValueError('foreign or stale supplied lease association')
             # Crucial independent boundary: equality above is only consistency,
             # never authorization or physical occurrence authentication.
+            verify_association_selected_lane(b,row,page,e,row.observed_event_receipt,self._authenticate_selected)
             if self._authenticate(b,row,page) is not True:
                 raise ValueError('independent acquired-source/event authority refused')
             ids.add(p.id);pages.add(page.key);events.add(e.key);receipts.add(s.receipt_sha);observations.add(row.observed_event_receipt)

@@ -11,6 +11,7 @@ from .recursive_handoff import RecursiveEnvelope,recursive_envelope
 from .observed_source_contract import ObservedSourceClaim,verify_observed_source
 from .goa_native import NativeBinding,native_page_geometry,MAX_LANES,MAX_STEPS
 from .live_cut_guard import LIVE,FIXTURE,_int
+from .selected_acquisition_lane import SelectedAcquisition,require_selected_lane_authority,verify_association_selected_lane
 
 ROLES=('object','relation','context')
 MAX_LEAVES=min(MAX_STEPS,MAX_LANES//3)
@@ -19,6 +20,7 @@ MAX_LEAVES=min(MAX_STEPS,MAX_LANES//3)
 class RecursiveAssociationRow:
     occurrences:tuple[tuple[int,int,int],...] # (node, receipt ordinal, exact node rank)
     source:ObservedSourceClaim
+    selected_acquisition:SelectedAcquisition|None=None # required for LIVE
 
 @dataclass(frozen=True,slots=True)
 class RecursiveNativeInput:
@@ -95,14 +97,14 @@ class RecursiveSourceGuard:
     This metadata/role plan preflight never fires, schedules or qualifies
     conditional law semantics as native truth. Fixture origin stays detached.
     """
-    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,view,allow_fixture=False):
+    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,view,allow_fixture=False,authenticate_selected=None):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         from ziwago.memory.native_knowledge_coordinates import CoordinateView
         if (not callable(read_batch) or not callable(authenticate_acquisition) or authority is None or clock is None or owner is None or
             type(bank) is not NativeKnowledgeCore or type(view) is not CoordinateView or type(allow_fixture) is not bool):
             raise ValueError('independent current recursive source/cut authority required')
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
-        self._owner=owner;self._bank=bank;self._view=view;self._fixture=allow_fixture
+        self._owner=owner;self._bank=bank;self._view=view;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex;self._ticket=None;self._args=None;self._closed=False
 
     def _checked_batch(self,world,env):
@@ -114,6 +116,7 @@ class RecursiveSourceGuard:
             world.version!=env.snapshot.generation or world.scope_versions.get(env.snapshot.context)!=env.snapshot.scope_version or
             b.bank_revision!=self._bank.revision or type(b.rows) is not tuple or len(b.rows)!=len(env.receipts)):
             raise ValueError('external recursive association current cut/selection/catalog mismatch')
+        require_selected_lane_authority(b,self._authenticate_selected)
         if b.origin==FIXTURE:
             if not self._fixture:raise ValueError('fixture cannot qualify a live recursive association')
         else:
@@ -161,9 +164,12 @@ class RecursiveSourceGuard:
             if (leaf.fact.id in ids or item.binding.page_key in pages or claim.event.key in events or
                 claim.native.receipt_sha in receipts or claim.observed_event_receipt in observations):
                 raise ValueError('physical source/Event receipt replay across distinct recursive leaves')
+            def authenticate_row(claim,page):
+                verify_association_selected_lane(b,row,page,claim.event,claim.observed_event_receipt,self._authenticate_selected)
+                return self._authenticate(b,row,page)
             v=verify_observed_source(world=world,snapshot=env.snapshot,expected_fact=leaf.fact,expected_group=leaf.independence_group,
                 claim=row.source,native_owner=self._owner,bank=self._bank,lease=item.lease,activation=item.activation,binding=item.binding,
-                cut_tick=b.tick,authenticate=lambda claim,page:self._authenticate(b,row,page))
+                cut_tick=b.tick,authenticate=authenticate_row)
             if (leaf.fact.id in ids or v.page_key in pages or v.event_key in events or v.source.receipt_sha in receipts or v.observed_event_receipt in observations):
                 raise ValueError('physical source/Event receipt replay across distinct recursive leaves')
             s=v.source;h=self._view.validate(item.lease,owner=self._owner,bank=self._bank)
