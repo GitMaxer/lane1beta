@@ -9,7 +9,7 @@ from .observed_facet_bounds import FacetRequest
 from .current_fpe_alignment import FPEAnchorPair
 from .current_contrastive_atlas import fit_current_contrastive,rank_current_contrastive
 
-def fixture(seed=27301,d=2,groups=11,m=4,overlap=False,noise=.025):
+def fixture(seed=27301,d=2,groups=11,m=4,overlap=False,noise=.025,held_shift=1.):
     rng=np.random.default_rng(seed);labels=LABELS[:d];train=tuple(f'a{g}:{i}'for g in range(groups-2)for i in range(m))
     heldx=tuple(f'xheld{g}:{i}'for g in range(2)for i in range(m));heldy=tuple(f'yheld{g}:{i}'for g in range(2)for i in range(m))
     left=(*train,*heldx);right=(*train,*heldy);ids=(*train,*heldx,*heldy,*(f'x:{n}'for n in left),*(f'y:{n}'for n in right))
@@ -18,7 +18,7 @@ def fixture(seed=27301,d=2,groups=11,m=4,overlap=False,noise=.025):
         for i in range(m):
             j=g*m+i;p=rng.dirichlet([.7,.7,.7],size=d)
             # Known induced nontrivial directed coordinate orientation.
-            q=p[:,[1,2,0]];q=(1-noise)*q+noise*rng.dirichlet([1,1,1],size=d);points.append((p,q))
+            q=p[:,[1,2,0]];level=min(1.,noise*(held_shift if g>=groups-2 else 1.));q=(1-level)*q+level*rng.dirichlet([1,1,1],size=d);points.append((p,q))
             for k,(ctx,n,v)in enumerate((('x',left[j],p),('y',right[j],q))):
                 for w in range(2):
                     gid=f'g{g}:w{w}'
