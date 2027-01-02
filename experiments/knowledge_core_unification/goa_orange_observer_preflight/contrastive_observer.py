@@ -257,7 +257,7 @@ def _metadata(doc,proof,query,candidates,query_group):
     return declarations,proofs,refs,model,ranking,cal,group_bound
 
 
-def inspect_current_contrastive_observer(body,*,proof,query,candidates,wire,receiver,query_group=None,max_reads=4096):
+def _inspect_contrastive_observer(body,*,proof,query,candidates,wire,receiver,query_group,max_reads,engine):
     """Independent exact G105 reissue and actual N46 observer metadata only.
 
     G94/N46/N48 remain separate APIs. This takes no incoming native C/ZAP,
@@ -266,9 +266,10 @@ def inspect_current_contrastive_observer(body,*,proof,query,candidates,wire,rece
     """
     require(type(body)is KnowledgeBody and type(receiver)is NKB2GeometryPort,'explicit external body and exact stock receiver required')
     require(type(proof)in (ContrastiveAtlasProof,CurrentSetProof),'exact current contrastive proof type required')
+    require(type(engine)is str and engine in ('legacy','union') and (engine=='legacy'or type(proof)is CurrentSetProof),'union observer requires calibrated CurrentSetProof; raw rank remains legacy')
     require(type(wire)is bytes and 1<=len(wire)<=8<<20,'bounded contrastive advisory wire')
     owner=body._owner;epoch=len(body._journal)
-    current=issue_contrastive_advisory(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads,engine='legacy')
+    current=issue_contrastive_advisory(body,proof=proof,query=query,candidates=candidates,query_group=query_group,max_reads=max_reads,engine=engine)
     require(body._owner is owner and len(body._journal)==epoch,'external source changed during contrastive advisory reissue')
     doc=decode(current.wire,8<<20);calls=doc['actual_source_calls'];bytes_=doc['actual_source_bytes']
     require(type(calls)is int and calls>=0 and type(bytes_)is int and bytes_>=0,'invalid actual contrastive source accounting')
@@ -292,3 +293,8 @@ def inspect_current_contrastive_observer(body,*,proof,query,candidates,wire,rece
     seal=sha256(encode(dict(version='goa.contrastive-observer-preflight.v1',advisory=adv,status=status,
         native=None if native is None else asdict(native),missing=missing))).hexdigest()
     return ContrastiveObserverPreflight(status,adv,external_status,declarations,proofs,refs,model,ranking,cal,calls,bytes_,native,missing,seal)
+
+
+def inspect_current_contrastive_observer(body,*,proof,query,candidates,wire,receiver,query_group=None,max_reads=4096):
+    """N49 existing explicit legacy-only observer; no engine override."""
+    return _inspect_contrastive_observer(body,proof=proof,query=query,candidates=candidates,wire=wire,receiver=receiver,query_group=query_group,max_reads=max_reads,engine='legacy')
