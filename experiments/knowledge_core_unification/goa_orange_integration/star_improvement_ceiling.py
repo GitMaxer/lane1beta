@@ -10,7 +10,7 @@ from .prepared_facet_metric import _validate
 
 def improvement_ceiling(query,rows,*,weights=None):
     q=np.asarray(query,dtype=np.float64);x=np.asarray(rows,dtype=np.float64)
-    if q.ndim!=2 or q.shape[1]!=3 or x.ndim!=3 or x.shape[1:]!=q.shape or not len(x)or not 1<=len(q)<=64:raise ValueError('bounded triadic ceiling')
+    if q.ndim!=2 or q.shape[1]!=3 or x.ndim!=3 or x.shape[1:]!=q.shape or not 1<=len(x)<=256 or not 1<=len(q)<=64:raise ValueError('bounded triadic ceiling')
     qk,_=_validate(q);xk,x=_validate(x)
     w=np.ones(len(q))if weights is None else np.asarray(weights,dtype=np.float64)
     if w.shape!=(len(q),)or not np.isfinite(w).all()or(w<=0).any()or(w>1e6).any():raise ValueError('positive fixed ceiling weights')

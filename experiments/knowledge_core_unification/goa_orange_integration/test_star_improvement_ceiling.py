@@ -36,3 +36,8 @@ def test_current_hkb_ceiling_exact_and_budget_fallback():
     a=refine_roles(b,namespace=ns,blocks=z,budget=27,shared_query=True,star_byte_cap=8*3*2*3*8)
     c=refine_roles(b,namespace=ns,blocks=z,budget=27,shared_query=True,star_byte_cap=8*3*2*3*8,star_ceiling=True)
     assert a==c and c.pairwise_ceiling_bytes==0
+
+def test_public_ceiling_has_explicit_row_cap():
+    import pytest
+    with pytest.raises(ValueError,match='bounded triadic ceiling'):
+        improvement_ceiling([[np.nan]*3],np.full((257,1,3),np.nan))
