@@ -56,6 +56,46 @@ class ChartTests(unittest.TestCase):
         p=self.chart.interpolate(self.x,self.x,.25)
         np.testing.assert_allclose(p,self.x,atol=3e-16)
 
+    def test_prepared_exact_and_stale_refusal(self):
+        version='snapshot:1'
+        x=self.chart.prepare(self.x,source_version=version)
+        y=self.chart.prepare(self.y,source_version=version)
+        q=self.chart.prepare(self.x[0],source_version=version)
+        np.testing.assert_array_equal(x.squared_components(y,source_version=version),self.chart.squared_components(self.x,self.y))
+        np.testing.assert_array_equal(q.squared_components(y,source_version=version),self.chart.squared_components(self.x[0],self.y))
+        self.assertEqual(x.numeric_nbytes,self.x.nbytes+len(self.x)*2*2*8)
+        with self.assertRaises(ValueError): x.squared_components(y,source_version='new')
+        with self.assertRaises(ValueError): x.squared_components(self.chart.prepare(self.y,source_version='new'),source_version=version)
+        with self.assertRaises(ValueError): x.squared_components(ProductChart((8,),(0,)).prepare(self.y,source_version=version),source_version=version)
+        with self.assertRaises(ValueError): x._factors[0][0].setflags(write=True)
+
+    def test_prepared_canonical_layout_and_broadcast(self):
+        chart=ProductChart((24,24,16),(-1.,1.,0.))
+        rng=np.random.default_rng(16); x=rng.normal(size=(6,64))*.1; y=rng.normal(size=(17,64))*.1
+        xf=np.asfortranarray(x); yf=np.asfortranarray(y)
+        direct=chart.squared_components(x[:,None,:],y[None,:,:])
+        np.testing.assert_array_equal(direct,chart.squared_components(xf[:,None,:],yf[None,:,:]))
+        pp=chart.prepare(xf[:,None,:],source_version='v').squared_components(chart.prepare(yf[None,:,:],source_version='v'),source_version='v')
+        np.testing.assert_array_equal(direct,pp)
+
+    def test_extreme_curvature_and_subprecision_refused(self):
+        for k in (1e-320,-1e-320,1e100,-1e100):
+            with self.assertRaises(ValueError): ProductChart((2,),(k,))
+        for k in (0.,-1e-12,1e-12,1e12,-1e12):
+            chart=ProductChart((2,),(k,))
+            singular=np.array([1e-180,0.])
+            with self.assertRaises(ValueError): chart.squared_components(singular,np.zeros(2))
+            if k==0:
+                x=chart.prepare(singular,source_version='s'); y=chart.prepare(np.zeros(2),source_version='s')
+                with self.assertRaises(ValueError): x.squared_components(y,source_version='s')
+            else:
+                with self.assertRaises(ValueError): chart.prepare(singular,source_version='s')
+        # Highest allowed |curvature|, at a scaled radius of 0.2 (inside chart).
+        for k in (1e12,-1e12):
+            chart=ProductChart((2,),(k,)); x=np.array([2e-7,0.]); y=np.array([0.,2e-7])
+            self.assertGreater(float(chart.squared_components(x,y)[0]),0)
+            np.testing.assert_array_equal(chart.prepare(x,source_version='s').squared_components(chart.prepare(y,source_version='s'),source_version='s'),chart.squared_components(x,y))
+
     def test_invalid_refused(self):
         with self.assertRaises(ValueError): self.chart.squared_components(np.ones(7),np.ones(7))
         with self.assertRaises(ValueError): self.chart.squared_components(np.full(8,np.nan),np.zeros(8))
@@ -119,6 +159,13 @@ class MetricTests(unittest.TestCase):
         self.assertLess(float(np.mean((p1-heldnew.effect_squared)**2)),1e-10)
         with self.assertRaises(ValueError): updated.update_anchor(1,new)
         with self.assertRaises(ValueError): self.metric.update_anchor(1,self.held)
+
+    def test_prepared_metric_and_anchor_revision(self):
+        l=self.chart.prepare(self.held.left,source_version='HKB-1'); r=self.chart.prepare(self.held.right,source_version='HKB-1')
+        p=self.metric.squared_distance(self.held.left,self.held.right,self.held.context,source_version='HKB-1')
+        pp=self.metric.prepared_squared_distance(l,r,self.held.context,source_version='HKB-1')
+        np.testing.assert_array_equal(p,pp)
+        with self.assertRaises(ValueError): self.metric.prepared_squared_distance(l,r,self.held.context,source_version='new')
 
     def test_unidentified_anchor_refused(self):
         only0=batch(self.chart,3,'one-context',self.truth,anchor=0,n=120)

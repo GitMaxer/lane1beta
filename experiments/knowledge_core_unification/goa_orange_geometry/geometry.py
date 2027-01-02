@@ -18,8 +18,9 @@ import numpy as np
 
 def _readonly(value: np.ndarray) -> np.ndarray:
     # Bytes-backed arrays cannot be made writable with setflags(write=True).
-    value = np.ascontiguousarray(value, dtype=np.float64)
-    return np.frombuffer(value.tobytes(), dtype=np.float64).reshape(value.shape)
+    value = np.asarray(value, dtype=np.float64)
+    shape=value.shape
+    return np.frombuffer(np.ascontiguousarray(value).tobytes(), dtype=np.float64).reshape(shape)
 
 
 def _finite(value, name: str) -> np.ndarray:
@@ -43,6 +44,10 @@ class ProductChart:
             raise ValueError("factor dimensions must be positive integers")
         if not all(math.isfinite(k) for k in curvatures):
             raise ValueError("curvatures must be finite")
+        # Do not silently flatten subnormal k or accept chart scaling that loses
+        # distinguishability.  The zero curvature case is an explicit geometry.
+        if any(k != 0 and not 1e-12 <= abs(k) <= 1e12 for k in curvatures):
+            raise ValueError("nonzero curvature outside supported float64 range [1e-12, 1e12]")
         object.__setattr__(self, "dims", tuple(int(d) for d in dims))
         object.__setattr__(self, "curvatures", curvatures)
 
@@ -59,13 +64,18 @@ class ProductChart:
     def validate(self, point) -> np.ndarray:
         point = _finite(point, "chart coordinates")
         for block, k in zip(self.blocks(point), self.curvatures):
-            _radii(block, k)
+            if k != 0:
+                _radii(block, k)
         return point
 
     def squared_components(self, x, y) -> np.ndarray:
         """Broadcast leading dimensions and return one squared distance per factor."""
         x_blocks, y_blocks = self.blocks(x), self.blocks(y)
         return _finite(np.stack([_factor_d2(a, b, k) for a, b, k in zip(x_blocks, y_blocks, self.curvatures)], axis=-1), "squared factor distance")
+
+    def prepare(self, coordinates, *, source_version: str) -> PreparedGeometry:
+        """Prepare immutable radial fields for repeated exact reads in this chart."""
+        return PreparedGeometry(self,coordinates,source_version=source_version)
 
     def interpolate(self, x, y, t: float) -> np.ndarray:
         """Exact shortest segment at t in [0,1] in each constant-curvature factor."""
@@ -80,9 +90,11 @@ class ProductChart:
 
 
 def _radii(x: np.ndarray, k: float) -> np.ndarray:
-    radius = np.linalg.norm(x, axis=-1, keepdims=True)
+    radius = np.linalg.norm(np.ascontiguousarray(x), axis=-1, keepdims=True)
     if not np.all(np.isfinite(radius)):
         raise ValueError("coordinate norm overflow")
+    if k != 0 and np.any((radius[...,0] < 1e-140) & np.any(x != 0,axis=-1)):
+        raise ValueError("coordinate radius too small for stable curved geometry")
     if k > 0 and np.any(np.sqrt(k) * radius >= np.pi / 2):
         raise ValueError("positive-curvature coordinate outside open hemisphere")
     if k < 0 and np.any(np.sqrt(-k) * radius > 20.0):
@@ -94,21 +106,44 @@ def _unit(x: np.ndarray, radius: np.ndarray) -> np.ndarray:
     return np.divide(x, radius, out=np.zeros_like(x), where=radius > 0)
 
 
-def _factor_d2(x: np.ndarray, y: np.ndarray, k: float) -> np.ndarray:
-    x, y = np.broadcast_arrays(x, y)
-    if k == 0:
-        return np.sum((x-y)**2, axis=-1)
-    rx, ry = _radii(x, k), _radii(y, k)
-    s = np.sqrt(abs(k))
-    a, b = s * rx[..., 0], s * ry[..., 0]
+def _no_collapse(distance2: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    # Distinct floating-point coordinates may be closer than squared-distance
+    # precision allows. Refuse rather than returning a spurious identity.
+    if np.any(distance2 == 0) and np.any((distance2 == 0) & np.any(x != y,axis=-1)):
+        raise ValueError("distinct coordinates collapsed below float64 distance resolution")
+    return distance2
+
+
+def _half_distance_sq(x,y,rx,ry,sa,sb,k):
+    s=np.sqrt(abs(k)); a=s*rx[...,0]; b=s*ry[...,0]
     # 1/2 (1-cos(theta)) = 1/4 ||u-v||², robust near identical directions.
-    halfangle = np.sum((_unit(x, rx) - _unit(y, ry))**2, axis=-1) / 4
-    halfangle = np.clip(halfangle, 0, 1)
-    if k < 0:
-        h = np.sinh((a-b)/2)**2 + np.sinh(a) * np.sinh(b) * halfangle
-        return (2*np.arcsinh(np.sqrt(np.maximum(h, 0)))/s)**2
-    h = np.sin((a-b)/2)**2 + np.sin(a) * np.sin(b) * halfangle
-    return (2*np.arcsin(np.sqrt(np.clip(h, 0, 1)))/s)**2
+    # Canonical row-major reduction avoids stride-dependent summation order
+    # between a broadcast cue and a materialized prepared coordinate block.
+    delta=_unit(x,rx)-_unit(y,ry)
+    h=np.clip(np.sum(np.ascontiguousarray(delta*delta),axis=-1)/4,0,1)
+    if k<0:
+        dist=np.sinh((a-b)/2)**2+sa*sb*h
+        d2=(2*np.arcsinh(np.sqrt(np.maximum(dist,0)))/s)**2
+    else:
+        dist=np.sin((a-b)/2)**2+sa*sb*h
+        d2=(2*np.arcsin(np.sqrt(np.clip(dist,0,1)))/s)**2
+    return _no_collapse(d2,x,y)
+
+
+def _flat_d2(x,y):
+    delta=x-y
+    return _no_collapse(np.sum(np.ascontiguousarray(delta*delta),axis=-1),x,y)
+
+
+def _factor_d2(x: np.ndarray, y: np.ndarray, k: float) -> np.ndarray:
+    # Do not materialize a broadcast query to recompute its radius/trig n times.
+    # The arithmetic below broadcasts only the final pairwise operations.
+    if k == 0:
+        return _flat_d2(x,y)
+    rx, ry = _radii(x, k), _radii(y, k)
+    s=np.sqrt(abs(k)); a=s*rx[...,0]; b=s*ry[...,0]
+    sine=np.sin if k>0 else np.sinh
+    return _half_distance_sq(x,y,rx,ry,sine(a),sine(b),k)
 
 
 def _interpolate(x: np.ndarray, y: np.ndarray, k: float, t: float) -> np.ndarray:
@@ -137,6 +172,55 @@ def _interpolate(x: np.ndarray, y: np.ndarray, k: float, t: float) -> np.ndarray
     result = (angle / s) * _unit(spatial, r)
     _radii(result, k)
     return result
+
+
+@dataclass(frozen=True, eq=False, init=False)
+class PreparedGeometry:
+    """Exact prepared coordinates for repeated reads; immutable, version-bound.
+
+    For a flat factor only its coordinates are retained. For a curved factor
+    retain its raw normal coordinates, radial coordinate, and sin/sinh of the
+    scaled radius. This permits exactly the same distinct-coordinate collapse
+    check as the direct kernel; raw data need not be duplicated outside cache.
+    Caller must provide the current source identity; this does not authenticate
+    HKB membership. Curved blocks cost exactly two extra float64 scalars per
+    point relative to normal coordinates. No approximate dot kernel is used.
+    """
+    chart: ProductChart
+    source_version: str
+    _factors: tuple[tuple[np.ndarray, ...], ...]
+
+    def __init__(self, chart: ProductChart, coordinates, *, source_version: str):
+        if not isinstance(source_version,str) or not source_version.strip():
+            raise ValueError("source version required")
+        factors=[]
+        for block,k in zip(chart.blocks(coordinates),chart.curvatures):
+            if k == 0:
+                factors.append((_readonly(block),)); continue
+            radius=_radii(block,k)
+            a=np.sqrt(abs(k))*radius[...,0]
+            sine=np.sin(a) if k>0 else np.sinh(a)
+            factors.append((_readonly(block),_readonly(radius),_readonly(sine)))
+        object.__setattr__(self,"chart",chart)
+        object.__setattr__(self,"source_version",source_version)
+        object.__setattr__(self,"_factors",tuple(factors))
+
+    @property
+    def numeric_nbytes(self) -> int:
+        return sum(a.nbytes for factor in self._factors for a in factor)
+
+    def squared_components(self, other: PreparedGeometry, *, source_version: str) -> np.ndarray:
+        if not isinstance(other,PreparedGeometry) or self.chart!=other.chart:
+            raise ValueError("prepared chart mismatch")
+        if source_version!=self.source_version or source_version!=other.source_version:
+            raise ValueError("stale prepared chart: source version mismatch")
+        result=[]
+        for x,y,k in zip(self._factors,other._factors,self.chart.curvatures):
+            if k==0:
+                result.append(_flat_d2(x[0],y[0])); continue
+            u,rx,sa=x; v,ry,sb=y
+            result.append(_half_distance_sq(u,v,rx,ry,sa,sb,k))
+        return _finite(np.stack(result,axis=-1),"prepared squared factor distance")
 
 
 def _contexts(context, anchor_count: int) -> np.ndarray:
@@ -262,14 +346,25 @@ class ContextMetric:
         if source_version != self.source_version:
             raise ValueError("stale chart: source version mismatch")
 
+    def _weight_components(self,components,context):
+        w=_contexts(context,self.anchor_count)@self.weights
+        d2=_finite(np.sum(components*w,axis=-1),"weighted squared distance")
+        if np.any((d2==0) & np.any(components>0,axis=-1)):
+            raise ValueError("weighted distinct coordinates collapsed below float64 resolution")
+        return d2
+
     def squared_distance(self, left, right, context, *, source_version: str) -> np.ndarray:
         self._check(source_version)
-        components = self.chart.squared_components(left,right)
-        w = _contexts(context,self.anchor_count)@self.weights
-        return _finite(np.sum(components*w,axis=-1), "weighted squared distance")
+        return self._weight_components(self.chart.squared_components(left,right),context)
 
     def distance(self, left, right, context, *, source_version: str) -> np.ndarray:
         return np.sqrt(self.squared_distance(left,right,context,source_version=source_version))
+
+    def prepared_squared_distance(self, left: PreparedGeometry, right: PreparedGeometry, context, *, source_version: str) -> np.ndarray:
+        self._check(source_version)
+        if left.chart!=self.chart or right.chart!=self.chart:
+            raise ValueError("prepared chart does not belong to metric")
+        return self._weight_components(left.squared_components(right,source_version=source_version),context)
 
     @classmethod
     def fit(cls, chart: ProductChart, batch: EffectBatch, *, ridge: float=1e-3, floor: float=1e-5) -> ContextMetric:
@@ -319,6 +414,8 @@ class ChartRotation:
     These transforms preserve the metric with a fixed context.  They represent
     ordered relation/orientation changes; disjoint factors commute, arbitrary
     rotations within a factor need not.  No hypothesis becomes a source fact.
+    The fit itself does not qualify source provenance: only a source-pinned
+    atlas adapter may authorize the use of these transformation witnesses.
     """
     chart: ProductChart
     matrices: tuple[np.ndarray, ...]
