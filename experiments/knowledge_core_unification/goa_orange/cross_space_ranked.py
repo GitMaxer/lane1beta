@@ -375,7 +375,7 @@ def _projection_request(atlas,map_,anchors):
     return a,b,prior_a,prior_b,requested,specs
 
 
-def _project_ranked_reads(body,atlas,map_,anchors,req,current,*,prepared=None):
+def _project_ranked_reads(body,atlas,map_,anchors,req,current,*,prepared=None,numerical_checks=None):
     """Private exact receipt processing; callers read within this same call."""
     a,b,prior_a,prior_b,requested,_=req
     ca=current.region(a.spec.key);cb=current.region(b.spec.key)
@@ -388,8 +388,17 @@ def _project_ranked_reads(body,atlas,map_,anchors,req,current,*,prepared=None):
     support_atlas=Atlas(current.namespace,tuple(sorted((ca_support,cb_support),key=lambda r:r.spec.key)),
                         current.hkb_calls,current.hkb_inspected)
     if prepared is None:
-        check=_rebuild(support_atlas,map_)
-        if check.candidate is None or check.candidate.digest!=map_.digest:
+        # Only the numerical result of exact reconstruction may be shared
+        # inside one caller-serialized batch. Current support receipts have
+        # just matched for THIS request; negative checks share no authority.
+        key=(current.namespace,map_.digest,ca_support.digest,cb_support.digest)
+        if numerical_checks is not None and key in numerical_checks:
+            qualified=numerical_checks[key]
+        else:
+            check=_rebuild(support_atlas,map_)
+            qualified=check.candidate is not None and check.candidate.digest==map_.digest
+            if numerical_checks is not None:numerical_checks[key]=qualified
+        if not qualified:
             return RankedProjectionBatch("unqualified_transform",hkb_calls=current.hkb_calls,
                                          hkb_inspected=current.hkb_inspected)
     else:
@@ -431,10 +440,11 @@ class MultiRankedProjectionBatch:
     hkb_calls:int
     hkb_inspected:int
     serial_equivalent_calls:int
+    numerical_rebuilds:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 
-def project_ranked_many_current(body,atlas,requests):
+def project_ranked_many_current(body,atlas,requests,*,reuse_numerical=True):
     """One bounded union read for explicit map/anchor requests on SAME atlas.
 
     Reconstruct each request's exact separate read region and model using the
@@ -445,6 +455,7 @@ def project_ranked_many_current(body,atlas,requests):
     """
     require(type(atlas)is Atlas and type(requests)is tuple and 1<=len(requests)<=16 and
             all(type(v)is tuple and len(v)==2 for v in requests),"bounded explicit ranked map requests")
+    require(type(reuse_numerical)is bool,"explicit numerical reuse policy")
     plans=[];specs={}
     for m,anchors in requests:
         r=_projection_request(atlas,m,anchors);plans.append(r)
@@ -457,13 +468,14 @@ def project_ranked_many_current(body,atlas,requests):
             else:specs[spec.key]=spec
     if not specs:return MultiRankedProjectionBatch(tuple(plans),0,0,0)
     current=extract(body,tuple(specs.values()))
-    out=[];serial=0
+    out=[];serial=0;rebuilds=0;checks={} if reuse_numerical else None
     for (m,anchors),req in zip(requests,plans,strict=True):
         if type(req)is RankedProjectionBatch:out.append(req);continue
         regions=tuple(_read_subset(current.region(s.key),s.packets)for s in req[-1])
         unique={r.packet:r for x in regions for r in x.receipts}
         local=Atlas(current.namespace,tuple(sorted(regions,key=lambda r:r.spec.key)),len(unique),sum(r.frame.inspected for r in unique.values()))
-        result=_project_ranked_reads(body,atlas,m,anchors,req,local)
+        result=_project_ranked_reads(body,atlas,m,anchors,req,local,numerical_checks=checks)
         serial+=result.hkb_calls
+        if result.status!="stale_support_hkb":rebuilds+=1
         out.append(replace(result,hkb_calls=0,hkb_inspected=0))
-    return MultiRankedProjectionBatch(tuple(out),current.hkb_calls,current.hkb_inspected,serial)
+    return MultiRankedProjectionBatch(tuple(out),current.hkb_calls,current.hkb_inspected,serial,len(checks)if checks is not None else rebuilds)
