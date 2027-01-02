@@ -12,7 +12,9 @@ class Envelope:
     hi:np.ndarray
     logical_bits:int
     def __post_init__(self):
-        a,b=np.array(self.lo,dtype=np.float64,copy=True),np.array(self.hi,dtype=np.float64,copy=True)
+        a,b=np.asarray(self.lo),np.asarray(self.hi)
+        if a.shape!=b.shape or a.ndim!=2 or a.shape[1]!=3 or not 1<=len(a)<=64:raise ValueError('bounded triadic coordinate intervals')
+        a,b=np.array(a,dtype=np.float64,copy=True),np.array(b,dtype=np.float64,copy=True)
         if a.shape!=b.shape or a.ndim!=2 or a.shape[1]!=3 or not 1<=len(a)<=64 or not np.isfinite(a).all()or not np.isfinite(b).all()or(a<0).any()or(b>1).any()or(a>b).any():raise ValueError('bounded triadic coordinate intervals')
         if type(self.logical_bits)is not int or not 0<=self.logical_bits<=64*3*24:raise ValueError('bounded logical bit count')
         # A near-simplex coordinate has projection within 1.01e-10 per
@@ -25,7 +27,7 @@ class Envelope:
 
 def quantized_envelope(point,bits):
     p=np.asarray(point,dtype=np.float64);k=np.asarray(bits)
-    if p.ndim!=2 or p.shape[1]!=3 or k.shape!=(len(p),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>24).any():raise ValueError('explicit bounded bits per facet')
+    if p.ndim!=2 or p.shape[1]!=3 or not 1<=len(p)<=64 or k.shape!=(len(p),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>24).any():raise ValueError('explicit bounded bits per facet')
     known,p=_validate(p)
     if ((k>0)&~known).any():raise ValueError('cannot encode absent observed coordinate')
     levels=np.left_shift(1,k.astype(np.int64))[:,None]

@@ -41,3 +41,7 @@ def test_endpoints_caps_and_priority():
     with pytest.raises(ValueError):Envelope(np.ones((1,3))*.4,np.ones((1,3))*.5,0)
     with pytest.raises(ValueError):quantized_envelope([[np.nan]*3],np.array([1]))
     with pytest.raises(ValueError):quantized_envelope(np.eye(3),np.array([1,-1,2]))
+
+def test_facet_shape_preflight():
+    with pytest.raises(ValueError):quantized_envelope(np.ones((65,3))/3,np.ones(65,dtype=np.int64))
+    with pytest.raises(ValueError):Envelope(np.zeros((65,3)),np.ones((65,3)),0)
