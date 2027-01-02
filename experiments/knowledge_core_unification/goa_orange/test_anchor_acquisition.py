@@ -10,7 +10,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import LABELS
 
 
-def fixture(seed=31,*,width=4,nfit=30,ncal=6,nheld=12,shift=False,shared=False):
+def fixture(seed=31,*,width=4,nfit=30,ncal=6,nheld=12,shift=False,shared=False,shared_dev_cal=False):
     rng=np.random.default_rng(seed);n=nfit+ncal+nheld
     x=rng.uniform(-.09,.09,(n,width));x[:nfit//2]*=.12
     rot=np.linalg.qr(rng.normal(size=(width,width)))[0];y=x@rot+rng.uniform(-.02,.02,width)+rng.normal(0,.002,(n,width))
@@ -22,6 +22,7 @@ def fixture(seed=31,*,width=4,nfit=30,ncal=6,nheld=12,shift=False,shared=False):
         for i,k in enumerate(entities):
             left=f'{c}:{i}';group=(i//3 if i<nfit else i)
             if shared and c=='source' and i==nfit:group=0
+            if shared_dev_cal and c=='target' and i==nfit+ncal//2:group=nfit
             for g in range(2):body.write(witness(c,left,k,coords[i],f'{c}:{group}:{g}',labels=labels,source=f'{left}:{g}'))
             p.append(packet(c,left))
         spec.append(RegionSpec(c,'scope',c,1,labels,tuple(p)))
