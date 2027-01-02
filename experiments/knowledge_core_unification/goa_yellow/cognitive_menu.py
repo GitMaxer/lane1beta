@@ -14,15 +14,18 @@ from .fact_compatibility import fact_graph
 from .grouped_fact_masks import grouped_fact_graph, verify_group_certificate
 from .view_representation_selector import select_verified_view_representation
 from .anytime_cover import audited_cover_escrow
+from .incremental_interval import IncrementalIntervalSearch
 from .qualified_catalog_read import read_qualified_catalog
 from .law_catalog import CatalogPin, LawCatalog
 from .recursive_reasoning import certified_recursive_read
 from .linear_recursive import certified_linear_read
+from .regular_recursive import certified_regular_read
 from .qualified_source_read import read_qualified_sources
 from .qualified_fact_read import read_qualified_fact
 from .fact_dispatch import FactOnlyQuery
 from .source_diversity import source_diverse_witness, COMPATIBILITY_CONTRACT
 from .proposition_diversity import proposition_diverse_witness, CONTRACT as PROPOSITION_CONTRACT
+from .cardinality_topology import cardinality_compatibility_witness
 from .operators import (max_clique, maximal_cliques, max_kplex, max_quasiclique,
                         verify_search_result, verify_enumeration_result)
 from .hybrid_clique import hybrid_max_clique, verify_hybrid_result
@@ -98,7 +101,7 @@ class RecursiveIntent:
     operator:str='delta'
 
     def __post_init__(self):
-        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized'):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right'):
             raise ValueError('exact full caller declaration pin and open query required')
 
 
@@ -112,13 +115,16 @@ class NestedSourceIntent:
     exclusions: tuple=()
     pairwise_distinct_leaves: bool=False
     operator:str='shared_masks'
+    qualification:str='external_replay'
 
     def __post_init__(self):
         if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog
                 or type(self.laws) is not tuple or not isinstance(self.query,Query)
                 or self.query.object is not None or type(self.exclusions) is not tuple
                 or type(self.pairwise_distinct_leaves) is not bool
-                or self.operator not in ('shared_masks','fixed_fit_masks')):
+                or self.operator not in ('shared_masks','fixed_fit_masks','auto')
+                or self.qualification not in ('external_replay','fused_once')
+                or self.operator=='auto' and self.qualification!='fused_once'):
             raise ValueError('exact caller-catalog source diagnostic intent required')
 
 
@@ -167,6 +173,21 @@ class PropositionDiverseIntent:
 
 
 @dataclass(frozen=True)
+class CardinalityIntent:
+    """Standalone exact maximum compatibility under the pinned classifier.
+
+    Does not build a materialized compatibility graph. Duplicate observation
+    rows count for cardinality only, not for source independence or truth.
+    """
+    request: GraphRequest
+    compatibility_contract: str=PROPOSITION_CONTRACT
+
+    def __post_init__(self):
+        if not isinstance(self.request,GraphRequest) or self.compatibility_contract!=PROPOSITION_CONTRACT:
+            raise ValueError('exact current classifier contract required')
+
+
+@dataclass(frozen=True)
 class GraphIntent:
     request: GraphRequest
     # The task asks for compatibility or hypothesis, never a new evidence fact.
@@ -181,7 +202,7 @@ class GraphIntent:
         if not isinstance(self.request,GraphRequest):raise ValueError('current graph request required')
         eligible={
             'maximum_compatibility':{'reference_color','reference_plain','static_color','independent_certificate'},
-            'compatibility_interval':{'escrow_cover'},
+            'compatibility_interval':{'escrow_cover','incremental_partition'},
             'maximal_compatibility':{'pivot','degeneracy_pivot','component'},
             'kplex_hypothesis':{'reference','pruned'},
             'quasiclique_hypothesis':{'reference','pruned'}}
@@ -290,6 +311,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,NavigationIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='navigation_alternatives'
+    elif isinstance(intent,CardinalityIntent):
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='compatibility_cardinality_witness'
     elif isinstance(intent,PropositionDiverseIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='proposition_diverse_compatibility_witness'
@@ -323,14 +347,14 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         r=read_qualified_sources(world,intent.query,binding=hkb_binding,catalog=intent.catalog,
                   pin=intent.pin,laws=intent.laws,total_work_units=cap,
                   caller_exclusions=intent.exclusions,pairwise_distinct_leaves=intent.pairwise_distinct_leaves,
-                  mode=intent.operator)
+                  mode=intent.operator,qualification=intent.qualification)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
     if isinstance(intent,RecursiveIntent):
         if navigation is not None:raise ValueError('recursive relation requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
-        op=certified_linear_read if intent.operator=='linear_specialized' else certified_recursive_read
+        op={'linear_specialized':certified_linear_read,'regular_right':certified_regular_read,'delta':certified_recursive_read}[intent.operator]
         r=op(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work)
@@ -384,13 +408,15 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                view.view_digest if view is not None else None,work,
                                independently_certified=cert,query_view=view,
                                pair_evidence=f,view_verification=verified,
-                               cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
+                               cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_current_cardinality_topology_independent_audit' if isinstance(intent,CardinalityIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
                                audit_receipt=audit_receipt,group_audit_receipt=group_audit)
     if cap==0:return finish('unresolved','resource_or_work_budget')
+    if purpose=='compatibility_interval' and intent.solver=='incremental_partition' and (not isinstance(hkb_binding,HKBReadBinding) or build_mode not in ('exact','selected') or audit_mode!='metered'):
+        return finish('refused','partition_requires_actual_binding_and_current_metered_pair_graph')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent)) or build_mode in ('grouped','view_selected') else 128
+    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent)) or build_mode in ('grouped','view_selected') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -401,6 +427,15 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     work=replace(work,extraction=view.cost.work_units)
     if not view.complete:return finish('unresolved','incomplete_current_view')
     vb=_shape(min(cap-work.total,cap//3+eb.max_work_units-work.extraction),edge_limit)
+    if isinstance(intent,CardinalityIntent):
+        if audit_mode!='metered':return finish('unresolved','cardinality_requires_independent_current_audit')
+        out=cardinality_compatibility_witness(world,view,vb,owner=owner,total_budget=cap-work.total,
+                                               compatibility_contract=intent.compatibility_contract)
+        verified=out.verification;audit_receipt=out.audit
+        work=replace(work,verification=out.verification_work,grouping_work=out.preparation_work,
+                     search=out.solver_work,witness_audit_work=out.audit_work)
+        if not out.ok:return finish('refused_or_unresolved','cardinality:'+out.reason)
+        return finish(purpose,out.reason,out,cert=out.independently_optimal)
     if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent)):
         if audit_mode!='metered':return finish('unresolved','source_diversity_requires_current_independent_audit')
         op=proposition_diverse_witness if isinstance(intent,PropositionDiverseIntent) else source_diverse_witness
@@ -472,6 +507,17 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return finish('unresolved','interval_requires_independent_metered_audit')
         # Combined solver/audit cap, exact online escrow. A verified interval
         # never claims an optimum unless the independently checked bounds meet.
+        if intent.solver=='incremental_partition':
+            # Trusted internal graph was constructed from independently verified
+            # actual current HKB view above. No external graph receipt accepted.
+            token=object();remaining=cap-work.total
+            search=IncrementalIntervalSearch(hkb_binding,world,f,token=token,total_budget=remaining)
+            out=search.advance(world,f,token=token,budget=remaining)
+            work=replace(work,search=out.solver_work,witness_audit_work=out.audit_work)
+            audit_receipt=out.audit
+            if not out.ok:return finish('unresolved','partition:'+out.status)
+            return finish('compatibility_interval','equal_certified_bounds' if out.lower==out.upper
+                          else 'bounded_certified_gap',out,cert=out.lower==out.upper)
         out=audited_cover_escrow(g,cap-work.total)
         work=replace(work,search=out.result.work if out.result is not None else 0,
                      witness_audit_work=out.audit.work)

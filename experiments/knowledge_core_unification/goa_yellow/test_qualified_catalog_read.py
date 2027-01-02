@@ -190,3 +190,76 @@ class TestQualifiedCatalog(unittest.TestCase):
         self.assertTrue(out.independently_certified)
         self.assertFalse(out.execution_permitted)
         self.assertEqual(out.charged,out.work.extraction+out.result.work)
+
+    def test_fused_source_same_call_complete_pin_and_budget(self):
+        from .test_nested_source_independence import fixture
+        from .cognitive_menu import NestedSourceIntent
+        w,laws,q=fixture(self.h)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        old=dispatch(w,NestedSourceIntent(pin,catalog,laws,q),budget=100000,hkb_binding=self.binding)
+        intent=NestedSourceIntent(pin,catalog,laws,q,operator='auto',qualification='fused_once')
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'conditional_source_diagnostic')
+        self.assertTrue(x.result.verification.final_current_pin_verified)
+        self.assertEqual(x.result.verification.strict_base_reads,1)
+        self.assertEqual(tuple((c.object,c.head_group,c.status) for c in x.result.qualified_candidates),
+                         tuple((c.object,c.head_group,c.status) for c in old.result.qualified_candidates))
+        self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted)
+        low=dispatch(w,intent,budget=x.charged-1,hkb_binding=self.binding)
+        self.assertEqual(low.status,'unqualified')
+        self.assertFalse(low.result.qualified_candidates)
+
+    def test_graph_absent_cardinality_keeps_duplicate_rows(self):
+        from .cognitive_menu import CardinalityIntent
+        h=self.h
+        w=h.Map({'a':'T','b':'T','c':'T'},(h.Role('f','T','T',True),),(
+             h.Fact('id1','C','a','f','b','s1'),h.Fact('id2','C','a','f','b','s2'),
+             h.Fact('id3','C','a','f','b','s1'),h.Fact('id4','C','a','f','c','s1')))
+        req=GraphRequest('owner',w.version,'C',('f',),subjects=('a',),expected_scope_version=w.scope_versions['C'])
+        x=dispatch(w,CardinalityIntent(req),budget=4096)
+        self.assertEqual(x.status,'compatibility_cardinality_witness')
+        self.assertTrue(x.independently_certified)
+        self.assertEqual(x.result.cardinality,3)
+        self.assertEqual(set(x.result.witness),{'id1','id2','id3'})
+        self.assertIsNone(x.pair_evidence)
+        self.assertFalse(x.execution_permitted)
+        self.assertEqual(x.charged,x.work.extraction+x.result.work)
+        y=dispatch(w,GraphIntent(req),budget=4096)
+        self.assertEqual(len(y.result.search.witness),x.result.cardinality)
+
+    def test_partition_interval_internal_current_graph_only(self):
+        h=self.h
+        entities={a:'T' for a in ('a','b','c','d','e')}
+        facts=tuple(h.Fact(f'f{i}','C',a,'r',b,'one') for i,(a,b) in enumerate(
+            [('a','b'),('b','c'),('c','d'),('d','e'),('e','a')]))
+        w=h.Map(entities,(h.Role('r','T','T',False),),facts)
+        req=GraphRequest('owner',w.version,'C',('r',),subjects=tuple(entities),expected_scope_version=w.scope_versions['C'])
+        intent=GraphIntent(req,'compatibility_interval','incremental_partition')
+        for cap in (0,32,128,512,1024,32768):
+            x=dispatch(w,intent,budget=cap,hkb_binding=self.binding,build_mode='selected')
+            self.assertLessEqual(x.charged,cap)
+            self.assertFalse(x.execution_permitted)
+            if x.status=='compatibility_interval':
+                self.assertLessEqual(x.result.lower,2)
+                self.assertGreaterEqual(x.result.upper,2)
+                self.assertEqual(x.independently_certified,x.result.lower==x.result.upper)
+        self.assertEqual(x.status,'compatibility_interval')
+        self.assertTrue(x.independently_certified)
+        self.assertEqual(x.result.lower,2)
+        self.assertEqual(dispatch(w,intent,budget=32768,build_mode='selected').status,'refused')
+        self.assertEqual(dispatch(w,intent,budget=32768,hkb_binding=self.binding,build_mode='view_selected').status,'refused')
+
+    def test_right_regular_is_explicit_and_certified(self):
+        from .benchmark_regular_recursive import mixed,semantics
+        from .benchmark_recursive_reasoning import oracle,S
+        from .cognitive_menu import RecursiveIntent
+        w,q,laws=mixed(self.h,34111)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        x=dispatch(w,RecursiveIntent(pin,laws,q,'regular_right'),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.complete)
+        self.assertEqual(semantics(x.result.result),oracle(w,q,laws))
+        self.assertFalse(x.execution_permitted or x.result.write_permitted)
+        low=dispatch(w,RecursiveIntent(pin,laws,q,'regular_right'),budget=x.charged-1,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete)
+        self.assertIsNone(low.result.result)

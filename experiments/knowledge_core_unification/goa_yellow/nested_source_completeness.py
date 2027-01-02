@@ -123,9 +123,9 @@ class _GeneralTable:
     each other (the parent already supplies a conditional law). Root conditional
     table is preserved separately. Producer witness DAG not consulted.
     """
-    def __init__(self,slots,block,pairwise):
+    def __init__(self,slots,block,pairwise,projection=None):
         self.s=slots;self.m=slots.m;self.b=slots.b;self.words=slots.words
-        self.block=block;self.pairwise=pairwise;self.memo={};self.active=set()
+        self.block=block;self.pairwise=pairwise;self.projection=projection;self.memo={};self.active=set()
         self.relations=0;self.updates=0;self.dominated=0
     def admit(self,table,obj,state):
         self.m.charge(1+2*self.words);bucket=table.setdefault(obj,set())
@@ -158,7 +158,10 @@ class _GeneralTable:
         self.active.add(key);self.relations+=1;plain={};derived={}
         for e in self.s.rows(x,p):
             self.m.charge(self.words);mask=self.s.bits[e.source]
-            if not mask&self.block:self.admit(plain,e.object,(mask,0))
+            if not mask&self.block:
+                if self.projection is not None:
+                    self.m.charge(self.words);mask&=self.projection
+                self.admit(plain,e.object,(mask,0))
         for law in self.s.by_head.get(p,()):
             self.m.charge(self.words);fit=self.s.fit[law.key]
             if fit&self.block:continue
@@ -169,6 +172,8 @@ class _GeneralTable:
                 for e in self.s.rows(x,law.guard[0]):
                     self.m.charge(2*self.words);mask=self.s.bits[e.source]
                     if e.object==law.guard[1] and not mask&(fit|self.block):
+                        if self.projection is not None:
+                            self.m.charge(self.words);mask&=self.projection
                         self.admit(front,x,(mask,fit))
             for role in law.path:
                 following={}
@@ -265,10 +270,14 @@ def _compute(slots,base,laws,mode,pairwise):
     unobserved=tuple(v.object for v in base.values if v.object not in head_values)
     fit=_fit_common(laws,m)
     if mode=="auto_tables":mode="fixed_tables" if fit is not None and not pairwise else "general_tables"
+    if mode=="auto_projected_tables":
+        mode="fixed_tables" if fit is not None and not pairwise else "general_tables" if pairwise else "projected_tables"
+    projected=mode in ("projected_tables","projected_scalar_tables")
+    if projected and pairwise:raise _Invalid("independent_projection_pairwise_ineligible")
     if mode in ("fixed_tables","fixed_scalar_tables") and (fit is None or pairwise):
         raise _Invalid("independent_fixed_table_ineligible")
     fixed=mode in ("fixed_tables","fixed_scalar_tables")
-    scalar=mode in ("scalar_tables","fixed_scalar_tables")
+    scalar=mode in ("scalar_tables","fixed_scalar_tables","projected_scalar_tables")
     out=[];stats=[0,0,0]
     fit_blocked=False
     if fixed:
@@ -281,13 +290,26 @@ def _compute(slots,base,laws,mode,pairwise):
         if bit&slots.blocked:out.append((obj,g,eid,"excluded_head_group"))
         elif fixed and (g in fit or fit_blocked):out.append((obj,g,eid,"no_independent_derivation"))
         else:groups.setdefault(g,[]).append((obj,eid))
+    # Exact logical quotient (ordinary nonpairwise only): a leaf group
+    # outside every possible selected fit set, candidate head group, and
+    # caller exclusion cannot influence any compatibility constraint.
+    fit_projection=0
+    if projected:
+        for mask in slots.fit.values():
+            m.charge(slots.words);fit_projection|=mask
+        m.charge(slots.words);fit_projection|=slots.blocked
     def run(gs):
         if fixed:engine=_FixedTable(slots,gs,fit)
         else:
             block=slots.blocked
             if scalar:
                 m.charge(slots.words);block|=slots.bits[gs[0]]
-            engine=_GeneralTable(slots,block,pairwise)
+            projection=None
+            if projected:
+                projection=fit_projection
+                for g in gs:
+                    m.charge(slots.words);projection|=slots.bits[g]
+            engine=_GeneralTable(slots,block,pairwise,projection)
         table=engine.resolve(q.subject,q.predicate).conditional_values
         stats[0]+=engine.relations;stats[1]+=engine.updates;stats[2]+=engine.dominated
         return engine,table
@@ -321,7 +343,7 @@ def verify_source_diagnostic_tables_current(world,query,result,*,binding,catalog
     """
     if type(total_work_units) is not int or not 0<=total_work_units<=MAX_WORK:
         raise ValueError("bounded total work required")
-    if mode not in ("auto_tables","general_tables","scalar_tables","fixed_tables","fixed_scalar_tables"):
+    if mode not in ("auto_tables","auto_projected_tables","general_tables","scalar_tables","fixed_tables","fixed_scalar_tables","projected_tables","projected_scalar_tables"):
         raise ValueError("explicit independent table mode required")
     if (type(pairwise_distinct_leaves) is not bool or type(caller_exclusions) is not tuple
             or len(caller_exclusions)>independence_budget.max_groups

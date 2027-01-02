@@ -8,12 +8,13 @@ from dataclasses import dataclass
 from .nested_source_independence import qualify_nested_sources
 from .nested_source_completeness import verify_source_diagnostic_tables_current
 from .law_catalog import MAX_WORK
+from .nested_source_fused import qualify_nested_sources_once
 
 @dataclass(frozen=True)
 class QualifiedSourceDiagnostic:
     status:str
     reason:str
-    diagnostic:object
+    diagnostic:object|None
     verification:object|None
     qualified_candidates:tuple
     qualified_unobserved_values:tuple
@@ -26,9 +27,19 @@ class QualifiedSourceDiagnostic:
 
 def read_qualified_sources(world,query,*,binding,catalog,pin,laws,total_work_units,
                            caller_exclusions=(),pairwise_distinct_leaves=False,
-                           mode='shared_masks',**bounded_options):
+                           mode='shared_masks',qualification='external_replay',**bounded_options):
     if type(total_work_units) is not int or not 0<=total_work_units<=MAX_WORK:
         raise ValueError('invalid pooled cap')
+    if qualification not in ('external_replay','fused_once'):raise ValueError('unknown source qualification')
+    if qualification=='fused_once':
+        v=qualify_nested_sources_once(world,query,binding=binding,catalog=catalog,pin=pin,laws=laws,
+              total_work_units=total_work_units,caller_exclusions=caller_exclusions,
+              pairwise_distinct_leaves=pairwise_distinct_leaves,producer_mode=mode,**bounded_options)
+        ok=bool(v.complete_negative_diagnostics and v.final_current_pin_verified and v.diagnostic is not None)
+        return QualifiedSourceDiagnostic('conditional_source_diagnostic' if ok else 'unqualified',
+            v.reason,v.diagnostic,v,v.diagnostic.candidates if ok else (),
+            v.diagnostic.unobserved_conditional_values if ok else (),v.work_units,total_work_units)
+    if mode=='auto':raise ValueError('auto source producer only available in fused same-call path')
     r=qualify_nested_sources(world,query,binding=binding,catalog=catalog,pin=pin,laws=laws,
               total_work_units=total_work_units,caller_exclusions=caller_exclusions,
               pairwise_distinct_leaves=pairwise_distinct_leaves,mode=mode,**bounded_options)

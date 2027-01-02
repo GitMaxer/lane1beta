@@ -122,3 +122,29 @@ class ActualSourceCompleteness(unittest.TestCase):
         r,args=self.setup(w,laws,q)
         self.assertEqual(r.unobserved_conditional_values,("d",))
         self.assertTrue(self.verify(w,q,r,args).ok)
+
+    def test_projected_leaf_quotient_preserves_variable_fit_all_candidates(self):
+        w,laws,q=fixture(self.c,nheads=16)
+        # Multiple truly irrelevant groups. Their identity can affect strict
+        # pairwise leaf disjointness, but not ordinary head/fit exclusion.
+        w=w.revise(add=tuple(self.c.Fact(f"extra-{p}-{j}","scope",x,p,y,f"irrelevant-{p}-{j}")
+                    for p,x,y in (("r","a","b"),("s","b","c"),("u","c","d"),("g","a","e"))
+                    for j in range(2)))
+        laws=tuple(replace(l,fit_versions=(("scope",w.scope_versions["scope"]),)) for l in laws)
+        r,args=self.setup(w,laws,q)
+        self.assertTrue(r.support_complete)
+        for mode in ("general_tables","projected_tables","projected_scalar_tables","auto_projected_tables"):
+            v=self.verify(w,q,r,args,mode=mode)
+            self.assertTrue(v.ok)
+            self.assertEqual(v.candidates_checked,len(oracle(w,laws,q)))
+        self.assertEqual(self.verify(w,q,r,args,mode="auto_projected_tables").mode,"projected_tables")
+        # Externally excluded group stays part of the relevant projection.
+        r,args=self.setup(w,laws,q,caller_exclusions=("irrelevant-r-0",))
+        self.assertTrue(self.verify(w,q,r,args,mode="projected_tables",caller_exclusions=("irrelevant-r-0",)).ok)
+
+    def test_projection_is_not_valid_for_strict_pairwise(self):
+        w,laws,q=fixture(self.c,pair_repeat=True,nheads=8)
+        r,args=self.setup(w,laws,q,pairwise_distinct_leaves=True)
+        self.assertFalse(self.verify(w,q,r,args,mode="projected_tables",pairwise_distinct_leaves=True).ok)
+        v=self.verify(w,q,r,args,mode="auto_projected_tables",pairwise_distinct_leaves=True)
+        self.assertTrue(v.ok);self.assertEqual(v.mode,"general_tables")
