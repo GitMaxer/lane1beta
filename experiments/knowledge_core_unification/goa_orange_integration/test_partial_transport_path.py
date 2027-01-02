@@ -63,3 +63,18 @@ def test_explicit_bounds_and_near_null_direction_not_unconditional():
     b,s,a,m,h,y=transport_world(mode='aligned',held_shift=.05)
     r=transport_partial(b,a,m,h,overlap_errors=(.005,.005),intermediate_radii=(1.2,))
     assert all(np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@(z-np.asarray(x.origin)))>x.conditional_error_bounds[-1]and not x.execution_permitted for x,z in zip(r.points,y,strict=True))
+
+def test_shared_path_reads_never_read_hidden_intermediate():
+    b,s,a,m,h,y=transport_world(mode='mixed')
+    # Refit second map on same explicit observed support anchors. Shared
+    # source packets are read once, not treated as independent evidence.
+    m2=align_ranked(a,'b','c',fit_anchors=m[0].fit_anchors,validation_anchors=m[0].validation_anchors,ranks=(2,),kind='isometry',fractions=(0.,),tolerance=.03,min_cal_coverage=.2).candidate
+    assert m2 and not any(k in {v.anchor for v in a.region('b').points}for k in h)
+    path=(m[0],m2);cfg=dict(overlap_errors=(.005,.005),intermediate_radii=(1.2,))
+    old=transport_partial(b,a,path,h,**cfg);new=transport_partial(b,a,path,h,share_current_reads=True,**cfg)
+    assert old.status==new.status and old.points==new.points and new.hkb_calls<old.hkb_calls
+    b.revoke(a.region('a').point(h[0]).pins[0])
+    after=transport_partial(b,a,path,h,share_current_reads=True,**cfg)
+    assert after.points==transport_partial(b,a,path,h,**cfg).points and after.points[1:]==new.points[1:]
+    b.revoke(a.region('c').point(m2.fit_anchors[0]).pins[0])
+    assert transport_partial(b,a,path,h,share_current_reads=True,**cfg).status=='unqualified_path_support'
