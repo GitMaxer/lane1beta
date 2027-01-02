@@ -68,6 +68,17 @@ class JointSourceModelResult:
     bounds_cpu_ms:float
     producer_cpu_ms:float
     decision_cpu_ms:float
+    initial_cell_packets:tuple
+    initial_cell_bits:int
+    initial_cell_wire_bytes:int
+    transport_bytes:int
+    transport_plus_final_archive_bytes:int
+    online_cpu_ms:float
+    initial_cell_encode_cpu_ms:float
+    initial_cell_decode_cpu_ms:float
+    cell_round_encode_cpu_ms:float
+    cell_round_decode_cpu_ms:float
+    model_command_cpu_ms:float
     factual_match_verified:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
@@ -201,6 +212,27 @@ def replay_model_wire(wire,initial=8):
         part=wire[i:i+1+n];apply_model_round(part,tuple(part[1:]),tiers);i+=1+n
     return tiers
 
+def replay_hybrid_cells(initial_packets,wire,n,d=FACES,max_depth=16):
+    """Exact compact-prefix + round replay, no source authority."""
+    if type(initial_packets)is not tuple or type(wire)is not bytes or not 1<=n<=256 or not 1<=d<=64 or not 1<=max_depth<=16:raise ValueError('bounded hybrid source wire')
+    depths=np.zeros((n,d),int);codes=np.zeros_like(depths)
+    if initial_packets:
+        if len(initial_packets)!=n or any(type(p)is not bytes for p in initial_packets):raise ValueError('explicit initial candidate packet inventory')
+        for i,p in enumerate(initial_packets):
+            c=decode_triangle_wire(p,engine='vectorized')
+            if len(c.depths)!=d or max(c.depths)>max_depth:raise ValueError('invalid initial source prefix')
+            depths[i]=c.depths;codes[i]=c.codes
+    pos=0;rounds=0
+    while pos<len(wire):
+        if pos+2>len(wire):raise ValueError('truncated hybrid source round')
+        count=struct.unpack_from('!H',wire,pos)[0];end=pos+2+2*count
+        if not 1<=count<=64 or end>len(wire):raise ValueError('bounded complete hybrid round')
+        part=wire[pos:end];words=struct.unpack_from('!'+'H'*count,part,2)
+        requests=tuple((w>>8,(w>>2)&63)for w in words)
+        apply_cell_round(part,requests,depths,codes,max_depth)
+        pos=end;rounds+=1
+    return depths,codes,rounds
+
 class _State:
     def __init__(self,x,mean,scale,planes,source,target,initial,n,available,initial_cells=None):
         if type(planes)is not Planes or source==target:raise ValueError('typed detached model')
@@ -230,19 +262,23 @@ def _best_choice(scores,eligible,limit):
     sel=ids[np.argsort(-scores.ravel()[ids],kind='stable')[:min(limit,len(ids))]]
     return sel,float(np.sum(scores.ravel()[sel]))
 
-def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,max_depth=16,round_width=8,model_width=3):
+def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,coarse_depth=0,max_depth=16,round_width=8,model_width=3):
     """Explicit local numeric reading only; no source/readout authority."""
     if type(producer)is not TriangleProducer or policy not in ('bulk16','fixed16','fixed8','joint')or type(budget_bits)is not int or not 0<=budget_bits<=len(producer.known)*FACES*2*max_depth or type(max_depth)is not int or not 1<=max_depth<=16 or type(round_width)is not int or not 1<=round_width<=64 or type(model_width)is not int or not 1<=model_width<=D+1:
         raise ValueError('bounded joint precision policy')
     if policy=='bulk16'and (type(bulk_depth)is not int or not 0<=bulk_depth<=max_depth or 2*bulk_depth*int(producer.known.sum())>budget_bits):raise ValueError('bulk cell quota')
+    if type(coarse_depth)is not int or not 0<=coarse_depth<=max_depth or (policy=='bulk16'and coarse_depth)or 2*coarse_depth*int(producer.known.sum())>budget_bits:raise ValueError('coarse initial cell quota')
     start=time.process_time_ns();n=len(producer.known);initial=16 if policy in ('bulk16','fixed16')else 8
-    modelwire=bytearray();cellwire=bytearray();actions=[];bits=cellrounds=modelrounds=0;producer_cpu=decision_cpu=0.;initial_cells=None
-    if policy=='bulk16':
-        t=time.process_time_ns();wire=producer.bulk(bulk_depth)
-        initial_cells=[decode_triangle_wire(w,engine='vectorized')for w in wire];producer_cpu+=(time.process_time_ns()-t)/1e6
+    modelwire=bytearray();cellwire=bytearray();actions=[];bits=cellrounds=modelrounds=0;producer_cpu=decision_cpu=0.;initial_cells=None;packets=()
+    initial_encode=initial_decode=round_encode=round_decode=model_cmd_cpu=0.
+    depth=bulk_depth if policy=='bulk16'else coarse_depth if producer.available.all()else 0
+    if policy=='bulk16'or depth:
+        t=time.process_time_ns();packets=producer.bulk(depth);initial_encode=(time.process_time_ns()-t)/1e6
+        t=time.process_time_ns();initial_cells=[decode_triangle_wire(w,engine='vectorized')for w in packets];initial_decode=(time.process_time_ns()-t)/1e6
+        producer_cpu+=initial_encode+initial_decode
     st=_State(x,mean,scale,planes,source_view,target_view,initial,n,producer.available,initial_cells)
-    if policy=='bulk16':bits=int(2*st.depths.sum())
-    elif producer.available.all():
+    bits=initial_bits=int(2*st.depths.sum())
+    if policy!='bulk16'and producer.available.all():
         while st.bounds.winner is None:
             t=time.process_time_ns();remaining=(budget_bits-bits)//2
             active=np.zeros(n,bool);active[list(st.bounds.possible)]=True
@@ -262,17 +298,20 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
             choose_model=bool(cols and (not cells or mval>cval))
             decision_cpu+=(time.process_time_ns()-t)/1e6
             if choose_model:
-                actions.append(('model',cols));wire=model_round_wire(cols);apply_model_round(wire,cols,st.tiers);modelwire.extend(wire);modelrounds+=1
+                actions.append(('model',cols));t=time.process_time_ns();wire=model_round_wire(cols);apply_model_round(wire,cols,st.tiers);modelwire.extend(wire);modelrounds+=1;model_cmd_cpu+=(time.process_time_ns()-t)/1e6
                 st.decode();st.refresh(tuple(range(n)))
             else:
-                actions.append(('cell',cells));t=time.process_time_ns();wire=producer.reveal(cells,st.depths,st.codes,max_depth);apply_cell_round(wire,cells,st.depths,st.codes,max_depth);producer_cpu+=(time.process_time_ns()-t)/1e6
+                actions.append(('cell',cells));t=time.process_time_ns();wire=producer.reveal(cells,st.depths,st.codes,max_depth);enc=(time.process_time_ns()-t)/1e6;round_encode+=enc
+                t=time.process_time_ns();apply_cell_round(wire,cells,st.depths,st.codes,max_depth);dec=(time.process_time_ns()-t)/1e6;round_decode+=dec;producer_cpu+=enc+dec
                 cellwire.extend(wire);bits+=2*len(cells);cellrounds+=1
                 affected=tuple(sorted({i for i,j in cells}))
                 for i in affected:st.cells[i]=TriangleEnvelope(tuple(map(int,st.depths[i])),tuple(map(int,st.codes[i])),engine='vectorized')
                 st.refresh(affected)
-    b=st.bounds;finalwire=sum(len(encode_triangle_wire(c))for c in st.cells)
+    b=st.bounds;online=(time.process_time_ns()-start)/1e6;finalwire=sum(len(encode_triangle_wire(c))for c in st.cells)
+    initial_wire=sum(map(len,packets));transport=planes.read_bytes(st.tiers)+len(modelwire)+len(cellwire)+initial_wire
+    with_archive=transport if packets and not cellwire else transport+finalwire
     total=(time.process_time_ns()-start)/1e6
     status='unavailable_candidate'if not producer.available.all()else'numeric_certificate_only'if b.winner is not None else'candidate_set_only'
     return JointSourceModelResult(status,b.winner,b.independent_winner,b.possible,b.lower,b.upper,b.shared_gap_lower,tuple(map(float,st.L)),tuple(map(float,st.H)),tuple(map(int,st.tiers)),
       tuple(tuple(map(int,v))for v in st.depths),tuple(tuple(map(int,v))for v in st.codes),bytes(modelwire),bytes(cellwire),tuple(actions),bits,finalwire,cellrounds,modelrounds,
-      planes.read_bytes(st.tiers),st.model_decode_bytes,planes.bytes,st.center_evaluations,st.pair_evaluations,total,st.model_decode_cpu,st.bounds_cpu,producer_cpu,decision_cpu)
+      planes.read_bytes(st.tiers),st.model_decode_bytes,planes.bytes,st.center_evaluations,st.pair_evaluations,total,st.model_decode_cpu,st.bounds_cpu,producer_cpu,decision_cpu,packets,initial_bits,initial_wire,transport,with_archive,online,initial_encode,initial_decode,round_encode,round_decode,model_cmd_cpu)
