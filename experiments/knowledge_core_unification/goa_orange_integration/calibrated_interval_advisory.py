@@ -8,6 +8,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import encode
 from .contrastive_geometry_advisory import _declared
 from .geometry_advisory import _proof
+from .role_refinement import BlockEvidence
 from .current_contrastive_set import CurrentSetProof
 from .current_interval_candidate_set import lift_current_interval_set
 from .pooled_current_interval_set import pooled_lift_current_interval_set
@@ -26,12 +27,20 @@ class CalibratedIntervalAdvisory:
     source_authenticated:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
-def _produce(body,proof,query,candidates,query_group,policy,result,actual_engine,progressive,owner,epoch):
-    m=proof.orientation;declared,refs=_declared(m,proof.residual,query,candidates);table={}
+def _produce_document(body,proof,query,candidates,query_group,policy,result,actual_engine,progressive,owner,epoch,*,_declared_pair=None,_proof_memo=None):
+    # Private actual-result serialization seam. Optional caches only retain
+    # exact declaration/evidence metadata within the caller's current batch.
+    m=proof.orientation;declared,refs=_declared(m,proof.residual,query,candidates)if _declared_pair is None else _declared_pair;table={}
     def ref(p):
-        z=_proof(p)
-        if z is None:return None
-        k=encode(z)
+        if p is None:return None
+        key=p if _proof_memo is not None and type(p)is BlockEvidence else None
+        cached=_proof_memo.get(key)if key is not None else None
+        if cached is None:
+            z=_proof(p);k=encode(z)
+            if key is not None:
+                if len(_proof_memo)>=16384:raise ValueError('bounded call-local proof metadata cache')
+                _proof_memo[key]=(k,z)
+        else:k,z=cached
         if k not in table:table[k]=(len(table),z)
         return table[k][0]
     valid=result.proof_sha==proof.binding_sha and result.binding_sha is not None
@@ -74,6 +83,11 @@ def _produce(body,proof,query,candidates,query_group,policy,result,actual_engine
         native=dict(status='not_admitted_cross_source_native_boundary',native_c_fingerprint=None,native_zap_pin=None,native_role_lease=None,
             physical_resonance_tick=None,source_association_verified=False,old_skill_current_positive=False),
         source_authenticated=False,exchangeability_verified=False,factual_match_verified=False,execution_permitted=False)
+    if body._owner is not owner or len(body._journal)!=epoch:raise ValueError('external source changed during calibrated interval advisory')
+    return doc
+
+def _produce(body,proof,query,candidates,query_group,policy,result,actual_engine,progressive,owner,epoch):
+    doc=_produce_document(body,proof,query,candidates,query_group,policy,result,actual_engine,progressive,owner,epoch)
     wire=encode(doc)
     if len(wire)>8<<20:raise ValueError('bounded calibrated interval advisory wire')
     if body._owner is not owner or len(body._journal)!=epoch:raise ValueError('external source changed during calibrated interval advisory')

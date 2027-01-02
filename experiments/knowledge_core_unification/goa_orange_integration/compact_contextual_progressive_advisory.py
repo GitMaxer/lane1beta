@@ -85,19 +85,29 @@ def _pack_issued(full):
     return _pack_document(full.wire,doc),doc
 
 def _pack_document(full_wire,doc):
+    return _pack_document_with_identity(doc,sha256(full_wire).hexdigest(),len(full_wire))
+
+def _pack_document_with_identity(doc,full_sha,full_bytes,*,_known_shared=False):
+    # Private actual structured emission may stream the opaque full identity
+    # without retaining duplicate canonical JSON. Public pack still validates
+    # the complete caller-provided full wire before entering this seam.
+    _req(_sha(full_sha)and type(full_bytes)is int and 1<=full_bytes<=_MAX_WIRE,'bounded exact full contextual identity')
     _shape(doc,False)
     # Copy only the shell being rewritten. The untouched independently
     # issued full document is reused by the live observer for N55 replay.
     d=dict(doc);contexts=[];d['contexts']=contexts
-    tables={k:[]for k in _TABLES};seen={k:{}for k in _TABLES};n_refs=0
+    tables={k:[]for k in _TABLES};seen={k:{}for k in _TABLES};identities={k:{}for k in _TABLES}if _known_shared else None;n_refs=0
     def intern(k,v):
         nonlocal n_refs
         _req(_check_value(k,v),'invalid contextual shared table entry')
         n_refs+=1;_req(n_refs<=_MAX_REFS,'bounded contextual shared references')
+        found=identities[k].get(id(v))if identities is not None else None
+        if found is not None and found[0]is v:return found[1]
         raw=encode(v);index=seen[k].get(raw)
         if index is None:
             index=len(tables[k]);_req(index<_CAP,'bounded contextual shared table')
             seen[k][raw]=index;tables[k].append(v)
+        if identities is not None:identities[k][id(v)]=(v,index)
         return index
     def many(k,vs):
         _req(type(vs)is list and len(vs)<=4096,'bounded contextual plan shared list')
@@ -112,7 +122,7 @@ def _pack_document(full_wire,doc):
                 # The N59 repeated declaration is exactly the same bytes,
                 # not an inferred equivalent alias or alternate orientation.
                 for k in _SHARED_DECL:
-                    _req(encode(r[k])==encode(decl[k]),'nested contextual declaration mismatch')
+                    _req((_known_shared and r[k]is decl[k])or encode(r[k])==encode(decl[k]),'nested contextual declaration mismatch')
                     del r[k]
             decl['declared_queries']=many('declaration',decl['declared_queries'])
             decl['policy']=intern('policy',decl['policy'])
@@ -123,10 +133,10 @@ def _pack_document(full_wire,doc):
                 for k in ('model','calibration'):
                     if r[k]is not None:r[k]=intern(k,r[k])
     del d['version'];table_bytes=len(encode(tables))
-    packet=dict(version=VERSION,full_wire_sha=sha256(full_wire).hexdigest(),full_wire_bytes=len(full_wire),
+    packet=dict(version=VERSION,full_wire_sha=full_sha,full_wire_bytes=full_bytes,
         shared_table_bytes=table_bytes,shared=tables,batch=d)
     wire=encode(packet);_req(len(wire)<=_MAX_WIRE,'bounded compact contextual advisory bytes')
-    return CompactContextualProgressiveAdvisory(d['status'],wire,packet['full_wire_sha'],len(full_wire),table_bytes)
+    return CompactContextualProgressiveAdvisory(d['status'],wire,full_sha,full_bytes,table_bytes)
 
 def unpack_contextual_progressive_advisory(wire):
     """Pure exact reconstruction; all shared inputs included in this wire.

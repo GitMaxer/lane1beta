@@ -18,16 +18,26 @@ class ContrastiveGeometryAdvisory:
     source_authenticated:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
-def _declared(model,residual,query,candidates):
+def _declared(model,residual,query,candidates,*,_memo=None):
     rows=[];seen={}
     def ref(spec,r):
-        q=Query.parse(r.packet);wire=q.wire();sh=sha256(wire).hexdigest();o=q.orientations[0]
-        key=(spec.key,spec.scope,spec.context,spec.time,spec.labels,sh,r.anchor,r.identity)
-        if key not in seen:
-            seen[key]=len(rows)
-            rows.append(dict(chart=spec.key,labels=spec.labels,query=sh,scope=q.scope,context=q.context,time=q.time,
+        # Optional call-local exact raw metadata cache, not source evidence.
+        # The canonical per-plan order and actual HKB reissue are unchanged.
+        cachekey=(spec.key,spec.scope,spec.context,spec.time,spec.labels,r.packet,r.anchor,r.identity)if _memo is not None else None
+        cached=_memo.get(cachekey)if _memo is not None else None
+        if cached is None:
+            q=Query.parse(r.packet);wire=q.wire();sh=sha256(wire).hexdigest();o=q.orientations[0]
+            key=(spec.key,spec.scope,spec.context,spec.time,spec.labels,sh,r.anchor,r.identity)
+            if _memo is None and key in seen:return seen[key]
+            row=dict(chart=spec.key,labels=spec.labels,query=sh,scope=q.scope,context=q.context,time=q.time,
                 predicate=o.predicate,from_role=o.from_role,to_role=o.to_role,identity=o.identity,expected_anchor=r.anchor,expected_identity=r.identity,
-                external_hkb_cue64_sha=sha256(encode(q.cue64)).hexdigest(),cue_kind='external_hkb64_not_native_c',provenance=q.provenance))
+                external_hkb_cue64_sha=sha256(encode(q.cue64)).hexdigest(),cue_kind='external_hkb64_not_native_c',provenance=q.provenance)
+            if _memo is not None:
+                if len(_memo)>=8192:raise ValueError('bounded call-local declaration metadata cache')
+                _memo[cachekey]=(key,row)
+        else:key,row=cached
+        if key not in seen:
+            seen[key]=len(rows);rows.append(row)
         return seen[key]
     def pairs(v):return tuple((ref(model.specs[0],p.left),ref(model.specs[1],p.right),p.group)for p in v)
     fit=pairs(model.fit);select=pairs(model.select);cal=pairs(residual);held=(ref(model.specs[0],query),tuple(ref(model.specs[1],p)for p in candidates))
