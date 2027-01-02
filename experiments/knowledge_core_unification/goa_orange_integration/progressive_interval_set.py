@@ -9,6 +9,8 @@ from .triangular_facet_geometry import TriangleEnvelope,triangular_envelope
 from .triangular_facet_wire import encode_triangle_wire
 from .candidate_set_calibration import CandidateSetCalibration
 from .interval_candidate_set import lift_candidate_set
+from .fast_correlated_interval_set import lift_fast_correlated_candidate_set
+from .correlated_interval_set import lift_correlated_candidate_set
 
 @dataclass(frozen=True)
 class ProgressiveIntervalSet:
@@ -26,23 +28,27 @@ class ProgressiveIntervalSet:
     rounds:int
     evaluations:int
     policy:str
+    set_engine:str='independent'
     factual_match_verified:bool=field(default=False,init=False)
     execution_permitted:bool=field(default=False,init=False)
 
-def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_bits,policy='adaptive',round_width=8,max_depth=16,stop_when_converged=True):
-    if type(prepared)is not PreparedDirectedScore or type(calibration)is not CandidateSetCalibration or policy not in ('adaptive','fixed_uniform','fixed_query')or type(round_width)is not int or not 1<=round_width<=64 or type(max_depth)is not int or not 1<=max_depth<=16 or type(stop_when_converged)is not bool:
+def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_bits,policy='adaptive',round_width=8,max_depth=16,stop_when_converged=True,set_engine='independent'):
+    if set_engine not in ('independent','correlated_fast','correlated_exact')or type(prepared)is not PreparedDirectedScore or type(calibration)is not CandidateSetCalibration or policy not in ('adaptive','fixed_uniform','fixed_query')or type(round_width)is not int or not 1<=round_width<=64 or type(max_depth)is not int or not 1<=max_depth<=16 or type(stop_when_converged)is not bool:
         raise ValueError('explicit bounded calibrated round policy')
     p=np.asarray(points,dtype=np.float64)
     if p.ndim!=3 or not 1<=len(p)<=256 or p.shape[1:]!=(prepared.D//2,3)or type(candidates)is not tuple or len(candidates)!=len(p)or type(budget_bits)is not int or not 0<=budget_bits<=len(p)*(prepared.D//2)*2*max_depth:
         raise ValueError('bounded explicit progressive observation inventory and quota')
     known,_=_validate(p);n,d=known.shape
+    if set_engine=='independent':lift=lift_candidate_set
+    elif set_engine=='correlated_fast':lift=lift_fast_correlated_candidate_set
+    else:lift=lambda cal,**kw:lift_correlated_candidate_set(cal,engine='sweep',**kw)
     depths=np.zeros((n,d),dtype=np.int64);codes=np.zeros_like(depths)
     cells=[TriangleEnvelope((0,)*d,(0,)*d,engine='vectorized')for _ in range(n)]
     init=fast_bounds(prepared,tuple(cells));lo=np.array(init.lower);hi=np.array(init.upper);width=np.asarray(init.facet_width).copy();priority=width.copy()
     records=bytearray();count=n;bits=0;rounds=0
     candidate_index={c:i for i,c in enumerate(candidates)}
     while True:
-        selection=lift_candidate_set(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
+        selection=lift(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
         if selection.exact_numeric_set and stop_when_converged:break
         remaining=(budget_bits-bits)//2
         if remaining<=0:break
@@ -77,7 +83,7 @@ def progressive_calibrated_read(prepared,calibration,*,candidates,points,budget_
         affected=np.unique(ci)
         for i in affected:cells[i]=TriangleEnvelope(tuple(map(int,depths[i])),tuple(map(int,codes[i])),engine='vectorized')
         v=fast_bounds(prepared,tuple(cells[i]for i in affected));lo[affected]=v.lower;hi[affected]=v.upper;width[affected]=v.facet_width;count+=len(affected)
-    result=lift_candidate_set(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
+    result=lift(calibration,candidates=candidates,lower=tuple(map(float,lo)),upper=tuple(map(float,hi)))
     return ProgressiveIntervalSet(result.status,result.possible,result.guaranteed_numeric_inclusion,result.exact_numeric_set,
            tuple(tuple(map(int,v))for v in depths),tuple(tuple(map(int,v))for v in codes),tuple(map(float,lo)),tuple(map(float,hi)),
-           bits,sum(len(encode_triangle_wire(c))for c in cells),bytes(records),rounds,count,policy)
+           bits,sum(len(encode_triangle_wire(c))for c in cells),bytes(records),rounds,count,policy,set_engine)
