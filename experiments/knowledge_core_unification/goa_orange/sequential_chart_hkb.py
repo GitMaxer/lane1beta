@@ -108,6 +108,11 @@ def serve_sequential_current(body,proof,queries,*,max_second_reads=None):
     except (ValueError,TypeError,AttributeError,np.linalg.LinAlgError):return SequentialResult('invalid_scope_or_query')
     if any(not exact_region_equal(a,b)for a,b in zip(proof.support,r,strict=True)):return SequentialResult('stale_support',**cost)
     if m is None or m.digest!=proof.model_sha or gate!=proof.gate or first!=proof.first_qualified:return SequentialResult('forged_or_changed_model',**cost)
+    return _serve_requalified(body,proof,queries,max_second_reads,journal,specs,role,Akeys,r,m,first,cost,
+        lambda A: (gate.select(m,A),m.score(A,gate.method)))
+
+def _serve_requalified(body,proof,queries,max_second_reads,journal,specs,role,Akeys,r,m,first,cost,score_selection):
+    """Private common serving path; callers must first requalify exact support."""
     # First actual source extraction only. For unselected rows even B packet
     # bytes are not parsed; no dependency or role authority is claimed for B.
     a=extract(body,(replace(specs[0],packets=tuple(Akeys)),));ar=a.region(specs[0].key);cost.update(first_calls=a.hkb_calls,receipt_bytes=cost['receipt_bytes']+a.receipt_bytes)
@@ -116,8 +121,9 @@ def serve_sequential_current(body,proof,queries,*,max_second_reads=None):
         p=aps.get(q.anchor)
         if p is None or pkey not in {e.packet for e in p.evidence}or sg&{v[2]for v in p.pins}:rows.append(SequentialRow('first_not_observed_or_independent'));continue
         p_by[q.anchor]=p
-        if gate.select(m,np.asarray([p.coordinate]))[0]:
-            score=float(m.score(np.asarray([p.coordinate]),gate.method)[0]);selected.append((len(rows),q,score));rows.append(None)
+        eligible,score=score_selection(np.asarray([p.coordinate]))
+        if eligible[0]:
+            selected.append((len(rows),q,float(score[0])));rows.append(None)
         else:
             rows.append(_row(proof,support,(p,),m.first.predict(p.coordinate),False)if first else SequentialRow('single_cal_refused'))
     # Hard cap is applied to source-only scores BEFORE parsing second
