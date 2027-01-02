@@ -13,6 +13,7 @@ from .nested_reasoning import NestedBudget, nested_reason,verify_nested_witnesse
 from .extraction import ExtractionBudget
 from .hkb_direct import HKBReadBinding
 from .proofs import Query
+from .nested_closure_verifier import verify_nested_closure
 
 
 @dataclass(frozen=True)
@@ -32,10 +33,12 @@ class QualifiedCatalogRead:
     budget:int
     execution_permitted:bool=False
     write_permitted:bool=False
+    semantic_verification:object|None=None
+    closure_work:int=0
 
     @property
     def work_units(self):
-        return self.read_work+self.selection_work+self.materialization_work+self.witness_work+self.replay_work
+        return self.read_work+self.selection_work+self.materialization_work+self.witness_work+self.replay_work+self.closure_work
 
 
 def read_qualified_catalog(world,query,*,binding,catalog,pin,laws,total_work_units,
@@ -43,7 +46,7 @@ def read_qualified_catalog(world,query,*,binding,catalog,pin,laws,total_work_uni
                            verification_budget=ExtractionBudget(max_work_units=10000,
                                 max_seeds=1,max_roles=32,max_lookups=4096,max_role_checks=4096,
                                 max_rows=4096,max_edges=1024,max_nodes=512),
-                           shared_prefix=False):
+                           shared_prefix=False,qualification='exact_replay'):
     """Warm catalog read, then stricter bounded detached qualification.
 
     Caller must provide the same complete authorized declaration tuple used
@@ -56,15 +59,16 @@ def read_qualified_catalog(world,query,*,binding,catalog,pin,laws,total_work_uni
     if (type(binding) is not HKBReadBinding or type(catalog) is not LawCatalog
         or type(pin) is not CatalogPin or not isinstance(query,Query)
         or query.object is not None or type(laws) is not tuple
-        or type(shared_prefix) is not bool):
+        or type(shared_prefix) is not bool or qualification not in ('exact_replay','semantic_closure','semantic_trie')):
         raise ValueError('exact issued catalog, binding and open typed query required')
-    route=None; sv=None;wv=None;verified=False
-    c=s=m=w=r=0
+    route=None; sv=None;wv=None;semantic=None;verified=False
+    c=s=m=w=r=cl=0
     def finish(status,reason,values=()):
-        out=QualifiedCatalogRead(status,reason,route,sv,wv,verified,values,c,s,m,w,r,total_work_units)
+        out=QualifiedCatalogRead(status,reason,route,sv,wv,verified,values,c,s,m,w,r,total_work_units,
+                                 semantic_verification=semantic,closure_work=cl)
         if out.work_units>total_work_units:raise AssertionError('catalog acceptance exceeded cap')
         return out
-    def left():return total_work_units-c-s-m-w-r
+    def left():return total_work_units-c-s-m-w-r-cl
     route=nested_from_catalog(catalog,world,pin,query,total_work_units=total_work_units,
                               catalog_budget=catalog_budget,nested_budget=nested_budget,
                               shared_prefix=shared_prefix)
@@ -81,6 +85,13 @@ def read_qualified_catalog(world,query,*,binding,catalog,pin,laws,total_work_uni
     if fee>left():return finish('unqualified','materialization_budget')
     m=fee
     selected=route.selection.materialize(binding)
+    if qualification in ('semantic_closure','semantic_trie'):
+        semantic=verify_nested_closure(world,local,selected,owner=pin.owner,total_budget=left(),
+                                      verification_budget=verification_budget,closure_budget=nested_budget,
+                                      method='trie' if qualification=='semantic_trie' else 'set_reference')
+        wv=semantic.witness;w=wv.work if wv is not None else 0;cl=semantic.closure_work
+        if not semantic.ok:return finish('unqualified','semantic:'+semantic.reason)
+        return finish(local.status,'detached_caller_catalog_semantic_closure_verified',local.values)
     wv=verify_nested_witnesses(world,local,selected,owner=pin.owner,
              verification_budget=replace(verification_budget,max_work_units=min(verification_budget.max_work_units,left())))
     w=wv.work

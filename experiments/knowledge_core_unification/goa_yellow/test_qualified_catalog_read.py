@@ -71,3 +71,51 @@ class TestQualifiedCatalog(unittest.TestCase):
                 self.assertEqual(x.independently_certified,x.result.audit.lower==x.result.audit.upper)
         self.assertEqual(x.status,'compatibility_interval')
         self.assertTrue(x.independently_certified)
+
+    def test_explicit_semantic_closure_is_not_byte_replay(self):
+        w,laws,pin,cat,q=self.fixture()
+        intent=NestedIntent(pin,cat,laws,q,True,'semantic_closure')
+        x=dispatch(w,intent,budget=4096,hkb_binding=self.binding)
+        self.assertEqual(x.status,'conditional_derived')
+        self.assertTrue(x.result.semantic_verification.completeness_verified)
+        self.assertFalse(x.result.replay_verified)
+        self.assertFalse(x.execution_permitted or x.result.write_permitted)
+        self.assertTrue(x.result.closure_work>0)
+        low=dispatch(w,intent,budget=x.charged-1,hkb_binding=self.binding)
+        self.assertEqual(low.status,'unqualified')
+        self.assertFalse(low.result.qualified_values)
+
+    def test_explicit_recursive_intent_no_seed_no_fact(self):
+        from .benchmark_recursive_reasoning import fixture,S
+        from .cognitive_menu import RecursiveIntent
+        for seeded in (True,False):
+            w,q,laws=fixture(self.h,3,[(0,1),(1,2),(2,0)],seed=seeded)
+            pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+            out=dispatch(w,RecursiveIntent(pin,laws,q),budget=16384,hkb_binding=self.binding)
+            self.assertEqual(out.status,'conditional_derived' if seeded else 'unknown')
+            self.assertTrue(out.result.complete)
+            self.assertFalse(out.execution_permitted or out.result.write_permitted)
+            low=dispatch(w,RecursiveIntent(pin,laws,q),budget=out.charged-1,hkb_binding=self.binding)
+            self.assertFalse(low.result.complete)
+            self.assertIsNone(low.result.result)
+            self.assertLessEqual(low.charged,low.effective_budget)
+
+    def test_source_group_objective_is_not_fact(self):
+        from .cognitive_menu import SourceDiverseIntent
+        h=self.h
+        w=h.Map({'a':'T','b':'T','c':'T'},(h.Role('r','T','T',False),),(
+             h.Fact('id1','C','a','r','b','s1'),h.Fact('id2','C','a','r','b','s2'),
+             h.Fact('id3','C','a','r','b','s1'),h.Fact('id4','C','a','r','c','s3')))
+        req=GraphRequest('owner',w.version,'C',('r',),subjects=('a',),expected_scope_version=w.scope_versions['C'])
+        intent=SourceDiverseIntent(req,(('s1',4),('s2',3),('s3',5)))
+        out=dispatch(w,intent,budget=4096)
+        self.assertEqual(out.status,'source_diverse_compatibility_witness')
+        self.assertEqual(out.result.objective,7)
+        self.assertTrue(out.independently_certified)
+        self.assertEqual(len(out.result.witness),2)
+        self.assertFalse(out.execution_permitted)
+        self.assertEqual(out.charged,out.work.extraction+out.result.work)
+        for cap in (0,32,128,out.charged-1):
+            fail=dispatch(w,intent,budget=cap)
+            self.assertLessEqual(fail.charged,cap)
+            self.assertFalse(fail.execution_permitted)
