@@ -1,0 +1,10 @@
+# G119–G121 — current calibrated set uncertainty over compact target intervals
+G119 lifts independently calibrated explicit finite-set thresholds over numeric score intervals. Rank possible if fewer than k guaranteed strictly better, guaranteed if fewer than k potentially strictly better; ties direct exact. Gap/normalized-gap use conservative independent interval arithmetic, positive mean-gap floor. Unresolved actual candidate relation gives full possible/no guaranteed (even if insufficient-group policy otherwise full numeric), known-but-partial facet remains full simplex cell. Exact scores reduce to same direct numerical policy. Neither guaranteed inclusion nor current source receipt implies a verified target fact or statistical exchangeability.
+G120 baseline independently requalifies actual model+third residual proof then G111 current held rank (two model passes). G121 one bounded explicit union shared current model+residual+held frame pool, exact G111 v2 known-mask/proof and same model, actual read counts separately. 180 controlled actual HKB panels,3 seeds ×2/4 facets ×rank/gap/normalized gap ×2 held queries ×fixed depths0/2/4/8/12. All180 exact baseline vs pooled output except aggregate actual I/O. Reads39,780→26,820 (221→149 each), bytes57,402,255→38,766,345 (−32.5%); aggregate time6.88×. No skipped required qualification: duplicate whole model support eliminated, actual same residual and held frames. Cold/revision/read quota/partial exact tests. 
+At each depth among12 held queries per policy, exact numeric candidate sets converge:
+| Policy | depth0 |2|4|8|12|
+|---|---:|---:|---:|---:|---:|
+|rank|0|3|9|12|12|
+|gap|0|0|3|7|8|
+|normalized gap|0|0|2|8|8|
+All possible sets enclose actual direct calibrated numerical selection; all guaranteed subsets correct. Gap/normalized gap conservative partly because independent bounds discard shared minimum/denominator correlation; investigate G125. Controlled induced geometry only. Actual source authority and native runtime unchanged. 
