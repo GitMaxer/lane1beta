@@ -5,7 +5,7 @@ from .core import digest
 from .panels import Origin
 from .refutation import Region
 from .validity import Sample, matrix
-from .witness import Unresolved
+from .witness import Source, Unresolved
 
 
 @dataclass(frozen=True)
@@ -395,6 +395,38 @@ class Adjudication:
             y[~ok & ~active] = np.nan
         return y, np.where(active, owners, -1)
 
+    def explain(self, index, *, withdrawn=()):
+        """Trace one original exception to its witnesses or its explicit refusal."""
+        f = self.family
+        event = next((e for e in f.archive.events if e.index == index), None)
+        if event is None:
+            raise ValueError("not an archived exception")
+        group = next((j for j, g in enumerate(f.groups) if index in g), None)
+        parent = f.archive.parent
+        owner, _ = f.route([event.point])
+        record = dict(event=vars(event), event_key=event.key, parent=parent.chart.key,
+                      parent_model=vars(parent.model), tolerance=parent.chart.tolerance,
+                      family=f.key, group=group, child=None)
+        if parent.chart.origin.groups.intersection(withdrawn):
+            return dict(record, status="withdrawn_parent")
+        if group is None:
+            return dict(record, status="isolated")
+        record.update(checks=[vars(c) for c in self.checks[group]],
+                      probes=[vars(c) for c in self.probes if c.group == group])
+        if f.models[group] is None:
+            return dict(record, status="insufficient_opening")
+        child = next((c for c in self.children if c.group == group), None)
+        if child is None:
+            return dict(record, status="not_admitted")
+        if set(child.sources).intersection(withdrawn):
+            return dict(record, status="withdrawn_evidence")
+        if owner[0] != group:
+            return dict(record, status="conflict" if owner[0] == -2 else "outside_child")
+        pred, _ = self.predict([event.point], units=child.units, mode=child.mode)
+        record.update(status="conditional", child=child.key, operator=vars(child.operator),
+                      sources=child.sources, witnesses=child.witnesses, prediction=float(pred[0]))
+        return record
+
     def transfer(self, test):
         """The terminal score never adds a law, selects an alternative or refits."""
         archive = self.family.archive
@@ -445,8 +477,14 @@ def screen_transfer(decision, menu, source, read, *, policy="targeted", seed=0):
     f = decision.family
     parent = f.archive.parent
     chart = parent.chart
-    availability = Evidence(Sample.read(source, x, np.zeros(len(x)), chart.units, chart.mode))
-    decision.origin.separate(availability.origin)
+    if not isinstance(source, Source):
+        raise ValueError("unbound source")
+    # Bind the whole design before reading any sensor. No placeholder observations.
+    ids = frozenset(digest([chart.mode, chart.units, [v+0. for v in row]]) for row in x.tolist())
+    if len(ids) != len(x):
+        raise ValueError("repeated question")
+    design = Origin(source.groups, ids, frozenset())
+    decision.origin.separate(design)
     ids, delta = f.route(x)
     rng = np.random.default_rng(seed)
     plan = []
@@ -466,8 +504,8 @@ def screen_transfer(decision, menu, source, read, *, policy="targeted", seed=0):
     if indices:
         sample = Sample.read(source, x[indices], list(responses.values()), chart.units, chart.mode)
         evidence = Evidence(sample)
-        origin = f.archive.check(evidence, origin)
-        witnesses += (evidence.key,)
+        origin = f.archive.check(evidence, origin).merge(design)
+        witnesses += (digest([evidence.key, x.tolist(), policy]),)
     receipts = []
     for j, ix in plan:
         if not ix:

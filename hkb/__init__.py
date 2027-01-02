@@ -33,3 +33,5 @@ from .validity import Sample, Chart as ValidityChart, Restriction, intersection 
 from .refutation import explore as explore_validity
 from .typed import bind_roles, polynomial
 from .observer import Observer, Path as ObserverPath, from_stream
+from .offspring import (Archive as ExceptionArchive, Evidence as ExceptionEvidence,
+                        ChildLaw, discover_children, screen_transfer)
