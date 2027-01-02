@@ -61,8 +61,8 @@ class PartialRanking:
     execution_permitted:bool=field(default=False,init=False)
 
 
-def rank_partial_conditional(body,atlas,map_,anchors,query_anchor,*,epsilon):
-    if type(map_)is not RankedAtlasMap or not np.isfinite(epsilon)or epsilon<0:raise ValueError('typed partial map and explicit nonnegative epsilon required')
+def rank_partial_conditional(body,atlas,map_,anchors,query_anchor,*,epsilon,method="ball"):
+    if type(map_)is not RankedAtlasMap or not np.isfinite(epsilon)or epsilon<0 or method not in ('ball','simplex'):raise ValueError('typed partial map and explicit nonnegative epsilon required')
     target=atlas.region(map_.target_support.spec.key)
     try:q=target.point(query_anchor)
     except KeyError:return PartialRanking('unverified_query_anchor')
@@ -77,7 +77,11 @@ def rank_partial_conditional(body,atlas,map_,anchors,query_anchor,*,epsilon):
     radius=float(np.sqrt(2*len(target.spec.labels)/3.));out=[];ref=[]
     for p in b.points:
         if p.status not in ('partial_overlap_candidate','full_overlap_candidate'):ref.append((p.anchor,p.status));continue
-        try:d=bounds(p.target_basis,p.target_origin,p.overlap_coordinates,q.coordinate,radius=radius,epsilon=epsilon)
+        try:
+            if method=='simplex':
+                from .simplex_bounds import simplex_distance
+                d=simplex_distance(p.target_basis,p.target_origin,p.overlap_coordinates,q.coordinate,epsilon=epsilon).distance
+            else:d=bounds(p.target_basis,p.target_origin,p.overlap_coordinates,q.coordinate,radius=radius,epsilon=epsilon)
         except ValueError:ref.append((p.anchor,'incompatible_overlap_hypothesis'));continue
         out.append(PartialCandidate(p.anchor,p.identity,d,tuple(sorted(set(p.pins)|set(q.pins))),tuple(sorted(set(p.typed_roles)|set(q.roles)))))
     out=tuple(sorted(out,key=lambda p:(p.bounds.lower,p.anchor)))
