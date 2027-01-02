@@ -423,3 +423,28 @@ Reproduce secondary:
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_taxonomy_lineage_noise --archaea /path/to/verified/ar53_taxonomy_r220.tsv.gz --results experiments/knowledge_core_unification/goa_orange_geometry/GEO11_GTDB_RESULTS.json
 
 Results: `GEO11_PRODUCT_RESULTS.json`, `GEO11_NOISE_RESULTS.json`. 60/60 combined suite still green.
+
+## GEO12 — precision-qualified numeric charts, no unbounded C authority
+
+GEO11 shows source-derived H geometry excels on supplied hierarchy but is very sensitive to code perturbation. Preserve separation between navigation C/ZAP and verified-source local chart. GEO12 `lineage_precision_certificate.py` bounds numeric distance under valid tangent L2 uncertainty, not epistemic truth. Radius interval `[max(0,||q||−δ), ||q||+δ]`; angular cone error `asin(δ/||q||)` when δ<||q||, full direction otherwise. Exact interval stage conservatively uses half-chord uncertainty `sin(alpha/2)` in stable algebraic form plus chord triangle inequality. Bound hyperbolic `cosh(d)=cosh(r_x-r_y)+sinh(r_x)sinh(r_y)(1-cosθ)` by min/max radial separation and angular bracket, E norm/squared-E by triangle, mixed task score weighted positive interval sum. Radius envelope outside declared 12 refused. Strict criterion **upper(candidate)<all other lower**; otherwise abstain/re-read exact source, never screen-only accept. Float64 approximate screen only; every issued certificate recomputes exact binary integer dot/norm arithmetic and high-precision outward scalar intervals through isolated `mpmath.ctx_iv` (optional detached `mpmath==1.3.0`, interval library not independently formally verified), no global precision modification; outward conversion to float. Bounded ephemeral preparation within one verifier, cleared after, no per-entity learned/persistent table. Unknown or unbounded error not qualified.
+
+Immutable direct-prefix code bytes carry source version, typed prefix digest, chart state and expected full receipt digest (caller verified provenance required); changed source/chart/prefix/bytes refuse. FP32/16 receiver reconstructs conservative L2 uncertainty radius from exact half-neighbor rounding cell of *observed low-precision code*, exact dyadic norm upper; original source vector not needed at receiver, benchmark independently checks actual source lies inside declared cell. FP64 code has zero transport error only when source original exact float64 qualified, not arbitrary native vector. Synthetic declared relative noise receiver radius σ/(1−σ)||q|| plus explicit simulation rounding margin, no source authority. Code/receipt numeric bytes measured separately. See frozen `GEO12_PROTOCOL.md`; full 18-panel replay ongoing. Six new tests (including 144 random bounded pair perturbations and exact pairs, malformed/stale receipt, degenerate/deep direction and out-of-domain refusal, screen-only rejection, exact ephemeral batch), **66/66 combined geometry tests**. Optional interval tests skip explicitly when mpmath unavailable; benchmark requires it. No HKB/native use, no production default.
+
+### GEO12b — exact ephemeral construction of supplied local chart codes
+
+Literal supplied prefix slices already occur inside every explicit lineage; no adjacency traversal. Direct encoding independently rehashes/recomputes ancestors for each code. `taxonomy_prefix_batch.py` memoizes only numeric intermediate for a literal supplied prefix during one call: same incremental sum, slot block write, local tangent rotation/add in identical operation order; nested cached **unit** orientation not radius-scaled coordinate division, preserving FP bits. Mixed uses same two factor states. Return output in caller order and discard all temporary intermediates; no persistent cache, no source authority or HKB access. Frozen `GEO12_BATCH_PLAN.md`.
+
+Actual held GTDB all18 primary selected geometry and control model/source inventory replays: **5,349,120/5,349,120 exact full-bank scalar coordinates**, 32,400 original pair and 168,120 candidate score receipts exact, source model digests and held pair/rank summaries unchanged. Across 18 H/18 E panels:
+
+| Supplied batch code count | H median speedup (faster panels) | E median speedup | Mean H direct→ephemeral CPU ms | Mean hash eval ratio old/new |
+|---|---:|---:|---:|---:|
+| 16 | 1.43× (18/18) | 1.50× (17/18) | 2.60→1.94 | 1.65× |
+| 64 | 1.83× (17/18) | 2.00× (18/18) | 10.12→5.81 | 2.35× |
+| 256 | 2.52× (18/18) | 2.57× (17/18) | 42.98→17.50 | 3.38× |
+| Full actual local bank | **4.07× (18/18)** | **3.90× (18/18)** | 210.91→57.37 | 6.09× |
+
+E full bank mean138.23→34.10ms. Full intermediate numeric payload ~1,207,061 mean bytes versus output1,188,693; at family64 ~729,259 extra/output718,165, order64 ~650,240 extra/output640,341. Temporary dictionary and Python object/RSS not measured; no retained model growth, explicit speed/memory tradeoff. Small batch direct still reasonable. This is measured reconstruction CPU time from already supplied explicit source strings, not HKB/network latency/physical processing, no energy claim. For local known source identities, exact reconstruction is likely preferable to much more expensive per-query high-precision certificate. Preserve source qualification and treat numeric optimization opt-in.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_taxonomy_prefix_batch --archaea /path/to/verified/ar53_taxonomy_r220.tsv.gz --results experiments/knowledge_core_unification/goa_orange_geometry/GEO11_GTDB_RESULTS.json
+
+Results: `GEO12_BATCH_RESULTS.json`. Full precision transport result follows in separate receipt.
