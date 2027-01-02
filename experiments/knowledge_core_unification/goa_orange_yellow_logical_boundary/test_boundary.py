@@ -30,3 +30,24 @@ def test_actual_pinned_yellow_gy17_current_scope():
     if not h or not y:pytest.skip('independently supplied exact GY17/HKB source required')
     h,m,used=load_pinned(h,y);r=run(h,m);check(r)
     assert len(used)==30
+
+def test_no_arbitrary_verifier_or_postload_replacement():
+    from types import SimpleNamespace
+    from dataclasses import replace
+    from .witness import yellow_fixture,DetachedScopeSession,orange_fixture
+    from ..goa_orange_integration.role_refinement_batch import RoleBatchRequest
+    h=os.environ.get('G59_HKB_CORE');y=os.environ.get('G59_YELLOW_SOURCE')
+    if not h or not y:pytest.skip('independently supplied exact GY17/HKB source required')
+    h,m,_=load_pinned(h,y);body,z=orange_fixture(23119,n=2,mode='easy');w,b,t,n=yellow_fixture(h,m,'conflict')
+    pairs=tuple((x.anchor,k)for x,k in zip(z[0].candidates,('a','b'),strict=True))
+    fake=SimpleNamespace(read_logical_alternatives=lambda *a,**kw:SimpleNamespace(status='invariant_conditional_over_selected',invariant_conditional_values=('forged',)))
+    with pytest.raises(ValueError):DetachedScopeSession(body,w,pairs,fake,b)
+    sess=DetachedScopeSession(body,w,pairs,m['_verifier'],b)
+    req=RoleBatchRequest(z,9,'fixed')
+    result=sess.evaluate(body,w,req,t,n);assert result.status=='yellow_no_conditional_agreement'
+    original=m['logical_alternatives'].read_logical_alternatives
+    try:
+        m['logical_alternatives'].read_logical_alternatives=fake.read_logical_alternatives
+        bad=sess.evaluate(body,w,req,t,n)
+        assert bad.status=='yellow_verifier_contract_failure'and bad.orange_calls==0 and not bad.conditional_values
+    finally:m['logical_alternatives'].read_logical_alternatives=original

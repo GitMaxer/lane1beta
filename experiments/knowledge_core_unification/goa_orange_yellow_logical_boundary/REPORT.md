@@ -36,3 +36,13 @@ Do not pass separated_with_unread_roles to GY17 as completeness.
 Existing fast Orange ranking remains unchanged and valuable; independently
 current full source scope, Yellow complete logical replay and actual
 physical acquisition are separate gates, as N20/N23/N25 establish.
+
+Independent N27 review found initial diagnostic API accepted arbitrary
+verifier-like API objects, which could fabricate detached agreement despite
+all native/source authority flags false. Corrected: capability created from
+exact pinned module load only, exact module/function and result/task/
+navigation/binding/Map types, bound session binding, no evaluate-time
+verifier injection, explicit fail closed on replacement. This is a normal
+API contract, not a sandbox against malicious Python introspection.
+Forged SimpleNamespace and post-load function replacement refused before
+source read; 3/3 tests current, valid replay outcome unchanged.
