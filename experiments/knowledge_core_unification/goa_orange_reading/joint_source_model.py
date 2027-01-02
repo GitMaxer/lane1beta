@@ -273,12 +273,13 @@ def _best_choice(scores,eligible,limit):
     sel=ids[np.argsort(-scores.ravel()[ids],kind='stable')[:min(limit,len(ids))]]
     return sel,float(np.sum(scores.ravel()[sel]))
 
-def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,coarse_depth=0,max_depth=16,round_width=8,model_width=3,witness_policy='none'):
+def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_view,budget_bits,policy='joint',bulk_depth=4,coarse_depth=0,max_depth=16,round_width=8,model_width=3,witness_policy='none',witness_engine='square'):
     """Explicit local numeric reading only; no source/readout authority."""
     if type(producer)is not TriangleProducer or policy not in ('bulk16','fixed16','fixed8','joint')or type(budget_bits)is not int or not 0<=budget_bits<=len(producer.known)*FACES*2*max_depth or type(max_depth)is not int or not 1<=max_depth<=16 or type(round_width)is not int or not 1<=round_width<=64 or type(model_width)is not int or not 1<=model_width<=D+1:
         raise ValueError('bounded joint precision policy')
     if policy=='bulk16'and (type(bulk_depth)is not int or not 0<=bulk_depth<=max_depth or 2*bulk_depth*int(producer.known.sum())>budget_bits):raise ValueError('bulk cell quota')
     if type(coarse_depth)is not int or not 0<=coarse_depth<=max_depth or (policy=='bulk16'and coarse_depth)or 2*coarse_depth*int(producer.known.sum())>budget_bits:raise ValueError('coarse initial cell quota')
+    if witness_engine not in ('square','cross'):raise ValueError('explicit witness engine')
     if witness_policy not in ('none','initial','periodic4')or (policy=='bulk16'and witness_policy!='none'):raise ValueError('explicit optional missing witness policy')
     start=time.process_time_ns();n=len(producer.known);initial=16 if policy in ('bulk16','fixed16')else 8
     modelwire=bytearray();cellwire=bytearray();actions=[];bits=cellrounds=modelrounds=0;producer_cpu=decision_cpu=0.;initial_cells=None;packets=()
@@ -296,7 +297,7 @@ def run_joint_source_model(x,mean,scale,planes,producer,*,source_view,target_vie
         nonlocal witness,wchecks,wpartial,wcenter,wpairs,wpack,wlocal,wcpu
         from .missing_ambiguity_witness import prove_irreducible
         startw=time.process_time_ns()
-        z=prove_irreducible(st.prepared,st.x,st.theta,st.rad,planes.max_ref,tuple(st.cells),producer.known,producer.available)
+        z=prove_irreducible(st.prepared,st.x,st.theta,st.rad,planes.max_ref,tuple(st.cells),producer.known,producer.available,engine=witness_engine)
         wcpu+=(time.process_time_ns()-startw)/1e6;wchecks+=1;wpartial=max(wpartial,len(z.pairs))
         wcenter+=z.center_evaluations;wpairs+=z.pair_evaluations;wpack+=z.hypothetical_packet_bytes;wlocal+=z.local_numeric_bytes
         if z.certified:witness=z

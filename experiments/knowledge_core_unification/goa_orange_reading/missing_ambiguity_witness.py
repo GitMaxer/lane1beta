@@ -22,7 +22,7 @@ class IrreducibleWitness:
     local_numeric_bytes:int
     execution_permitted:bool=field(default=False,init=False)
 
-def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available):
+def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available,*,engine='square'):
     """For every candidate i, exhibit competitor j in one allowed world.
 
     A certified pair means i's hypothetical worst missing completion
@@ -30,6 +30,7 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available):
     current known cells and shared model radius. It is not a statement
     about the actual missing point or the actual numerical winner.
     """
+    if engine not in ('square','cross'):raise ValueError('explicit witness engine')
     if type(prepared)is not PreparedDirectedScore or type(cells)is not tuple:raise ValueError('explicit bounded witness geometry')
     n=len(cells);known=np.asarray(known);avail=np.asarray(available)
     if known.shape!=(n,FACES)or known.dtype!=np.bool_ or avail.shape!=(n,)or avail.dtype!=np.bool_:raise ValueError('typed witness availability')
@@ -54,17 +55,23 @@ def prove_irreducible(prepared,x,theta,rad,max_ref,cells,known,available):
             j=int(j);d[j]=16;lc[j]=vertex_codes[best[j]];hc[j]=vertex_codes[worst[j]]
         low.append(TriangleEnvelope(tuple(d),tuple(lc),engine='vectorized'));high.append(TriangleEnvelope(tuple(d),tuple(hc),engine='vectorized'))
     aug=tuple(high+low);b=fast_bounds(prepared,aug);lo,hi=coordinate_box(prepared,aug)
-    z=combined_bounds(x,theta,rad,max_ref,b.lower,b.upper,b.facet_width,lo,hi,np.ones(2*n,bool))
-    gap=np.asarray(z.shared_gap_lower);pairs=[]
+    if engine=='square' or np.any(np.asarray(rad)>1e6):
+        z=combined_bounds(x,theta,rad,max_ref,b.lower,b.upper,b.facet_width,lo,hi,np.ones(2*n,bool))
+        allgap=np.asarray(z.shared_gap_lower);gap=allgap[:n,n:];npairs=(2*n)**2;gapbytes=allgap.nbytes
+    else:
+        from .cross_witness_bounds import cross_witness_gaps
+        gap=cross_witness_gaps(x,theta,rad,max_ref,b.lower,b.upper,b.facet_width,lo,hi)
+        npairs=n*n;gapbytes=gap.nbytes
+    pairs=[]
     for i in range(n):
-        choices=[j for j in range(n)if j!=i and gap[i,n+j]>0.]
+        choices=[j for j in range(n)if j!=i and gap[i,j]>0.]
         if choices:
-            j=max(choices,key=lambda j:(gap[i,n+j],-j));pairs.append((i,j,float(gap[i,n+j])))
+            j=max(choices,key=lambda j:(gap[i,j],-j));pairs.append((i,j,float(gap[i,j])))
     # Explicit logical local witness metadata, no producer wire/traffic.
     # Encode hypothetical cells for inspectable size, not actual source.
     wb=sum(len(encode_triangle_wire(c))for c in aug)
-    logical=wb+lo.nbytes+hi.nbytes+gap.nbytes+2*n*(16+FACES*8)+2*FACES*8
-    return IrreducibleWitness(len(pairs)==n,tuple(pairs),tuple(best),tuple(worst),2*n,(2*n)**2,wb,logical)
+    logical=wb+lo.nbytes+hi.nbytes+gapbytes+2*n*(16+FACES*8)+2*FACES*8
+    return IrreducibleWitness(len(pairs)==n,tuple(pairs),tuple(best),tuple(worst),2*n,npairs,wb,logical)
 
 @dataclass(frozen=True)
 class DirectRobustOracle:

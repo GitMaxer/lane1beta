@@ -16,7 +16,8 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def compare(a,b):
     for k in ('actions','transport_bytes','unique_model_read_bytes','cell_bits','tiers','depths','codes','winner','possible','shared_gap_lower','lower','upper'):
         assert getattr(a,k)==getattr(b,k),k
-def run_panel(root,meta,lock):
+def run_panel(root,meta,lock,engine=None):
+    extra={} if engine is None else dict(witness_engine=engine)
     S,X,Y,Yp,ym,ys,m,planes,t,fit,sel,digest=fit_phase(root,meta,'held',lock['model_digests'][f"{meta['seed']}:{meta['source']}"]);records=[];unavailable=[]
     actors=S['held_g'];k=np.isin(S['held_a'],meta['known'])
     for actor in sorted(set(actors[k]))[:2]:
@@ -41,7 +42,7 @@ def run_panel(root,meta,lock):
                 for cap in (4,8):
                     args=policy_args(lock['selected'][str(cap)]);baseline=None
                     for arm in ARMS:
-                        r=run_joint_source_model(q,ym,ys,planes,TriangleProducer(points,avail),source_view=meta['source'],target_view=meta['target'],budget_bits=n*FACES*2*cap,**args,witness_policy=arm)
+                        r=run_joint_source_model(q,ym,ys,planes,TriangleProducer(points,avail),source_view=meta['source'],target_view=meta['target'],budget_bits=n*FACES*2*cap,**args,witness_policy=arm,**extra)
                         a=audit(r,truth,planes,t,avail,args['policy'],n)
                         gaps=()
                         if arm=='none':baseline=r
@@ -52,6 +53,10 @@ def run_panel(root,meta,lock):
                             assert all(g>=l for g,(_,_,l)in zip(gaps,r.witness_pairs,strict=True))
                         else:compare(r,baseline)
                         if variant=='full':assert r.witness_checks==0
+                        checks={}
+                        if engine is not None:
+                            exact=('status','winner','independent_winner','possible','lower','upper','shared_gap_lower','center_lower','center_upper','tiers','depths','codes','model_wire','cell_round_wire','actions','cell_bits','cell_final_wire_bytes','cell_rounds','model_rounds','unique_model_read_bytes','initial_cell_packets','transport_bytes','irreducible_missing_witness','witness_pairs','witness_best_vertices','witness_worst_vertices','witness_checks','witness_partial_max','witness_center_evaluations','witness_hypothetical_packet_bytes')
+                            checks['exact_result_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in exact)).encode()).hexdigest()
                         records.append(dict(actor=int(actor),query_index=int(qi),candidates=n,observed_pair=pair,variant=variant,cap=cap,arm=arm,
                             certified=r.winner is not None,reference_correct_pair=a['exact_numeric_winner']==pair,robust_oracle_winner=oracle.winner,
                             possible=len(r.possible),irreducible=r.irreducible_missing_witness,witness_checks=r.witness_checks,witness_partial_max=r.witness_partial_max,
@@ -60,11 +65,11 @@ def run_panel(root,meta,lock):
                             witness_hypothetical_packet_bytes=r.witness_hypothetical_packet_bytes,witness_local_numeric_bytes=r.witness_local_numeric_bytes,witness_cpu_ms=r.witness_cpu_ms,
                             cell_bits=r.cell_bits,initial_packet_bytes=r.initial_cell_wire_bytes,source_round_bytes=len(r.cell_round_wire),model_read_bytes=r.unique_model_read_bytes,
                             model_command_bytes=len(r.model_wire),transport_bytes=r.transport_bytes,online_cpu_ms=r.online_cpu_ms,total_cpu_ms=r.total_cpu_ms,direct_numeric_cpu_ms=direct_ms,
-                            direct_robust_oracle_cpu_ms=oracle_ms,cell_rounds=r.cell_rounds,model_rounds=r.model_rounds,**a))
+                            direct_robust_oracle_cpu_ms=oracle_ms,cell_rounds=r.cell_rounds,model_rounds=r.model_rounds,**a,**checks))
             if not unavailable:
                 avail[-1]=False;args=policy_args(lock['selected']['4'])
                 for arm in ARMS:
-                    r=run_joint_source_model(q,ym,ys,planes,TriangleProducer(raw,avail),source_view=meta['source'],target_view=meta['target'],budget_bits=n*FACES*2*4,**args,witness_policy=arm)
+                    r=run_joint_source_model(q,ym,ys,planes,TriangleProducer(raw,avail),source_view=meta['source'],target_view=meta['target'],budget_bits=n*FACES*2*4,**args,witness_policy=arm,**extra)
                     a=audit(r,truth,planes,t,avail,args['policy'],n)
                     assert r.status=='unavailable_candidate'and r.winner is None and r.witness_checks==0
                     unavailable.append(dict(arm=arm,candidates=n,unavailable_index=n-1,**a))
