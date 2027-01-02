@@ -224,7 +224,7 @@ def _request_kind(r):
         require(type(r.proof)is CurrentSetProof and type(r.query_group)is int,'exact calibrated progressive request')
         return 'calibrated_progressive','pooled:round',CALIBRATED_PROGRESSIVE_VERSION
     if t in (ContextualProgressiveObserverRequest,CompactContextualProgressiveObserverRequest):
-        require(type(r.engine)is str and r.engine in ('single','multi'),'explicit contextual progressive engine')
+        require(type(r.engine)is str and r.engine in ('single','multi','multi_orientation'),'explicit contextual progressive engine')
         if t is ContextualProgressiveObserverRequest:return 'contextual_progressive',r.engine,CONTEXTUAL_PROGRESSIVE_VERSION
         require(type(r.verification_mode)is str and r.verification_mode in ('reissue_compact','expand_compare'),'explicit compact contextual verification mode')
         return 'compact_contextual_progressive',r.engine+':'+r.verification_mode,COMPACT_CONTEXTUAL_PROGRESSIVE_VERSION

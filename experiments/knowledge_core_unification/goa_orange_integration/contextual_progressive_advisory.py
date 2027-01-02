@@ -1,4 +1,4 @@
-"""Explicit current G131/G132 external diagnostic, not native input or authority.
+"""Explicit current G131/G132/G134 external diagnostic, not native input or authority.
 
 The nested G123 receipt counters are standalone-equivalent, never attributed
 as repeated actual HKB reads. The outer batch records the measured acquisition.
@@ -10,6 +10,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import encode,decode
 from .batch_current_progressive_set import batch_progressive_current_interval_set
 from .current_contrastive_set import CurrentSetProof
+from .multi_orientation_progressive_context import batch_multi_orientation_progressive_sets
 from .multi_calibrated_progressive_context import CalibratedProgressiveContext,batch_contextual_progressive_sets
 from .calibrated_interval_advisory import _base_policy,_produce
 from .contrastive_geometry_advisory import _declared
@@ -42,7 +43,7 @@ def issue_contextual_progressive_advisory(body,*,contexts,engine='multi',max_rea
     if (type(body)is not KnowledgeBody or type(contexts)is not tuple or
         not 1<=len(contexts)<=8 or any(type(c)is not CalibratedProgressiveContext or type(c.key)is not str or not 1<=len(c.key)<=256 or type(c.proof)is not CurrentSetProof for c in contexts)or
         len({c.key for c in contexts})!=len(contexts)or
-        type(engine)is not str or engine not in ('single','multi')or
+        type(engine)is not str or engine not in ('single','multi','multi_orientation')or
         (engine=='single'and len(contexts)!=1)):
         raise ValueError('explicit bounded contextual progressive advisory')
     owner=body._owner;epoch=len(body._journal)
@@ -58,14 +59,16 @@ def issue_contextual_progressive_advisory(body,*,contexts,engine='multi',max_rea
             shared_model_and_residual_bytes=result.shared_source_bytes,source_serializations=result.pool_accounted_source_serializations,
             residual_and_plan_inspected=result.residual_and_plan_inspected)
     else:
-        result=batch_contextual_progressive_sets(body,contexts=contexts,max_reads=max_reads)
+        result=(batch_contextual_progressive_sets if engine=='multi'else batch_multi_orientation_progressive_sets)(body,contexts=contexts,max_reads=max_reads)
         actual=result.source_calls,result.source_bytes
         context_rows=tuple((c,r.status,r.items,r.standalone_equivalent_source_calls,r.standalone_equivalent_source_bytes,
             r.actual_new_source_calls,r.actual_new_source_bytes,r.residual_ranks_recomputed)
             for c,r in zip(contexts,result.contexts,strict=True)) if result.contexts else tuple(
             (c,result.status,(),0,0,0,0,None)for c in contexts)
-        sharing=dict(kind='multi_calibration',shared_model_calls=result.model_source_calls,
+        sharing=dict(kind='multi_calibration'if engine=='multi'else'multi_orientation',shared_model_calls=result.model_source_calls,
             shared_model_bytes=result.model_source_bytes,residual_rank_batches=result.residual_rank_batches)
+        if engine=='multi_orientation':
+            sharing.update(models_derived=result.models_derived,derived_coefficient_bytes=result.derived_coefficient_bytes)
     rows=[];volume=0
     for c,status,items,calls,bts,new_calls,new_bytes,recomputed in context_rows:
         plans=[]

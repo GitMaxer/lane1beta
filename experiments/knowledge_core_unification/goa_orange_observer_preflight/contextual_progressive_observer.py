@@ -2,12 +2,12 @@
 from dataclasses import dataclass,field,asdict
 from hashlib import sha256
 from ..hkb.body import KnowledgeBody
-from ..hkb.contract import encode,decode
+from ..hkb.contract import encode,decode,Query
 from ..goa_orange_integration.contextual_progressive_advisory import (VERSION,_MAX_WIRE,
     issue_contextual_progressive_advisory,_plan_policy,_declared_plan)
 from ..goa_orange_integration.multi_calibrated_progressive_context import CalibratedProgressiveContext
 from ..goa_orange_integration.batch_current_progressive_set import ProgressiveSetRequest
-from ..goa_orange_integration.current_contrastive_set import CurrentSetProof
+from ..goa_orange_integration.current_contrastive_set import CurrentSetProof,_requests
 from ..goa_orange_integration.current_contrastive_atlas import ContrastiveAtlasProof
 from ..goa_orange.cross_space import RegionSpec
 from ..goa_orange_integration.current_fpe_alignment import FPEAnchorPair
@@ -87,12 +87,16 @@ def _parts(r):
     # every explicit G123 plan, without reading HKB or caller wire.
     from .typed_observer_dispatch import commit_typed_observer_request,CalibratedProgressiveObserverRequest
     require(type(r.contexts)is tuple and 1<=len(r.contexts)<=8 and
-        (r.engine=='multi'or (r.engine=='single'and len(r.contexts)==1))and
+        (r.engine in ('multi','multi_orientation')or (r.engine=='single'and len(r.contexts)==1))and
         all(type(c)is CalibratedProgressiveContext and type(c.key)is str and 1<=len(c.key)<=256 and
             type(c.proof)is CurrentSetProof and type(c.requests)is tuple and 1<=len(c.requests)<=64 for c in r.contexts)and
         len({c.key for c in r.contexts})==len(r.contexts)and sum(len(c.requests)for c in r.contexts)<=64,'bounded explicit contextual request')
     m=r.contexts[0].proof.orientation
-    require(type(m)is ContrastiveAtlasProof and all(type(c.proof.orientation)is ContrastiveAtlasProof and c.proof.orientation==m for c in r.contexts),'identical current orientation required')
+    require(type(m)is ContrastiveAtlasProof and all(type(c.proof.orientation)is ContrastiveAtlasProof for c in r.contexts),'exact contextual orientations')
+    if r.engine=='multi_orientation':
+        support=lambda p:(p.namespace,p.specs,p.fit,p.select)
+        require(all(support(c.proof.orientation)==support(m)for c in r.contexts),'identical typed FIT/SEL source support required')
+    else:require(all(c.proof.orientation==m for c in r.contexts),'identical current orientation required')
     refs=[];raw=0;expanded=0
     for c in r.contexts:
         require(all(type(q)is ProgressiveSetRequest and type(q.candidates)is tuple and 1<=len(q.candidates)<=256 for q in c.requests),
@@ -180,10 +184,41 @@ def _validate(body,doc,contexts,engine,max_reads):
         require(logical==sum(p.standalone_equivalent_source_calls for r in out for p in r.plans)and
             logical_bytes==sum(p.standalone_equivalent_source_bytes for r in out for p in r.plans),'single standalone plan totals mismatch')
     else:
-        require(share['kind']=='multi_calibration','unexpected multi source sharing')
+        require(share['kind']==('multi_calibration'if engine=='multi'else'multi_orientation'),'unexpected multi source sharing')
         sc,sb=(_count(share[k])for k in ('shared_model_calls','shared_model_bytes'))
         require(calls==sc+sum(r.actual_new_source_calls for r in out)and bytes_==sb+sum(r.actual_new_source_bytes for r in out),'multi actual source cost mismatch')
         require(_count(share['residual_rank_batches'])==sum(r.residual_ranks_recomputed is True for r in out),'multi residual rank memo batch accounting mismatch')
+        if engine=='multi_orientation':
+            # Shared raw source support does not make independent model fits
+            # or residual calculations interchangeable. G134 reports a
+            # model only via its actual reissued context; stale model rows
+            # do not contribute a qualified numeric receipt.
+            derived=_count(share['models_derived']);coefficient_bytes=_count(share['derived_coefficient_bytes'])
+            model_keys={(c.proof.orientation.mode,c.proof.orientation.regs,c.proof.orientation.maxiter)for c in contexts}
+            observed_rows=any(r.residual_ranks_recomputed is not None for r in out)
+            require(derived==(len(model_keys)if observed_rows else 0),'distinct context model-computation count mismatch')
+            if observed_rows:
+                common=contexts[0].proof.orientation
+                packets={Query.parse(p.packet).wire()for z in (*common.fit,*common.select)for p in (z.left,z.right)}
+                require(sc==len(packets),'actual common typed model acquisition count mismatch')
+            dim=2*len(contexts[0].proof.orientation.specs[0].labels)
+            widths={'raw_diagonal':dim,'cross_diagonal':2*dim,'cross_full':dim*dim+dim}
+            require(all(k[0]in widths for k in model_keys),'unsupported contextual model coefficient geometry')
+            # Exact dimension-derived selected model coefficient budget, even
+            # when a caller's old model was stale (no coefficient value claim).
+            expected_bytes=8*sum(widths[k[0]]for k in model_keys)if observed_rows else 0
+            require(coefficient_bytes==expected_bytes,'independent context model coefficient byte accounting mismatch')
+            residual_keys=set()
+            for c,r in zip(contexts,out,strict=True):
+                if r.residual_ranks_recomputed is None:continue
+                if r.status=='stale_or_unqualified_model':
+                    require(r.residual_ranks_recomputed is False and all(p.ranking is None for p in r.plans),'stale local model claims residual computation')
+                    continue
+                m=c.proof.orientation
+                require(m.model.dimension==dim and m.model.model_bytes==8*widths[m.mode],'current context model coefficient shape mismatch')
+                key2=(m.binding_sha,_requests(m,c.proof.residual))
+                require(r.residual_ranks_recomputed==(key2 not in residual_keys),'context-specific model/residual memo identity mismatch')
+                residual_keys.add(key2)
         require(logical==sum(r.standalone_equivalent_source_calls for r in out)and logical_bytes==sum(r.standalone_equivalent_source_bytes for r in out),'standalone context totals mismatch')
     pc,pb=(_count(doc[k])for k in ('standalone_plan_source_calls','standalone_plan_source_bytes'))
     require(pc==sum(p.standalone_equivalent_source_calls for r in out for p in r.plans)and pb==sum(p.standalone_equivalent_source_bytes for r in out for p in r.plans),
