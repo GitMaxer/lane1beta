@@ -122,13 +122,14 @@ def panel(train,test,labels,seed):
     return dict(seed=seed,counts=[len(r)for r in (fit,cal,unc,held)],digests=[digest(r)for r in (fit,cal,unc,held)],unsupported=[labels[i]for i in np.flatnonzero(~support)],fit_derived=len(fit),
         primary=primary,equal=equal,strong=strong,checks=checks,joint=bool(all(q['pass_gate']for a in checks.values()for q in a.values())and rec[primary]['held']['canonical_action_pred_equiv']==len(held)),
         held_novel=int(novel.sum()),strong_novel=metrics(a[novel],hy[novel],labels)if novel.any()else None,arms=rec,sparse_resources=sparseres,dense_resources=dense_res)
-def run(path,out):
+def run(path,out,only_seed=None):
     train,test=load(path);labels=sorted({r.label for r in train});rows=[]
     if out.exists():rows=json.loads(out.read_text())['panels']
     for seed in SEEDS:
+        if only_seed is not None and seed!=only_seed:continue
         if any(r['seed']==seed for r in rows):continue
         t=time.perf_counter();r=panel(train,test,labels,seed);r['wall_seconds']=time.perf_counter()-t;rows.append(r)
         out.write_text(json.dumps(dict(archive=ARCHIVE,train=TRAIN,test=TEST,key=KEY,labels=labels,panels=rows),separators=(',',':'),allow_nan=False))
         print(seed,r['checks'],r['wall_seconds'],flush=True)
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('--semeval',type=Path,required=True);a.add_argument('--out',type=Path,required=True);p=a.parse_args();run(p.semeval,p.out)
+    a=argparse.ArgumentParser();a.add_argument('--semeval',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--seed',type=int);p=a.parse_args();run(p.semeval,p.out,p.seed)
