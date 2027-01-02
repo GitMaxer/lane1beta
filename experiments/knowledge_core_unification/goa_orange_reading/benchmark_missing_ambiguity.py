@@ -60,6 +60,7 @@ def run_panel(root,meta,lock,engine=None):
                             ordinary=tuple(k for k in exact if k not in ('witness_pairs','witness_partial_max'))
                             checks['ordinary_result_sha']=hashlib.sha256(repr(tuple(getattr(r,k)for k in ordinary)).encode()).hexdigest()
                             checks.update(witness_negative_gates=r.witness_negative_gates,witness_positive_gates=r.witness_positive_gates,witness_fallback_gates=r.witness_fallback_gates)
+                            checks.update(witness_geometry_setup_cpu_ms=r.witness_geometry_setup_cpu_ms,witness_geometry_review_bytes=r.witness_geometry_review_bytes,witness_geometry_array_bytes=r.witness_geometry_array_bytes)
                         records.append(dict(actor=int(actor),query_index=int(qi),candidates=n,observed_pair=pair,variant=variant,cap=cap,arm=arm,
                             certified=r.winner is not None,reference_correct_pair=a['exact_numeric_winner']==pair,robust_oracle_winner=oracle.winner,
                             possible=len(r.possible),irreducible=r.irreducible_missing_witness,witness_checks=r.witness_checks,witness_partial_max=r.witness_partial_max,
