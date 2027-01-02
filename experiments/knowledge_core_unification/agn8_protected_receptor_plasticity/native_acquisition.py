@@ -18,7 +18,7 @@ from native_scope import scoped
 from native_campaign import (keys,field_for,common_noise,check_endpoints,summarize,
                              compare_retention,aggregate)
 from plasticity import context_retention
-from receiver import Receiver
+from receptor import Receiver
 from eligibility import acquire,permute_delta
 from receiver_adapter import ReceiverAdapter
 
