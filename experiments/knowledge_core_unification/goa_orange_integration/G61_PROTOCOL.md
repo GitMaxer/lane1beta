@@ -30,3 +30,12 @@ observed geometry, count false outside/inside (must zero), added safe
 exclusions, ambiguous, pair & solver work and CPU. No HKB truth or
 semantic claim. If promising, separate actual current HKB source adapter
 in next stage, not external simulated source authority.
+
+Independent N29 found the initial numerical band used side-specific
+bound magnitudes, whereas stock Region.membership uses max(|lo|,|hi|).
+Corrected full observations to exact stock membership and partial band
+to conservative maximum of stock scale across *all* feasible simplex
+completions plus FP margin. Aggregate query exclusions/constraints now
+bounded, finite dual-weight sum, solver proposal maxiter/time_limit
+(not an actual guaranteed wall bound). Repeat identical external held
+masks; retain first diagnostic separately, no outcome tuning.

@@ -32,17 +32,24 @@ def _problem(region,weights,tolerance):
     base=np.sum(A[:,known,:]*p[None,known,:],axis=(1,2))
     offset=np.r_[base-region.hi,region.lo-base]
     coeff=np.concatenate((A[:,~known,:],-A[:,~known,:]),axis=0)
-    # Pad based on full absolute-coordinate scale, not cancellation in a
-    # known contribution. This is conservative FP64 numeric geometry.
-    s=np.sum(np.max(np.abs(A),axis=-1),axis=-1)
-    scale=np.maximum(1.,np.r_[s+np.abs(region.hi),s+np.abs(region.lo)])
-    margin=(tolerance+128*np.finfo(np.float64).eps)*scale
+    # Bound the existing stock Region.membership tolerance on EVERY
+    # possible completion: |x| @ |A| + max(|lo|,|hi|). For a known facet
+    # use its actual chart coordinate; on a missing simplex plane the
+    # convex weighted absolute-coordinate sum is maximized at a vertex.
+    Aabs=np.abs(region.a.reshape(len(region.lo),-1,2))
+    coords=p@_SIMPLEX
+    known_scale=np.sum(Aabs[:,known,:]*np.abs(coords[None,known,:]),axis=(1,2))
+    missing_scale=np.max(Aabs[:,~known,:]@np.abs(_SIMPLEX).T,axis=-1).sum(-1)
+    scale=np.maximum(1.,known_scale+missing_scale+np.maximum(np.abs(region.lo),np.abs(region.hi)))
+    margin=(tolerance+128*np.finfo(np.float64).eps)*np.r_[scale,scale]
     return offset,coeff,margin
 
 def _certificate(offset,coeff,margin,weights):
     w=np.asarray(weights,dtype=np.float64)
-    if w.shape!=offset.shape or not np.isfinite(w).all()or(w<0).any()or w.sum()<=0:return None
-    w=w/w.sum()
+    if w.shape!=offset.shape or not np.isfinite(w).all()or(w<0).any():return None
+    with np.errstate(over='ignore',invalid='ignore'):total=float(w.sum())
+    if not np.isfinite(total)or total<=0:return None
+    w=w/total
     # Pure explicit linear minimization on each simplex, no reconstructed
     # coordinate. Fixed order sums; conservative numeric pad.
     c=np.sum(w[:,None,None]*coeff,axis=0)
@@ -74,12 +81,17 @@ def _dual_proposal(offset,coeff):
     A[:,:nr]=-coeff.transpose(1,2,0).reshape(nu*3,nr)
     A[np.arange(nu*3),nr+np.repeat(np.arange(nu),3)]=1.
     eq=np.zeros((1,nr+nu));eq[0,:nr]=1.
-    out=linprog(obj,A_ub=A,b_ub=np.zeros(nu*3),A_eq=eq,b_eq=[1.],bounds=[(0.,1.)]*nr+[(None,None)]*nu,method='highs')
+    out=linprog(obj,A_ub=A,b_ub=np.zeros(nu*3),A_eq=eq,b_eq=[1.],bounds=[(0.,1.)]*nr+[(None,None)]*nu,method='highs',options={'maxiter':2048,'time_limit':1.})
     return out.x[:nr]if out.success and out.x is not None else None
 
 def partial_membership(region,weights,*,mode='independent',max_pairs=28,top_rows=8,tolerance=1e-10):
     if mode not in ('independent','pair','dual')or type(max_pairs)is not int or not 0<=max_pairs<=256 or type(top_rows)is not int or not 2<=top_rows<=16:raise ValueError('bounded joint certificate policy')
     offset,c,margin=_problem(region,weights,tolerance)
+    if c.shape[1]==0:
+        # Exact stock complete behavior, including asymmetric large bounds
+        # and its numerical ambiguity band. No solver or invented proof.
+        x=(np.asarray(weights,dtype=np.float64)@_SIMPLEX).reshape(1,-1)
+        return PartialConstraintDecision(int(region.membership(x,tolerance=tolerance)[0]),'stock_complete')
     low=offset+np.min(c,axis=-1).sum(-1)
     high=offset+np.max(c,axis=-1).sum(-1)
     i=int(np.argmax(low-margin))
@@ -111,6 +123,9 @@ def partial_query_membership(query,weights,*,chart,source_versions,mode='indepen
     """
     if type(query)is not QueryRegion or query.positive.chart!=chart or any(source_versions.get(p.source)!=p.version for p in query.pins):
         raise ValueError('foreign or stale declared region')
-    regions=(query.positive,*query.exclusions);decisions=tuple(partial_membership(r,weights,mode=mode,max_pairs=max_pairs,top_rows=top_rows,tolerance=tolerance)for r in regions)
+    regions=(query.positive,*query.exclusions)
+    if len(regions)>9 or sum(len(r.lo)for r in regions)>32:raise ValueError('bounded aggregate region inventory')
+    if any(type(r)is not Region or r.dim%2 or not 1<=r.dim//2<=64 or not 1<=len(r.lo)<=32 or np.max(np.abs(r.a))>1e6 or np.max(np.abs(r.lo))>1e6 or np.max(np.abs(r.hi))>1e6 for r in regions):raise ValueError('bounded aggregate region coefficients')
+    decisions=tuple(partial_membership(r,weights,mode=mode,max_pairs=max_pairs,top_rows=top_rows,tolerance=tolerance)for r in regions)
     state=min((decisions[0].state,*(-d.state for d in decisions[1:])))
     return state,decisions

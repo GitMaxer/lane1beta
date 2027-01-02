@@ -37,3 +37,17 @@ def test_partial_query_exclusion_and_caps():
     assert partial_query_membership(q,x,chart='chart',source_versions={'s':'v'})[0]==0
     assert partial_query_membership(q,x,chart='chart',source_versions={'s':'v'},mode='pair')[0]==1
     assert partial_membership(exc,x,mode='pair',max_pairs=0).state==0
+
+def test_asymmetric_bounds_exact_stock_complete_and_conservative_partial():
+    import pytest
+    for hi in (-1e-6,1e-6):
+        r=region([[1,0]],[-1e6],[hi]);centroid=np.array([[1/3]*3])
+        assert r.membership((centroid@_SIMPLEX).reshape(1,-1))[0]==0
+        assert partial_membership(r,centroid,mode='dual').state==0
+        # Partial domain includes this ambiguous completion; cannot certify
+        # all strictly inside or all outside in stock's conservative band
+        # merely because one side has tiny bound magnitude.
+        assert partial_membership(r,[[np.nan]*3],mode='dual').state==0
+    base=region([[1,0]],[-1.],[1.])
+    q=QueryRegion(base,tuple(base for _ in range(9)))
+    with pytest.raises(ValueError,match='bounded aggregate region'):partial_query_membership(q,[[np.nan]*3],chart='chart',source_versions={'s':'v'},mode='dual')
