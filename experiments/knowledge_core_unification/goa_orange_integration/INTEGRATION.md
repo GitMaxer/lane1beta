@@ -152,3 +152,80 @@ observed collection import failure without changing any source guard.
 
 All branches remain research/diagnostic unless separately reviewed;
 the user-directed GOA-orange branch is the only published write target.
+
+## Interim GOA-Orange integration readiness (2027-01-02, active cycle)
+
+Source authority remains independent of geometry and execution. All
+following additions are opt-in research components. No new stock
+activation, decoder, HKB factual write, native authority or graph search.
+No cross-call source lease; current caller-serialized owner/scope and exact
+source frames are mandatory. See each cited local report for reproducible
+controls; component/source-current geometry is not native physiology or
+free semantic generation.
+
+### Stronger engineering candidates for later review
+
+| Component | Evidence | Constraint |
+|---|---|---|
+| G49/G50 observed partial-facet geometry | Exact product-simplex intervals, common-query difference; true geometric oracle always retained in held motion simulation | Missing evidence remains missing, high mask coverage weak; not a new HKB observation |
+| G51 best-first explicit role-block reads | Actual controlled HKB 2,889→1,500 calls, 27/27 conditional choices. Real motion simulated role reads −46.93%, strong same-budget base control | Only conditional if rival roles unread; source conflicts suppress full-scope winner; not logical enumeration |
+| G52 current-call parse/frame prep | 216 exact paired objects, 57,564 live reads, median 1.46–1.56× in controlled panels | Same exact source/read order; no persistent cache |
+| G56/G57 explicit same-owner batch | Per-plan objects exact; at 16 queries full fixed 6,048→648 actual reads, lazy 2,400→526; prepared union 2.31× fixed /1.95× lazy median over reference batch | All plans validate before I/O, raw/scope/union caps, actual/logical counts distinct; single query may lose |
+| CSA24 D-opt / CSA26 source-query A-opt | WISDM10 D-opt held-new error −11.9/−18.7% vs random; A-opt20 improves 11/12 held-context split comparisons vs D-opt/farthest | Actual acquired target subset only; full contiguous and stronger controls remain; HAPT strict angular gate failed; query-source setup charged |
+| R20 native exact repeated-anchor bound | 15,456 exact read comparisons incl grouped; nearby source slices 0.7–10.5% of direct, retained about19% energy16 | Real/correlated often stronger prepared cold/warm; reverse/mask drift costs; no default |
+| Existing grouped qualification | Same actual activation pin/source scopes: 336 vs2,400 censuses −86%, source hash bytes −61% **for every arm**, not exclusive R20 | Every actually issued result still checked; never regroup foreign ZAP or cache across batches |
+
+G54/G55/G58 offer exact geometric star bounds and arithmetic reductions,
+but high-mask or low-dimensional CPU cost often outweighs benefit;
+optional final star or measured repeated work only. G53 and R19 learned
+read-order/cost models failed predeclared CAL gates. CSA22/23/25 adaptive
+sparse or extra stop-selection variants not better than strongest fixed
+budget controls. Do not select by held scores.
+
+### Interoperability boundaries that must survive consolidation
+
+- **G59 / N27 → Yellow GY17**: exact current complete caller candidate
+  frame inventory is separate from lazy geometric separation. Independent
+  actual Yellow complete selected-batch logical replay required; same
+  endpoint is conditional agreement only, not identity/source binding.
+  Actual unread losing-source revoke leaves an identical lazy result but
+  full scope refuses. Full ambiguous geometry can still enumerate logical
+  alternatives. Exact pinned verifier, internally verified upstream
+  binding and type/currentness checks required; ordinary arbitrary API,
+  function replacement, forged exact-type binding, clone/ABA, stale,
+  omitted or mismatched inventory fail closed. No Orange graph
+  implementation. External source pins and local replay recipe in
+  goa_orange_yellow_logical_boundary; portable CI stored fixture is not
+  independent current source run.
+- **N23 → G05/RACR**: exact prepared hybrid/Projection singleton role
+  results demonstrated 18/18 identical stock direct selection via
+  existing G05 and same-owner source qualification at component fixture
+  level; 54/54 role pins. Mandatory direct reread duplicate cost retained.
+  R13 energy residual multi-role score is not a singleton. No runtime
+  whitelist relaxation this cycle. Future review must independently
+  qualify exact known type, pruning/stock FP32 score parity and current
+  issuer/source authority before removing duplicate direct verification.
+- **N25 native time/source gap**: actual partial role acquire updates
+  whole Page.event while preserving other role field/lane hashes. Page
+  event tick is the latest page revision record, NOT an independent
+  acquisition history for every role. Physical window/RoleExposure ticks
+  are separate clock coordinates; without actual acquisition/owner/clock
+  incarnation receipts, archived event labels cannot attest resonance
+  time or source. Cold byte-equal restore is not the same live issuer.
+  Malformed restored event labels refused by the diagnostic; plausible
+  labels still not physical authority. Keep missing per-role origin and
+  clock fields explicit, no reconstructed chronology.
+- **N20 current HKB-U16/Yellow**: exact code schema improved current
+  source/physical guard, yet actual Map↔KnowledgeBody↔native acquisition
+  producer is absent. Matching labels or hashes/ABA cannot create it.
+- GEO18–GEO20 predictive covariance on observed device activity means:
+  fixed affine point geometry improved held normalized discrepancy.
+  Group-max coverage applies only under exchangeability; omitted context
+  is not guaranteed. Compact rank2 is a storage tradeoff (288 vs624B),
+  not automatic quality. G20 source-only rank gate refused half directions
+  and all rank1. No observed target imputation.
+
+All above research is on GOA-orange only. Current-source Wave42 guard
+must remain fail-closed until inherited native package source drift is
+independently reviewed; N18 exact audit locates two preexisting added
+credit modules, not a reason to bypass admission.
