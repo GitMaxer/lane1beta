@@ -1,0 +1,11 @@
+# G147 — sparse numerical pivot/challenger reading resolves joint acquisition bottleneck
+
+1,080 matched actual G142 held query outcomes (72 explicit inventories ×3 bit caps ×5 policies), same initial source AND candidate target width2 boxes, same current G145 strict numeric pair certificate and exact producer-record replay. **All actual complete numeric winners remained in possible and all strict certs correct**. 4/4 focused/regression tests include source-blind first chosen slots, exact replay, robust zero-bit winner. Pivot is possible numerical candidate with smallest current upper bound, not an asserted winner; up to two challengers by current most competitive lower gap. Read only their slots/query before another full proof; excluded candidates are never removed from the required proof inventory. No graph search or guessed coordinates.
+
+| cap | uniform / G146 linear / G146 full sensitivity cert | pivot-linear / pivot-context cert | mean realized source bits (linear → pivot-linear/context) | mean remaining possible (linear → pivot-linear/context) |
+|---:|---|---|---|---|
+|128|0/0/0|2/3|128→127.56/127.33|11.681→11.000/10.903|
+|256|0/2/2|13/14|254.56→242.11/240.44|9.125→7.917/7.403|
+|512|9/29/30|59/59|465.11→362.78/358.11|2.931→1.806/1.819|
+
+At cap512 pivot-linear adds **30 exact certificates, zero losses** versus same G146 linear arm (29→59/72), ~22% fewer realized source bits, saves bits on59/72 and loses none, reads mean10.875 instead of11.917 distinct target rows; bound evaluations59.14→46.35. Median CPU305.10→250.0ms; matched paired speed median1.365× and summed1.35× on this run. Full pivot-context similar exact coverage and slightly fewer bits but median305.41ms; simpler pivot-linear preferable as explicit candidate. Cap256 +11/+12 cert gains, zero losses; linear pivot paired median1.009×, full context.928×. At cap128 both gain but slightly higher CPU. Round8, 2-byte actual slot/child records, no physical HKB owner I/O claim (producer/receiver local prefix experiment); outer source fact/proof qualification still required. This is a material detached adaptive reading improvement for conservative joint uncertainty, not semantic learning or native activation. Remain opt-in pending source-current integration and independent new held controls.
