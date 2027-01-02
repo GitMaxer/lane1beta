@@ -104,7 +104,7 @@ class RecursiveIntent:
     operator:str='delta'
 
     def __post_init__(self):
-        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_left','regular_left_global','static_portfolio'):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_right_shared_prefix','regular_left','regular_left_global','static_portfolio'):
             raise ValueError('exact full caller declaration pin and open query required')
 
 
@@ -354,8 +354,23 @@ class ScreenedNavigationIntent:
     method:str='adaptive_spread'
 
     def __post_init__(self):
-        if type(self.navigation_intent) is not NavigationIntent or self.method not in ('screened','adaptive','adaptive_spread','exact'):
+        if type(self.navigation_intent) is not NavigationIntent or self.method not in ('screened','adaptive','adaptive_spread','exact','exact_sparse'):
             raise ValueError('explicit screened navigation intent required')
+
+
+@dataclass(frozen=True)
+class CompleteGeometryGateIntent:
+    """Explicit gate only: no ranked partial alternatives or typed slot read."""
+    task:MultiRoleNavigationIntent
+    method:str='early'
+    role_partition:bool=True
+
+    def __post_init__(self):
+        if (type(self.task) is not MultiRoleNavigationIntent or self.method not in ('early','early_sparse')
+                or type(self.role_partition) is not bool
+                or not self.task.request.expected_scope_version
+                or any(c.source_group is not None or c.object is not None for c in self.task.constraints)):
+            raise ValueError('explicit current scope and geometry-only complete batch, no source or object filters required')
 
 
 @dataclass(frozen=True)
@@ -659,6 +674,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,PerspectiveIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='conditioned_local_repair_hypotheses'
+    elif type(intent) is CompleteGeometryGateIntent:
+        req=intent.task.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='complete_geometry_gate_only'
     elif isinstance(intent,ScreenedNavigationIntent):
         req=intent.navigation_intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='screened_navigation_alternatives'
@@ -828,6 +846,13 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         r=certified_perspective(hkb_binding,world,intent.pin,intent.query,intent.laws,intent.hypothesis,total_work_units=cap)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if type(intent) is CompleteGeometryGateIntent:
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        from .navigation_overflow_gate import read_complete_gate
+        r=read_complete_gate(hkb_binding,world,intent.task,navigation,budget=cap,method=intent.method,partition=intent.role_partition)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,'geometry_only_no_typed_slot_output',r,
+                               relation_work=r.work_units,cost_scope='pooled_complete_only_geometry_gate_no_slot_read')
     if isinstance(intent,ScreenedNavigationIntent):
         if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
@@ -891,6 +916,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         if intent.operator in ('regular_left','regular_left_global'):
             r=certified_left_regular_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,global_suffix=intent.operator=='regular_left_global')
+        elif intent.operator=='regular_right_shared_prefix':
+            # Explicit same-current-call optimization only. Preserve all
+            # independent current proof/certificate checks; no auto fallback.
+            from .regular_prefix import certified_prefix_regular
+            r=certified_prefix_regular(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,
+                           query_wide=True,shared_verify=True,min_shared_prefix=2)
         else:
             op={'linear_specialized':certified_linear_read,'regular_right':certified_regular_read,'delta':certified_recursive_read,'static_portfolio':recursive_portfolio_read}[intent.operator]
             r=op(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap)

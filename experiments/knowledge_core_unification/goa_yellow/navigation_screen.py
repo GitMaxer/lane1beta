@@ -194,6 +194,44 @@ def independent_scan(world,intent,nav,m):
         if h.subject not in seen:seen.add(h.subject);hits.append(h)
     return _Scan(tuple(hits[:intent.max_seeds]),len(hits),valid and len(hits)<=intent.max_seeds,0,0,0,scanned)
 
+def independent_sparse_scan(world,intent,nav,m):
+    """Independent exact replay using only truly nonzero normalized cue support.
+
+    All 64 candidate coordinates still validated and normalized by actual
+    hypot; omitting finite products with a zero cue leaves fsum unchanged.
+    No approximation or learned pruning. Full dense support incurs the same
+    coordinate work plus a one-time support admission charge.
+    """
+    q=intent.request
+    m.pay('conversion_coordinates',64);m.pay('norm_coordinates',64);m.pay('division_coordinates',64)
+    u=_vector(q.cue)
+    m.pay('candidate_reads',64+len(q.active_zones));indices=tuple(j for j,x in enumerate(u) if x!=0.)
+    active=set(q.active_zones);valid=len(nav.candidates)<=intent.max_candidates;hits=[];scanned=0
+    for j in range(min(len(nav.candidates),intent.max_candidates)):
+        m.pay('candidate_reads');scanned+=1;c=nav.candidates[j]
+        if type(c)is not NavigationSeed or not _name(c.subject) or type(c.zone)is not int or c.zone<0:
+            valid=False;continue
+        if active and c.zone not in active:continue
+        if world.entities.get(c.subject)is None:valid=False;continue
+        m.pay('conversion_coordinates',64);m.pay('norm_coordinates',64)
+        if type(c.vector)is not tuple or len(c.vector)!=64 or any(type(x) not in (int,float) for x in c.vector):
+            valid=False;continue
+        try:raw=tuple(float(x) for x in c.vector);norm=hypot(*raw)
+        except (ValueError,TypeError,OverflowError):
+            valid=False;continue
+        if not isfinite(norm) or norm==0 or not all(isfinite(x) for x in raw):
+            valid=False;continue
+        n=len(indices);m.pay('division_coordinates',n);m.pay('product_coordinates',n);m.pay('sum_coordinates',n)
+        score=max(-1.,min(1.,fsum(u[j]*(raw[j]/norm) for j in indices)))
+        if score>=q.min_score:hits.append(SeedHit(c.subject,c.zone,score))
+    m.pay('ranking',len(hits)*(1+len(hits).bit_length()));hits.sort(key=lambda h:(-h.score,h.subject,h.zone));seen=set();ordered=[]
+    for h in hits:
+        m.pay('ranking')
+        if h.subject not in seen:seen.add(h.subject);ordered.append(h)
+    return _Scan(tuple(ordered[:intent.max_seeds]),len(ordered),valid and len(ordered)<=intent.max_seeds,0,0,0,scanned)
+
+
+
 def _identity(binding,world,q,nav,scope):
     return (type(binding)is HKBReadBinding and binding.source_sha256==PINNED_CORE_SHA256
         and type(world)is binding.map_type and _binding_current(binding) and world.version==q.generation
@@ -210,7 +248,7 @@ def _read_navigation_impl(binding,world,intent,navigation,*,budget,method,verify
     # with legacy selected-slot verification. Screened public calls always
     # independently rescore the bounded candidate set.
     if not verify_candidates and method!='exact':raise ValueError('screen requires independent candidate replay')
-    if type(intent)is not NavigationIntent or type(navigation)is not NavigationBatch or method not in ('screened','adaptive','adaptive_spread','exact'):
+    if type(intent)is not NavigationIntent or type(navigation)is not NavigationBatch or method not in ('screened','adaptive','adaptive_spread','exact','exact_sparse'):
         raise ValueError('explicit bounded navigation intent, batch and method required')
     if type(budget)is not int or budget<0:raise ValueError('nonnegative work cap required')
     q=intent.request;m=_Meter(budget);scope=world.scope_versions.get(q.context,'');scan=None;pw=vw=0;cv=False;digest=None;reserved=False;final_checked=False
@@ -232,10 +270,10 @@ def _read_navigation_impl(binding,world,intent,navigation,*,budget,method,verify
         # Reserve final exact pin. No same-call caller-supplied receipt.
         if m.remaining<4:raise _Limit('final_pin_reserve')
         m.cap-=4;reserved=True
-        try:scan=_producer(world,intent,navigation,m,method!='exact',method in ('adaptive','adaptive_spread'),method=='adaptive_spread')
+        try:scan=_producer(world,intent,navigation,m,method not in ('exact','exact_sparse'),method in ('adaptive','adaptive_spread'),method=='adaptive_spread')
         finally:pw=m.used
         if verify_candidates:
-            try:replay=independent_scan(world,intent,navigation,m)
+            try:replay=(independent_sparse_scan if method=='exact_sparse' else independent_scan)(world,intent,navigation,m)
             finally:vw=m.used-pw
             if (scan.hits,scan.qualified,scan.complete_batch,scan.scanned)!=(replay.hits,replay.qualified,replay.complete_batch,replay.scanned):
                 return finish('refused','independent_candidate_set_mismatch')
