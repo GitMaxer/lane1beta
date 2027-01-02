@@ -199,6 +199,11 @@ def inspect_current_contextual_progressive_observer(body,*,contexts,wire,receive
     if current.wire!=wire:
         return ContextualProgressiveObserverPreflight('contextual_advisory_stale_or_altered',None,None,(),calls,bts,0,0,None,0,0,None,
             ('exact_current_contextual_advisory',*_MISSING),None)
+    return _finish_contextual_current(body,doc,contexts,engine,max_reads,receiver,owner,epoch,sha256(current.wire).hexdigest())
+
+def _finish_contextual_current(body,doc,contexts,engine,max_reads,receiver,owner,epoch,adv,*,seal_version='goa.contextual-progressive-observer.v1'):
+    # Private only: caller has just independently reissued the complete
+    # actual current source batch and compared exact canonical transport.
     rows,eligible,calls,bts,logical,logical_bytes,share,pc,pb=_validate(body,doc,contexts,engine,max_reads)
     require(body._owner is owner and len(body._journal)==epoch,'source changed during contextual validation')
     native=None
@@ -208,7 +213,7 @@ def inspect_current_contextual_progressive_observer(body,*,contexts,wire,receive
         try:status,native,missing=_receiver(receiver)
         except (ValueError,RuntimeError,TypeError,KeyError,IndexError,AttributeError)as e:status='native_receiver_refused';missing=(str(e),)
     require(body._owner is owner and len(body._journal)==epoch,'source changed during contextual stock observation')
-    missing+=_MISSING;adv=sha256(current.wire).hexdigest()
-    seal=sha256(encode(dict(version='goa.contextual-progressive-observer.v1',advisory=adv,status=status,
+    missing+=_MISSING
+    seal=sha256(encode(dict(version=seal_version,advisory=adv,status=status,
         native=None if native is None else asdict(native),missing=missing))).hexdigest()
     return ContextualProgressiveObserverPreflight(status,adv,doc['status'],rows,calls,bts,logical,logical_bytes,share,pc,pb,native,missing,seal)
