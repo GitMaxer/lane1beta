@@ -10,9 +10,11 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import LABELS
 
 
-def fixture(seed=41,width=4):
+def fixture(seed=41,width=4,held_shift=0.):
     rng=np.random.default_rng(seed);nfit=45;ncal=6;nh=8;n=nfit+ncal+nh;L=rng.uniform(-.07,.07,(n,width));coords=[L]
     for i in (1,2):W=np.linalg.qr(rng.normal(size=(width,width)))[0]@np.diag(np.linspace(.7,1.3,width));coords.append(L@W+rng.uniform(-.01,.01,width))
+    if held_shift:
+        coords[1][-nh:,0]+=held_shift;coords[2][-nh:,0]-=held_shift
     contexts=('chartA','chartB','chartC');entities=tuple(f'ent{i}'for i in range(n));ids=(*entities,*(f'{c}:{i}'for c in contexts for i in range(n)));labels=tuple(LABELS[:width//2]);b=KnowledgeBody(f'sync-{seed}',ids,{'loc':('observer','object')});specs=[];packets={}
     for i,c in enumerate(contexts):
         rows=[]

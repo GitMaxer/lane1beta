@@ -144,26 +144,49 @@ def _model_equal(a,b):
             and all(x.shape==y.shape and x.tobytes()==y.tobytes()for k in ('matrices','offsets','means','scales')for x,y in zip(getattr(a,k),getattr(b,k),strict=True)))
 
 
-def project_sync_current(body,proof,source,target,query):
-    if type(body)is not KnowledgeBody or type(proof)is not SyncProof or body._owner.namespace!=proof.namespace or type(query)is not SyncQuery or (source,target)not in proof.routes:
-        return SyncProjection('invalid_or_unqualified_route')
-    if query.anchor in {v.anchor for v in (*proof.pairs,*proof.cal)}:return SyncProjection('query_not_disjoint')
-    if len(proof.support)!=3 or any(type(r)is not Region for r in proof.support):return SyncProjection('invalid_support')
-    # Explicit exact support scope checked before reads (no hidden missing
-    # chart packet or held target in forged proof).
+@dataclass(frozen=True)
+class CurrentSyncQualification:
+    status:str
+    model:SharedSync|None=None
+    hkb_calls:int=0
+    hkb_inspected:int=0
+    receipt_bytes:int=0
+    refit_ms:float=0.
+    execution_permitted:bool=field(default=False,init=False)
+
+
+def qualify_sync_current(body,proof):
+    """One call-local exact support reread/refit. No query or target read.
+
+    This is numerical preparation, not a persistent authority lease. A later
+    reader must requalify against the actual owner. Caller serializes owner
+    writes for the duration of a complete current operation.
+    """
+    if type(body)is not KnowledgeBody or type(proof)is not SyncProof or body._owner.namespace!=proof.namespace:
+        return CurrentSyncQualification('invalid_or_unqualified_route')
+    if len(proof.support)!=3 or any(type(r)is not Region for r in proof.support):return CurrentSyncQualification('invalid_support')
     try:by,_=_inventory(tuple(r.spec for r in proof.support),proof.pairs,proof.cal)
-    except ValueError:return SyncProjection('invalid_support_inventory')
+    except ValueError:return CurrentSyncQualification('invalid_support_inventory')
     for r,d in zip(proof.support,by,strict=True):
-        if set(r.spec.packets)!=set(d.values())or set(p.anchor for p in r.points)!=set(d)or set(v.packet for v in r.receipts)!=set(d.values()):return SyncProjection('invalid_exact_support_scope')
-    current=extract(body,tuple(r.spec for r in proof.support));calls=current.hkb_calls;ins=current.hkb_inspected
-    if any(not exact_region_equal(r,current.region(r.spec.key))for r in proof.support):return SyncProjection('stale_support',hkb_calls=calls,hkb_inspected=ins)
+        if set(r.spec.packets)!=set(d.values())or set(p.anchor for p in r.points)!=set(d)or set(v.packet for v in r.receipts)!=set(d.values()):return CurrentSyncQualification('invalid_exact_support_scope')
+    current=extract(body,tuple(r.spec for r in proof.support));calls=current.hkb_calls;ins=current.hkb_inspected;bb=current.receipt_bytes
+    if any(not exact_region_equal(r,current.region(r.spec.key))for r in proof.support):return CurrentSyncQualification('stale_support',hkb_calls=calls,hkb_inspected=ins,receipt_bytes=bb)
     try:
         start=perf_counter();overlap,C,_,_=_observations(proof.support,proof.pairs,proof.cal);prep=prepare_pairs(overlap)
         builders={'gpa':lambda:fit_gpa(prep),'spectral':lambda:fit_spectral(prep),'ridge_sync':lambda:select_ridge_sync(overlap,prep)}
         m=builders[proof.model.kind]();ms=1000*(perf_counter()-start)
-    except (ValueError,KeyError):return SyncProjection('refit_refused',hkb_calls=calls,hkb_inspected=ins)
-    if not _model_equal(m,proof.model)or _routes(m,C,proof.tolerance)!=proof.routes:return SyncProjection('forged_or_changed_model',hkb_calls=calls,hkb_inspected=ins,refit_ms=ms)
-    spec=replace(proof.support[source].spec,packets=(query.packet,))
+    except (ValueError,KeyError):return CurrentSyncQualification('refit_refused',hkb_calls=calls,hkb_inspected=ins,receipt_bytes=bb)
+    if not _model_equal(m,proof.model)or _routes(m,C,proof.tolerance)!=proof.routes:return CurrentSyncQualification('forged_or_changed_model',hkb_calls=calls,hkb_inspected=ins,receipt_bytes=bb,refit_ms=ms)
+    return CurrentSyncQualification('current_support',m,calls,ins,bb,ms)
+
+
+def project_sync_current(body,proof,source,target,query):
+    if type(body)is not KnowledgeBody or type(proof)is not SyncProof or body._owner.namespace!=proof.namespace or type(query)is not SyncQuery or (source,target)not in proof.routes:
+        return SyncProjection('invalid_or_unqualified_route')
+    if query.anchor in {v.anchor for v in (*proof.pairs,*proof.cal)}:return SyncProjection('query_not_disjoint')
+    current=qualify_sync_current(body,proof);calls=current.hkb_calls;ins=current.hkb_inspected;ms=current.refit_ms
+    if current.status!='current_support':return SyncProjection(current.status,hkb_calls=calls,hkb_inspected=ins,refit_ms=ms)
+    m=current.model;spec=replace(proof.support[source].spec,packets=(query.packet,))
     try:q=extract(body,(spec,))
     except ValueError:return SyncProjection('query_not_observed',hkb_calls=calls,hkb_inspected=ins,refit_ms=ms)
     try:p=q.region(spec.key).point(query.anchor)
