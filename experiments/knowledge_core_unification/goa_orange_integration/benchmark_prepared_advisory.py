@@ -80,7 +80,7 @@ def run():
                             observer_fresh_median_ms=median(observe_fresh_ms),observer_prepared_median_ms=median(observe_hit_ms),revision_hits=stale.reuse.numeric_hits,revision_computations=stale.reuse.numeric_computations))
                         m.close()
             assert (q.chemistry.tick,q.moe_cortex.global_clock_tick)==clock and a.bank.fingerprint()==bank and weight_sha(q)==weights and not a.bank.pages
-    return dict(rows=rows,exact_wire_verifications=sum(x['repeats']for x in rows),exact_observer_inspections=sum(x['repeats']for x in rows),exact_four_plan_numeric_results=sum(x['repeats']*4*2 for x in rows),physical_ticks_added=0,
+    return dict(rows=rows,exact_wire_verifications=sum(x['repeats']for x in rows),exact_observer_inspections=sum(x['repeats']for x in rows),exact_full_batch_plan_results=sum(x['repeats']*4 for x in rows),exact_observer_advisory_plan_summaries=sum(x['repeats']*4 for x in rows),physical_ticks_added=0,
                 caveat='18 authored distinct current HKB worlds, three real fresh Flat owners with caller-supplied source-only C in actual already-open observe scopes, no physical windows/deliveries/learning. Three alternating measured repeats per arm, exact cold and revision outside timing. Actual read and Frame.wire count/bytes instrumented once, same native metadata; cache bytes proxy not RSS. No source or native authority.')
 
 
