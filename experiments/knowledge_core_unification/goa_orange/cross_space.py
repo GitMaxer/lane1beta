@@ -339,7 +339,7 @@ class RigidMap:
     @property
     def digest(self):
         from dataclasses import asdict
-        return _sha(encode(dict(version="goa.rigid.v1", **asdict(self))))
+        return _sha(encode(dict(version="goa.rigid.v2", **asdict(self))))
 
     def apply(self, x):
         """Pure diagnostic transform; no source freshness assertion."""

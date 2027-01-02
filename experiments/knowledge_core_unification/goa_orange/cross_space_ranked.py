@@ -98,7 +98,7 @@ class RankedAtlasMap:
 
     @property
     def digest(self):
-        return _sha(encode(dict(version="goa.ranked-atlas.v1",map=self.map.digest,
+        return _sha(encode(dict(version="goa.ranked-atlas.v2",map=self.map.digest,
              support=self.support_digest,ranks=self.ranks,fractions=self.fractions,
              kind=self.kind,selection=self.selection,tolerance=self.tolerance,
              min_cal_coverage=self.min_cal_coverage,min_gain=self.min_gain,
