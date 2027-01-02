@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from .fixtures import make_bank,activation,records
 from .reading import LocalPhaseChart
-from .role_screen import PreparedRoleSession
+from .role_screen import PreparedRoleSession,approximate_dot
 from ziwago.memory.native_knowledge_core import Event,HarmonicCode,Layout,NativeKnowledgeCore,ROLES
 
 
@@ -14,7 +14,7 @@ def raw_blas(screen,c,a,threshold,limit):
     q=c.fields[screen.role];q64=q.astype(np.float64);qn=np.linalg.norm(q);weights=dict(zip(a.zones,a.weights));hits=[]
     for block in screen.blocks:
         if block.zone not in weights:continue
-        scores=np.clip((block.matrix@q64)/(block.native_norms*qn),-1,1)
+        scores=np.clip(approximate_dot(block,q)/(block.native_norms*qn),-1,1)
         ids=np.flatnonzero(scores>=threshold)
         ranks=scores[ids]*weights[block.zone]
         if len(ids)>limit:

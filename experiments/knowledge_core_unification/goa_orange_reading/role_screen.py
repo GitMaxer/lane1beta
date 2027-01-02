@@ -20,6 +20,9 @@ class RoleBlock:
     pages: tuple
     matrix: np.ndarray
     native_norms: np.ndarray
+    storage: str = "fp64"
+    scale: float = 1.
+    quant_l2_bound: float = 0.
 
     @property
     def logical_bytes(self):return self.matrix.nbytes+self.native_norms.nbytes
@@ -31,6 +34,7 @@ class PreparedRole:
     revision: int
     preparation_source_sha: str
     zones: tuple[int,...]
+    storage: str
     blocks: tuple[RoleBlock,...]
     logical_bytes: int
     build_source_bytes: int
@@ -45,6 +49,9 @@ class ScreenStats:
     rows_screened: int
     rows_exact: int
     max_cos_error_bound: float
+    storage: str = "fp64"
+    promotion_bytes_total: int = 0
+    promotion_peak_bytes: int = 0
 
 
 @dataclass(frozen=True,eq=False)
@@ -59,18 +66,63 @@ def _gamma(n, unit):
     return g/(1.-g)
 
 
+STORAGES={"fp64":np.dtype('<f8'),"fp32":np.dtype('<f4'),"int16":np.dtype('<i2'),"int8":np.dtype('i1')}
+
+
+def _frozen_typed(x,dtype):
+    a=np.ascontiguousarray(x,dtype=dtype)
+    return np.frombuffer(a.tobytes(),dtype=a.dtype).reshape(a.shape)
+
+
+def _pack_role(mat,storage):
+    """Fixed symmetric integer grid; explicit absolute L2 error certificate."""
+    if storage not in STORAGES:raise ValueError('unknown prepared role storage')
+    if storage=='fp64':return _f64(mat),1.,0.
+    if storage=='fp32':return frozen(mat),1.,0.
+    # True source roles are checked <=1.001 in float64 norm. Float32 source
+    # values are exactly represented in float64. Nearest grid plus generous
+    # FP64 rounding allowance bounds every coordinate, including clipping at
+    # integer endpoints (the source max lies inside this fixed global grid).
+    top=np.iinfo(STORAGES[storage]).max;scale=1.001/float(top);d=mat.shape[1]
+    src=mat.astype(np.float64)
+    integers=np.clip(np.rint(src/scale),-top,top).astype(STORAGES[storage])
+    margin=64.*np.finfo(np.float64).eps*1.001
+    bound=float(np.sqrt(float(d))*(.5*scale+margin)+margin)
+    err=src-integers.astype(np.float64)*scale
+    if not np.isfinite(err).all() or np.any(np.linalg.norm(err,axis=1)>bound):
+        raise ValueError('integer role packing outside its certified error bound')
+    return _frozen_typed(integers,STORAGES[storage]),scale,bound
+
+
+def approximate_dot(block: RoleBlock,q):
+    """Unqualified approximate dot; integer promotion precedes accumulation."""
+    if (block.storage not in STORAGES or block.matrix.dtype!=STORAGES[block.storage]
+        or not np.isfinite(block.scale) or block.scale<=0 or not np.isfinite(block.quant_l2_bound) or block.quant_l2_bound<0):
+        raise ValueError('unsupported screen storage')
+    if block.storage in ('fp32','fp64') and (block.scale!=1. or block.quant_l2_bound!=0.):
+        raise ValueError('invalid unquantized screen parameters')
+    if block.storage=='fp64':
+        return block.matrix@q.astype(np.float64)
+    # int8/int16 integers are EXACT in float32. Explicit promotion prevents
+    # integer accumulation overflow and fixes the arithmetic contract. FP32
+    # storage takes the no-copy path. This scratch is accounted by ScreenStats.
+    dot=block.matrix.astype(np.float32,copy=False)@q
+    if dot.dtype!=np.float32:raise ValueError('unsupported approximate accumulation dtype')
+    return dot.astype(np.float64)*block.scale
+
+
 def role_bounds(block: RoleBlock,q):
-    """Approximate cosine and conservative interval around stock FP32 result.
+    """Conservative interval around the exact native FP32 cosine.
 
     Assumptions: CPU IEEE-754 binary32/binary64 arithmetic, native canonical
     roles of length <=64 and norm in [0.999,1.001] (verified at prepare/read).
     Arbitrary FP32 reduction order costs <=2d+4 multiply/add roundings. The
-    product of actual native query and page norms is cached/computed with the
-    SAME FP32 operations as recall; its rounding is not approximated. Dot
-    absolute error is bounded by (gamma32+gamma64)||q||₂||p||₂ plus a conservative
-    allowance for tiny/flush-to-zero products/additions. Division rounding is
-    then bounded separately. We only prune using the interval's upper end;
-    native exact scores always decide returned ranks. No GPU TF32 claim.
+    product of actual native query and page norms uses the SAME FP32 ops as
+    recall. For a packed role p_hat, add ||q|| * ||p-p_hat|| to the interval
+    radius, plus separate native and approximate accumulation-rounding bounds.
+    Fixed-grid quantization bound is verified against each source row at setup.
+    Only the upper bound can prune; exact native scores always decide returned
+    ranks. No GPU TF32, integer-accumulator or unchecked overflow claim.
     """
     q=np.asarray(q)
     if q.dtype != np.float32 or q.ndim!=1 or q.shape[0]!=block.matrix.shape[1] or q.size>64:
@@ -82,12 +134,15 @@ def role_bounds(block: RoleBlock,q):
     if denom32.dtype!=np.float32 or not np.isfinite(denom32).all() or np.any(denom32<=1e-12):
         raise ValueError('unsupported native norm product')
     den=denom32.astype(np.float64)
-    approximate=(block.matrix@q64)/den
-    # The matrix's float64 row norms were checked during preparation. A
-    # generous 1.001² bound avoids a second abs(matrix) multiplication.
-    d=q.size;u32=float(np.finfo(np.float32).eps)/2.;u64=float(np.finfo(np.float64).eps)/2.
-    steps=2*d+4
-    dot_error=(_gamma(steps,u32)+_gamma(steps,u64))*1.001**2+4.*steps*float(np.finfo(np.float32).tiny)
+    approximate=approximate_dot(block,q)/den
+    # Triangle bound: source p norm<=1.001; dequantized p_hat norm<=1.001+E.
+    # The explicit integer->float32 promotion is exact, multiplication and
+    # accumulation are bounded after restoring the fixed float64 scale.
+    d=q.size;u32=float(np.finfo(np.float32).eps)/2.;u64=float(np.finfo(np.float64).eps)/2.;steps=2*d+4
+    e=block.quant_l2_bound;norm_source=1.001**2;norm_hat=1.001*(1.001+e)
+    approx_unit=u64 if block.storage=='fp64' else u32
+    dot_error=_gamma(steps,u32)*norm_source+_gamma(steps,approx_unit)*norm_hat+1.001*e+8*u64*norm_hat
+    dot_error+=4.*steps*float(np.finfo(np.float32).tiny)*(1.+abs(block.scale))
     err=dot_error/den+u32*(np.abs(approximate)+dot_error/den)+32.*np.finfo(np.float64).eps
     if not np.isfinite(approximate).all() or not np.isfinite(err).all():
         raise ValueError('nonfinite role screen; do not prune')
@@ -111,17 +166,18 @@ class PreparedRoleSession(LocalReadingSession):
     @property
     def prepared_bytes(self):return sum(x.logical_bytes for x in self._screens)
 
-    def prepare_role(self,role,code,activation,*,zones=None):
+    def prepare_role(self,role,code,activation,*,zones=None,storage="fp64"):
         """Prepare only a currently authorized ZAP zone set, never dormant C."""
         weights=self._check(code,activation)
         if type(role) is not int or role not in (0,1,2):raise ValueError('typed role index')
+        if storage not in STORAGES:raise ValueError('unknown prepared role storage')
         selection=tuple(activation.zones) if zones is None else tuple(zones)
         if len(set(selection))!=len(selection) or any(type(z) is not int or z not in weights for z in selection):
             raise ValueError('prepared zones must be an authoritative ZAP subset')
         selection=tuple(sorted(selection))
         for p in self._screens:
-            if p.role==role and p.zones==selection:return p
-        d=self.bank.layout.roles[role];needed=sum(len(self._buckets.get(z,())) for z in selection)*(d*8+4)
+            if p.role==role and p.zones==selection and p.storage==storage:return p
+        d=self.bank.layout.roles[role];needed=sum(len(self._buckets.get(z,())) for z in selection)*(d*STORAGES[storage].itemsize+4)
         if self.prepared_bytes+needed>self.max_prepared_bytes:
             raise MemoryError('prepared role exceeds live array byte budget')
         if d>64:raise ValueError('unsupported role width')
@@ -129,17 +185,18 @@ class PreparedRoleSession(LocalReadingSession):
         for z in selection:
             ps=self._buckets.get(z,())
             if not ps:continue
-            mat=np.empty((len(ps),d),dtype=np.float64)
+            mat=np.empty((len(ps),d),dtype=np.float32)
             nrm=np.empty(len(ps),dtype=np.float32)
             for i,p in enumerate(ps):
                 f=p.payload[s]
                 if f.dtype!=np.float32 or not np.isfinite(f).all():raise ValueError('malformed current canonical payload')
                 nrm[i]=np.linalg.norm(f);mat[i]=f;source_bytes+=f.nbytes
-            n64=np.linalg.norm(mat,axis=1)
+            n64=np.linalg.norm(mat.astype(np.float64),axis=1)
             if not np.isfinite(n64).all() or np.any(n64<.999) or np.any(n64>1.001) or not np.isfinite(nrm).all() or np.any(nrm<=1e-12):
                 raise ValueError('unsupported canonical norms')
-            blocks.append(RoleBlock(z,ps,_f64(mat),frozen(nrm)))
-        prepared=PreparedRole(role,self.revision,code.fingerprint,selection,tuple(blocks),sum(b.logical_bytes for b in blocks),source_bytes,self._issuer)
+            packed,scale,error=_pack_role(mat,storage)
+            blocks.append(RoleBlock(z,ps,packed,frozen(nrm),storage,scale,error))
+        prepared=PreparedRole(role,self.revision,code.fingerprint,selection,storage,tuple(blocks),sum(b.logical_bytes for b in blocks),source_bytes,self._issuer)
         assert prepared.logical_bytes==needed
         self._guard();self._screens.add(prepared)
         return prepared
@@ -175,10 +232,12 @@ class PreparedRoleSession(LocalReadingSession):
             if not isinstance(chart,LocalPhaseChart) or delta is None:raise ValueError('phase chart and shift required')
             oriented=chart.orient(code,delta,phase_roles);shift_sha=chart.shift_fingerprint(delta,phase_roles)
         role=screen.role;q=oriented.fields[role];qn=np.linalg.norm(q)
-        select_pages=[];rank_arrays=[];weight_arrays=[];local_bytes=0;max_err=0.;rows=pth=0
+        select_pages=[];rank_arrays=[];weight_arrays=[];local_bytes=0;max_err=0.;rows=pth=promotion=promotion_peak=0
         for block in screen.blocks:
             if block.zone not in selection:continue
             _,_,up,err=role_bounds(block,q);local_bytes+=block.logical_bytes
+            if block.storage in ('int8','int16'):
+                pb=block.matrix.size*4;promotion+=pb;promotion_peak=max(promotion_peak,pb)
             max_err=max(max_err,float(err.max(initial=0.)));rows+=len(block.pages)
             w=weights[block.zone]
             # Threshold filtering is vectorized; every rejected upper bound
@@ -216,4 +275,4 @@ class PreparedRoleSession(LocalReadingSession):
         r=ReadResult(code.fingerprint,oriented.fingerprint,shift_sha,self.revision,tuple(activation.zones),tuple(activation.weights),
                      selection,(role,),threshold,limit,hits,counts,covered and not truncated,not truncated,certified,self._issuer,_activation_pin(activation))
         self._issued.add(r)
-        return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err))
+        return ScreenRead(r,ScreenStats(screen.logical_bytes,screen.build_source_bytes,local_bytes,rows,rread,max_err,screen.storage,promotion,promotion_peak))

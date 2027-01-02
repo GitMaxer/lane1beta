@@ -105,3 +105,34 @@ Paired **G06 reproduction**: identical 3 seeds, 4/8/16 zones, 512 pages, 24 held
 | constructed target-high / 2 | 0 / 0 | 1.22× | 1.00× | 1.36× | 0.93× |
 
 Median paired ratios; exact row records stored in checksum-pinned `CARRIED_STAGE_RESULTS.rows.json.gz` beside readable summary; one ephemeral session setup per arm; consumer qualification performed once after each timed score (one additional page enumeration per arm). The lazy query cache reduces query interaction calls to ~12.5% of reset in multi-stage full-zone regimes; no additional durable memory, only the current transient query pairs/incumbents. No local or physical HKB network I/O claim. **Still do not make serial zone refinement the default.** Carry cuts uniform top1 payload by ~38% relative to restarted stages, but full global progressive ordering is still substantially better there. Target-high early stopping remains favorable only in a deliberately constructed regime; the experiment does not learn ZAP alignment. The result is a safe stronger implementation of explicitly budgeted staged reading, not a general replacement for full progressive scoring.
+
+## R04 · compact prepared screens with explicit quantization intervals
+
+`prepare_role(..., storage='fp64'|'fp32'|'int16'|'int8')` keeps R02's default FP64 unchanged and adds optional compact **transient** array formats. Source pages, original activation and final exact FP32 score are identical. FP32 stores canonical source values exactly. INT16/INT8 use a fixed symmetric grid `scale=1.001/(2^(bits-1)-1)`; nearest grid rounding gives a coordinate error ≤`scale/2` plus conservative FP64 rounding allowance. Every prepared source row is checked against the resulting L2 bound `E=√d*(scale/2+margin)+margin`. The integer matrix is explicitly promoted to FP32 **before multiplication** (all its integer values are exactly representable, no integer-accumulator overflow). In the interval proof, `||p_hat||≤1.001+E`, the absolute quantization contribution is ≤`1.001E`, native and approximate accumulation-rounding bounds are separate, and the original FP32 denominator is unchanged. Only the upper bound can prune; exact native ties always rescore. No quantized score or source replacement can be admitted directly.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_reading.test_compact_role_screen
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_reading.benchmark_compact_role_screen --hapt /path/to/HAPT.zip --output experiments/knowledge_core_unification/goa_orange_reading/COMPACT_ROLE_RESULTS.json
+```
+
+4/4 new tests: 432 exact randomized role comparisons/27,648 checked numerical intervals, 12 independent near-tie seeds/576 exact threshold-boundary comparisons/1,536 checked intervals, malformed overflow, integer endpoints, subnormal/cancellation, source-current/forged scope and explicit byte-cap guards. Raw approximate INT8/INT16 ranking fails near-tie controls; all certified exact results match. Four storage formats × 675 held synthetic/real HAPT queries = **2700/2700** exact native role receipts. All exhaustive controls rescore every row; no universal pruning claim.
+
+| Storage | Retained arrays, 3 roles/page | vs FP64 | Max observed cosine interval error | Raw unqualified top-key agreement (675 ordinary/HAPT) | HAPT exact rows rescored (531 queries, k=2) |
+|---|---:|---:|---:|---:|---:|
+| FP64 | 524 bytes | baseline | 3.17e-6 | 675/675 | 1062 |
+| FP32 | 268 bytes | −48.9% | 6.28e-6 | 675/675 | 1062 |
+| INT16 | 140 bytes | −73.3% | 8.12e-5 | 675/675 | 1065 |
+| INT8 | 76 bytes | −85.5% | 0.01934 | **582/675** | 2320 |
+
+Same maximum live array budget ceiling; **one format resident at a time**. Actual retained memory differs as shown, no claim of equal actual use. Measured role score latencies, setup and paired direct exact controls (one CPU BLAS thread; shared host scheduling can vary):
+
+| Panel (same source payload) | FP64 ms | FP32 ms | INT16 ms | INT8 ms | Independent direct exact ms |
+|---|---:|---:|---:|---:|---:|
+| 512 synthetic | 1.42 | 1.41 | 1.14 | 0.94 | 8.57 |
+| 2048 synthetic | 1.50 | 1.19 | 2.30 | 2.33 | 18.45 |
+| 8192 synthetic | 2.19 | 1.89 | 1.85 | 2.48 | 92.01 |
+| 181 real HAPT | 0.81 | 0.92 | 0.98 | 1.08 | 1.59 |
+
+The paired per-format direct exact latency and mean-based setup break-even are in `COMPACT_ROLE_RESULTS.json`; across these panels break-even ~1.5–7.1 role queries. Setup source payload is identical (256 bytes/page for all three roles), setup CPU costs differ. FP32 reduces retained arrays and local packed read bytes almost by half, with identical exact candidate counts in these panels and no promotion scratch. INT16 retains 26.7% of FP64 arrays; HAPT needs only 3 additional exact rescored rows. Integer formats pay explicit FP32 promotion scratch, so packed byte savings do **not** imply proportionate total memory traffic or query allocation reduction. Example HAPT local packed bytes FP64 16.79 MB, FP32 8.59 MB, INT16 4.49 MB, INT8 2.43 MB; either integer format also writes 8.20 MB of FP32 promotion buffers over the queries, with subsequent local read traffic. No physical I/O or energy claim. Setup Python peak (512 pages) ~305/173/120/87 kB respectively; query promotion increases temporary scratch at large banks. INT8 HAPT raw approximate misses 90/531 top-k keys and its larger interval deliberately rescans 2320 instead of 1062 exact rows; certified results remain 531/531. Real HAPT here tests exact source transport over 177 HELD/181 FIT physical windows and disjoint actors, not semantic classification or native organism spikes.
+
+**Recommendation:** leave stock exact/full reading as default; for an already justified repeated prepared role reader, FP32 is the best straightforward memory/bandwidth variant. INT16 is a strong optional stricter retained-memory choice, at the explicit promotion/setup trade-off. INT8 is only an extreme memory-budget option with certified rechecks, not a standalone decoder or source ranker. All source payloads and HKB/runtime bytes remain unchanged.
