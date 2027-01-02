@@ -74,16 +74,22 @@ def _scope(requests):
         common=key
     return common
 
-def read_report_endpoint(body,namespace,request,*,max_sources=256):
+def read_report_endpoint(body,namespace,request,*,max_sources=256,allow_unavailable=False):
     if type(body)is not KnowledgeBody or body._owner.namespace!=namespace:return ReportRead('foreign_namespace')
     try:_scope((request,))
     except (ValueError,TypeError):return ReportRead('invalid_endpoint_request')
-    if type(max_sources)is not int or not 1<=max_sources<=512:raise ValueError('explicit source-read budget')
+    if type(max_sources)is not int or not 1<=max_sources<=512 or type(allow_unavailable)is not bool:raise ValueError('explicit source-read budget/policy')
     q=Query.parse(request.packet);o=q.orientations[0];roles=body.roles.get(o.predicate)
     if roles is None or (o.from_role,o.to_role)not in (roles,roles[::-1]):return ReportRead('wrong_typed_direction')
     before=len(body._journal);view=current_reported_variants(body,namespace=namespace,packet=request.packet,max_events=2,max_variants=8)
     base=dict(hkb_calls=view.source_calls,event_checks=view.event_checks,frame_bytes=view.source_bytes);raw_reads=raw_bytes=0
     def fail(status):return ReportRead(status,raw_source_reads=raw_reads,raw_source_bytes=raw_bytes,**base)
+    if allow_unavailable and view.status=='source_unknown' and view.source_status=='unknown' and view.frame_sha is not None and not view.variants and not view.pins:
+        # Exact observation of unavailable direct query, NOT evidence of
+        # absence or expected target identity. No fabricated group rows.
+        binding=sha256(encode(dict(version='goa.report-endpoint-unavailable.v1',namespace=namespace,context=request.context,event=request.event,query=view.query_sha,frame=view.frame_sha,source_status=view.source_status,target_identity=request.target_identity,labels=request.labels))).hexdigest()
+        report=EndpointReportReceipt(request.context,request.event,view.query_sha,view.frame_sha,view.source_status,'',(),(),False,binding)
+        return ReportRead('endpoint_unavailable',report,(),**base)
     if view.status!='current_reported_variants_only':return fail(view.status)
     if view.source_status not in ('observed','insufficient_evidence')or len(view.variants)!=1:return fail('event_conflict_or_ambiguity')
     v=view.variants[0]
@@ -231,7 +237,7 @@ def _result(reads,records,groups,a,b,min_groups,start,model=None):
         if {k for k in model.evidence if k[1] in (a,b)}!={(r.actor,r.context)for r in records}:return CurrentReportRelation('stored_endpoint_inventory_mismatch',**common,**extras)
         for r in records:
             if model.evidence.get((r.actor,r.context))!=(r.source_sha,r.target_sha,r.binding_sha):return CurrentReportRelation('stored_endpoint_binding_mismatch',**common,**extras)
-    ag=tuple(groups[i]for i in actual.actors)
+    ag=tuple(sorted(groups[i]for i in actual.actors))
     if actual.status!='numeric_candidate_only':return CurrentReportRelation('insufficient_shared_actual_groups',actual_groups=ag,**common,**extras,elapsed_ms=1000*(perf_counter()-start))
     lx={g.group:g for g in x.groups};ly={g.group:g for g in y.groups};pins=tuple((g,lx[g].pins,ly[g].pins)for g in ag)
     payload=dict(version='goa.current-reported-relation.v1',left=a,right=b,bindings=bindings,groups=ag,pins=pins,displacement=actual.displacement,source_status=statuses,disagreement=disagree)
