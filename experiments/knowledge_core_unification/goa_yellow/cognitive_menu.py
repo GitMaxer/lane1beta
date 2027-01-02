@@ -12,6 +12,7 @@ from .extraction import (ExtractionBudget, GraphRequest, NavigationBatch,
                          extract_view, verify_current_view, StaleSnapshot)
 from .fact_compatibility import fact_graph
 from .grouped_fact_masks import grouped_fact_graph, verify_group_certificate
+from .view_representation_selector import select_verified_view_representation
 from .operators import (max_clique, maximal_cliques, max_kplex, max_quasiclique,
                         verify_search_result, verify_enumeration_result)
 from .hybrid_clique import hybrid_max_clique, verify_hybrid_result
@@ -163,7 +164,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     reservation and never compare it with native physical work.
     """
     budget=_limit(budget)
-    if audit_mode not in ('metered','legacy_shape') or build_mode not in ('exact','legacy_shape','selected','grouped'):
+    if audit_mode not in ('metered','legacy_shape') or build_mode not in ('exact','legacy_shape','selected','grouped','view_selected'):
         raise ValueError('invalid audit or build mode')
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
@@ -224,13 +225,13 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                view.view_digest if view is not None else None,work,
                                independently_certified=cert,query_view=view,
                                pair_evidence=f,view_verification=verified,
-                               cost_scope='pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit'),
+                               cost_scope='pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit'),
                                audit_receipt=audit_receipt,group_audit_receipt=group_audit)
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if build_mode=='grouped' else 128
+    edge_limit=512 if build_mode in ('grouped','view_selected') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -241,7 +242,22 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     work=replace(work,extraction=view.cost.work_units)
     if not view.complete:return finish('unresolved','incomplete_current_view')
     vb=_shape(min(cap-work.total,cap//3+eb.max_work_units-work.extraction),edge_limit)
-    if build_mode=='grouped':
+    if build_mode=='view_selected':
+        selection=select_verified_view_representation(
+            world,view,vb,owner=owner,total_budget=cap-work.total)
+        verified=selection.verification
+        f=selection.representation
+        group_audit=f.group_audit
+        work=replace(work,verification=selection.verification_work,
+                     grouping_work=f.preflight_work,
+                     record_pair=f.route_work if f.grouped is None else 0,
+                     graph_build_work=f.build_work,
+                     group_verification_work=f.audit_work)
+        if f.grouped is not None:
+            work=replace(work,grouping_work=work.grouping_work+f.route_work)
+        if not selection.ok:
+            return finish('refused_or_unresolved','view_selection:'+f.reason)
+    elif build_mode=='grouped':
         # Same actual closure verification as the pair controls. Low-level
         # grouped inventory has no independent query-closure claim; the outer
         # verified current view is the separate closure authority.

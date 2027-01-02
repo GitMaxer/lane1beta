@@ -72,3 +72,63 @@ def test_cyclic_non_topological_and_mixed_generation_rejected():
         try:schedule_evidence(bad,observation_budget=4,work_budget=4096,costs=costs,utilities=utilities)
         except ValueError:pass
         else:raise AssertionError('malformed receipt accepted')
+
+
+def test_component_exact_matches_independent_full_union_oracle():
+    import random
+    rng=random.Random(112201)
+    for case in range(80):
+        names=tuple(f'o{i}' for i in range(rng.randint(3,10)))
+        count=rng.randint(2,8)
+        plans=tuple(plan(f'v{i}',tuple(sorted(rng.sample(names,rng.randint(1,min(4,len(names))))))) for i in range(count))
+        result=ObligationResult('obligations','synthetic_set_oracle',None,tuple(obligation(n) for n in names),plans,0,0,True)
+        costs={n:rng.randint(1,4) for n in names};utils={p.object:rng.randint(1,5) for p in plans};cap=rng.randint(1,12)
+        required=[set(p.obligations) for p in plans];best=(0,0,())
+        for mask in range(1<<count):
+            selected=set().union(*(required[i] for i in range(count) if mask>>i&1));c=sum(costs[x] for x in selected)
+            if c>cap:continue
+            g=sum(utils[p.object] for p,need in zip(plans,required) if need<=selected);s=tuple(sorted(selected))
+            if g>best[0] or g==best[0] and (c<best[1] or c==best[1] and s<best[2]):best=(g,c,s)
+        for method in ('exact','components','factored_components'):
+            r=schedule_evidence(result,observation_budget=cap,work_budget=50000,costs=costs,utilities=utils,method=method)
+            assert r.optimal and (r.conditional_gain,r.observation_cost,r.selected)==best
+
+
+def test_disjoint_component_bound_and_connected_negative_control():
+    # Independent plan groups decompose; shared dependency remains connected.
+    ids=tuple(f'o{i:02d}' for i in range(18))
+    result=ObligationResult('obligations','disjoint',None,tuple(obligation(n) for n in ids),
+                            tuple(plan(f'v{i}',(n,)) for i,n in enumerate(ids)),0,0,True)
+    utils={f'v{i}':i%7+1 for i in range(len(ids))}
+    a=schedule_evidence(result,observation_budget=8,work_budget=10000,utilities=utils,method='components')
+    b=schedule_evidence(result,observation_budget=8,work_budget=10000,utilities=utils,method='exact')
+    assert a.optimal and a.component_count==18 and a.largest_component==1
+    assert a.conditional_gain>=b.conditional_gain and a.work<b.work
+    # Same shared prerequisite makes all plans one component; no false split.
+    shared=obligation('shared',kind='premise_alternative')
+    rows=(shared,*tuple(obligation(n,('shared',)) for n in ids[:5]))
+    connected=replace(result,obligations=rows,plans=tuple(plan(f'v{i}',('shared',n)) for i,n in enumerate(ids[:5])))
+    a=schedule_evidence(connected,observation_budget=4,work_budget=10000,method='components')
+    b=schedule_evidence(connected,observation_budget=4,work_budget=10000,method='exact')
+    assert a.optimal and b.optimal and a.component_count==1 and a.largest_component==5
+    assert (a.conditional_gain,a.observation_cost,a.selected)==(b.conditional_gain,b.observation_cost,b.selected)
+    assert a.work>=b.work
+
+
+def test_mandatory_core_paid_once_then_residual_components_exact():
+    ids=tuple(f'o{i:02d}' for i in range(18))
+    core=obligation('shared',kind='premise_alternative')
+    rows=(core,*tuple(obligation(n,('shared',)) for n in ids))
+    result=ObligationResult('obligations','mandatory_core',None,rows,
+                            tuple(plan(f'v{i}',('shared',n)) for i,n in enumerate(ids)),0,0,True)
+    a=schedule_evidence(result,observation_budget=8,work_budget=10000,method='factored_components')
+    b=schedule_evidence(result,observation_budget=8,work_budget=10000,method='components')
+    assert a.optimal and a.factored_common_count==1 and a.factored_common_cost==1
+    assert a.component_count==18 and a.conditional_gain==7 and a.observation_cost==8
+    assert a.ordered[0]=='shared' and a.ordered.count('shared')==1
+    assert a.work<b.work and a.conditional_gain>=b.conditional_gain
+    # All plans may be completed by the mandatory core alone.
+    only=replace(result,obligations=(core,),plans=(plan('A',('shared',)),plan('B',('shared',))))
+    r=schedule_evidence(only,observation_budget=1,work_budget=1024,method='factored_components')
+    assert r.optimal and r.component_count==0 and r.factored_common_count==1
+    assert r.conditional_gain==2 and r.observation_cost==1 and r.selected==('shared',)

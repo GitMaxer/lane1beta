@@ -39,6 +39,10 @@ class EvidenceSchedule:
     revision_obligations:tuple[str,...]
     unaffordable_values:tuple[str,...]
     cost_model:str
+    component_count:int=0
+    largest_component:int=0
+    factored_common_count:int=0
+    factored_common_cost:int=0
     execution_permitted:bool=False
     write_permitted:bool=False
 
@@ -66,18 +70,19 @@ def schedule_evidence(result:ObligationResult,*,observation_budget:int,work_budg
     if not isinstance(result,ObligationResult):raise ValueError('obligation result required')
     if type(observation_budget) is not int or not 0<=observation_budget<=MAX_COST:raise ValueError('observation cap')
     if type(work_budget) is not int or not 0<=work_budget<=MAX_WORK:raise ValueError('search cap')
-    if method not in ('exact','greedy'):raise ValueError('method must be exact or greedy')
+    if method not in ('exact','greedy','components','factored_components'):raise ValueError('unknown evidence scheduling method')
     cost_model='unit_observation_count' if costs is None else 'caller_supplied_integer_cost'
     meter=_Meter(work_budget)
     bestmask=0;bestgain=0;bestcost=0;bestvalues=();ids=();table={};receipt_position={};weights=();plans=[];words=1
     revision=();unaffordable=();revision_obligations=tuple(o.id for o in result.obligations if o.kind in ('law_revalidation','resolve_conflict','review_competing_proofs','reacquire_current_view'))
     upper=len(result.plans)*(1 if utilities is None else MAX_COST)
+    component_count=largest_component=factored_common_count=factored_common_cost=0
 
     def selected(mask):return tuple(ids[i] for i in range(len(ids)) if mask>>i&1)
     def finish(status,optimal=False,ordered=()):
         return EvidenceSchedule(status,method,selected(bestmask),ordered,bestvalues,bestgain,bestcost,
                                 observation_budget,meter.work,bestgain if optimal else upper,optimal,
-                                revision,revision_obligations,unaffordable,cost_model)
+                                revision,revision_obligations,unaffordable,cost_model,component_count,largest_component,factored_common_count,factored_common_cost)
     if not result.complete:return finish('incomplete_obligation_set')
     if len(result.obligations)>MAX_OBLIGATIONS or len(result.plans)>MAX_PLAN_VALUES:
         return finish('obligation_shape_bound')
@@ -134,7 +139,7 @@ def schedule_evidence(result:ObligationResult,*,observation_budget:int,work_budg
             if c>observation_budget:unaff.append(obj)
             else:plans.append((obj,mask,value))
         plans.sort();unaffordable=tuple(sorted(unaff));upper=sum(p[2] for p in plans)
-        if not plans:return finish('no_affordable_immediate_plan',method=='exact')
+        if not plans:return finish('no_affordable_immediate_plan',method!='greedy')
 
         def coverage(mask):
             gain=0;data=[]
@@ -171,6 +176,125 @@ def schedule_evidence(result:ObligationResult,*,observation_budget:int,work_budg
                 mask=union;c+=extra;gain=g;vals=v
                 improve(mask,c,gain,vals)
             return mask,c
+        def global_exact():
+            # Enumerating unions of complete plans is sufficient: remove
+            # observations not needed by a completed plan, without reducing
+            # utility. The feasible-single-plan upper bound overcounts overlap.
+            stack=[(0,0)];visited={0}
+            while stack:
+                meter.charge();mask,c=stack.pop();gain,vals=coverage(mask);improve(mask,c,gain,vals)
+                expansions=[];possible=gain
+                for _,req,utility in plans:
+                    meter.charge(words);missing=req&~mask
+                    if not missing:continue
+                    extra=cost(missing)
+                    if c+extra>observation_budget:continue
+                    possible+=utility
+                    union=mask|req
+                    if union not in visited:expansions.append((union,c+extra))
+                if possible<bestgain or (possible==bestgain and c>=bestcost):continue
+                for union,newcost in sorted(set(expansions),key=lambda p:(-p[1],-p[0])):
+                    meter.charge()
+                    if union in visited:continue
+                    if len(visited)>=MAX_STATES:raise _StateBound
+                    visited.add(union);stack.append((union,newcost))
+
+        def component_exact(factor=False):
+            nonlocal component_count,largest_component,factored_common_count,factored_common_cost
+            # A common obligation alone proves the overlap graph connected;
+            # skip union-find in that common negative regime. Otherwise find
+            # exact components on shared obligation bits. Different components
+            # have disjoint observation sets, so utility and cost are additive.
+            common=plans[0][1]
+            for _,req,_ in plans[1:]:
+                meter.charge(words);common&=req
+                if not common:break
+            if common and not factor:
+                component_count=1;largest_component=len(plans);global_exact();return
+            # Exact mandatory-core conditioning: every nonempty plan union
+            # pays the common mask once. Remove it from residual requirements,
+            # then decompose only truly disjoint residual obligations. Plans
+            # with empty residual are already completed by the fixed core.
+            fixed_mask=common if factor else 0
+            fixed_cost=cost(fixed_mask) if fixed_mask else 0
+            factored_common_count=fixed_mask.bit_count();factored_common_cost=fixed_cost
+            fixed_gain=0;fixed_values=[];residual=plans
+            if fixed_mask:
+                residual=[]
+                for obj,req,value in plans:
+                    meter.charge(words);need=req&~fixed_mask
+                    if not need:fixed_gain+=value;fixed_values.append(obj)
+                    else:residual.append((obj,need,value))
+                improve(fixed_mask,fixed_cost,fixed_gain,tuple(fixed_values))
+            if not residual:
+                component_count=0;largest_component=0;return
+            parent=list(range(len(residual)));rank=[0]*len(residual);first={}
+            def find(x):
+                while parent[x]!=x:
+                    meter.charge();parent[x]=parent[parent[x]];x=parent[x]
+                return x
+            def unite(a,b):
+                a,b=find(a),find(b);meter.charge()
+                if a==b:return
+                if rank[a]<rank[b]:a,b=b,a
+                parent[b]=a
+                if rank[a]==rank[b]:rank[a]+=1
+            for i,(_,mask,_) in enumerate(residual):
+                while mask:
+                    meter.charge();bit=mask&-mask;mask^=bit
+                    if bit in first:unite(i,first[bit])
+                    else:first[bit]=i
+            groups={}
+            for i,p in enumerate(residual):meter.charge();groups.setdefault(find(i),[]).append(p)
+            components=tuple(sorted(groups.values(),key=lambda g:g[0][0]))
+            component_count=len(components);largest_component=max(map(len,components))
+            if component_count==1:
+                global_exact();return
+
+            def consider(frontier,c,gain,mask,values):
+                old=frontier.get(c)
+                if old is None or gain>old[0] or gain==old[0] and selected(mask)<selected(old[1]):
+                    frontier[c]=(gain,mask,values)
+
+            def pareto(frontier):
+                out={};high=-1
+                for c,(g,m,v) in sorted(frontier.items()):
+                    meter.charge()
+                    if g>high:out[c]=(g,m,v);high=g
+                return out
+
+            combined={fixed_cost:(fixed_gain,fixed_mask,tuple(fixed_values))};state_total=1
+            for group in components:
+                # Local exact union frontier; no global utility pruning here,
+                # since lower-cost local tradeoffs may be globally useful.
+                local={};stack=[(0,0)];visited={0}
+                while stack:
+                    meter.charge();mask,c=stack.pop();gain=0;values=[];expansions=[]
+                    for obj,req,value in group:
+                        meter.charge(words);missing=req&~mask
+                        if not missing:gain+=value;values.append(obj);continue
+                        extra=cost(missing)
+                        if c+extra<=observation_budget-fixed_cost:
+                            union=mask|req
+                            if union not in visited:expansions.append((union,c+extra))
+                    consider(local,c,gain,mask,tuple(values))
+                    for union,newcost in sorted(set(expansions),key=lambda p:(-p[1],-p[0])):
+                        meter.charge()
+                        if union in visited:continue
+                        state_total+=1
+                        if state_total>MAX_STATES:raise _StateBound
+                        visited.add(union);stack.append((union,newcost))
+                local=pareto(local);nxt={}
+                for ca,(ga,ma,va) in sorted(combined.items()):
+                    for cb,(gb,mb,vb) in sorted(local.items()):
+                        meter.charge()
+                        if ca+cb>observation_budget:continue
+                        meter.charge(words);mask=ma|mb;gain=ga+gb;values=tuple(sorted((*va,*vb)))
+                        consider(nxt,ca+cb,gain,mask,values)
+                        improve(mask,ca+cb,gain,values)
+                        if len(nxt)>MAX_STATES:raise _StateBound
+                combined=pareto(nxt)
+
         # Reserve a provable upper bound for final topological ordering before
         # spending search work. A bounded search can then return a feasible,
         # fully ordered incumbent without claiming optimality. The bound is
@@ -183,30 +307,9 @@ def schedule_evidence(result:ObligationResult,*,observation_budget:int,work_budg
         optimal=False;bounded=False
         try:
             greedy_seed()
-            if method=='exact':
-                # Enumerating unions of complete plans is sufficient: remove
-                # observations not needed by a completed plan, without reducing
-                # utility. The feasible-single-plan upper bound overcounts
-                # overlap and is therefore admissible.
-                stack=[(0,0)];visited={0}
-                while stack:
-                    meter.charge();mask,c=stack.pop();gain,vals=coverage(mask);improve(mask,c,gain,vals)
-                    expansions=[];possible=gain
-                    for _,req,utility in plans:
-                        meter.charge(words);missing=req&~mask
-                        if not missing:continue
-                        extra=cost(missing)
-                        if c+extra>observation_budget:continue
-                        possible+=utility
-                        union=mask|req
-                        if union not in visited:expansions.append((union,c+extra))
-                    if possible<bestgain or (possible==bestgain and c>=bestcost):continue
-                    for union,newcost in sorted(set(expansions),key=lambda p:(-p[1],-p[0])):
-                        meter.charge()
-                        if union in visited:continue
-                        if len(visited)>=MAX_STATES:raise _StateBound
-                        visited.add(union);stack.append((union,newcost))
-                optimal=True
+            if method=='exact':global_exact();optimal=True
+            elif method=='components':component_exact();optimal=True
+            elif method=='factored_components':component_exact(factor=True);optimal=True
         except (_Exhausted,_StateBound):bounded=True
         meter.cap=work_budget
         # Linear dependency traversal using a deterministic ready heap. The

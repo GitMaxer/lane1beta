@@ -167,3 +167,28 @@ class TestCognitiveMenu(unittest.TestCase):
         e=explain_grouped_pair(w,b.pair_evidence,'f00','f01',owner='owner',budget=10000)
         self.assertEqual(e.relation,'coobserved_subject')
         self.assertFalse(b.execution_permitted)
+
+    def test_verified_view_selector_equal_graph_and_budget(self):
+        h=self.h
+        for n in (6,12,24,64):
+            entities={'p':'T',**{f'o{i}':'T' for i in range(n)}}
+            w=h.Map(entities,(h.Role('rel','T','T',False),),
+                    tuple(h.Fact(f'f{i:03d}','C','p','rel',f'o{i}','coobserved') for i in range(n)))
+            q=GraphRequest('owner',w.version,'C',('rel',),subjects=('p',),expected_scope_version=w.scope_versions['C'])
+            intent=GraphIntent(q)
+            a=dispatch(w,intent,budget=2_000_000,build_mode='exact')
+            b=dispatch(w,intent,budget=2_000_000,build_mode='view_selected')
+            ga,gb=a.pair_evidence.graph,b.pair_evidence.graph
+            self.assertEqual((ga.ids,ga.rows,ga.forbidden),(gb.ids,gb.rows,gb.forbidden))
+            self.assertEqual(a.status,b.status)
+            self.assertEqual(len(a.result.search.witness),len(b.result.search.witness))
+            self.assertTrue(b.view_verification.ok)
+            self.assertEqual(b.work.total,b.work.extraction+b.view_verification.work_units+
+                             b.pair_evidence.work+b.work.search+b.work.witness_audit_work)
+            self.assertFalse(b.execution_permitted)
+            if b.pair_evidence.grouped is not None:
+                self.assertTrue(b.group_audit_receipt.ok)
+            for cap in (0,32,128,512,1024,32768):
+                limited=dispatch(w,intent,budget=cap,build_mode='view_selected')
+                self.assertLessEqual(limited.charged,cap)
+                self.assertFalse(limited.execution_permitted)

@@ -46,6 +46,7 @@ class DemandStep:
     cost: DemandCost
     execution_permitted: bool=False
     pending_count: int=0
+    conflict_slot: tuple[str,str] | None=None
 
 
 @dataclass(frozen=True)
@@ -99,7 +100,7 @@ class ProductDemand:
         self._seen=set()
         self._waiting={} # slot -> list(child trie node, subject)
         self._pending={} # insertion-preserving exact requested slots
-        self._conflict=False;self._closed=False;self._stopped=False
+        self._conflict=False;self._conflict_slot=None;self._closed=False;self._stopped=False
         self._guard_waiting=list(plan.paths);self._active_ids=set();self._ntransitions=0
         self._emit_deltas=emit_deltas;self._deltas=[]
         self._materialize_pending=materialize_pending;self._trusted_updates=trusted_updates
@@ -255,7 +256,7 @@ class ProductDemand:
 
     def _apply(self,child,slot,m):
         if slot.status=="conflict":
-            self._conflict=True
+            self._conflict=True;self._conflict_slot=(slot.subject,slot.predicate)
             return
         if slot.status!="observed" or not self._trie[child]:
             return
@@ -274,7 +275,7 @@ class ProductDemand:
         def finish(status):
             return DemandStep(tuple(self._pending) if self._materialize_pending else (),
                               self._closed,self._conflict,status,DemandCost(**m.c),
-                              pending_count=len(self._pending))
+                              pending_count=len(self._pending),conflict_slot=self._conflict_slot)
         if self._stopped:
             return finish("stopped")
         try:
@@ -293,7 +294,7 @@ class ProductDemand:
                     self._need(key,m,1);return finish("head_pending")
                 self._remove_need(key,m)
                 if head.status=="conflict":
-                    self._conflict=True;return finish("head_conflict")
+                    self._conflict=True;self._conflict_slot=key;return finish("head_conflict")
                 if head.status=="observed" and not self.force_rules:
                     m.charge("row_targets",len(head.edge_ids))
                     matched=self.query_object is None or any(
@@ -322,7 +323,7 @@ class ProductDemand:
                             waiting.append(p);continue
                         self._remove_need(key,m)
                         if g.status=="conflict":
-                            self._conflict=True;return finish("guard_conflict")
+                            self._conflict=True;self._conflict_slot=key;return finish("guard_conflict")
                         m.charge("row_targets",len(g.edge_ids))
                         if g.status!="observed" or not any(self._edges[e].object==p.guard[1]
                                                             for e in g.edge_ids):

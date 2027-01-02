@@ -12,6 +12,8 @@ from .hkb_direct import HKBReadBinding,PINNED_CORE_SHA256,_binding_current
 from .path_extraction import PathPlan,PathSpec,PlanLimits
 from .proofs import Query,Rule,reason,MAX_WORK
 from .demand_engine import ProductDemand
+from .interleaved_demand import InterleavedDemand
+from .conflict_refusal import find_conflict_witness,ConflictRefusal
 from .verified_map_lease import QueryToken,issue_verified_lease
 from .budgeted_recurrent import _ordinary_final_bound
 
@@ -48,6 +50,7 @@ class DemandRead:
     demand_conflict: bool
     proof_evaluations: int
     execution_permitted: bool=False
+    conflict_evaluations: int=0
 
     @property
     def work_units(self):
@@ -61,7 +64,8 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
                     mode:str="lease",proof_reserve:tuple[int,int]=(1,3),
                     limits:PlanLimits=PlanLimits(max_states=4096),
                     max_rounds:int=16,batch_limit:int|None=None,selector=None,
-                    force_rules:bool=True,trusted_updates:bool=True)->DemandRead:
+                    force_rules:bool=True,trusted_updates:bool=True,
+                    guard_mode:str="wait_all",minimal_conflict:bool=False)->DemandRead:
     """Bounded same-owner demand loop with independent final proof and replay.
 
     selector, if supplied, receives (engine,step,actual available selection
@@ -77,7 +81,8 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
             type(budget) is not int or not 0<=budget<=MAX_WORK or
             not isinstance(shape,ExtractionBudget) or not isinstance(limits,PlanLimits) or
             mode not in ("lease","ordinary") or type(force_rules) is not bool or
-            type(trusted_updates) is not bool or
+            type(trusted_updates) is not bool or type(minimal_conflict) is not bool or
+            guard_mode not in ("wait_all","interleaved") or
             type(max_rounds) is not int or not 1<=max_rounds<=64 or
             (batch_limit is not None and (type(batch_limit) is not int or batch_limit<1)) or
             type(proof_reserve) is not tuple or len(proof_reserve)!=2 or
@@ -87,7 +92,7 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
         raise ValueError("invalid bounded demand-read request")
     generation=world.version;scope=world.scope_versions.get(context,"")
     type_work=seed_work=issue_work=demand_work=selection_work=reserve_work=extension_work=proof_work=final_work=0
-    steps=[];view=None;verified=False;step=None;proof_evaluations=0
+    steps=[];view=None;verified=False;step=None;proof_evaluations=0;conflict_evaluations=0
     def used():
         return (type_work+seed_work+issue_work+demand_work+selection_work+reserve_work+
                 extension_work+proof_work+final_work)
@@ -95,7 +100,8 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
         out=DemandRead(owner,generation,context,budget,mode,type_work,seed_work,issue_work,
                        demand_work,selection_work,reserve_work,extension_work,proof_work,
                        final_work,tuple(steps),result,view,stop,verified,
-                       bool(step and step.closed),bool(step and step.conflict),proof_evaluations)
+                       bool(step and step.closed),bool(step and step.conflict),proof_evaluations,
+                       conflict_evaluations=conflict_evaluations)
         if out.work_units>budget:raise AssertionError("pooled demand budget exceeded")
         return out
     # Match the actual HKB type/pin work of reserve-aware recurrent controls.
@@ -143,7 +149,8 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
         issue_work=iv.work_units
         if not iv.ok:return finish("issue_"+iv.reason)
     hold=(budget-used())*proof_reserve[0]//proof_reserve[1]
-    engine=ProductDemand(plan,limits=limits,force_rules=bool(force_rules and laws),
+    engine_type=ProductDemand if guard_mode=="wait_all" else InterleavedDemand
+    engine=engine_type(plan,limits=limits,force_rules=bool(force_rules and laws),
                          query_object=query.object,emit_deltas=selector is not None,
                          materialize_pending=selector is None,max_edges=min(4096,shape.max_edges),
                          max_slots=min(4096,shape.max_lookups+1),trusted_updates=trusted_updates)
@@ -236,12 +243,20 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
     if mode=="lease":F=lease.final_work_bound()
     else:F=_ordinary_final_bound(view)
     remaining=budget-used()
-    r=None
+    r=None;local_conflict=None;conflict_stop=None
     if remaining>F:
-        r=reason(view,query,tuple(rules),current_owner=owner,current_generation=generation,
-                 current_scope_version=scope,current_law_versions=world.scope_versions,
-                 budget=remaining-F,force_rules=bool(force_rules and laws),shared_prefix=True)
-        proof_work=r.work;proof_evaluations=1
+        if minimal_conflict and step is not None and step.conflict and step.conflict_slot is not None:
+            # Independent local prefix/guard witness, not a positive full
+            # proof. Actual current-view final validation still mandatory.
+            candidate=find_conflict_witness(view,plan,step.conflict_slot,remaining-F,
+                                            expected_plan_digest=plan.digest)
+            proof_work=candidate.work;conflict_evaluations=1
+            local_conflict=candidate.witness;conflict_stop=candidate.reason
+        else:
+            r=reason(view,query,tuple(rules),current_owner=owner,current_generation=generation,
+                     current_scope_version=scope,current_law_versions=world.scope_versions,
+                     budget=remaining-F,force_rules=bool(force_rules and laws),shared_prefix=True)
+            proof_work=r.work;proof_evaluations=1
     final_budget=replace(shape,max_work_units=min(shape.max_work_units,budget-used()))
     if mode=="lease":
         f=lease.finalize(world,final_budget,owner=owner,token=token,expected_view=view)
@@ -250,6 +265,13 @@ def demand_read_hkb(binding:HKBReadBinding,world,query:Query,laws:tuple,*,
         f=verify_current_view(world,view,final_budget,owner=owner)
         final_work=f.work_units;verified=f.ok
     if not verified:return finish("final_"+f.reason)
+    if local_conflict is not None:
+        if local_conflict.view_digest!=view.view_digest:
+            return finish("conflict_view_mismatch")
+        why="conflicting_conclusion" if local_conflict.kind=="head" else "conflicting_derivation"
+        return finish("minimal_local_refusal",ConflictRefusal(local_conflict,reason=why))
+    if conflict_evaluations:
+        return finish("minimal_conflict_"+str(conflict_stop))
     if r is None:return finish("final_proof_budget")
     # Demand closure is not itself a proof. Require both independent semantic
     # replay and final live validation; an incomplete demand may keep only a

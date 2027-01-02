@@ -10,7 +10,7 @@ HKB Ultimate is the only evidence authority. GOA reads current observations and 
 - `adaptive_routing`, `pairwise_routing`, `clique_routing`: experimental quality-gain/cost control; strict comparisons so far reject learned operator activation. Empty switch tables do not run. No hidden target features or stored HKB fact answers.
 - `goa_native`, `goa_native_bridge`, `stock_role_transport`, `stock_role_sequence`, `stock_resource`: typed stock 64D handoff/preflight only, no scheduler or native plasticity edit, no production owner association. Actual native physiological efficacy is unqualified.
 
-Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md), [GY06](GY06_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
+Reports: [GY01](REPORT_RU.md), [GY02](GY02_REPORT_RU.md), [GY03](GY03_REPORT_RU.md), [GY04](GY04_REPORT_RU.md), [GY05](GY05_REPORT_RU.md), [GY06](GY06_REPORT_RU.md), [GY07](GY07_REPORT_RU.md). Earlier snapshots are immutable Git commits; historical result files pin their source versions and should not be overwritten when operators evolve.
 
 Run from the repo root using the independently obtained pinned HKB Ultimate source `a262b357b862b295c8ecb9396e82ceeb407b2b15`, `hkb/core.py` Git blob `c12d8d80ba42bc11f46d0aafb0dc9f00253e2f31`, SHA256 `68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998`:
 
@@ -21,3 +21,5 @@ python -m pytest -q experiments/knowledge_core_unification/goa_yellow
 ```
 
 Dedicated GOA-YELLOW contracts workflow is branch-only and tests detached software contracts; optional actual stock chemistry fixture is skipped if runtime dependencies are unavailable. No raw model weights or new physical output archives are published.
+
+GY07 adds the optional verified-view representation selector, independent local conflict-refusal receipts, exact AND-set component scheduling, and a detached native owner-cut/ABA guard. See [integration manifest](INTEGRATION_MANIFEST.json) and run the [public contract smoke](integration_demo.py) via python -m experiments.knowledge_core_unification.goa_yellow.integration_demo. A successful detached smoke grants no physical permission.

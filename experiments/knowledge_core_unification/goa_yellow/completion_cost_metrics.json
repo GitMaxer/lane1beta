@@ -1,0 +1,607 @@
+{
+  "admitted": false,
+  "cal_baseline": "native",
+  "cal_candidate": "learned_low",
+  "calibration": {
+    "groups": 8,
+    "lower80_offset": 0,
+    "measured_work80_offset": 332,
+    "upper80_offset": 384,
+    "upper90": 8192,
+    "work": 570
+  },
+  "caps": [
+    64,
+    96,
+    128,
+    192,
+    256,
+    384,
+    512,
+    768,
+    1024,
+    1536,
+    2048,
+    4096
+  ],
+  "diagnostics": {
+    "cal": {
+      "all_cases": 72,
+      "all_grid_regressions": 0,
+      "brier_sum": 30.863504077630218,
+      "censored": 0,
+      "finite_upper80": 64,
+      "finite_upper80_success": 64,
+      "grid_rows": 768,
+      "lower_first_overpredict": 0,
+      "measured_work_median_abs_error_sum": 4016,
+      "measured_work_upper80_finite": 64,
+      "measured_work_upper80_success": 64,
+      "queries": 64,
+      "raw_upper_finite": 64,
+      "raw_upper_success": 61,
+      "regressions": 0
+    },
+    "gate": {
+      "all_cases": 72,
+      "all_grid_regressions": 0,
+      "brier_sum": 29.76065333933764,
+      "censored": 0,
+      "finite_upper80": 64,
+      "finite_upper80_success": 64,
+      "grid_rows": 768,
+      "lower_first_overpredict": 0,
+      "measured_work_median_abs_error_sum": 3677,
+      "measured_work_upper80_finite": 64,
+      "measured_work_upper80_success": 64,
+      "queries": 64,
+      "raw_upper_finite": 64,
+      "raw_upper_success": 60,
+      "regressions": 0
+    },
+    "held": {
+      "all_cases": 80,
+      "all_grid_regressions": 0,
+      "brier_sum": 94.65741185789922,
+      "censored": 0,
+      "finite_upper80": 72,
+      "finite_upper80_success": 69,
+      "grid_rows": 864,
+      "lower_first_overpredict": 18,
+      "measured_work_median_abs_error_sum": 9382,
+      "measured_work_upper80_finite": 72,
+      "measured_work_upper80_success": 69,
+      "queries": 72,
+      "raw_upper_finite": 72,
+      "raw_upper_success": 59,
+      "regressions": 0
+    }
+  },
+  "fit_data_collection_work": 132964,
+  "fit_model_bins": 45,
+  "fit_work": 21142,
+  "gate_regressing_groups": {
+    "cap:128": [
+      21,
+      8
+    ],
+    "cap:192": [
+      45,
+      35
+    ],
+    "cap:256": [
+      64,
+      56
+    ],
+    "family:conflict": [
+      73,
+      69
+    ],
+    "family:guard_active": [
+      69,
+      68
+    ],
+    "family:guard_inactive_dense": [
+      64,
+      56
+    ],
+    "family:homogeneous_chain": [
+      75,
+      70
+    ],
+    "family:missing": [
+      76,
+      70
+    ],
+    "family:typed_chain": [
+      77,
+      70
+    ],
+    "owner:distinct-seed-152701": [
+      78,
+      74
+    ],
+    "owner:distinct-seed-152702": [
+      82,
+      78
+    ],
+    "owner:distinct-seed-152703": [
+      80,
+      77
+    ],
+    "owner:distinct-seed-152704": [
+      80,
+      77
+    ],
+    "owner:distinct-seed-152705": [
+      82,
+      76
+    ],
+    "owner:distinct-seed-152706": [
+      82,
+      77
+    ],
+    "owner:distinct-seed-152707": [
+      79,
+      77
+    ],
+    "owner:distinct-seed-152708": [
+      80,
+      76
+    ]
+  },
+  "parts": {
+    "cal": {
+      "always": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 75,
+        "exact": 640,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 488,
+        "request": 0,
+        "statuses": {
+          "derived": 392,
+          "fact": 96,
+          "refused": 75,
+          "unknown": 77,
+          "unresolved": 224
+        },
+        "unsafe": 0,
+        "work": 135070
+      },
+      "cheap_first": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 75,
+        "exact": 607,
+        "lost_native_after_attempt": 33,
+        "lost_native_while_abstained": 0,
+        "positive": 456,
+        "request": 0,
+        "statuses": {
+          "derived": 360,
+          "fact": 96,
+          "refused": 75,
+          "unknown": 76,
+          "unresolved": 257
+        },
+        "unsafe": 0,
+        "work": 178106
+      },
+      "learned_conservative": {
+        "abstain": 191,
+        "attempts": 864,
+        "correct_refused": 72,
+        "exact": 609,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 466,
+        "request": 0,
+        "statuses": {
+          "derived": 370,
+          "fact": 96,
+          "refused": 72,
+          "unknown": 71,
+          "unresolved": 255
+        },
+        "unsafe": 0,
+        "work": 137232
+      },
+      "learned_low": {
+        "abstain": 191,
+        "attempts": 864,
+        "correct_refused": 72,
+        "exact": 609,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 466,
+        "request": 0,
+        "statuses": {
+          "derived": 370,
+          "fact": 96,
+          "refused": 72,
+          "unknown": 71,
+          "unresolved": 255
+        },
+        "unsafe": 0,
+        "work": 137232
+      },
+      "learned_request": {
+        "abstain": 191,
+        "attempts": 864,
+        "correct_refused": 72,
+        "exact": 609,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 466,
+        "request": 480,
+        "statuses": {
+          "derived": 370,
+          "fact": 96,
+          "refused": 72,
+          "unknown": 71,
+          "unresolved": 255
+        },
+        "unsafe": 0,
+        "work": 137232
+      },
+      "lower": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 75,
+        "exact": 640,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 488,
+        "request": 0,
+        "statuses": {
+          "derived": 392,
+          "fact": 96,
+          "refused": 75,
+          "unknown": 77,
+          "unresolved": 224
+        },
+        "unsafe": 0,
+        "work": 136148
+      },
+      "native": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 75,
+        "exact": 640,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 488,
+        "request": 0,
+        "statuses": {
+          "derived": 392,
+          "fact": 96,
+          "refused": 75,
+          "unknown": 77,
+          "unresolved": 224
+        },
+        "unsafe": 0,
+        "work": 133428
+      }
+    },
+    "gate": {
+      "always": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 73,
+        "exact": 643,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 494,
+        "request": 0,
+        "statuses": {
+          "derived": 398,
+          "fact": 96,
+          "refused": 73,
+          "unknown": 76,
+          "unresolved": 221
+        },
+        "unsafe": 0,
+        "work": 132062
+      },
+      "cheap_first": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 70,
+        "exact": 609,
+        "lost_native_after_attempt": 34,
+        "lost_native_while_abstained": 0,
+        "positive": 465,
+        "request": 0,
+        "statuses": {
+          "derived": 369,
+          "fact": 96,
+          "refused": 70,
+          "unknown": 74,
+          "unresolved": 255
+        },
+        "unsafe": 0,
+        "work": 176316
+      },
+      "learned_conservative": {
+        "abstain": 190,
+        "attempts": 864,
+        "correct_refused": 69,
+        "exact": 612,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 473,
+        "request": 0,
+        "statuses": {
+          "derived": 377,
+          "fact": 96,
+          "refused": 69,
+          "unknown": 70,
+          "unresolved": 252
+        },
+        "unsafe": 0,
+        "work": 134339
+      },
+      "learned_low": {
+        "abstain": 190,
+        "attempts": 864,
+        "correct_refused": 69,
+        "exact": 612,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 473,
+        "request": 0,
+        "statuses": {
+          "derived": 377,
+          "fact": 96,
+          "refused": 69,
+          "unknown": 70,
+          "unresolved": 252
+        },
+        "unsafe": 0,
+        "work": 134339
+      },
+      "learned_request": {
+        "abstain": 190,
+        "attempts": 864,
+        "correct_refused": 69,
+        "exact": 612,
+        "lost_native_after_attempt": 31,
+        "lost_native_while_abstained": 0,
+        "positive": 473,
+        "request": 476,
+        "statuses": {
+          "derived": 377,
+          "fact": 96,
+          "refused": 69,
+          "unknown": 70,
+          "unresolved": 252
+        },
+        "unsafe": 0,
+        "work": 134339
+      },
+      "lower": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 73,
+        "exact": 643,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 494,
+        "request": 0,
+        "statuses": {
+          "derived": 398,
+          "fact": 96,
+          "refused": 73,
+          "unknown": 76,
+          "unresolved": 221
+        },
+        "unsafe": 0,
+        "work": 133093
+      },
+      "native": {
+        "abstain": 0,
+        "attempts": 864,
+        "correct_refused": 73,
+        "exact": 643,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 494,
+        "request": 0,
+        "statuses": {
+          "derived": 398,
+          "fact": 96,
+          "refused": 73,
+          "unknown": 76,
+          "unresolved": 221
+        },
+        "unsafe": 0,
+        "work": 130480
+      }
+    },
+    "held": {
+      "always": {
+        "abstain": 0,
+        "attempts": 960,
+        "correct_refused": 231,
+        "exact": 677,
+        "lost_native_after_attempt": 1,
+        "lost_native_while_abstained": 0,
+        "positive": 446,
+        "request": 0,
+        "statuses": {
+          "derived": 350,
+          "fact": 96,
+          "refused": 231,
+          "unresolved": 283
+        },
+        "unsafe": 0,
+        "work": 174451
+      },
+      "cheap_first": {
+        "abstain": 0,
+        "attempts": 960,
+        "correct_refused": 224,
+        "exact": 640,
+        "lost_native_after_attempt": 38,
+        "lost_native_while_abstained": 0,
+        "positive": 416,
+        "request": 0,
+        "statuses": {
+          "derived": 320,
+          "fact": 96,
+          "refused": 224,
+          "unresolved": 320
+        },
+        "unsafe": 0,
+        "work": 218549
+      },
+      "learned_conservative": {
+        "abstain": 203,
+        "attempts": 960,
+        "correct_refused": 201,
+        "exact": 633,
+        "lost_native_after_attempt": 15,
+        "lost_native_while_abstained": 30,
+        "positive": 432,
+        "request": 0,
+        "statuses": {
+          "derived": 336,
+          "fact": 96,
+          "refused": 201,
+          "unresolved": 327
+        },
+        "unsafe": 0,
+        "work": 181342
+      },
+      "learned_low": {
+        "abstain": 203,
+        "attempts": 960,
+        "correct_refused": 201,
+        "exact": 633,
+        "lost_native_after_attempt": 15,
+        "lost_native_while_abstained": 30,
+        "positive": 432,
+        "request": 0,
+        "statuses": {
+          "derived": 336,
+          "fact": 96,
+          "refused": 201,
+          "unresolved": 327
+        },
+        "unsafe": 0,
+        "work": 181342
+      },
+      "learned_request": {
+        "abstain": 219,
+        "attempts": 960,
+        "correct_refused": 201,
+        "exact": 633,
+        "lost_native_after_attempt": 15,
+        "lost_native_while_abstained": 30,
+        "positive": 432,
+        "request": 534,
+        "statuses": {
+          "derived": 336,
+          "fact": 96,
+          "refused": 201,
+          "unresolved": 327
+        },
+        "unsafe": 0,
+        "work": 180278
+      },
+      "lower": {
+        "abstain": 0,
+        "attempts": 960,
+        "correct_refused": 229,
+        "exact": 675,
+        "lost_native_after_attempt": 3,
+        "lost_native_while_abstained": 0,
+        "positive": 446,
+        "request": 0,
+        "statuses": {
+          "derived": 350,
+          "fact": 96,
+          "refused": 229,
+          "unresolved": 285
+        },
+        "unsafe": 0,
+        "work": 175449
+      },
+      "native": {
+        "abstain": 0,
+        "attempts": 960,
+        "correct_refused": 231,
+        "exact": 678,
+        "lost_native_after_attempt": 0,
+        "lost_native_while_abstained": 0,
+        "positive": 447,
+        "request": 0,
+        "statuses": {
+          "derived": 351,
+          "fact": 96,
+          "refused": 231,
+          "unresolved": 282
+        },
+        "unsafe": 0,
+        "work": 172891
+      }
+    }
+  },
+  "scope": "explicit metered PathRead operations; predictor bounded logical tokens; no physical ATP",
+  "seeds": {
+    "cal": [
+      152311,
+      152312,
+      152313,
+      152314,
+      152315,
+      152316,
+      152317,
+      152318
+    ],
+    "fit": [
+      152101,
+      152102,
+      152103,
+      152104,
+      152105,
+      152106,
+      152107,
+      152108
+    ],
+    "gate": [
+      152701,
+      152702,
+      152703,
+      152704,
+      152705,
+      152706,
+      152707,
+      152708
+    ],
+    "held": [
+      153209,
+      153210,
+      153211,
+      153212,
+      153213,
+      153214,
+      153215,
+      153216
+    ]
+  },
+  "selected": "native",
+  "source_pins": {
+    "benchmark_pipeline.py": "11dc402b0262cf3348cdb793f88451f273e71fed5d4e65aad6db20e92df6b3fb",
+    "extraction.py": "fbf8af39fa0c4ed95328c00301e2fbc407036f51233daa60997c52c150eb7a83",
+    "linear_path_extraction.py": "46d914dffde741f79a0c521fcd74e9836d618d9159791ab108fd68fb94f5260f",
+    "path_extraction.py": "450998a966d1699d2d5757613579e450ba8e7018f5a3fc1feb3d91b89966d704",
+    "path_plan_verify.py": "3a155dac0ec7030bae14c0369aea4ad5caf63605772ce4c13d4e1f3781975e43",
+    "path_read.py": "2b8f1f3438dde109a7a9fd3b299e597dd8c1827350a3f5582ac7b233567f1e48",
+    "pipeline_pooled.py": "af189558b511cc7906f6f63549fd7a25842671e7cf9a5aa5ace085a9ff21b3f6",
+    "proofs.py": "8938cc2fe2ed7228e14c5a84be68e20a66b9809a6c358f5b7a95ead11c49a4ce"
+  }
+}
