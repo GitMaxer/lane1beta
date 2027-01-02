@@ -101,3 +101,15 @@ class TheoryBook:
     @property
     def history(self):
         return tuple(self._rulings.values()), tuple(self._forecasts.values()), tuple(self._outcomes.values())
+
+    def adapt(self, key, axis, calibration):
+        """Select on the short axis alone, before interventions and audits."""
+        parent = self.active(key)
+        try:
+            return self.transfer(key, axis, calibration)
+        except Unresolved:
+            # Even a failed suggestion informed this strategy. Retain its origin.
+            from dataclasses import replace
+            local = form(axis, calibration)
+            return replace(local, origin=local.origin.separate(parent.origin), parent=key,
+                           key=digest(["local-after-rejection.16", key, local.key]))

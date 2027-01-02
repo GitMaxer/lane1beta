@@ -3,6 +3,7 @@ from dataclasses import dataclass, replace
 from itertools import combinations
 import numpy as np
 from .composition import SUM, grammar, ports, predict_all, separate
+from .compound import products
 from .core import _names, digest
 from .induction import CommonAxis, Shift, Polynomial, induce, intersection, quartic
 from .panels import Origin
@@ -52,6 +53,27 @@ class Readings:
     rows: tuple
     views: tuple
     target: Sample | None
+
+    def __post_init__(self):
+        if (not isinstance(self.design, Design) or type(self.rows) is not tuple or
+                type(self.views) is not tuple or type(self.sources) is not tuple or
+                len(self.views) != len(self.design.pairs) or len(self.sources) != len(self.views)
+                or any(type(p) is not tuple for p in self.rows)
+                or any(type(v) is not tuple or any(type(row) is not tuple for row in v)
+                       for v in self.views)
+                or np.shape(self.views) != (len(self.views), len(self.rows), 2)
+                or not np.isfinite(self.views).all()):
+            raise ValueError("invalid or mutable law measurements")
+        ports(self.rows)
+        sources = self.sources
+        if self.target is not None:
+            if (self.target.mode != self.design.mode or self.target.inputs != self.rows
+                    or self.target.units != ("1", "1")):
+                raise ValueError("mismatched target")
+            sources += (self.target.source,)
+        if (not all(isinstance(s, Source) for s in sources) or
+                any(a.groups & b.groups for a, b in combinations(sources, 2))):
+            raise ValueError("linked sources")
 
     @property
     def origin(self):
@@ -106,7 +128,40 @@ class Contest:
     key: str
     parent: str | None
 
-    def ask(self, menu, *, rng=None):
+    revised_at: int = 0
+
+    def revise(self):
+        """Use contradictions once to grow a cross-term in learned coordinates."""
+        if self.candidates or not self.trials or self.revised_at:
+            raise Unresolved("not_a_new_refutation")
+        rows = [t.question.point for t in self.trials]
+        observed = np.asarray([t.measured for t in self.trials])
+        x, y = ports(rows).T
+        values = self.symbol.values(int(max(x.max(), y.max())))
+        u, v = values[x]-values[0], values[y]-values[0]
+        bases = grammar()
+        residuals = observed.mean(axis=1)[:, None]-predict_all(self.symbol, bases, rows)
+        options = []
+        for i, j in products(4):
+            if not (i and j):
+                continue  # preserve both single-port identities
+            feature = u**i*v**j
+            if np.linalg.norm(feature) < .05:
+                continue
+            gains = feature @ residuals/(feature @ feature)
+            for k, gain in enumerate(gains):
+                if not 1e-4 < abs(gain) <= 4.:
+                    continue
+                residual = residuals[:, k]-feature*gain
+                error = observed-observed.mean(axis=1)[:, None]+residual[:, None]
+                if np.max(abs(error)) <= TOLERANCE:
+                    options.append(("interaction", bases[k], i, j, float(gain)))
+        if not options:
+            raise Unresolved("no_supported_extension")
+        return replace(self, candidates=tuple(options), revised_at=len(self.trials),
+                       key=digest(["revision.16", self.key, options]))
+
+    def ask(self, menu, *, rng=None, plan=False):
         if not self.candidates:
             raise Unresolved("all_refuted")
         rows = ports(menu)
@@ -115,7 +170,7 @@ class Contest:
         if not len(rows):
             raise Unresolved("empty_menu")
         predictions = predict_all(self.symbol, self.candidates, rows)
-        i = separate(predictions, TOLERANCE) if rng is None else int(rng.integers(len(rows)))
+        i = separate(predictions, TOLERANCE, plan=plan) if rng is None else int(rng.integers(len(rows)))
         return Question(self.key, tuple(rows[i].tolist()), tuple(predictions[i].tolist()))
 
     def answer(self, question, observation):
@@ -140,7 +195,7 @@ class Contest:
         return z, np.polynomial.polynomial.polyval(z, self.response)
 
     def audit(self, first, second):
-        if len(self.candidates) != 1 or not self.trials:
+        if len(self.candidates) != 1 or len(self.trials) <= self.revised_at:
             raise Unresolved("untested_or_ambiguous")
         origin, errors = self.origin, []
         for batch in (first, second):

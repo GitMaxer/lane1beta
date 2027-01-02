@@ -47,7 +47,8 @@ def prepare(world, variant="full", *, random_seed=0, book=None, donor=None):
         return run
     try:
         if donor is not None:
-            current = run.book.transfer(donor, axis, labels)
+            select = run.book.adapt if variant == "adaptive" else run.book.transfer
+            current = select(donor, axis, labels)
         else:
             current = form_theories(axis, labels, variant="full" if variant == "random" else variant)
         run.contest = current
