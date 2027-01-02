@@ -73,6 +73,9 @@ class FacetRanking:
     possible:tuple=()
     separated:str|None=None
     refusals:tuple=()
+    pairwise_eliminations:tuple=()
+    pairwise_comparisons:int=0
+    pairwise_status:str="not_requested"
     execution_permitted:bool=field(default=False,init=False)
 
 
@@ -87,11 +90,12 @@ class FacetBatch:
     execution_permitted:bool=field(default=False,init=False)
 
 
-def rank_observed_facets(body, *, namespace, spec, queries, candidates, weights=None):
+def rank_observed_facets(body, *, namespace, spec, queries, candidates, weights=None, refine_shared_query=False):
     """One bounded live read of the explicit canonical union.
     The caller must serialize this read against HKB writers. Every result
     retains both exact Frame digests and typed roles. No stored authority.
     """
+    if type(refine_shared_query)is not bool:raise ValueError('explicit pairwise refinement flag required')
     if type(body)is not KnowledgeBody or type(spec)is not RegionSpec:
         raise ValueError('typed current owner and local region required')
     if type(queries)is not tuple or not 1<=len(queries)<=64 or type(candidates)is not tuple or not 1<=len(candidates)<=4032:
@@ -154,9 +158,17 @@ def rank_observed_facets(body, *, namespace, spec, queries, candidates, weights=
         lo,hi,shared=facet_bounds(qx,values,weights=w)
         rows=tuple(sorted((FacetDistance(r.anchor,r.identity,float(l),float(h),int(n),sha,qsha,tuple(sorted(set(rp.frame.pins)|set(qr.frame.pins))),tuple(sorted({rp.roles,qr.roles})))for (r,(_,rp,sha)),l,h,n in zip(admitted,lo,hi,shared,strict=True)),key=lambda a:(a.lower,a.anchor)))
         best=min(r.upper for r in rows);possible=tuple(r.anchor for r in rows if r.lower<=best)
+        elim=(); comparisons=0; refine_status='not_requested'
+        if refine_shared_query:
+            from .shared_query_bounds import refine_possible
+            by_anchor={r.anchor:i for i,(r,_)in enumerate(admitted)}
+            rr=refine_possible(qx,values,tuple(by_anchor[k]for k in possible),weights=w)
+            possible=tuple(admitted[i][0].anchor for i in rr.possible)
+            elim=tuple((admitted[i][0].anchor,admitted[j][0].anchor,u)for i,j,u in rr.eliminations)
+            comparisons=rr.comparisons;refine_status=rr.status
         # A refusal anywhere in the explicitly declared inventory prevents a
         # complete ranking claim, even when admitted intervals separate.
         winner=possible[0]if len(possible)==1 and not refused else None
         status='partial_scope'if refused else 'separated_geometry'if winner else 'ambiguous_geometry'
-        results.append(FacetRanking(status,rows,possible,winner,tuple(refused)))
+        results.append(FacetRanking(status,rows,possible,winner,tuple(refused),elim,comparisons,refine_status))
     return FacetBatch(namespace,spec.labels,w,tuple(results),len(receipts),sum(r.frame.inspected for r in receipts.values()))

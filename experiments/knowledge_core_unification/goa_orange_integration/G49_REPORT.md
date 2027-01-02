@@ -19,7 +19,7 @@ machine arithmetic proof.
 External MHEALTH (480 observed motion windows; accelerated descriptors,
 simulated masks, 5/2/3 source actor splits, eight repeated seeded folds):
 110,592/110,592 HELD candidate numeric distances inside bounds; all 9,216
-true geometric winners retained. 600 separated winners, all correct;
+true geometric winners retained. 599 separated winners, all correct;
 loose [0,2] per missing facet 567/567. Full-source complete-case inventory
 would admit zero; normalized overlap/centroid-fill were much more decisive
 but made errors (e.g. low missing/no query missing 987 and 939 correct /
