@@ -13,13 +13,19 @@ from .test_cross_space import packet,witness
 
 def rectangular_world(seed=13,*,ds=6,dt=4,rank=2,nfit=18,ncal=6,nhold=12,
                       fit_cluster=1,cal_cluster=1,leak=False,cal_shift=False,
-                      rank_zero=False,noise=.025,scale=1.5):
+                      rank_zero=False,noise=.025,scale=1.5,low_intrinsic=False):
     rng=np.random.default_rng(seed)
     n=nfit+ncal+nhold
     x=rng.uniform(-.085,.085,(n,ds))
     if rank_zero:
         x[:]=0.
     U=np.linalg.qr(rng.normal(size=(ds,rank)))[0]
+    if low_intrinsic:
+        # Large explicit charts whose true common support is rank-limited.
+        # This is controlled geometry for transport size, not actual language.
+        latent=rng.uniform(-.18,.18,(n,rank))
+        x=latent@U.T+rng.normal(0.,.002,(n,ds))
+        if rank_zero:x[:]=0.
     V=np.linalg.qr(rng.normal(size=(dt,dt)))[0]
     Q=V[:,:rank].T
     t=rng.uniform(-.02,.02,dt)
@@ -29,7 +35,7 @@ def rectangular_world(seed=13,*,ds=6,dt=4,rank=2,nfit=18,ncal=6,nhold=12,
     y=z@Q+t+noise_values@V[:,rank:].T
     if cal_shift:y[nfit:nfit+ncal]+=.15*Q[0]
     source_labels=tuple(LABELS[:ds//2])
-    target_labels=tuple(LABELS[ds//2:ds//2+dt//2])
+    target_labels=tuple(LABELS[ds//2:ds//2+dt//2]) if (ds+dt)//2<=len(LABELS) else tuple(LABELS[:dt//2])
     entities=tuple(f"entity{i:04d}"for i in range(n))
     ids=(*entities,*(f"{ctx}:{i}"for ctx in ("source","target")for i in range(n)))
     body=KnowledgeBody(f"ranked-world-{seed}",ids,{"loc":("observer","object")})
