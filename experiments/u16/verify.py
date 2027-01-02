@@ -1,11 +1,11 @@
 """Recompute every stored row, comparison and counterexample offline."""
 import json
 from ..verify import check
-from . import study, controls, transfer, frontier, expansion, adaptation
+from . import study, controls, transfer, frontier, expansion, adaptation, novelty
 
 
 def verify():
-    for suite in (study, controls, transfer, frontier, expansion, adaptation):
+    for suite in (study, controls, transfer, frontier, expansion, adaptation, novelty):
         name = suite.__name__.rsplit(".", 1)[-1]
         stored = json.loads((study.ROOT/(name+".json")).read_text(encoding="utf-8"))
         fresh = json.loads(json.dumps(suite.run(), allow_nan=False))

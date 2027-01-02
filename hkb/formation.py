@@ -127,7 +127,7 @@ class Contest:
     origin: Origin
     key: str
     parent: str | None
-
+    peak: float
     revised_at: int = 0
 
     def revise(self):
@@ -174,7 +174,8 @@ class Contest:
         return Question(self.key, tuple(rows[i].tolist()), tuple(predictions[i].tolist()))
 
     def answer(self, question, observation):
-        if (observation.design != self.design or observation.target is not None or
+        if (question.version != self.key or observation.design != self.design or
+                observation.target is not None or
                 observation.rows != (question.point,) or self.ask([question.point]) != question):
             raise ValueError("unmatched or stale probe")
         origin = self.origin.separate(observation.origin)
@@ -206,7 +207,8 @@ class Contest:
             inferred = self.axis.project(batch.views)
             errors.append(tuple(rms(column-z) for column in inferred.T)+(rms(y-batch.target.outputs),))
         key = digest(["audited.16", self.key, first.key, second.key])
-        return Verdict(self, key, origin, tuple(errors))
+        peak = max(self.peak, *(abs(v) for b in (first, second) for v in b.target.outputs))
+        return Verdict(self, key, origin, tuple(errors), peak)
 
 
 @dataclass(frozen=True)
@@ -215,6 +217,13 @@ class Verdict:
     key: str
     origin: Origin
     errors: tuple
+    peak: float
+
+    def __post_init__(self):
+        if (len(self.errors) != 2 or any(len(row) != len(self.model.design.pairs)+1
+                for row in self.errors) or not np.isfinite(self.errors).all()
+                or np.min(self.errors) < 0 or self.peak < self.model.peak):
+            raise ValueError("invalid review")
 
     @property
     def passed(self):
@@ -250,4 +259,5 @@ def form(axis, calibration, *, variant="full", donor=None):
     key = digest(["formation.16", axis.key, vars(calibration.source), calibration.inputs,
                   calibration.outputs, parent, variant, vars(symbol), coordinate.weights,
                   response, candidates])
-    return Contest(axis.design, coordinate, symbol, response, candidates, (), origin, key, parent)
+    return Contest(axis.design, coordinate, symbol, response, candidates, (), origin, key, parent,
+                   max(map(abs, calibration.outputs)))
