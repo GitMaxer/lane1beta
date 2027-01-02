@@ -1,5 +1,6 @@
 """Chronological, independent regime checks for U16 and U17 rulings."""
 from dataclasses import dataclass
+from functools import lru_cache
 import numpy as np
 from .composition import ports
 from .core import digest
@@ -7,8 +8,18 @@ from .decomposition import propagate
 from .experimental import setting
 from .formation import TOLERANCE, Verdict
 from .living import Ruling, features
+from .feedback import Edition, projected
 from .panels import Origin
 from .validity import Sample
+
+
+@lru_cache(maxsize=256)
+def _feedback_table(network, setup, points):
+    # Only deterministic predictions are cached. No incoming observations.
+    table = np.column_stack([projected(network, setup, points, off)
+                             for off in (None, 0, 1, 2)])
+    table.setflags(write=False)
+    return table
 
 
 def hypotheses(ruling, points):
@@ -17,6 +28,9 @@ def hypotheses(ruling, points):
         z, base = ruling.model._infer(points)
         reverse = np.polynomial.polynomial.polyval(-z, ruling.model.response)
         return ("base", "reverse.0"), np.column_stack((base, reverse))
+    if isinstance(ruling, Edition):
+        table = _feedback_table(ruling.model.network, ruling.model.setup, tuple(points))
+        return ("base", "off.0", "off.1", "off.2"), table.copy()
     if not isinstance(ruling, Ruling):
         raise ValueError("unrecognized hypothesis")
     m = ruling.model
@@ -76,7 +90,7 @@ class Decision:
 
 class LiveMonitor:
     """Commit each decision before the next block. Never takes a test reader."""
-    def __init__(self, book, key, path, *, reserve=4, distinguish=False):
+    def __init__(self, book, key, path, *, reserve=4, distinguish=False, evidence=None):
         if type(reserve) is not int or reserve < 0 or type(distinguish) is not bool:
             raise ValueError("invalid adaptive policy")
         self.distinguish = distinguish
@@ -88,7 +102,8 @@ class LiveMonitor:
         self._future = _identity(ruling, self.path)
         if self._future & ruling.origin.subjects:
             raise ValueError("forecast overlaps training")
-        self._origin = ruling.origin
+        self._origin = ruling.origin if evidence is None else ruling.origin.separate(evidence)
+        book.require_sources(self._origin.groups)
         self._history = ()
         self._position = 0
         self._reserve = reserve
@@ -184,4 +199,24 @@ class LiveMonitor:
         self._history += (decision,)
         self._origin = origin
         self._position += size
+        return decision
+
+    def hold(self, block, size=1):
+        """Advance without a check, carrying forward only the last decision."""
+        if (not self.history or type(block) is not int or block != len(self.history)
+                or type(size) is not int or size < 1 or self._position+size > len(self.path)):
+            raise ValueError("a prior decision and a fresh block are required")
+        ruling = self.book.active(self.key)
+        self.book.require_sources(self._origin.groups)
+        previous = self.history[-1]
+        rows = self.path[self._position:self._position+size]
+        names, table = hypotheses(ruling, rows)
+        prediction = (0.,)*size
+        if previous.selected is not None:
+            i = names.index(previous.selected) if previous.selected != "offset" else 0
+            prediction = tuple((table[:, i]+previous.offset).tolist())
+        decision = Decision(block, (), (), (), names, previous.selected,
+                            rows, prediction, self._origin, previous.offset)
+        self._position += size
+        self._history += (decision,)
         return decision

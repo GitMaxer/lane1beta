@@ -162,3 +162,10 @@ class Edition:
                        [vars(o) for o in self.model.network.operators], self.model.parents,
                        self.model.inherited, self.errors, sorted(self.origin.groups),
                        sorted(self.origin.facts)])
+
+
+def projected(network, setup, points, disabled=None):
+    """Fixed scalar meter used for monitoring, separate from the decoded state."""
+    from .experimental import setting
+    rows = tuple(setting(x, y) for x, y in points)
+    return network.simulate(setup, rows, disabled=disabled) @ np.array([1., -.8, 1.1])

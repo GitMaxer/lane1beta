@@ -50,3 +50,4 @@ from .experimental import Setup as LivingSetup, setting
 from .living import LivingBook, discover as discover_system
 from .continuity import LiveMonitor
 from .evolutionary import TheoryHabitat, investigate as investigate_feedback
+from .foresight import Foresight, History as HazardHistory, learn_hazard
