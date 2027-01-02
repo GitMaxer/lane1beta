@@ -5,7 +5,7 @@ from hkb import Language, LanguageChallenge, Source
 from .grammar import assess, summarize
 
 
-def observation(seed, k):
+def observation(seed, k, *, evaluation=None, amplitude=1.45):
     rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(k,)))
     order = rng.permutation(2)
     bias, gain = rng.uniform(-.1, .1), rng.uniform(.25, .35)
@@ -21,11 +21,13 @@ def observation(seed, k):
     def block(n, span, noise):
         x = rng.uniform(-span, span, (n, 2))
         return x, truth(x)+rng.normal(0, noise, n)
-    args = (Source(f"cancel.{seed}.{k}"), block(48, 1.45 if 8 <= k < 12 else 1., .00015),
+    args = (Source(f"cancel.{seed}.{k}"), block(48, amplitude if 8 <= k < 12 else 1., .00015),
             (block(40, 1.05, .00015), block(40, 1.1, .00015)))
     hidden = block(256, 1.35, 0)
     # A single fixed noisy value for each menu entry, across both policies.
     if k != 12:
+        if evaluation is not None:
+            hidden = (evaluation, truth(evaluation))
         return args, hidden, None
     menu = rng.uniform(-1, 1, (256, 2))
     menu[:16, 0] = rng.choice([-1., 1.], 16)*rng.uniform(1.05, 1.6, 16)

@@ -5,7 +5,7 @@ from pathlib import Path
 from ..verify import check
 
 ROOT = Path(__file__).resolve().parents[2] / "evidence" / "u11"
-SERIES = ("paths", "mixtures", "grammar", "transfer", "challenge", "cancellation")
+SERIES = ("paths", "mixtures", "grammar", "transfer", "challenge", "extrapolation", "cancellation")
 
 
 def verify():

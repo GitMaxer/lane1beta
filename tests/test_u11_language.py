@@ -184,3 +184,14 @@ class DiscriminatingQuestions(unittest.TestCase):
         args, _ = task(11200, 0, 0)
         probe = replace(self.menu, read=lambda _: self.fail("unnecessary challenge"))
         self.assertFalse(self.lang.study(*args, challenge=probe).question)
+
+
+class ValidityRange(unittest.TestCase):
+    def test_local_fit_and_extrapolation_are_distinct(self):
+        from experiments.u11.extrapolation import trial
+        a, b = [trial(11900, span) for span in (1.45, 1.8)]
+        self.assertTrue(all(row["status"] == "conditional" and row["original"] < .003
+                            for row in (a, b)))
+        self.assertGreater(a["ranges"][-1]["rms"], .003)
+        self.assertLess(b["ranges"][-1]["rms"], .003)
+        self.assertGreater(b["tested"], a["tested"])
