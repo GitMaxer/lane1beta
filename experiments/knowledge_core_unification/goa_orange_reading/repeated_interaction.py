@@ -284,12 +284,16 @@ class RepeatedInteractionSession(LocalReadingSession):
         # Anchor arrays, vectors and context are not returned or stored on
         # self. Any later read_sequence must build a fresh source-current anchor.
         return SequenceBatch(tuple(out),needed,validation,qcount,"grouped" if grouped_qualification else "per_item",qused,qbytes)
+    def _query_certificate(self,anchor,query):
+        return delta_query(anchor,query)
+    def _anchor_bound(self,anchor,context,a,e):
+        return anchor_upper(anchor,context,a,e)
     def _subsequent(self,ctx,source_pages,offsets,blocks):
         has=any(z in ctx.selection for z,_,_ in offsets);query,ids,pairs,calls=self._queries(ctx,has);total=len(ids);slices=self.bank.layout.slices
         qnorm={i:np.linalg.norm(v)for i,v in query.items()}
         anchors=(blocks,) if isinstance(blocks,dict) else tuple(blocks)
         if not anchors:raise ValueError('at least one current anchor required')
-        contexts=tuple({i:delta_query(b[i],query[i])for i in ids}if has else {} for b in anchors)
+        contexts=tuple({i:self._query_certificate(b[i],query[i])for i in ids}if has else {} for b in anchors)
         qbytes=sum(b[i].query_bytes for b,c in zip(anchors,contexts)for i in c)
         maxdelta=min(max((d.relative_delta for d in c.values()),default=0.)for c in contexts)
         pages=[];ranks=[];ws=[];pair_arrays=[];rows=pth=local=0
@@ -298,7 +302,7 @@ class RepeatedInteractionSession(LocalReadingSession):
             for i in ids:
                 u=None
                 for b,c in zip(anchors,contexts):
-                    ub,lb=anchor_upper(b[i],c[i],a,e);local+=lb
+                    ub,lb=self._anchor_bound(b[i],c[i],a,e);local+=lb
                     u=ub if u is None else np.minimum(u,ub)
                 upper+=u
                 if i>=3:pair_uppers.append(u)
