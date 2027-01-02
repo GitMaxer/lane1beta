@@ -115,7 +115,7 @@ def evaluate(public,audit,meta,f,arms,commit,fit_ms):
                 elif out_rank==0:status="rank_zero_no_overlap"
                 elif coverage<.20:status="insufficient_cal_coverage"
                 elif np.max(ce[c])>1.5:status="cal_refused_no_retry"
-                elif a["name"]not in ("mean","dense_budget_mean","mean_sparse_basis")and gain<.05:status="no_cal_gain_over_mean"
+                elif a["name"]not in ("mean","dense_budget_mean","mean_sparse_basis")and not a["name"].startswith("mean_basis_")and gain<.05:status="no_cal_gain_over_mean"
                 else:status="numeric_candidate_only"
                 served=int(h.sum())if status=="numeric_candidate_only"else 0
                 rows.append(dict(seed=meta["seed"],device=meta["source"],activity=str(activity),

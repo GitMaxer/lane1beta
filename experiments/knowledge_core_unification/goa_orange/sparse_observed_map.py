@@ -30,6 +30,7 @@ class SparseFitScore:
     fraction:float
     loss:float
     loss_se:float
+    group_losses:tuple[float,...]=()
 
 @dataclass(frozen=True)
 class ObservedCoordinateProjection:
@@ -172,7 +173,7 @@ def fit_sparse_family(X,Y,g,blocks,*,sizes=(1,2,3),ranks=(1,2,3,4,6)):
         for r in rr:
             f=min(FRACTIONS,key=lambda f:float(np.mean(losses[ids,r,float(f)])))
             a=np.asarray(losses[ids,r,float(f)])
-            scores[ids,r]=SparseFitScore(ids,subsets[ids],r,float(f),float(a.mean()),float(a.std(ddof=1)/np.sqrt(len(a))))
+            scores[ids,r]=SparseFitScore(ids,subsets[ids],r,float(f),float(a.mean()),float(a.std(ddof=1)/np.sqrt(len(a))),tuple(map(float,a)))
     w=weights(g);xm,xs=moments(X,w);ym,ys=moments(Y,w);x=(X-xm)/xs;y=(Y-ym)/ys
     f=min(CHOICES,key=lambda f:float(np.mean(full_losses[f])));M,t=fit_ridge(x,y,g,f)
     # Strong simple FIT-only unsupervised and supervised block rankings.
