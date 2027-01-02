@@ -119,3 +119,74 @@ class TestQualifiedCatalog(unittest.TestCase):
             fail=dispatch(w,intent,budget=cap)
             self.assertLessEqual(fail.charged,cap)
             self.assertFalse(fail.execution_permitted)
+
+    def test_explicit_observation_does_not_hide_competing_law(self):
+        from .fact_dispatch import FactOnlyQuery
+        from .cognitive_menu import ObservationIntent
+        w,laws,pin,cat,q=self.fixture(True)
+        # Actual observed z is present, and laws with head h remain declared:
+        # observation-only h has no actual observation, never infer a value.
+        h=FactOnlyQuery('a','head','observed_fact_only')
+        for raw in (False,True):
+            x=dispatch(w,ObservationIntent(pin,cat,h,raw,laws if raw else None),
+                       budget=4096,hkb_binding=self.binding)
+            self.assertEqual(x.status,'observed_slot_missing')
+            self.assertEqual(x.result.competing_law_keys,('competitor','outer'))
+            self.assertFalse(x.result.logical_conclusion_qualified or x.execution_permitted)
+            low=dispatch(w,ObservationIntent(pin,cat,h,raw,laws if raw else None),
+                       budget=x.charged-1,hkb_binding=self.binding)
+            self.assertEqual(low.status,'unqualified')
+            self.assertFalse(low.result.competing_law_keys)
+
+    def test_nested_source_diagnostic_never_empirical_support(self):
+        from .test_nested_source_independence import fixture
+        from .cognitive_menu import NestedSourceIntent
+        w,laws,q=fixture(self.h)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        intent=NestedSourceIntent(pin,catalog,laws,q)
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'conditional_source_diagnostic')
+        self.assertTrue(x.result.verification.complete_negative_diagnostics)
+        self.assertTrue(x.result.qualified_candidates)
+        self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted or x.result.write_permitted)
+        low=dispatch(w,intent,budget=x.charged-1,hkb_binding=self.binding)
+        self.assertEqual(low.status,'unqualified')
+        self.assertFalse(low.result.qualified_candidates)
+        w,laws,q=fixture(self.h,head_conflict=True)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        conflict=dispatch(w,NestedSourceIntent(pin,catalog,laws,q),budget=100000,hkb_binding=self.binding)
+        self.assertEqual(conflict.status,'unqualified')
+        self.assertFalse(conflict.result.qualified_candidates)
+
+    def test_linear_recursive_only_predeclared_grammar(self):
+        from .benchmark_recursive_reasoning import fixture,S
+        from .cognitive_menu import RecursiveIntent
+        w,q,laws=fixture(self.h,5,[(0,1),(1,2),(2,3),(3,4)])
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        x=dispatch(w,RecursiveIntent(pin,laws,q,'linear_specialized'),budget=16384,hkb_binding=self.binding)
+        self.assertEqual(x.status,'conditional_derived')
+        self.assertTrue(x.result.complete)
+        self.assertFalse(x.execution_permitted or x.result.write_permitted)
+        low=dispatch(w,RecursiveIntent(pin,laws,q,'linear_specialized'),budget=x.charged-1,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete)
+        self.assertIsNone(low.result.result)
+
+    def test_proposition_topology_objective_not_source_support(self):
+        from .cognitive_menu import PropositionDiverseIntent
+        h=self.h
+        entities={a:'T' for a in ('a','b','c','d')}
+        facts=(h.Fact('ab','C','a','r','b','one'),
+               h.Fact('bc','C','b','r','c','one'),
+               h.Fact('ca','C','c','r','a','one'),
+               h.Fact('ad','C','a','r','d','other'))
+        w=h.Map(entities,(h.Role('r','T','T',False),),facts)
+        req=GraphRequest('owner',w.version,'C',('r',),subjects=('a','b','c'),expected_scope_version=w.scope_versions['C'])
+        intent=PropositionDiverseIntent(req,((('a','r','b'),3),(('b','r','c'),4),(('c','r','a'),5),(('a','r','d'),10)))
+        out=dispatch(w,intent,budget=4096)
+        self.assertEqual(out.status,'proposition_diverse_compatibility_witness')
+        self.assertEqual(out.result.objective,12)
+        self.assertTrue(out.independently_certified)
+        self.assertFalse(out.execution_permitted)
+        self.assertEqual(out.charged,out.work.extraction+out.result.work)
