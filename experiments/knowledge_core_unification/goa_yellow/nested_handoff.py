@@ -12,7 +12,7 @@ from .nested_reasoning import (NestedResult,NestedBudget,ProofNode,Claim,
                                verify_nested_replay,verify_nested_witnesses)
 from .extraction import ExtractionBudget
 from .goa_native import (SnapshotPin,FactPin,NativeBinding,ObservedLane,native_page_geometry,
-                         cue_bytes,_sha,MAX_STEPS,MAX_LANES,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY)
+                         cue_bytes,_sha,MAX_STEPS,MAX_LANES,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY,NativeInventoryQuote,quote_native_inventory)
 from .live_cut_guard import LIVE,FIXTURE,_int
 
 MAX_RECEIPTS=min(MAX_STEPS,MAX_LANES//3)
@@ -180,6 +180,7 @@ class DAGPreflight:
     envelope:DAGEnvelope
     cut:DAGCut
     steps:tuple[DAGNativeStep,...]
+    inventory_quote:NativeInventoryQuote|None=None
     @property
     def execution_permitted(self):return False
     @property
@@ -193,7 +194,7 @@ class NestedNativeGuard:
     pause and independently acquired source mapping. No scheduler is called.
     Ticket consumed once; consumption repeats proof and stock plan checks.
     """
-    def __init__(self,*,capture_current,authority,clock,owner,bank,view,allow_fixture=False,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY):
+    def __init__(self,*,capture_current,authority,clock,owner,bank,view,allow_fixture=False,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY,max_page_references=None):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         from ziwago.memory.native_knowledge_coordinates import CoordinateView
         if (not callable(capture_current) or authority is None or clock is None or owner is None or
@@ -201,7 +202,7 @@ class NestedNativeGuard:
             raise ValueError('exact independent owner/clock/source authority required')
         self.capture=capture_current;self.authority=authority;self.clock=clock;self.owner=owner;self.bank=bank;self.view=view
         self.fixture=allow_fixture;self.ticket=None;self.args=None;self.closed=False
-        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity
+        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity;self._page_reference_cap=max_page_references
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
     def _inventory_guard(self):
@@ -241,10 +242,11 @@ class NestedNativeGuard:
         env=resolve_envelope(world,result,laws,**kwargs);c=self._cut(world,env)
         if not c.same(before):raise ValueError('external DAG cut moved during proof qualification')
         if type(inputs) is not tuple or len(inputs)!=len(env.leaves):raise ValueError('all ordered leaf receipts require native lease')
+        quote=quote_native_inventory('nested',len(env.leaves),0,self._capacity,max_page_references=self._page_reference_cap)
         steps=[];used=set();used_pages=set();epoch=None
         for leaf,s,item in zip(env.leaves,c.sources,inputs):
             self._inventory_guard()
-            if (type(item) is not NativeDAGInput or type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or
+            if (type(item) is not NativeDAGInput or type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or type(item.lease.addresses) is not tuple or len(item.lease.addresses)!=3 or
                 (item.node,item.ordinal,item.binding.fact)!=(leaf.node,leaf.ordinal,leaf.fact) or
                 item.binding.tiles!=tuple((r,0) for r in ROLES) or item.binding.page_key in used_pages):raise ValueError('ambiguous/foreign/permuted leaf mapping')
             page=next((p for p in self.bank.pages if p.key==item.binding.page_key),None)
@@ -266,7 +268,7 @@ class NestedNativeGuard:
         for item,step in zip(inputs,steps):
             if self.view.validate(item.lease,owner=self.owner,bank=self.bank).fingerprint!=step.source.activation_source:raise ValueError('source changed during plan')
         if not c.same(self._cut(world,env)):raise ValueError('external DAG cut changed')
-        return DAGPreflight(env,c,tuple(steps))
+        return DAGPreflight(env,c,tuple(steps),quote)
 
     def issue(self,world,result,laws,inputs,**kwargs):
         if self.closed or self.ticket is not None:raise ValueError('one-use DAG guard')
@@ -280,5 +282,5 @@ class NestedNativeGuard:
         self.closed=True
         if old is None or ticket is not old:raise ValueError('foreign/replayed DAG ticket')
         fresh=self._preflight(*args)
-        if not old.cut.same(fresh.cut) or old.envelope!=fresh.envelope or old.steps!=fresh.steps:raise ValueError('DAG handoff changed or ABA')
+        if not old.cut.same(fresh.cut) or old.envelope!=fresh.envelope or old.steps!=fresh.steps or old.inventory_quote!=fresh.inventory_quote:raise ValueError('DAG handoff changed or ABA')
         return fresh

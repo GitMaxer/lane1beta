@@ -38,6 +38,47 @@ def bounded_native_capacity(bank,limit=MAX_NATIVE_PREFLIGHT_CAPACITY,*,expected=
     return capacity
 
 
+@dataclass(frozen=True, slots=True)
+class NativeInventoryQuote:
+    """Upper bound for stock pages tuple materialization in ONE preflight
+    pass, for the current independently audited stock call graph only.
+    Excludes external callbacks, CPU sort/hash/geometry cost, and physical work.
+    """
+    adapter: str
+    leaves: int
+    roles_per_leaf: int
+    selected_receipts: int
+    bank_capacity: int
+    pages_getter_calls_upper: int
+    page_references_upper: int
+
+
+def quote_native_inventory(adapter, leaves, selected_receipts, capacity, *, max_page_references=None):
+    """Bound exact three-role plans without enumerating the bank.
+    For pinned stock, validate=R lookups and plan_role_read<=4R:
+    initial/final validate plus per-role page and field. R=3.
+    Nested 1+R+4R+R=19 per leaf; external 1+selected receipt;
+    recursive 2+R+4R+R=20+selected receipt. Stock getter sorts/materializes
+    every page, <= declared capacity under stock acquire/restore invariants.
+    """
+    if (type(leaves) is not int or not 1<=leaves<=MAX_LANES//3 or
+            type(selected_receipts) is not int or not 0<=selected_receipts<=leaves or
+            type(capacity) is not int or not 1<=capacity<=MAX_NATIVE_PREFLIGHT_CAPACITY or
+            (max_page_references is not None and
+             (type(max_page_references) is not int or not 0<=max_page_references<=MAX_INT))):
+        raise ValueError('bounded native inventory quote shape or cap required')
+    if adapter=='nested':
+        if selected_receipts:raise ValueError('external association callback work excluded from nested quote')
+        calls=leaves*19
+    elif adapter=='external_association':calls=leaves+selected_receipts
+    elif adapter=='recursive_association':calls=leaves*20+selected_receipts
+    else:raise ValueError('unknown pinned native inventory quote adapter')
+    quote=NativeInventoryQuote(adapter,leaves,3,selected_receipts,capacity,calls,calls*capacity)
+    if max_page_references is not None and quote.page_references_upper>max_page_references:
+        raise ValueError('native page-reference materialization quote exceeds caller cap')
+    return quote
+
+
 def _name(x: str) -> str:
     if type(x) is not str or not x.strip() or '\x00' in x or len(x.encode()) > 256:
         raise ValueError("bounded opaque identity required")

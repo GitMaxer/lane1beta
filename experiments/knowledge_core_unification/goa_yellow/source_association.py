@@ -8,7 +8,7 @@ search, geometry construction, acquisition, physical run, or HKB write.
 """
 from dataclasses import dataclass
 from .nested_handoff import DAGEnvelope,DAGLeaf,DAGSource,DAGCut,NativeDAGInput,MAX_RECEIPTS
-from .goa_native import FactPin,NativeBinding,_sha,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY
+from .goa_native import FactPin,NativeBinding,_sha,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY,NativeInventoryQuote,quote_native_inventory
 from .live_cut_guard import LIVE,FIXTURE,_int
 from .selected_acquisition_lane import SelectedAcquisition,require_selected_lane_authority,verify_association_selected_lane
 
@@ -60,6 +60,7 @@ class AssociationAdmission:
     groups:tuple[tuple[str,tuple[str,...]],...]
     # Number of groups is descriptive, not statistical independence.
     independent_evidence_qualified:bool=False
+    inventory_quote:NativeInventoryQuote|None=None
     @property
     def execution_permitted(self):return False
     @property
@@ -81,14 +82,14 @@ class ExternalAssociationAdapter:
     Repeated HKB independence groups are retained with all observed rows;
     reused physical event/page/receipt across distinct leaf rows refuses.
     """
-    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False,authenticate_selected=None,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY):
+    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False,authenticate_selected=None,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY,max_page_references=None):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         if (not callable(read_batch) or not callable(authenticate_acquisition) or authority is None or
                 clock is None or owner is None or type(bank) is not NativeKnowledgeCore or type(allow_fixture) is not bool):
             raise ValueError('external acquisition owner and observer authority required')
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
         self._owner=owner;self._bank=bank;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
-        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity
+        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity;self._page_reference_cap=max_page_references
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
     def _inventory_guard(self):
@@ -124,6 +125,9 @@ class ExternalAssociationAdapter:
                 env.law_authority_qualified is not True or type(inputs) is not tuple or len(inputs)!=len(env.leaves)):
             raise ValueError('bounded qualified complete leaf envelope required')
         b=self._checked_batch(world,env)
+        quote=quote_native_inventory('external_association',len(env.leaves),
+                  sum(getattr(row,'selected_acquisition',None) is not None for row in b.rows),
+                  self._capacity,max_page_references=self._page_reference_cap)
         # Bounded by number of requested leaf receipts. Bank.pages is stock
         # API; no copied global HKB or geometry index retained here.
         ids=set();pages=set();events=set();receipts=set();observations=set();groups={};sources=[]
@@ -131,7 +135,7 @@ class ExternalAssociationAdapter:
             self._inventory_guard()
             if (type(leaf) is not DAGLeaf or type(row) is not AssociationRow or type(item) is not NativeDAGInput or
                 type(row.fact) is not FactPin or type(row.native) is not DAGSource or type(row.acquisition_event) is not Event or
-                type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or
+                type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or type(item.lease.addresses) is not tuple or len(item.lease.addresses)!=3 or
                 (leaf.node,leaf.ordinal,leaf.fact)!=(row.leaf_node,row.leaf_ordinal,row.fact) or
                 (item.node,item.ordinal,item.binding.fact)!=(leaf.node,leaf.ordinal,leaf.fact)):
                 raise ValueError('source association missing/permuted/foreign leaf')
@@ -167,7 +171,7 @@ class ExternalAssociationAdapter:
         fresh=self._checked_batch(world,env)
         if not b.same(fresh):raise ValueError('external source association cut moved during authentication')
         cut=DAGCut(b.origin,b.authority,b.clock,world,b.owner,b.bank,b.epoch,b.tick,b.cortex_tick,b.snapshot,b.bank_revision,b.envelope_seal,tuple(sources))
-        return AssociationAdmission(cut,b,len(sources),tuple((k,tuple(v)) for k,v in groups.items()))
+        return AssociationAdmission(cut,b,len(sources),tuple((k,tuple(v)) for k,v in groups.items()),inventory_quote=quote)
 
     def bind_capture(self,world,env,inputs):
         """One guard-local capture; exact full external batch must stay unchanged.

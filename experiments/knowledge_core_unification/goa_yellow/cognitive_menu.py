@@ -38,6 +38,10 @@ from .relaxed_cover_interval import qualified_relaxed_interval
 from .hard_relaxed_cover import qualified_hard_interval
 from .disjoint_hard_cover import qualified_disjoint_interval
 from .focus_topk import qualified_focus_topk,MODES as FOCUS_MODES
+from .source_set_topk import qualified_source_set_topk,MODES as SOURCE_SET_MODES
+from .navigation_multirole import MultiRoleNavigationIntent,MultiRoleBudget,read_multirole_navigation
+from .nested_source_cuts import CutBudget,minimal_source_cuts
+from .evidence_source_sequence import EvidenceOffer,plan_evidence_sequence
 from .clarification_depth_sequence import DepthOffer,clarify_depth_sequence
 from .hypothesis_refinement import RefinementBudget,Refinement,refine
 from .navigation_clarification import AuthorizedQuestion,ClarificationBudget,clarify_navigation
@@ -210,6 +214,80 @@ class HypothesisRefinementIntent:
                 or self.method not in ('restart','greedy','static_cost','prior_cost','prior_impact','prior_impact_light')
                 or self.prior is not None and type(self.prior) is not Refinement):
             raise ValueError('bounded current competing direct path task required')
+
+
+@dataclass(frozen=True)
+class MultiRoleReadIntent:
+    """One exact selected candidate batch, explicit separate observed roles."""
+    task:MultiRoleNavigationIntent
+    method:str='union'
+    limits:MultiRoleBudget=MultiRoleBudget()
+
+    def __post_init__(self):
+        if type(self.task) is not MultiRoleNavigationIntent or type(self.limits) is not MultiRoleBudget or self.method not in ('union','per_role'):
+            raise ValueError('explicit bounded multi-role current read required')
+
+
+@dataclass(frozen=True)
+class SourceCutsIntent:
+    """Minimal diagnostic exclusions, not deletion or source reliability."""
+    pin:CatalogPin
+    catalog:LawCatalog
+    laws:tuple
+    query:Query
+    target:str
+    exclusions:tuple=()
+    protected_groups:tuple=()
+    head_group:str|None=None
+    pairwise_distinct_leaves:bool=False
+    limits:CutBudget=CutBudget()
+    method:str='symbolic'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog or type(self.laws) is not tuple
+                or type(self.query) is not Query or self.query.object is not None or type(self.target) is not str or not self.target
+                or type(self.exclusions) is not tuple or type(self.protected_groups) is not tuple
+                or self.head_group is not None and (type(self.head_group) is not str or not self.head_group)
+                or type(self.pairwise_distinct_leaves) is not bool or type(self.limits) is not CutBudget
+                or self.method not in ('symbolic','exhaustive')):
+            raise ValueError('bounded current source-cut diagnostic required')
+
+
+@dataclass(frozen=True)
+class EvidenceSequenceIntent:
+    """Caller requests intermediate source diagnostics/frontier stages."""
+    pin:CatalogPin
+    laws:tuple
+    query:Query
+    offers:tuple
+    exclusions:tuple=()
+    pairwise_distinct_leaves:bool=False
+    mode:str='projected_shared_frontier'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple or type(self.query) is not Query
+                or self.query.object is not None or type(self.offers) is not tuple or not 1<=len(self.offers)<=8
+                or any(type(x) is not EvidenceOffer for x in self.offers) or type(self.exclusions) is not tuple
+                or type(self.pairwise_distinct_leaves) is not bool
+                or self.mode not in ('shared_frontier','repeated_frontier','projected_shared_frontier','projected_repeated_frontier')
+                or self.pairwise_distinct_leaves and self.mode.startswith('projected')):
+            raise ValueError('explicit bounded current evidence stage sequence required')
+
+
+@dataclass(frozen=True)
+class FocusSourceTopKIntent:
+    """Distinct (object, exact source-label set) structural alternatives."""
+    request:GraphRequest
+    focus:tuple
+    top_k:int=5
+    method:str='topology_heap'
+
+    def __post_init__(self):
+        if (type(self.request) is not GraphRequest or type(self.focus) is not tuple or len(self.focus)!=2
+                or any(type(x) is not str or not x for x in self.focus)
+                or self.focus[0] not in self.request.subjects or self.focus[1] not in self.request.roles
+                or type(self.top_k) is not int or not 1<=self.top_k<=16 or self.method not in SOURCE_SET_MODES):
+            raise ValueError('explicit current focused conflict and source-set rank required')
 
 
 @dataclass(frozen=True)
@@ -586,6 +664,18 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,HypothesisRefinementIntent):
         p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
         purpose='current_competing_path_hypotheses'
+    elif isinstance(intent,MultiRoleReadIntent):
+        req=intent.task.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='observed_selected_multirole_alternatives'
+    elif isinstance(intent,SourceCutsIntent):
+        p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='minimal_conditional_source_exclusion_cuts'
+    elif isinstance(intent,EvidenceSequenceIntent):
+        p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='conditional_evidence_stage_sequence'
+    elif isinstance(intent,FocusSourceTopKIntent):
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='focused_competing_object_source_set_hypotheses'
     elif isinstance(intent,FocusTopKIntent):
         req=intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='focused_competing_structural_hypotheses'
@@ -679,6 +769,31 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         r=op(hkb_binding,world,intent.task,navigation,budget=cap,policy=intent.policy)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work,
                                cost_scope='pooled_selected_batch_and_independent_logical_reads')
+    if isinstance(intent,MultiRoleReadIntent):
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        r=read_multirole_navigation(hkb_binding,world,intent.task,navigation,budget=cap,method=intent.method,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_complete_geometry_and_independent_role_slots')
+    if isinstance(intent,SourceCutsIntent):
+        if navigation is not None:raise ValueError('source exclusion diagnostic requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=minimal_source_cuts(world,intent.query,target=intent.target,binding=hkb_binding,catalog=intent.catalog,
+                              pin=intent.pin,laws=intent.laws,total_work_units=cap,cut_budget=intent.limits,
+                              caller_exclusions=intent.exclusions,protected_groups=intent.protected_groups,
+                              head_group=intent.head_group,pairwise_distinct_leaves=intent.pairwise_distinct_leaves,method=intent.method)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work,
+                               cost_scope='pooled_current_source_cut_dual_and_independent_requalification')
+    if isinstance(intent,EvidenceSequenceIntent):
+        if navigation is not None:raise ValueError('evidence sequence requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=plan_evidence_sequence(hkb_binding,world,intent.query,pin=intent.pin,laws=intent.laws,offers=intent.offers,
+                                 total_work_units=cap,caller_exclusions=intent.exclusions,
+                                 pairwise_distinct_leaves=intent.pairwise_distinct_leaves,mode=intent.mode)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_evidence_sequence_independent_final_replay')
     if isinstance(intent,ClarificationSequenceIntent):
         if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
@@ -841,17 +956,17 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                pair_evidence=f,view_verification=verified,
                                cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_current_cardinality_topology_independent_audit' if isinstance(intent,CardinalityIntent) else 'pooled_current_maximal_topology_independent_audit' if isinstance(intent,MaximalTopologyIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
                                audit_receipt=audit_receipt,group_audit_receipt=group_audit)
-    if isinstance(intent,FocusTopKIntent) and navigation is not None:raise ValueError('focused structural hypothesis requires explicit subject')
+    if isinstance(intent,(FocusTopKIntent,FocusSourceTopKIntent)) and navigation is not None:raise ValueError('focused structural hypothesis requires explicit subject')
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if purpose=='compatibility_interval' and intent.solver in ('incremental_partition','hybrid_three') and (not isinstance(hkb_binding,HKBReadBinding) or build_mode not in ('exact','selected') or audit_mode!='metered'):
         return finish('refused','partition_requires_actual_binding_and_current_metered_pair_graph')
-    if purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses') and (type(hkb_binding) is not HKBReadBinding
+    if purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses','focused_competing_object_source_set_hypotheses') and (type(hkb_binding) is not HKBReadBinding
             or not _binding_current(hkb_binding) or type(world) is not hkb_binding.map_type or audit_mode!='metered'):
         return finish('refused','relaxed_interval_requires_actual_binding_and_current_metered_audit')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') or purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses') else 128
+    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') or purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses','focused_competing_object_source_set_hypotheses') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -880,8 +995,9 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                out if out.ok else None,view.view_digest,relation_work=charged,
                                independently_certified=out.independently_optimal,query_view=view,
                                cost_scope='pooled_current_relaxed_interval_independent_audit')
-    if isinstance(intent,FocusTopKIntent):
-        out=qualified_focus_topk(world,view,vb,owner=owner,total_budget=cap-work.total,
+    if isinstance(intent,(FocusTopKIntent,FocusSourceTopKIntent)):
+        op=qualified_source_set_topk if isinstance(intent,FocusSourceTopKIntent) else qualified_focus_topk
+        out=op(world,view,vb,owner=owner,total_budget=cap-work.total,
                                  focus=intent.focus,top_k=intent.top_k,mode=intent.method)
         charged=work.total+out.work
         if charged>cap:raise AssertionError('focus top-k cap')
