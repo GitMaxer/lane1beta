@@ -18,7 +18,20 @@ def world(seed=11,n=12,mode='easy',blocks=3):
             # All coordinates well inside the simplex. q near +x vertex.
             x=np.zeros((3,2));x[:,0]=.31
             if i>0:
-                x[:,0]+=(rng.uniform(-.01,.01)if i==1 else (-.60+rng.uniform(-.01,.01))if mode=='easy' and j==0 else -.60 if mode=='misleading' and ((i==1 and j>0)or(i>2 and j==0)) else -.10 if mode=='misleading' and i==2 else rng.uniform(-.23,-.025))
+                if mode=='easy':
+                    delta=rng.uniform(-.01,.01)if i==1 else (-.60+rng.uniform(-.01,.01))if j==0 else rng.uniform(-.23,-.025)
+                elif mode=='hard':
+                    # All base distances nearly indistinguishable; later
+                    # blocks carry the separation, not a preselected base win.
+                    delta=-.02 if j==0 else -.01 if i==1 else rng.uniform(-.23,-.10)
+                elif mode=='misleading':
+                    # Decoy is best in base but worst in both suffix roles.
+                    # Candidate two is the deliberately distinct full winner.
+                    if i==1:delta=0. if j==0 else -.60
+                    elif i==2:delta=-.12 if j==0 else -.01
+                    else:delta=rng.uniform(-.18,-.08)if j==0 else rng.uniform(-.45,-.20)
+                else:raise ValueError('unknown fixture regime')
+                x[:,0]+=delta
             for g in range(2):
                 body.write(witness(c,f'{c}:{k}',k,x.ravel(),f'{c}:{k}:{g}',labels=labels,source=f'{c}:{k}:{g}'))
             p=packet(c,f'{c}:{k}');f=body.read(p);req.append(FacetRequest(f.anchor,f.identity,p))
@@ -55,5 +68,7 @@ def test_adverse_base_and_exact_complete_baseline():
         full=refine_roles(b,namespace=ns,blocks=z,budget=39,policy='fixed')
         lazy=refine_roles(b,namespace=ns,blocks=z,budget=39)
         assert lazy.separated_candidate==full.separated_candidate
+        assert lazy.hkb_calls>15+2
+        if m=='misleading':assert full.separated_candidate==z[0].candidates[1].anchor
         if lazy.separated_candidate:
             assert lazy.possible==(full.separated_candidate,)

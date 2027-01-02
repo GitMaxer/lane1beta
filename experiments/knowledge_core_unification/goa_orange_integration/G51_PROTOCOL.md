@@ -24,3 +24,12 @@ bytes, numeric bound matrix bytes, wall CPU shared host, oracle separation,
 unknown/stale/refusal. New external numeric diagnostic on actual motion
 descriptors with simulated reads, predeclared fixed chest/ankle/arm initial
 roles and actor split, no fixture witnesses claimed on external data.
+
+Fixture audit correction before external held evaluation: initial helper's
+nested conditional gave candidate one the same near-query offset in all
+regimes, so the intended misleading case was not actually misleading and
+hard base still separated. Discard that initial performance run; corrected
+explicit branches enforce identical base distances in hard and a genuinely
+false base winner in misleading. New tests assert distinct full winner and
+more-than-minimum reads in both adverse cases. No algorithm or real-data
+selection changed.
