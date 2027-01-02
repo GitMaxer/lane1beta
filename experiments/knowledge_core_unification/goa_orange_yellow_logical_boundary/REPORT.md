@@ -46,3 +46,14 @@ verifier injection, explicit fail closed on replacement. This is a normal
 API contract, not a sandbox against malicious Python introspection.
 Forged SimpleNamespace and post-load function replacement refused before
 source read; 3/3 tests current, valid replay outcome unchanged.
+
+Second independent review also showed a self-consistent caller-constructed
+exact HKBReadBinding dataclass could substitute executable code without
+going through Yellow's pinned binder. This did not create an incorrect
+observed-only endpoint in the reproduced case (law read not invoked), but
+violated exact upstream-source provenance. The pinned capability now
+creates a single binding itself through the actual Yellow binder against
+the loaded HKB read, stores the exact object, code identities/currentness,
+and refuses any replacement binding (even exact-type self-consistent).
+Verifier capability frozen; original read function/code and binding
+currentness checked before source I/O. 4/4 current tests.

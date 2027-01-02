@@ -51,3 +51,21 @@ def test_no_arbitrary_verifier_or_postload_replacement():
         bad=sess.evaluate(body,w,req,t,n)
         assert bad.status=='yellow_verifier_contract_failure'and bad.orange_calls==0 and not bad.conditional_values
     finally:m['logical_alternatives'].read_logical_alternatives=original
+
+def test_no_caller_assembled_exact_type_binding():
+    from dataclasses import replace
+    from types import FunctionType
+    from .witness import yellow_fixture,DetachedScopeSession,orange_fixture
+    import pytest
+    h=os.environ.get('G59_HKB_CORE');y=os.environ.get('G59_YELLOW_SOURCE')
+    if not h or not y:pytest.skip('independently supplied exact GY17/HKB source required')
+    h,m,_=load_pinned(h,y);body,z=orange_fixture(23123,n=2,mode='easy');w,b,t,n=yellow_fixture(h,m,'same')
+    pairs=tuple((x.anchor,k)for x,k in zip(z[0].candidates,('a','b'),strict=True))
+    other=m['hkb_direct'].bind_hkb_read(h.read)
+    assert other is not b and type(other)is type(b)
+    with pytest.raises(ValueError):DetachedScopeSession(body,w,pairs,m['_verifier'],other)
+    def fake(*args,**kwargs):raise AssertionError('unapproved read')
+    fn=FunctionType(fake.__code__,h.read.__globals__)
+    forged=replace(b,read_fn=fn,code_pins=(fn.__code__,*b.code_pins[1:]))
+    assert m['hkb_direct']._binding_current(forged) # self-consistent caller pins insufficient
+    with pytest.raises(ValueError):DetachedScopeSession(body,w,pairs,m['_verifier'],forged)

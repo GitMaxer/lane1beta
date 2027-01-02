@@ -13,22 +13,44 @@ PINS=json.loads((Path(__file__).parent/'SOURCE_PINS.json').read_text())
 
 _ISSUER=object()
 
+@dataclass(frozen=True,init=False)
 class _PinnedYellowVerifier:
-    __slots__=('_issuer','module','read','result_type','task_type','navigation_type','binding_type','map_type')
+    _issuer:object
+    module:object
+    read:object
+    read_code:object
+    result_type:type
+    task_type:type
+    navigation_type:type
+    binding_type:type
+    map_type:type
+    hkb_module:object
+    hkb_read:object
+    binding:object
+    binding_current:object
+    binding_current_code:object
     def __init__(self,issuer,h,m):
         if issuer is not _ISSUER:raise ValueError('verified pinned module capability required')
-        self._issuer=issuer;self.module=m['logical_alternatives'];self.read=self.module.read_logical_alternatives
-        self.result_type=self.module.LogicalAlternatives;self.task_type=self.module.LogicalAlternativeTask
-        self.navigation_type=m['extraction'].NavigationBatch;self.binding_type=m['hkb_direct'].HKBReadBinding;self.map_type=h.Map
+        api=m['logical_alternatives'];direct=m['hkb_direct']
+        # Bind the actual loaded upstream read once using Yellow's own
+        # executable/source verification, never accept a caller-assembled
+        # HKBReadBinding dataclass as that capability.
+        binding=direct.bind_hkb_read(h.read)
+        fields=dict(_issuer=issuer,module=api,read=api.read_logical_alternatives,read_code=api.read_logical_alternatives.__code__,
+                    result_type=api.LogicalAlternatives,task_type=api.LogicalAlternativeTask,navigation_type=m['extraction'].NavigationBatch,
+                    binding_type=direct.HKBReadBinding,map_type=h.Map,hkb_module=h,hkb_read=h.read,binding=binding,
+                    binding_current=direct._binding_current,binding_current_code=direct._binding_current.__code__)
+        for k,v in fields.items():object.__setattr__(self,k,v)
     def current(self):
         # Source bytes verified at loader; reject replacing the actual
-        # imported function/module through ordinary caller API. This is
-        # a research contract, not a sandbox against malicious Python.
+        # imported function/module, or presenting a caller-constructed
+        # binding. This is a research contract, not a Python sandbox.
         return (self._issuer is _ISSUER and sys.modules.get(self.module.__name__)is self.module
-                and self.module.read_logical_alternatives is self.read
-                and self.module.LogicalAlternatives is self.result_type
-                and self.module.LogicalAlternativeTask is self.task_type)
-
+                and self.module.read_logical_alternatives is self.read and self.read.__code__ is self.read_code
+                and self.module.LogicalAlternatives is self.result_type and self.module.LogicalAlternativeTask is self.task_type
+                and self.hkb_module.read is self.hkb_read and self.binding.read_fn is self.hkb_read
+                and self.binding.map_type is self.map_type and self.binding.source_sha256==PINS['hkb_core_sha256']
+                and self.binding_current.__code__ is self.binding_current_code and self.binding_current(self.binding))
 
 def load_pinned(hkb_path,yellow_folder):
     hp=Path(hkb_path);folder=Path(yellow_folder).resolve()
@@ -73,7 +95,7 @@ class BoundaryResult:
 class DetachedScopeSession:
     """Fixture diagnostic, explicit inventory pairing only; no source join."""
     def __init__(self,body,world,pairs,verifier,binding):
-        if type(verifier)is not _PinnedYellowVerifier or not verifier.current()or type(binding)is not verifier.binding_type or type(world)is not verifier.map_type:raise ValueError('exact pinned Yellow verifier/binding/Map required')
+        if type(verifier)is not _PinnedYellowVerifier or not verifier.current()or type(binding)is not verifier.binding_type or binding is not verifier.binding or type(world)is not verifier.map_type:raise ValueError('exact pinned Yellow verifier/binding/Map required')
         self.body=body;self.world=world;self._verifier=verifier;self._binding=binding
         if type(pairs)is not tuple or not 1<=len(pairs)<=256 or any(type(p)is not tuple or len(p)!=2 for p in pairs):raise ValueError('bounded explicit caller enumeration required')
         for a,s in pairs:_bounded_name(a);_bounded_name(s)
@@ -82,7 +104,7 @@ class DetachedScopeSession:
     def evaluate(self,body,world,req,task,nav,*,budget=100000):
         if body is not self.body or world is not self.world:return BoundaryResult('foreign_or_new_owner_snapshot')
         verifier=self._verifier
-        if type(verifier)is not _PinnedYellowVerifier or not verifier.current()or type(self._binding)is not verifier.binding_type or type(task)is not verifier.task_type or type(nav)is not verifier.navigation_type:return BoundaryResult('yellow_verifier_contract_failure')
+        if type(verifier)is not _PinnedYellowVerifier or not verifier.current()or type(self._binding)is not verifier.binding_type or self._binding is not verifier.binding or type(task)is not verifier.task_type or type(nav)is not verifier.navigation_type:return BoundaryResult('yellow_verifier_contract_failure')
         if type(req)is not RoleBatchRequest or type(req.blocks)is not tuple or not req.blocks:raise ValueError('explicit current role request')
         expected={a for a,_ in self.pairs};subjects={s for _,s in self.pairs}
         if {r.anchor for r in req.blocks[0].candidates}!=expected:return BoundaryResult('explicit_orange_inventory_mismatch')
@@ -104,7 +126,7 @@ class DetachedScopeSession:
         return BoundaryResult('detached_conditional_agreement',conditional_values=y.invariant_conditional_values,**args)
 
 def yellow_fixture(h,m,kind):
-    api=m['logical_alternatives'];ex=m['extraction'];lc=m['law_catalog'];binding=m['hkb_direct'].bind_hkb_read(h.read)
+    api=m['logical_alternatives'];ex=m['extraction'];lc=m['law_catalog'];binding=m['_verifier'].binding
     roles=(h.Role('head','T','T',kind=='conflict'),)
     rows=[('a','head','x','source1'),('b','head','x' if kind=='same'else 'y','source2')]
     if kind=='conflict':rows.append(('a','head','y','source3'))
