@@ -74,7 +74,7 @@ def held(records,gate):
     for p in gate['panels']:
         z=simplex(data,np.asarray(p['mean']),np.asarray(p['std'])).reshape(-1,3,3,3);models={k:model_read(v)for k,v in p['models'].items()}
         rows=evaluate(z,actor,activity,p['held'],p['omitted'],p['seed'],p['base'],models,np.asarray(p['ratios']),'HELD');s=aggregate(rows)
-        panels.append(dict(seed=p['seed'],base=DEVICES[p['base']],held=p['held'],selected=p['selected'],control=p['control'],candidate=p['candidate'],cal_gain=p['cal_gain'],held=s,held_actors=rows))
+        panels.append(dict(seed=p['seed'],base=DEVICES[p['base']],held_people=p['held'],selected=p['selected'],control=p['control'],candidate=p['candidate'],cal_gain=p['cal_gain'],held=s,held_actors=rows))
     out={}
     for label in ('all',*DEVICES):
         rr=[p for p in panels if label=='all'or p['base']==label]
