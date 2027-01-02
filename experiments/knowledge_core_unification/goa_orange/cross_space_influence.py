@@ -16,6 +16,7 @@ from .cross_space import Atlas,RegionSpec,extract,_sha
 from .cross_space_ranked import RankedAtlasMap,coalesce_groups,project_ranked_current
 from .reduced_rank_interspace import fit_family
 from .chart_influence import ReliabilityGate,calibrate_gate
+from .exact_scope import owner_matches,point_manifest,exact_atlas_equal,exact_atlas_sha
 
 @dataclass(frozen=True)
 class RankedInfluence:
@@ -73,10 +74,12 @@ def _spec_signature(spec):
     return spec.key,spec.scope,spec.context,spec.time,spec.labels
 
 def _point_signature(point):
-    return (point.anchor,point.identity,point.coordinate,tuple((r.packet,r.frame.wire())for r in point.evidence))
+    return point_manifest(point)
 
 @dataclass(frozen=True)
 class InfluenceCertificate:
+    namespace:str
+    cal_exact_sha:str
     map_digest:str
     support_digest:str
     cal_atlas:Atlas
@@ -89,11 +92,15 @@ class InfluenceCertificate:
     direction_support:tuple[float,...]
     span_support:float
     fit_group_count:int
+    _owner:object=field(repr=False,compare=False)
     execution_permitted:bool=field(default=False,init=False)
+
+    def __reduce__(self):
+        raise TypeError("in-process source-current certificate; re-certify after owner restore")
 
     @property
     def digest(self):
-        return _sha(encode(dict(version="goa.ranked-influence.v1",map=self.map_digest,
+        return _sha(encode(dict(version="goa.ranked-influence.v2",namespace=self.namespace,cal_exact_sha=self.cal_exact_sha,map=self.map_digest,
             support=self.support_digest,cal=self.cal_atlas.digest,anchors=self.cal_anchors,
             gate=asdict(self.gate),tolerance=self.tolerance,min_cal_groups=self.min_cal_groups,
             max_failure=self.max_failure,min_direction_support=self.min_direction_support,
@@ -110,7 +117,7 @@ class InfluenceQualification:
     span_support:float|None=None
     execution_permitted:bool=field(default=False,init=False)
 
-def _compute(m,cal,anchors,source_atlas,*,tolerance,min_cal_groups,max_failure,min_direction_support):
+def _compute(m,cal,anchors,source_atlas,*,owner,tolerance,min_cal_groups,max_failure,min_direction_support):
     # Explicit same typed chart domains, not unrelated data projected into
     # a convenient basis. The calibration scope is exactly the named rows.
     a,b=(cal.region(r.spec.key)for r in (m.source_support,m.target_support))
@@ -146,9 +153,9 @@ def _compute(m,cal,anchors,source_atlas,*,tolerance,min_cal_groups,max_failure,m
     error=np.linalg.norm(X@m.map.P-measured,axis=1)
     gate=calibrate_gate(score,error,cg,tolerance=tolerance,min_groups=min_cal_groups,max_failure=max_failure)
     if gate.threshold is None:return gate.status,None,model
-    c=InfluenceCertificate(m.digest,m.support_digest,cal,anchors,gate,float(tolerance),
+    c=InfluenceCertificate(cal.namespace,exact_atlas_sha(cal),m.digest,m.support_digest,cal,anchors,gate,float(tolerance),
                            min_cal_groups,float(max_failure),float(min_direction_support),
-                           model.direction_support,model.span_support,model.fit_group_count)
+                           model.direction_support,model.span_support,model.fit_group_count,owner)
     return "calibrated_candidate_only",c,model
 
 def certify_influence_current(body,atlas,map_,cal_specs,cal_anchors,*,tolerance=.08,
@@ -163,13 +170,14 @@ def certify_influence_current(body,atlas,map_,cal_specs,cal_anchors,*,tolerance=
             and isinstance(max_failure,(int,float))and 0<=max_failure<=1
             and isinstance(min_direction_support,(int,float))and 0<=min_direction_support<=1,
             "bounded separate influence CAL policy")
+    if not owner_matches(body,atlas):return InfluenceQualification("foreign_owner_namespace")
     # Existing strict source-current path verifies exact ranked certificate,
     # its complete support and each calibration source query.
     current=project_ranked_current(body,atlas,map_,cal_anchors)
     if current.status!="candidate_only":
         return InfluenceQualification(current.status,hkb_calls=current.hkb_calls,hkb_inspected=current.hkb_inspected)
     cal=extract(body,cal_specs)
-    status,cert,model=_compute(map_,cal,cal_anchors,atlas,tolerance=tolerance,
+    status,cert,model=_compute(map_,cal,cal_anchors,atlas,owner=body._owner,tolerance=tolerance,
             min_cal_groups=min_cal_groups,max_failure=max_failure,min_direction_support=min_direction_support)
     return InfluenceQualification(status,cert,current.hkb_calls+cal.hkb_calls,current.hkb_inspected+cal.hkb_inspected,
                                   ()if model is None else model.direction_support,None if model is None else model.span_support)
@@ -197,7 +205,10 @@ class InfluenceProjectionBatch:
 def project_influence_current(body,atlas,map_,certificate,anchors):
     require(type(map_)is RankedAtlasMap and type(certificate)is InfluenceCertificate
             and type(anchors)is tuple and 0<len(anchors)==len(set(anchors))<=128,"typed reliability request")
+    if not owner_matches(body,atlas)or getattr(certificate,"namespace",None)!=atlas.namespace or getattr(certificate,"_owner",None)is not body._owner:
+        return InfluenceProjectionBatch("foreign_owner_namespace")
     if (type(certificate.cal_atlas)is not Atlas or len(certificate.cal_atlas.regions)!=2
+        or certificate.cal_atlas.namespace!=atlas.namespace
         or {r.spec.key for r in certificate.cal_atlas.regions}!={map_.source_support.spec.key,map_.target_support.spec.key}
         or type(certificate.gate)is not ReliabilityGate or certificate.gate.threshold is None
         or not np.isfinite(certificate.gate.threshold)or type(certificate.cal_anchors)is not tuple
@@ -215,8 +226,10 @@ def project_influence_current(body,atlas,map_,certificate,anchors):
     # cache and no trusting arbitrary certificate thresholds.
     cal=extract(body,tuple(r.spec for r in certificate.cal_atlas.regions))
     calls=current.hkb_calls+cal.hkb_calls;inspected=current.hkb_inspected+cal.hkb_inspected
-    if cal.digest!=certificate.cal_atlas.digest:return InfluenceProjectionBatch("stale_influence_cal",hkb_calls=calls,hkb_inspected=inspected)
-    status,reconstructed,model=_compute(map_,cal,certificate.cal_anchors,None,
+    if (cal.digest!=certificate.cal_atlas.digest or not exact_atlas_equal(cal,certificate.cal_atlas)
+        or exact_atlas_sha(cal)!=certificate.cal_exact_sha):
+        return InfluenceProjectionBatch("stale_influence_cal",hkb_calls=calls,hkb_inspected=inspected)
+    status,reconstructed,model=_compute(map_,cal,certificate.cal_anchors,None,owner=body._owner,
         tolerance=certificate.tolerance,min_cal_groups=certificate.min_cal_groups,max_failure=certificate.max_failure,
         min_direction_support=certificate.min_direction_support)
     if status!="calibrated_candidate_only"or reconstructed.digest!=certificate.digest:

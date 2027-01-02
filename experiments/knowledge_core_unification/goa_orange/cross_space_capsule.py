@@ -17,10 +17,11 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import Query,decode,encode,keys,name,require
 from .cross_space import Atlas,RegionSpec,extract
 from .cross_space_ranked import RankedAtlasMap,align_ranked,_support_region
+from .exact_scope import point_manifest,exact_region_equal,exact_region_sha
 
 
-MAGIC=b"GOARANK1"
-VERSION="goa.ranked-capsule.v1"
+MAGIC=b"GOARANK2"
+VERSION="goa.ranked-capsule.v2"
 MAX_RAW=16<<20
 LEVEL=6
 
@@ -40,7 +41,7 @@ def _spec(region):
     return dict(key=s.key,scope=s.scope,context=s.context,time=s.time,
                 labels=s.labels,queries=[dict(packet=decode(r.packet),
                     packet_sha=_digest(r.packet),expected_frame_sha=_digest(r.frame.wire()))
-                    for r in region.receipts],expected_region_sha=region.digest)
+                    for r in region.receipts],expected_region_sha=region.digest,expected_exact_region_sha=exact_region_sha(region))
 
 
 def manifest(atlas,map_):
@@ -49,8 +50,10 @@ def manifest(atlas,map_):
     union=map_.fit_anchors+map_.validation_anchors
     a=_support_region(atlas.region(map_.source_support.spec.key),union)
     b=_support_region(atlas.region(map_.target_support.spec.key),union)
-    require((a.digest,b.digest)==(map_.source_support.digest,map_.target_support.digest),
-            "map support snapshot mismatch")
+    require((a.digest,b.digest)==(map_.source_support.digest,map_.target_support.digest)
+            and exact_region_equal(a,map_.source_support)and exact_region_equal(b,map_.target_support)
+            and all(point_manifest(atlas.region(r.spec.key).point(k))==point_manifest(r.point(k))
+                    for r in (a,b)for k in union),"map exact support snapshot mismatch")
     return dict(version=VERSION,namespace=atlas.namespace,
                 source=_spec(a),target=_spec(b),
                 fit_anchors=map_.fit_anchors,validation_anchors=map_.validation_anchors,
@@ -87,9 +90,9 @@ def full_receipt_baselines(atlas,map_):
     for region in (map_.source_support,map_.target_support):
         for r in region.receipts:
             receipts[_digest(r.packet)]=decode(r.frame.wire(),4<<20)
-    minimal=dict(version="goa.ranked-full-receipts.baseline.v1",
+    minimal=dict(version="goa.ranked-full-receipts.baseline.v2",
                  manifest=doc,frames=[[k,v]for k,v in sorted(receipts.items())])
-    numeric=dict(minimal,version="goa.ranked-full-numeric.baseline.v1",
+    numeric=dict(minimal,version="goa.ranked-full-numeric.baseline.v2",
                  numeric=dict(P=map_.map.P.tolist(),Q=map_.map.Q.tolist(),
                               origin=map_.map.origin.tolist(),kind=map_.map.kind,
                               requested_rank=map_.map.requested_rank,fraction=map_.map.fraction))
@@ -116,8 +119,8 @@ def _open(blob):
 
 
 def _parse_spec(value):
-    keys(value,"key scope context time labels queries expected_region_sha")
-    expected=_hex(value["expected_region_sha"])
+    keys(value,"key scope context time labels queries expected_region_sha expected_exact_region_sha")
+    expected=_hex(value["expected_region_sha"]);exact=_hex(value["expected_exact_region_sha"])
     require(type(value["queries"])is list and 0<len(value["queries"])<=4096
             and type(value["labels"])is list,"bounded query manifest")
     packets=[];frames={}
@@ -133,7 +136,7 @@ def _parse_spec(value):
         packets.append(p);frames[p]=_hex(row["expected_frame_sha"])
     require(packets==sorted(packets),"canonical query order")
     return (RegionSpec(value["key"],value["scope"],value["context"],value["time"],
-                       tuple(value["labels"]),tuple(packets)),frames,expected)
+                       tuple(value["labels"]),tuple(packets)),frames,expected,exact)
 
 
 @dataclass(frozen=True)
@@ -157,8 +160,8 @@ def restore_ranked_capsule(body,blob):
     require(type(body)is KnowledgeBody,"explicit actual HKB owner")
     try:
         doc,raw_size=_open(blob)
-        source,sf,sd=_parse_spec(doc["source"])
-        target,tf,td=_parse_spec(doc["target"])
+        source,sf,sd,se=_parse_spec(doc["source"])
+        target,tf,td,te=_parse_spec(doc["target"])
         require(source.key!=target.key and source.scope==target.scope
                 and len(source.packets)+len(target.packets)<=4096,"two bounded distinct regions")
         require(type(doc["fit_anchors"])is list and type(doc["validation_anchors"])is list,
@@ -193,7 +196,7 @@ def restore_ranked_capsule(body,blob):
     atlas=extract(body,(source,target))
     common=dict(hkb_calls=atlas.hkb_calls,hkb_inspected=atlas.hkb_inspected,raw_manifest_bytes=raw_size)
     a,b=atlas.region(source.key),atlas.region(target.key)
-    if ((a.digest,b.digest)!=(sd,td)or
+    if ((a.digest,b.digest)!=(sd,td)or (exact_region_sha(a),exact_region_sha(b))!=(se,te)or
             any(_digest(r.frame.wire())!=expected.get(r.packet)for region,expected in ((a,sf),(b,tf))
                 for r in region.receipts)):
         return CapsuleRestore("stale_support_hkb",**common)

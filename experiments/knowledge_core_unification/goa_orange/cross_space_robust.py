@@ -16,7 +16,8 @@ import numpy as np
 
 from ..hkb.contract import encode, require
 from .cross_space import (Atlas, RigidMap, ProjectionBatch, ProjectedPoint,
-                          _sha, _vec, align, requalify)
+                          _sha, _vec, align, extract)
+from .exact_scope import owner_matches,exact_region_equal
 
 
 @dataclass(frozen=True)
@@ -197,11 +198,12 @@ class ConsensusMap:
     max_refits: int
     pair_bound: bool
     fit_receipt: tuple[int,...]
+    namespace: str
     execution_permitted: bool = field(default=False, init=False)
 
     @property
     def digest(self):
-        return _sha(encode(dict(version="goa.consensus-map.v1",**asdict(self))))
+        return _sha(encode(dict(version="goa.consensus-map.v2",**asdict(self))))
 
     @property
     def map_bytes(self):
@@ -262,7 +264,7 @@ def align_consensus(atlas, source, target, *, fit_anchors, validation_anchors,
         return ConsensusAlignment("consensus_reconstruction_mismatch",None,fit)
     m=ConsensusMap(check.candidate,fit_anchors,withheld,float(tolerance),
                    float(minimum_fraction),max_hypotheses,seed,float(rank_ratio),
-                   max_refits,pair_bound,(fit.hypotheses,fit.solver_calls,fit.pair_pruned,fit.rank_refusals,fit.refits,fit.pair_table_bytes))
+                   max_refits,pair_bound,(fit.hypotheses,fit.solver_calls,fit.pair_pruned,fit.rank_refusals,fit.refits,fit.pair_table_bytes),atlas.namespace)
     return ConsensusAlignment("candidate_only",m,fit)
 
 
@@ -271,6 +273,8 @@ def project_consensus_current(body,atlas,map_,anchors):
     require(type(atlas) is Atlas and type(map_) is ConsensusMap
             and type(anchors) is tuple and 0<len(anchors)<=4096
             and len(anchors)==len(set(anchors)), "bounded typed map projections")
+    if not owner_matches(body,atlas)or getattr(map_,"namespace",None)!=atlas.namespace:
+        return ProjectionBatch("foreign_owner_namespace")
     base=map_.base
     try:
         a,b=atlas.region(base.source),atlas.region(base.target)
@@ -278,8 +282,8 @@ def project_consensus_current(body,atlas,map_,anchors):
         return ProjectionBatch("wrong_map_generation")
     if (a.digest,b.digest)!=(base.source_digest,base.target_digest):
         return ProjectionBatch("wrong_map_generation")
-    fresh=requalify(body,atlas,regions=(base.source,base.target))
-    if not fresh.current:
+    fresh=extract(body,(a.spec,b.spec))
+    if not (exact_region_equal(a,fresh.region(base.source))and exact_region_equal(b,fresh.region(base.target))):
         return ProjectionBatch("stale_hkb_regions",hkb_calls=fresh.hkb_calls,
                                hkb_inspected=fresh.hkb_inspected)
     check=align_consensus(atlas,base.source,base.target,

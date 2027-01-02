@@ -15,9 +15,12 @@ from .cross_space import Atlas,RegionSpec,extract,_sha
 from .cross_space_ranked import RankedAtlasMap,coalesce_groups,project_ranked_current
 from .cross_space_influence import build_rank_influence,_groups,_spec_signature,_point_signature
 from .stable_subspace import StableSubspace,select_stable_subspace,_GUARD
+from .exact_scope import owner_matches,exact_atlas_equal,exact_atlas_sha
 
 @dataclass(frozen=True)
 class StableChartCertificate:
+    namespace:str
+    cal_exact_sha:str
     map_digest:str
     support_digest:str
     subspace:StableSubspace
@@ -30,11 +33,15 @@ class StableChartCertificate:
     cal_overlap_max:float
     cal_coverage:float
     cal_gain:float
+    _owner:object=field(repr=False,compare=False)
     execution_permitted:bool=field(default=False,init=False)
+
+    def __reduce__(self):
+        raise TypeError("in-process source-current certificate; re-certify after owner restore")
 
     @property
     def digest(self):
-        return _sha(encode(dict(version="goa.stable-local-chart.v1",map=self.map_digest,
+        return _sha(encode(dict(version="goa.stable-local-chart.v2",namespace=self.namespace,cal_exact_sha=self.cal_exact_sha,map=self.map_digest,
                 support=self.support_digest,subspace=self.subspace.digest,cal=self.cal_atlas.digest,
                 anchors=self.cal_anchors,tolerance=self.tolerance,min_cal_groups=self.min_cal_groups,
                 min_cal_coverage=self.min_cal_coverage,min_gain=self.min_gain,cal_overlap_max=self.cal_overlap_max,
@@ -51,7 +58,7 @@ class StableQualification:
     hkb_inspected:int=0
     execution_permitted:bool=field(default=False,init=False)
 
-def _qualify(m,cal,anchors,source_atlas,*,threshold,tolerance,min_cal_groups,min_cal_coverage,min_gain):
+def _qualify(m,cal,anchors,source_atlas,*,owner,threshold,tolerance,min_cal_groups,min_cal_coverage,min_gain):
     a,b=(cal.region(r.spec.key)for r in (m.source_support,m.target_support))
     if any(_spec_signature(v.spec)!=_spec_signature(r.spec)for v,r in ((a,m.source_support),(b,m.target_support))):
         return "wrong_cal_chart",None,None
@@ -91,8 +98,8 @@ def _qualify(m,cal,anchors,source_atlas,*,threshold,tolerance,min_cal_groups,min
     if coverage<min_cal_coverage:return "insufficient_stable_coverage",None,sub
     if emax>tolerance:return "inconsistent_stable_validation",None,sub
     if gain<min_gain:return "no_stable_gain_over_mean",None,sub
-    cert=StableChartCertificate(m.digest,m.support_digest,sub,cal,anchors,float(tolerance),
-            min_cal_groups,float(min_cal_coverage),float(min_gain),emax,coverage,gain)
+    cert=StableChartCertificate(cal.namespace,exact_atlas_sha(cal),m.digest,m.support_digest,sub,cal,anchors,float(tolerance),
+            min_cal_groups,float(min_cal_coverage),float(min_gain),emax,coverage,gain,owner)
     return "stable_partial_candidate_only",cert,sub
 
 def certify_stable_current(body,atlas,map_,cal_specs,cal_anchors,*,threshold=.80,tolerance=.08,
@@ -106,11 +113,12 @@ def certify_stable_current(body,atlas,map_,cal_specs,cal_anchors,*,threshold=.80
             and type(min_cal_groups)is int and min_cal_groups>=2
             and isinstance(min_cal_coverage,(int,float))and 0<min_cal_coverage<=1
             and isinstance(min_gain,(int,float))and 0<=min_gain<1,"bounded separate stable CAL policy")
+    if not owner_matches(body,atlas):return StableQualification("foreign_owner_namespace")
     current=project_ranked_current(body,atlas,map_,cal_anchors)
     if current.status!="candidate_only":
         return StableQualification(current.status,hkb_calls=current.hkb_calls,hkb_inspected=current.hkb_inspected)
     cal=extract(body,cal_specs)
-    status,cert,sub=_qualify(map_,cal,cal_anchors,atlas,threshold=threshold,tolerance=tolerance,
+    status,cert,sub=_qualify(map_,cal,cal_anchors,atlas,owner=body._owner,threshold=threshold,tolerance=tolerance,
             min_cal_groups=min_cal_groups,min_cal_coverage=min_cal_coverage,min_gain=min_gain)
     return StableQualification(status,cert,0 if sub is None else sub.rank,0 if sub is None else sub.rank_upper_bound,
             0. if sub is None else sub.worst_principal_support,current.hkb_calls+cal.hkb_calls,
@@ -142,7 +150,10 @@ class StableProjectionBatch:
 def project_stable_current(body,atlas,map_,certificate,anchors):
     require(type(map_)is RankedAtlasMap and type(certificate)is StableChartCertificate
             and type(anchors)is tuple and 0<len(anchors)==len(set(anchors))<=128,"typed stable request")
+    if not owner_matches(body,atlas)or getattr(certificate,"namespace",None)!=atlas.namespace or getattr(certificate,"_owner",None)is not body._owner:
+        return StableProjectionBatch("foreign_owner_namespace")
     if (type(certificate.cal_atlas)is not Atlas or len(certificate.cal_atlas.regions)!=2
+        or certificate.cal_atlas.namespace!=atlas.namespace
         or {r.spec.key for r in certificate.cal_atlas.regions}!={map_.source_support.spec.key,map_.target_support.spec.key}
         or type(certificate.subspace)is not StableSubspace or not 1<=certificate.subspace.rank<=map_.map.effective_rank
         or not 0<certificate.subspace.threshold<1
@@ -159,8 +170,10 @@ def project_stable_current(body,atlas,map_,certificate,anchors):
         return StableProjectionBatch(current.status,hkb_calls=current.hkb_calls,hkb_inspected=current.hkb_inspected)
     cal=extract(body,tuple(r.spec for r in certificate.cal_atlas.regions))
     calls=current.hkb_calls+cal.hkb_calls;inspected=current.hkb_inspected+cal.hkb_inspected
-    if cal.digest!=certificate.cal_atlas.digest:return StableProjectionBatch("stale_stable_cal",hkb_calls=calls,hkb_inspected=inspected)
-    status,reconstructed,sub=_qualify(map_,cal,certificate.cal_anchors,None,
+    if (cal.digest!=certificate.cal_atlas.digest or not exact_atlas_equal(cal,certificate.cal_atlas)
+        or exact_atlas_sha(cal)!=certificate.cal_exact_sha):
+        return StableProjectionBatch("stale_stable_cal",hkb_calls=calls,hkb_inspected=inspected)
+    status,reconstructed,sub=_qualify(map_,cal,certificate.cal_anchors,None,owner=body._owner,
         threshold=certificate.subspace.threshold,tolerance=certificate.tolerance,
         min_cal_groups=certificate.min_cal_groups,min_cal_coverage=certificate.min_cal_coverage,min_gain=certificate.min_gain)
     if status!="stable_partial_candidate_only"or reconstructed.digest!=certificate.digest:

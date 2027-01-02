@@ -16,6 +16,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import Query,require
 from .cross_space import Atlas,Receipt,_coordinate,_vec
 from .cross_space_robust import ConsensusMap,project_consensus_current
+from .exact_scope import owner_matches
 
 
 @dataclass(frozen=True)
@@ -62,7 +63,7 @@ def witness_priority(atlas,map_):
     calibration, held target, extra source read or predicted true label used.
     Ties fall deterministically into existing target chart label order.
     """
-    require(type(atlas) is Atlas and type(map_) is ConsensusMap,"typed atlas/map")
+    require(type(atlas) is Atlas and type(map_) is ConsensusMap and getattr(map_,"namespace",None)==atlas.namespace,"typed same-namespace atlas/map")
     m=map_.base
     a,b=atlas.region(m.source),atlas.region(m.target)
     require((a.digest,b.digest)==(m.source_digest,m.target_digest),"map generation")
@@ -99,6 +100,8 @@ def witness_current(body,atlas,map_,requests,*,tolerance=.045):
             and len({r.anchor for r in requests})==len(requests)
             and isinstance(tolerance,(float,int)) and np.isfinite(tolerance) and tolerance>0,
             "bounded typed witness policy")
+    if not owner_matches(body,atlas)or getattr(map_,"namespace",None)!=atlas.namespace:
+        return WitnessBatch("foreign_owner_namespace",tuple(WitnessAssessment("foreign_owner_namespace",r.anchor)for r in requests),0,0,0,0,0)
     base=map_.base
     a,b=atlas.region(base.source),atlas.region(base.target)
     labels=b.spec.labels
