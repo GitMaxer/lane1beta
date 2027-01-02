@@ -11,6 +11,10 @@ from .observed_ball_atlas import AnchorBall
 from .observed_mixed_atlas import _prepare_mixed_scope
 from .observed_compact_mixed_atlas import _compact_policy,observed_compact_mixed_intersection
 from .current_phase_ranking import _rank_preflight,observed_phase_ranking
+from .current_phase_image import _pair_preflight,_pair_from_scope
+from .multi_scope_phase_expression import (_raw_scoped_atom_bytes,_preflight as _scoped_preflight,
+    issue_multi_scope_phase_expression)
+from .quantized_facet_wire import _scope_sha
 
 @dataclass(frozen=True)
 class CompactMixedPlan:
@@ -40,6 +44,26 @@ class PhaseRankPlan:
     max_exact_rows:int=256
 
 @dataclass(frozen=True)
+class PhasePairPlan:
+    spec:object
+    request:object
+    basis_a:object
+    basis_b:object
+    depths:tuple
+    ratio:tuple=(1,1)
+    missing:str='free'
+    engine:str='vectorized'
+
+@dataclass(frozen=True)
+class MultiScopePhasePlan:
+    convention:str
+    planes:int
+    atoms:tuple
+    query_terms:tuple
+    candidate_terms:tuple
+    missing:str='free'
+
+@dataclass(frozen=True)
 class CurrentGeometryBatch:
     status:str
     results:tuple
@@ -54,6 +78,10 @@ class CurrentGeometryBatch:
 
 def _raw_plan_bytes(p):
     # Bound entire caller-declared packet inventory before parsing any plan.
+    if type(p)is MultiScopePhasePlan:return _raw_scoped_atom_bytes(p.atoms)
+    if type(p)is PhasePairPlan:
+        if type(p.spec)is not RegionSpec or type(p.request)is not FacetRequest or type(p.request.packet)is not bytes:raise ValueError('typed explicit phase pair inventory')
+        return len(p.request.packet)+sum(len(q)for q in p.spec.packets)
     if type(p) not in (CompactMixedPlan,PhaseRankPlan)or type(p.spec)is not RegionSpec or type(p.candidates)is not tuple or not 1<=len(p.candidates)<=256:raise ValueError('bounded explicit batch plan inventory')
     refs=list(p.candidates)
     if type(p)is PhaseRankPlan:refs.append(p.query)
@@ -71,10 +99,14 @@ def _raw_plan_bytes(p):
     if any(type(r)is not FacetRequest or type(r.packet)is not bytes for r in refs)or any(type(p)is not bytes for p in p.spec.packets):raise ValueError('typed batch source packet')
     return sum(len(r.packet)for r in refs)+sum(len(q)for q in p.spec.packets)
 
+def _legacy_binding_row(r):
+    return dict(recipe=r.recipe_sha,model=r.model_sha,status=r.status,decision=getattr(r,'decision_sha',None),
+                rows=tuple((x.source.frame_sha,getattr(x,'decision_sha',None),getattr(x,'binding_sha',None),x.reason)for x in r.rows))
+
 def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
     if type(plans)is not tuple or not 1<=len(plans)<=8 or type(max_reads)is not int or not 1<=max_reads<=4096:raise ValueError('bounded heterogeneous geometry plan')
     if sum(_raw_plan_bytes(p)for p in plans)>16<<20:raise ValueError('global raw packet cap')
-    scopes=[];args=[]
+    args=[];statuses=[];packets=set();extended=False
     def refused(status):return CurrentGeometryBatch(status,(),0,0,0,0,0,0,None)
     for p in plans:
         if type(p)is CompactMixedPlan:
@@ -82,30 +114,60 @@ def execute_current_geometry_batch(body,*,namespace,plans,max_reads=4096):
             _compact_policy(p.spec,p.precision,p.codec,p.missing,p.mode,p.engine,p.max_solver_calls)
             scope,*_= _prepare_mixed_scope(body,namespace,p.spec,p.positive,p.exclusions,p.candidates,p.weights,max_reads)
             kw=dict(namespace=namespace,spec=p.spec,positive=p.positive,exclusions=p.exclusions,candidates=p.candidates,precision=p.precision,codec=p.codec,missing=p.missing,mode=p.mode,engine=p.engine,weights=p.weights,max_solver_calls=p.max_solver_calls,max_reads=max_reads)
-            args.append((observed_compact_mixed_intersection,kw))
+            args.append(('legacy',observed_compact_mixed_intersection,kw,None))
+            statuses.append(scope.status);packets.update(scope.packets.values())
         elif type(p)is PhaseRankPlan:
             if type(p.depths)is not tuple:raise ValueError('immutable declared phase plan')
             scope,*_=_rank_preflight(body,namespace,p.spec,p.query,p.candidates,p.basis,p.depths,p.ratio,p.k,p.missing,p.refine_exact,p.max_exact_rows,max_reads)
             kw=dict(namespace=namespace,spec=p.spec,query=p.query,candidates=p.candidates,basis=p.basis,depths=p.depths,ratio=p.ratio,k=p.k,missing=p.missing,refine_exact=p.refine_exact,max_exact_rows=p.max_exact_rows,max_reads=max_reads)
-            args.append((observed_phase_ranking,kw))
+            args.append(('legacy',observed_phase_ranking,kw,None))
+            statuses.append(scope.status);packets.update(scope.packets.values())
+        elif type(p)is PhasePairPlan:
+            if type(p.depths)is not tuple:raise ValueError('immutable declared phase pair plan')
+            scope,k,m,n=_pair_preflight(body,namespace,p.spec,p.request,p.basis_a,p.basis_b,p.depths,p.ratio,p.missing,p.engine)
+            request=scope.ref_wire(p.request)
+            identity=sha256(encode(dict(version='goa.batch-phase-pair-plan.v1',namespace=namespace,scope=_scope_sha(namespace,p.spec),
+                    request=request,basis_a=p.basis_a.digest,basis_b=p.basis_b.digest,depths=tuple(map(int,k)),ratio=(m,n),missing=p.missing,engine=p.engine))).hexdigest()
+            args.append(('pair',p,None,identity));extended=True
+            statuses.append(scope.status);packets.update(scope.packets.values())
+        elif type(p)is MultiScopePhasePlan:
+            if any(type(a.depths)is not tuple for a in p.atoms):raise ValueError('immutable declared scoped phase plan')
+            limit=min(max_reads,128)
+            keys,_,_,_,_,_,recipe,status=_scoped_preflight(body,namespace,p.convention,p.planes,p.atoms,p.query_terms,p.candidate_terms,p.missing,limit)
+            kw=dict(namespace=namespace,convention=p.convention,planes=p.planes,atoms=p.atoms,query_terms=p.query_terms,candidate_terms=p.candidate_terms,missing=p.missing,max_reads=limit)
+            args.append(('scoped',issue_multi_scope_phase_expression,kw,recipe));extended=True
+            statuses.append(status);packets.update(v[5]for v in keys.values())
         else:raise ValueError('unknown explicit geometry operation')
-        scopes.append(scope)
     # Every explicit plan preflight finishes before any source access.
-    if sum(sum(len(r.packet)for r in s.packets)+sum(len(p)for p in s.spec.packets)for s in scopes)>16<<20:raise ValueError('global raw packet cap')
-    if any(s.status!='ready'for s in scopes):return refused(next(s.status for s in scopes if s.status!='ready'))
-    packets=set(p for s in scopes for p in s.packets.values())
+    if any(s!='ready'for s in statuses):return refused(next(s for s in statuses if s!='ready'))
     if len(packets)>max_reads:return refused('insufficient_global_read_budget')
     pool=_CurrentFramePool(body,namespace,packets)
     try:
-        results=tuple(func(body,**kw,_pool=pool)for func,kw in args)
+        results=[];bound=[];logical_calls=logical_bytes=0
+        for kind,func,kw,identity in args:
+            if kind=='pair':
+                p=func
+                scope,k,m,n=_pair_preflight(body,namespace,p.spec,p.request,p.basis_a,p.basis_b,p.depths,p.ratio,p.missing,p.engine,pool)
+                r=_pair_from_scope(scope,k,m,n,p.request,p.basis_a,p.basis_b,p.missing,p.engine)
+                # Individual pair returns None on refused source/precision.
+                # Preserve that exact result; scope records actual attempted
+                # logical source accounting even when there is no receipt.
+                logical_calls+=scope.source_calls;logical_bytes+=scope.source_bytes
+                bound.append(dict(kind='phase_pair',plan=identity,status='refused'if r is None else 'current',
+                                  decision=None if r is None else r.binding_sha,
+                                  logical_calls=scope.source_calls,logical_bytes=scope.source_bytes))
+            else:
+                r=func(body,**kw,_pool=pool)
+                logical_calls+=r.source_calls;logical_bytes+=r.source_bytes
+                if kind=='legacy':bound.append(_legacy_binding_row(r))
+                else:bound.append(dict(kind='multi_scope_phase',plan=identity,recipe=r.recipe_sha,bases=r.basis_sha,
+                                       sources=r.source_sha,model=r.model_sha,status=r.status,decision=r.decision_sha))
+            results.append(r)
         pool.guard()
-        logical_calls=sum(r.source_calls for r in results);logical_bytes=sum(r.source_bytes for r in results)
-        # Bind ordered model and output geometry; the per-plan proof is
-        # unchanged, pooled physical accounting separately declared.
-        binding=sha256(encode(dict(version='goa.current-geometry-batch.v1',namespace=namespace,
-            results=tuple(dict(recipe=r.recipe_sha,model=r.model_sha,status=r.status,decision=getattr(r,'decision_sha',None),
-                               rows=tuple((x.source.frame_sha,getattr(x,'decision_sha',None),getattr(x,'binding_sha',None),x.reason)for x in r.rows))for r in results),
-            current_frames=tuple(sorted((sha256(p).hexdigest(),v[1])for p,v in pool.frames.items())),
+        # Existing two-op batch preserves its v1 binding exactly. Extended
+        # operations add explicit plan/result tags, including refused pairs.
+        binding=sha256(encode(dict(version='goa.current-geometry-batch.v2'if extended else 'goa.current-geometry-batch.v1',namespace=namespace,
+            results=tuple(bound),current_frames=tuple(sorted((sha256(p).hexdigest(),v[1])for p,v in pool.frames.items())),
             calls=pool.source_calls,bytes=pool.source_bytes))).hexdigest()
-        return CurrentGeometryBatch('current_explicit_batch',results,pool.source_calls,pool.source_bytes,pool.source_inspected,pool.serializations,logical_calls,logical_bytes,binding)
+        return CurrentGeometryBatch('current_explicit_batch',tuple(results),pool.source_calls,pool.source_bytes,pool.source_inspected,pool.serializations,logical_calls,logical_bytes,binding)
     finally:pool.close()

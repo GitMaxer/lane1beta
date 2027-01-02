@@ -13,7 +13,7 @@ from ..hkb.body import KnowledgeBody
 from ..hkb.contract import encode
 from ..goa_orange.cross_space import RegionSpec,Receipt
 from .observed_facet_bounds import FacetRequest,_bounded_name
-from .current_facet_scope import _CurrentFacetScope
+from .current_facet_scope import _CurrentFacetScope,_CurrentFramePool
 from .current_phase_expression import _terms
 from .current_phase_image import PhaseBasis,phase_image
 from .quantized_facet_wire import _scope_sha
@@ -97,6 +97,15 @@ def _chart(spec):
     return (spec.key,spec.scope,spec.context,spec.time,spec.labels)
 
 
+def _raw_scoped_atom_bytes(atoms):
+    if type(atoms)is not tuple or not 1<=len(atoms)<=32 or any(type(a)is not ScopedPhaseAtom for a in atoms):
+        raise ValueError('bounded typed scoped phase atoms')
+    for a in atoms:
+        if type(a.spec)is not RegionSpec or type(a.request)is not FacetRequest or type(a.request.packet)is not bytes:
+            raise ValueError('typed explicit chart and request')
+    return sum(len(a.request.packet)+sum(len(p)for p in a.spec.packets)for a in atoms)
+
+
 def _preflight(body,namespace,convention,planes,atoms,query_terms,candidate_terms,missing,max_reads):
     if type(body)is not KnowledgeBody:raise ValueError('explicit current HKB owner')
     _bounded_name(namespace);_bounded_name(convention)
@@ -118,7 +127,7 @@ def _preflight(body,namespace,convention,planes,atoms,query_terms,candidate_term
     if {n for n,_ in (*qt,*ct)}!=names:raise ValueError('only explicitly used phase atoms')
     # Aggregate raw input budget before parsing any chart or candidate.
     # Repeated caller inventories are charged as supplied, not hidden by aliases.
-    if sum(len(a.request.packet)+sum(len(p)for p in a.spec.packets)for a in atoms)>16<<20:
+    if _raw_scoped_atom_bytes(atoms)>16<<20:
         raise ValueError('aggregate explicit phase request byte cap')
     prepared=[];keys={};names_by={};name_key={};expect={};packets={}
     for a in atoms:
@@ -155,8 +164,11 @@ def _preflight(body,namespace,convention,planes,atoms,query_terms,candidate_term
     return keys,names_by,name_key,qt,ct,basis_sha,recipe,status
 
 
-def issue_multi_scope_phase_expression(body,*,namespace,convention,planes,atoms,query_terms,candidate_terms,missing='free',max_reads=128):
+def issue_multi_scope_phase_expression(body,*,namespace,convention,planes,atoms,query_terms,candidate_terms,missing='free',max_reads=128,_pool=None):
     keys,names_by,name_key,qt,ct,basis_sha,recipe,status=_preflight(body,namespace,convention,planes,atoms,query_terms,candidate_terms,missing,max_reads)
+    if _pool is not None:
+        if type(_pool)is not _CurrentFramePool:raise ValueError('private current frame pool required')
+        _pool.qualify(body,namespace,(v[5]for v in keys.values()))
     cache={};reads=[];ev=[];bits=byte_count=source_bytes=0
 
     def finish(state,model=None,ind=None,shared=None,decision=None):
@@ -169,14 +181,18 @@ def issue_multi_scope_phase_expression(body,*,namespace,convention,planes,atoms,
     lineage=PhaseBindingScope(basis_sha,planes,max_atoms=32,max_expressions=128)
     expressions={}
     for key,(a,k,ratio,sh,q,packet,chart) in keys.items():
+        if _pool is not None:_pool.guard()
         # One actual HKB read/Frame serialization per exact typed canonical
         # packet, even when separate local representations consume the source.
         if packet not in cache:
-            rc=Receipt(packet,body.read(packet));fw=rc.frame.wire()
-            frame_sha=sha256(fw).hexdigest();role=rc.roles
-            source_bytes+=len(packet)+len(fw)
+            if _pool is None:
+                rc=Receipt(packet,body.read(packet));fw=rc.frame.wire()
+                frame_sha=sha256(fw).hexdigest();size=len(fw)
+            else:
+                frame,frame_sha,size=_pool.get(packet);rc=Receipt(packet,frame)
+            role=rc.roles;source_bytes+=len(packet)+size
             reads.append(ScopedPhaseRead(q,rc.frame.status,frame_sha,rc.frame.pins,role))
-            cache[packet]=(rc,(q,frame_sha,len(fw),role))
+            cache[packet]=(rc,(q,frame_sha,size,role))
         rc,meta=cache[packet]
         # Independently validate the same exact Frame in this explicit chart.
         p,why,proof=_field(rc.frame,rc,a.request,a.spec.labels,a.spec.key,meta)
@@ -213,6 +229,7 @@ def issue_multi_scope_phase_expression(body,*,namespace,convention,planes,atoms,
                         frame=a.source.frame_sha,pins=a.source.pins,role=a.source.role,wire=a.cell_packet.hex(),
                         lift=a.lift,center=a.center,radius=a.radius)for a in ev)))
     decision=_sha(dict(version='goa.scoped-phase-decision.v1',model=model,independent=ind,shared=shared))
+    if _pool is not None:_pool.guard()
     return finish('current_explicit_multi_scope_expression',model,ind,shared,decision)
 
 

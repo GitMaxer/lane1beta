@@ -77,12 +77,16 @@ class CurrentPhasePair:
     source_bytes:int
     execution_permitted:bool=field(default=False,init=False)
 
-def issue_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,depths,ratio=(1,1),missing='free',engine='vectorized'):
+def _pair_preflight(body,namespace,spec,request,basis_a,basis_b,depths,ratio,missing,engine,_pool=None):
     if type(basis_a)is not PhaseBasis or type(basis_b)is not PhaseBasis or basis_a.matrix.shape!=basis_b.matrix.shape or basis_a.matrix.shape[1]!=2*len(spec.labels):raise ValueError('compatible explicit phase bases')
     if type(ratio)is not tuple or len(ratio)!=2 or missing not in ('free','refuse')or engine not in ('scalar','vectorized'):raise ValueError('bounded phase image policy')
     m,n=_ratio(*ratio);k=np.asarray(depths)
     if k.shape!=(len(spec.labels),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>16).any():raise ValueError('bounded phase cell precision')
-    k=k.astype(np.int64,copy=True);requested=tuple(map(int,k));scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1)
+    k=k.astype(np.int64,copy=True);scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1,_pool)
+    return scope,k,m,n
+
+def _pair_from_scope(scope,k,m,n,request,basis_a,basis_b,missing,engine):
+    namespace=scope.namespace;spec=scope.spec;requested=tuple(map(int,k))
     if scope.status!='ready':return None
     p,why,proof=scope.current(request)
     if why is not None:return None
@@ -102,6 +106,10 @@ def issue_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,depth
     bind=sha256(encode(args)).hexdigest()
     return CurrentPhasePair(namespace,sh,q,request.anchor,request.identity,basis_a.digest,basis_b.digest,(m,n),wire,tuple(map(int,k)),requested,missing,proof,bounds(a),bounds(b),
         bounds(independent),bounds(shared),(ia.lower,ia.upper),(sa.lower,sa.upper),bind,cell.logical_bits,scope.source_calls,scope.source_bytes)
+
+def issue_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,depths,ratio=(1,1),missing='free',engine='vectorized'):
+    scope,k,m,n=_pair_preflight(body,namespace,spec,request,basis_a,basis_b,depths,ratio,missing,engine)
+    return _pair_from_scope(scope,k,m,n,request,basis_a,basis_b,missing,engine)
 
 def verify_current_phase_pair(body,*,namespace,spec,request,basis_a,basis_b,receipt):
     if type(receipt)is not CurrentPhasePair:return None
