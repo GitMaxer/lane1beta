@@ -71,8 +71,8 @@ def _certificate(problem,lam):
     if out is not None and out[1]>0:return tuple(map(float,out[0])),float(out[1])
     return None
 
-def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',max_pairs=24,tolerance=1e-10):
-    if mode not in ('independent','separate','pair','dual') or type(max_pairs)is not int or not 0<=max_pairs<=64:raise ValueError('bounded mixed proposal policy')
+def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',max_pairs=24,max_dual_calls=3,tolerance=1e-10):
+    if mode not in ('independent','separate','pair','dual') or type(max_pairs)is not int or not 0<=max_pairs<=64 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=3:raise ValueError('bounded mixed proposal policy')
     prob=_prepare(region,centers,radii,point,weights,tolerance)
     off,A,L,c,w,pad,U,known=prob
     # Respect stock complete observations; incomplete simplexes have a
@@ -84,14 +84,20 @@ def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',m
     if l.state==-1 or b.state==-1:return MixedDecision(-1,'independent_outside')
     if l.state==b.state==1:return MixedDecision(1,'all_completions_inside')
     if known.all() or mode=='independent':return MixedDecision(0,'unresolved')
-    for family,decision,start in [('linear',partial_membership(region,point,mode='dual',tolerance=tol),0),('ball',partial_ball_membership(centers,radii,point,weights=weights,mode='dual',tolerance=tol),len(off))]:
+    dual_used=0
+    families=(
+        ('linear',lambda:partial_membership(region,point,mode='dual',tolerance=tol),0),
+        ('ball',lambda:partial_ball_membership(centers,radii,point,weights=weights,mode='dual',tolerance=tol),len(off)))
+    for family,solve,start in families:
+        if dual_used>=max_dual_calls:break
+        decision=solve();dual_used+=decision.dual_calls
         if decision.state==-1:
             a=np.zeros(n);a[start:start+len(decision.certificate_weights)]=decision.certificate_weights
             proof=_certificate(prob,a)
             # The stock family decision remains an independently checked
             # certificate, even if the mixed pad is more conservative.
-            return MixedDecision(-1,'separate_'+family,*(proof or ((),None)))
-    if mode=='separate':return MixedDecision(0,'unresolved')
+            return MixedDecision(-1,'separate_'+family,*(proof or ((),None)),dual_calls=dual_used)
+    if mode=='separate':return MixedDecision(0,'unresolved',dual_calls=dual_used)
     if mode=='pair':
         from scipy.optimize import minimize_scalar
         low=off+np.min(A,axis=-1).sum(-1)
@@ -100,7 +106,7 @@ def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',m
         checks=0
         for i in order:
             for j in other:
-                if checks>=max_pairs:return MixedDecision(0,'pair_budget_unresolved',pair_checks=checks)
+                if checks>=max_pairs:return MixedDecision(0,'pair_budget_unresolved',pair_checks=checks,dual_calls=dual_used)
                 checks+=1;j2=len(off)+j
                 def proposal(t):
                     a=np.zeros(n);a[i]=t;a[j2]=1-t
@@ -111,8 +117,9 @@ def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',m
                 fit=minimize_scalar(objective,bounds=(0.,1.),method='bounded',options={'maxiter':32,'xatol':1e-7})
                 for t in (fit.x,.5):
                     proof=_certificate(prob,proposal(t))
-                    if proof:return MixedDecision(-1,'mixed_pair',*proof,pair_checks=checks)
-        return MixedDecision(0,'unresolved',pair_checks=checks)
+                    if proof:return MixedDecision(-1,'mixed_pair',*proof,pair_checks=checks,dual_calls=dual_used)
+        return MixedDecision(0,'unresolved',pair_checks=checks,dual_calls=dual_used)
+    if dual_used>=max_dual_calls:return MixedDecision(0,'dual_budget_unresolved',dual_calls=dual_used)
     from scipy.optimize import minimize
     scale=max(1.,float(np.abs(off).max()),float(np.abs(L).max()),float(np.abs(A).max()),float(w.sum()))
     def objective(a):
@@ -121,5 +128,5 @@ def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',m
     # Finite differences of conservative support are merely a proposal.
     fit=minimize(objective,np.full(n,1./n),bounds=[(0.,1.)]*n,constraints=[{'type':'eq','fun':lambda a:a.sum()-1.}],method='SLSQP',options={'maxiter':80,'ftol':1e-11})
     proof=_certificate(prob,fit.x)
-    if proof:return MixedDecision(-1,'mixed_dual',*proof,dual_calls=1)
-    return MixedDecision(0,'unresolved',dual_calls=1)
+    if proof:return MixedDecision(-1,'mixed_dual',*proof,dual_calls=dual_used+1)
+    return MixedDecision(0,'unresolved',dual_calls=dual_used+1)

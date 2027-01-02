@@ -39,3 +39,12 @@ def test_invalid_proposal_and_caps():
         assert _certificate(prob,a) is None
     import pytest
     with pytest.raises(ValueError):mixed_membership(region(np.tile(_SIMPLEX[0],(16,1)),[-1]*16,[1]*16),c,[.1],p)
+
+def test_explicit_solver_budget_counts_all_families():
+    c=np.eye(3)[:1,None];p=np.full((1,3),np.nan);reg=region([_SIMPLEX[0]],[-1.],[-.2])
+    for cap in range(3):
+        d=mixed_membership(reg,c,[.1],p,mode='dual',max_dual_calls=cap)
+        assert d.state==0 and d.dual_calls==cap
+    assert mixed_membership(reg,c,[.1],p,mode='dual',max_dual_calls=3).dual_calls==3
+    d=mixed_membership(reg,c,[.1],p,mode='pair',max_dual_calls=0)
+    assert d.state==-1 and d.dual_calls==0
