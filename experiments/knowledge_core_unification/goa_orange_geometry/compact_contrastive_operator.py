@@ -38,8 +38,10 @@ def certified(inv,t,radius,max_ref):
     2^-40 margin dominates the usual binary64 reduction/multiply forward error
     with <=156 terms. Strict intervals; ties always defer.
     """
+    t=np.asarray(t,np.float64);radius=np.asarray(radius,np.float64)
+    if t.shape!=(D*D+D,) or radius.shape!=(2,):raise ValueError("compatible directed coefficients/radii")
     if np.max(abs(inv.x))>1e6 or np.max(abs(inv.y))>1e6 or np.max(abs(t))>1e6 or np.max(radius)>1e6 or max_ref>1e6:raise ValueError("unqualified numerical range")
-    if np.any(radius<0) or not np.isfinite(np.r_[t,radius,max_ref]).all():raise ValueError("finite calibrated radius")
+    if max_ref<0 or np.any(radius<0) or not np.isfinite(np.r_[t,radius,max_ref]).all():raise ValueError("finite calibrated radius")
     s=fast_score(inv,t)
     a=2*np.sum(abs(inv.x),axis=1)[:,None]*np.sum(abs(inv.y),axis=2)/D
     b=np.sum(inv.y**2,axis=2)/D
