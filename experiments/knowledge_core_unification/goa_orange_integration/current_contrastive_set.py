@@ -14,6 +14,8 @@ class CurrentSetProof:
     calibration:CandidateSetCalibration
     residual_bindings:tuple
     residual_sources:tuple
+    residual_evidence:tuple
+    residual_evidence_refs:tuple
     binding_sha:str
     execution_permitted:bool=field(default=False,init=False)
 
@@ -54,7 +56,7 @@ def _requests(model,residual):
     return tuple(ContrastiveRankRequest(p.left,tuple(x.right for x in groups[p.group]))for p in residual)
 
 def _derive(model,residual,rankings,mode,risk):
-    rows=[];seen={};bindings=[];sources=[]
+    rows=[];seen={};bindings=[];sources=[];evidence={};evidence_refs=[]
     for p,z in zip(residual,rankings,strict=True):
         if z.status!='numeric_ranking_only' or z.identity_matches!=(p.right.anchor,):
             return 'unqualified_residual_pair',None
@@ -64,9 +66,14 @@ def _derive(model,residual,rankings,mode,risk):
             seen[g]=p.group
         rows.append(RankedObservation(str(p.group),tuple(v.anchor for v in z.rows),tuple(v.distance for v in z.rows),p.right.anchor))
         bindings.append(z.binding_sha);sources.append(tuple(sorted(source_groups)))
+        refs=[]
+        for p0 in (z.query,*(r.source for r in z.rows)):
+            if p0 not in evidence:evidence[p0]=len(evidence)
+            refs.append(evidence[p0])
+        evidence_refs.append(tuple(refs))
     calibrated=fit_candidate_set(tuple(rows),mode=mode,risk=risk)
     digest=sha256(encode(dict(version='goa.current-contrastive-set.v1',model=model.binding_sha,residual_bindings=tuple(bindings),residual_actual_groups=tuple(sources),calibrated=calibrated.identity_sha))).hexdigest()
-    proof=CurrentSetProof(model,residual,calibrated,tuple(bindings),tuple(sources),digest)
+    proof=CurrentSetProof(model,residual,calibrated,tuple(bindings),tuple(sources),tuple(evidence),tuple(evidence_refs),digest)
     return ('insufficient_groups_full_set'if calibrated.threshold is None else'candidate_set_calibration_only'),proof
 
 def calibrate_current_contrastive_set(body,*,orientation,residual,mode='rank',risk=(1,10),max_reads=4096):
