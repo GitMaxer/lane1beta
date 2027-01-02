@@ -22,6 +22,8 @@ from .linear_recursive import certified_linear_read
 from .regular_recursive import certified_regular_read
 from .left_regular import certified_left_regular_read
 from .recursive_portfolio import recursive_portfolio_read
+from .qualified_right_continuation import read_right_staged
+from .nested_evidence_obligations import plan_nested_evidence
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
 from .nested_source_batch import SourceExclusionRequest,qualify_nested_source_batch
@@ -132,6 +134,47 @@ class NestedSourceIntent:
                 or self.qualification not in ('external_replay','fused_once')
                 or self.operator=='auto' and self.qualification!='fused_once'):
             raise ValueError('exact caller-catalog source diagnostic intent required')
+
+
+@dataclass(frozen=True)
+class RightContinuationIntent:
+    """Explicit same-call staged right-linear evaluation, final certificate only."""
+    pin: CatalogPin
+    laws: tuple
+    query: Query
+    admission_budget:int
+    verification_reserve:int
+    stage_caps:tuple
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+            or not isinstance(self.query,Query) or self.query.object is not None
+            or type(self.admission_budget) is not int or self.admission_budget<0
+            or type(self.verification_reserve) is not int or self.verification_reserve<0
+            or type(self.stage_caps) is not tuple or not 1<=len(self.stage_caps)<=8
+            or any(type(x) is not int or x<0 for x in self.stage_caps)):
+            raise ValueError('bounded staged right continuation required')
+
+
+@dataclass(frozen=True)
+class NestedEvidenceIntent:
+    """Explicit conditional evidence obligations; never creates observations."""
+    pin: CatalogPin
+    catalog: LawCatalog
+    laws: tuple
+    query: Query
+    exclusions: tuple=()
+    pairwise_distinct_leaves: bool=False
+    mode: str='projected_shared_frontier'
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.catalog) is not LawCatalog
+            or type(self.laws) is not tuple or not isinstance(self.query,Query)
+            or self.query.object is not None or type(self.exclusions) is not tuple
+            or type(self.pairwise_distinct_leaves) is not bool
+            or self.mode not in ('shared_frontier','repeated_frontier','projected_shared_frontier','projected_repeated_frontier')
+            or self.pairwise_distinct_leaves and self.mode.startswith('projected')):
+            raise ValueError('explicit bounded evidence obligation mode required')
 
 
 @dataclass(frozen=True)
@@ -334,6 +377,12 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,RightContinuationIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='right_recursive_continuation'
+    elif isinstance(intent,NestedEvidenceIntent):
+        owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
+        purpose='nested_evidence_obligations'
     elif isinstance(intent,SourceBatchIntent):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='nested_conditional_source_batch'
@@ -384,6 +433,22 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                               total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if isinstance(intent,RightContinuationIntent):
+        if navigation is not None:raise ValueError('continuation requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=read_right_staged(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,
+                           admission_budget=intent.admission_budget,verification_reserve=intent.verification_reserve,
+                           stage_caps=intent.stage_caps)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if isinstance(intent,NestedEvidenceIntent):
+        if navigation is not None:raise ValueError('evidence obligation requires explicit identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=plan_nested_evidence(world,intent.query,binding=hkb_binding,catalog=intent.catalog,pin=intent.pin,laws=intent.laws,
+                    total_work_units=cap,caller_exclusions=intent.exclusions,pairwise_distinct_leaves=intent.pairwise_distinct_leaves,
+                    mode=intent.mode,verify_frontier=True)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work_units)
     if isinstance(intent,SourceBatchIntent):
         if navigation is not None:raise ValueError('source batch requires explicit identity')
         if not isinstance(hkb_binding,HKBReadBinding):

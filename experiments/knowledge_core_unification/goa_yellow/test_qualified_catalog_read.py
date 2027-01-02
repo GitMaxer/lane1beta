@@ -344,3 +344,50 @@ class TestQualifiedCatalog(unittest.TestCase):
         self.assertEqual(len(x.result.witnesses),5)
         reference=dispatch(w,GraphIntent(req,'maximal_compatibility','pivot'),budget=32768)
         self.assertEqual(set(reference.result.witnesses),set(x.result.witnesses))
+
+    def test_right_staged_certificate_matches_one_shot(self):
+        from .benchmark_recursive_reasoning import fixture,S
+        from .cognitive_menu import RecursiveIntent,RightContinuationIntent
+        w,q,laws=fixture(self.h,8,[(i,i+1) for i in range(7)],direction='right')
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context=S)
+        intent=RightContinuationIntent(pin,laws,q,2000,4096,(512,2048,100000))
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        y=dispatch(w,RecursiveIntent(pin,laws,q,'regular_right'),budget=100000,hkb_binding=self.binding)
+        self.assertTrue(x.result.complete and y.result.complete)
+        self.assertEqual(x.result.result.certificate,y.result.result.certificate)
+        self.assertFalse(x.execution_permitted)
+        self.assertTrue(all(step.result is None for step in x.result.stages[:-1]))
+        self.assertLessEqual(x.charged,x.effective_budget)
+        low=dispatch(w,intent,budget=2048,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete)
+        self.assertIsNone(low.result.result)
+
+    def test_nested_evidence_unknown_has_only_typed_questions(self):
+        from .cognitive_menu import NestedEvidenceIntent
+        h=self.h
+        w=h.Map({'a':'T','b':'T','c':'T'},tuple(h.Role(r,'T','T') for r in ('x','y','head')),
+          (h.Fact('x','C','a','x','b','source'),))
+        laws=(h.Law('inner',('x','y'),'head'),)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='C')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        intent=NestedEvidenceIntent(pin,catalog,laws,Query('a','head'))
+        x=dispatch(w,intent,budget=100000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'unknown_questions_only')
+        self.assertTrue(x.result.complete_frontier)
+        self.assertIn(('b','y'),{(q.subject,q.predicate) for q in x.result.questions})
+        self.assertTrue(all(q.object is None for q in x.result.questions))
+        self.assertFalse(x.result.routes or x.execution_permitted or x.result.write_permitted)
+        low=dispatch(w,intent,budget=1,hkb_binding=self.binding)
+        self.assertFalse(low.result.complete_frontier or low.result.routes or low.result.questions)
+
+    def test_nested_evidence_frontier_independently_verified(self):
+        from .test_nested_source_independence import fixture
+        from .cognitive_menu import NestedEvidenceIntent
+        w,laws,q=fixture(self.h,safe=False)
+        pin,_=caller_catalog_pin(self.binding,w,laws,owner='owner',context='scope')
+        catalog=issue_law_catalog(self.binding,w,laws,pin).catalog
+        x=dispatch(w,NestedEvidenceIntent(pin,catalog,laws,q),budget=200000,hkb_binding=self.binding)
+        self.assertEqual(x.status,'obligation_frontier_complete')
+        self.assertTrue(x.result.frontier_independently_verified)
+        self.assertTrue(x.result.routes)
+        self.assertFalse(x.result.hkb_support_qualified or x.execution_permitted or x.result.write_permitted)

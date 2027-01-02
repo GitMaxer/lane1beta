@@ -14,6 +14,7 @@ from .recursive_reasoning import RecursiveBudget,_Engine,_Stop,_Refuse
 from .law_catalog import CatalogBudget
 from .proofs import Query,Receipt,MAX_WORK
 from .extraction import _edge
+from .slot_signatures import SlotSignature,capture_slots as _capture_slots
 
 @dataclass(frozen=True,order=True)
 class ProductState:
@@ -80,6 +81,8 @@ class RegularVerification:
     ok:bool
     reason:str
     work:int
+    slot_signatures:tuple[SlotSignature,...]|None=None
+    capture_work:int=0
 
 @dataclass(frozen=True)
 class RegularCertified:
@@ -192,12 +195,13 @@ class _Regular:
 def regular_recursive(binding,world,pin,query:Query,laws:tuple,*,budget=RecursiveBudget(),catalog_budget=CatalogBudget()):
     return _Regular(binding,world,pin,query,laws,budget,catalog_budget).run()
 
-def verify_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBudget(),catalog_budget=CatalogBudget()):
+def verify_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),capture_slots=False):
     """Independent rooted product-state soundness + all-transition closure.
 
     Reconstructs every enabled endpoint set from current HKB slots, without
     building the producer's witness paths or repeated IDB value propagation.
     """
+    if type(capture_slots) is not bool:raise ValueError('invalid slot capture flag')
     e=_Regular(binding,world,pin,query,laws,budget,catalog_budget)
     try:
         if type(result) is not RegularResult or result.pin!=pin or result.query!=query or not result.complete or result.execution_permitted or result.write_permitted or result.status not in ('fact','conditional_derived','unknown'):raise _Refuse('invalid_result')
@@ -278,7 +282,8 @@ def verify_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBudget(
         if tuple(sorted(e.missing))!=result.missing_guards:raise _Refuse('missing_guard_mismatch')
         expected='unknown' if not seen else 'fact' if seen<=direct.keys() else 'conditional_derived'
         if expected!=result.status:raise _Refuse('status_mismatch')
-        return RegularVerification(True,'ranked_rooted_product_and_current_transition_closure',e.engine.work)
+        before_capture=e.engine.work;signatures=_capture_slots(e.slots,e.charge) if capture_slots else None
+        return RegularVerification(True,'ranked_rooted_product_and_current_transition_closure',e.engine.work,signatures,e.engine.work-before_capture)
     except (_Stop,_Refuse,_Ineligible,ValueError,TypeError,KeyError,AttributeError) as ex:return RegularVerification(False,str(ex),e.engine.work)
 
 def certified_regular_read(binding,world,pin,query,laws,*,total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget()):

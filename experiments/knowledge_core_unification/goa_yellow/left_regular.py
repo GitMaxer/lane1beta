@@ -13,6 +13,7 @@ from .recursive_reasoning import RecursiveBudget,_Stop,_Refuse
 from .law_catalog import CatalogBudget
 from .proofs import Query,Receipt,MAX_WORK
 from .regular_recursive import _Regular,_Ineligible,ObservedHop,RegularWitnessStep
+from .slot_signatures import SlotSignature,capture_slots as _capture_slots
 
 @dataclass(frozen=True,order=True)
 class LeftState:
@@ -74,6 +75,8 @@ class LeftVerification:
     reason:str
     work:int
     prefix_hits:int=0
+    slot_signatures:tuple[SlotSignature,...]|None=None
+    capture_work:int=0
 
 @dataclass(frozen=True)
 class LeftCertified:
@@ -221,8 +224,9 @@ def left_regular(binding,world,pin,query:Query,laws:tuple,*,budget=RecursiveBudg
     if type(shared_suffix) is not bool or type(global_suffix) is not bool or (shared_suffix and global_suffix):raise ValueError('invalid sharing mode')
     return _Left(binding,world,pin,query,laws,budget,catalog_budget,shared_suffix,global_suffix).run()
 
-def verify_left_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBudget(),catalog_budget=CatalogBudget()):
+def verify_left_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),capture_slots=False):
     """Independent active grammar demand, rooted rank and final closure."""
+    if type(capture_slots) is not bool:raise ValueError('invalid slot capture flag')
     e=_Left(binding,world,pin,query,laws,budget,catalog_budget,shared_suffix=getattr(result,'shared_suffix',False),global_suffix=getattr(result,'global_suffix',False))
     try:
         if type(result) is not LeftResult or result.pin!=pin or result.query!=query or type(result.shared_suffix) is not bool or type(result.global_suffix) is not bool or (result.shared_suffix and result.global_suffix) or not result.complete or result.execution_permitted or result.write_permitted or result.status not in ('fact','conditional_derived','unknown'):raise _Refuse('invalid_result')
@@ -344,7 +348,8 @@ def verify_left_regular(binding,world,laws,result,*,pin,query,budget=RecursiveBu
         if tuple(sorted(e.missing))!=result.missing_guards:raise _Refuse('missing_guard_mismatch')
         status='unknown' if not seen else 'fact' if all(l.production is None for l in expected.values()) else 'conditional_derived'
         if status!=result.status:raise _Refuse('status_mismatch')
-        return LeftVerification(True,'ranked_fixed_root_product_and_current_transition_closure',e.engine.work,e.prefix_hits)
+        before_capture=e.engine.work;signatures=_capture_slots(e.slots,e.charge) if capture_slots else None
+        return LeftVerification(True,'ranked_fixed_root_product_and_current_transition_closure',e.engine.work,e.prefix_hits,signatures,e.engine.work-before_capture)
     except (_Stop,_Refuse,_Ineligible,ValueError,TypeError,KeyError,AttributeError) as ex:return LeftVerification(False,str(ex),e.engine.work,e.prefix_hits)
 
 def certified_left_regular_read(binding,world,pin,query,laws,*,total_work_units,budget=RecursiveBudget(),catalog_budget=CatalogBudget(),shared_suffix=False,global_suffix=False):
