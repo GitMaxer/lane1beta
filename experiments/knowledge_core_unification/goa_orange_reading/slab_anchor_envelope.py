@@ -144,35 +144,40 @@ class SlabAnchorSession(OrthogonalAnchorSession):
         return RepeatedInteractionSession._query_certificate(self,anchor,query)if self.bound=='chord'else super()._query_certificate(anchor,query)
     def _anchor_bound(self,anchor,context,a,e):
         return RepeatedInteractionSession._anchor_bound(self,anchor,context,a,e)if self.bound=='chord'else super()._anchor_bound(anchor,context,a,e)
+    def _independent_group_upper(self,c,a,e):
+        s=self._slab;m=self._slab_metrics;u=np.zeros(e-a,np.float64);local=0
+        for i,di in c.items():
+            b=s.blocks[i]
+            if isinstance(di,OrthogonalQuery):
+                if di.valid:
+                    try:v=orthogonal_group_upper(b,di,a,e)
+                    except ValueError:v=chord_group_upper(b,di.chord,a,e);m['fallback_blocks']+=e-a;local+=(e-a)*GROUP_BLOCK_BYTES
+                else:v=chord_group_upper(b,di.chord,a,e);m['fallback_blocks']+=e-a
+            else:v=chord_group_upper(b,di,a,e)
+            u+=v;local+=(e-a)*GROUP_BLOCK_BYTES
+        return np.minimum(1.,u/len(c)+8e-15),local
+    def _group_runs_from_keep(self,a,e,keep):
+        s=self._slab;runs=[];rr=[]
+        for g in np.flatnonzero(keep):
+            ix=a+int(g);z=int(s.zone[ix]);ga=int(s.start[ix]);ge=int(s.end[ix])
+            # Never bridge a pruned or dormant gap.
+            if rr and rr[-1][2]!=ga:runs.append(tuple(rr));rr=[]
+            if rr and rr[-1][0]==z:rr[-1]=(z,rr[-1][1],ge)
+            else:rr.append((z,ga,ge))
+        if rr:runs.append(tuple(rr))
+        return runs
     def _selected_subruns(self,ctx,offsets,anchors,contexts):
         if len(anchors)!=1:raise ValueError('one explicit current slab anchor')
         s=self._slab;c=contexts[0];runs=[];pruned=local=0;m=self._slab_metrics
         if not c:return (),0,0
         t=time.process_time_ns();local+=len(s.zone_offsets)*ZONE_INDEX_BYTES
         for run in authorized_runs(s.zone_offsets,ctx.selection):
-            a,e=run[0][1],run[-1][2];u=np.zeros(e-a,np.float64)
-            for i,di in c.items():
-                b=s.blocks[i]
-                if isinstance(di,OrthogonalQuery):
-                    if di.valid:
-                        try:v=orthogonal_group_upper(b,di,a,e)
-                        except ValueError:v=chord_group_upper(b,di.chord,a,e);m['fallback_blocks']+=e-a;local+=(e-a)*GROUP_BLOCK_BYTES
-                    else:v=chord_group_upper(b,di.chord,a,e);m['fallback_blocks']+=e-a
-                else:v=chord_group_upper(b,di,a,e)
-                u+=v;local+=(e-a)*GROUP_BLOCK_BYTES
-            u=np.minimum(1.,u/len(c)+8e-15);keep=u>=ctx.threshold
+            a,e=run[0][1],run[-1][2];u,lb=self._independent_group_upper(c,a,e);local+=lb;keep=u>=ctx.threshold
             m['screened']+=len(keep);m['pruned']+=int((~keep).sum())
             # Metadata for all actually selected groups only.
             local+=(e-a)*16+int(keep.sum())*GROUP_INDEX_BYTES
             pruned+=int(np.sum((s.end[a:e]-s.start[a:e])[~keep]))
-            rr=[]
-            for g in np.flatnonzero(keep):
-                ix=a+int(g);z=int(s.zone[ix]);ga=int(s.start[ix]);ge=int(s.end[ix])
-                # Never bridge a pruned or dormant gap.
-                if rr and rr[-1][2]!=ga:runs.append(tuple(rr));rr=[]
-                if rr and rr[-1][0]==z:rr[-1]=(z,rr[-1][1],ge)
-                else:rr.append((z,ga,ge))
-            if rr:runs.append(tuple(rr))
+            runs.extend(self._group_runs_from_keep(a,e,keep))
         m['rows_pruned']+=pruned;m['scan_bytes']+=local;m['bound_cpu']+=(time.process_time_ns()-t)/1e6
         return tuple(runs),pruned,local
     def _observe_row_screen(self,a,e,upper,threshold):
