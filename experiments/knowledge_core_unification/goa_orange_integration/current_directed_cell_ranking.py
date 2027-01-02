@@ -18,6 +18,7 @@ class DirectedCellRow:
     status:str
     source:object
     depths:tuple
+    known_facets:tuple
     cell_packet:bytes|None
     lower:float|None
     upper:float|None
@@ -84,7 +85,7 @@ def rank_current_directed_cells(body,*,proof,query,candidates,depths,engine='fas
             status=why or 'numeric_interval_only'
             if why is None and support_groups&{pin[2]for pin in py.pins}:status='candidate_witness_group_overlap'
             if status!='numeric_interval_only':
-                rows.append(DirectedCellRow(candidate.anchor,candidate.identity,status,py,(),None,None,None,None,None,None));continue
+                rows.append(DirectedCellRow(candidate.anchor,candidate.identity,status,py,(),(),None,None,None,None,None,None));continue
             known=np.isfinite(q).all(-1);k=np.where(known,np.asarray(depth,dtype=np.int64),0)
             cell=triangular_envelope(q,k,engine='vectorized');wire=encode_triangle_wire(cell);frozen=decode_triangle_wire(wire,engine='vectorized')
             if frozen!=cell:raise ValueError('cell wire parity')
@@ -92,23 +93,23 @@ def rank_current_directed_cells(body,*,proof,query,candidates,depths,engine='fas
             cells.append(frozen);indexes.append(len(rows))
             if candidate.anchor in exact_anchors and known.all():
                 values.append(((q@_SIMPLEX).ravel()-ym)/ys);exact_ids.append(len(rows))
-            rows.append(DirectedCellRow(candidate.anchor,candidate.identity,status,py,tuple(map(int,k)),wire,None,None,None,None,None))
+            rows.append(DirectedCellRow(candidate.anchor,candidate.identity,status,py,tuple(map(int,k)),tuple(map(bool,known)),wire,None,None,None,None,None))
         if cells:
             if engine=='fast':
                 z=fast_bounds(prepared,tuple(cells));bounds=zip(z.lower,z.upper,z.box_lower,z.box_upper,strict=True)
             else:
                 z=tuple(prepared.bounds(c)for c in cells);bounds=((v.lower,v.upper,v.box_lower,v.box_upper)for v in z)
             for i,(l,h,bl,bh)in zip(indexes,bounds,strict=True):
-                r=rows[i];rows[i]=DirectedCellRow(r.anchor,r.identity,r.status,r.source,r.depths,r.cell_packet,l,h,bl,bh,None)
+                r=rows[i];rows[i]=DirectedCellRow(r.anchor,r.identity,r.status,r.source,r.depths,r.known_facets,r.cell_packet,l,h,bl,bh,None)
         if values:
             exact=proof.model.score(x[None,:],np.stack(values),source_view=proof.specs[0].key,target_view=proof.specs[1].key)[0]
             for i,v in zip(exact_ids,exact,strict=True):
                 r=rows[i];v=float(v)
                 if not r.lower<=v<=r.upper:raise ValueError('exact source score outside cell interval')
-                rows[i]=DirectedCellRow(r.anchor,r.identity,'exact_numeric_score_only',r.source,r.depths,r.cell_packet,v,v,v,v,v)
+                rows[i]=DirectedCellRow(r.anchor,r.identity,'exact_numeric_score_only',r.source,r.depths,r.known_facets,r.cell_packet,v,v,v,v,v)
         winner,possible=_winners(rows);bw,_=_winners(rows,box=True)
-        binding=sha256(encode(dict(version='goa.current-directed-cell-rank.v1',model=proof.binding_sha,query=ss.ref_wire(query),query_frame=px.frame_sha,
-          engine=engine,requested_depths=depths,exact_anchors=exact_anchors,rows=tuple((r.anchor,r.identity,r.status,r.source.frame_sha,r.source.pins,r.source.role,r.depths,
+        binding=sha256(encode(dict(version='goa.current-directed-cell-rank.v2',model=proof.binding_sha,query=ss.ref_wire(query),query_frame=px.frame_sha,
+          engine=engine,requested_depths=depths,exact_anchors=exact_anchors,rows=tuple((r.anchor,r.identity,r.status,r.source.frame_sha,r.source.pins,r.source.role,r.depths,r.known_facets,
           sha256(r.cell_packet).hexdigest()if r.cell_packet else None,r.lower,r.upper,r.box_lower,r.box_upper,r.exact_score)for r in rows),winner=winner,possible=possible,box=bw))).hexdigest()
         pool.guard()
         return out('numeric_cell_ranking_only'if all(r.lower is not None for r in rows)else'partial_numeric_cell_ranking_only',px,tuple(rows),winner,possible,bw,binding,logical,wb,len(exact_ids))

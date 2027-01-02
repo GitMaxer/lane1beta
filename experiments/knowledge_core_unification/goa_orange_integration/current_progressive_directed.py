@@ -19,6 +19,7 @@ class ProgressiveCurrentRow:
     status:str
     source:object
     depths:tuple
+    known_facets:tuple
     cell_packet:bytes|None
     lower:float|None
     upper:float|None
@@ -70,7 +71,7 @@ def rank_current_progressive_directed(body,*,proof,query,candidates,budget_bits,
             if why is None and support_groups&{pin[2]for pin in py.pins}:status='candidate_witness_group_overlap'
             if status=='numeric_interval_only':
                 points.append(q);indexes.append(len(rows))
-            rows.append(ProgressiveCurrentRow(candidate.anchor,candidate.identity,status,py,(),None,None,None))
+            rows.append(ProgressiveCurrentRow(candidate.anchor,candidate.identity,status,py,(),tuple(map(bool,np.isfinite(q).all(-1)))if status=='numeric_interval_only'else (),None,None,None))
         inventory=tuple(rows[i].anchor for i in indexes);winner=None;trace=b'';logical=wire=evals=rounds=0
         if indexes:
             cap=min(budget_bits,2*len(indexes)*d*max_depth)
@@ -82,15 +83,15 @@ def rank_current_progressive_directed(body,*,proof,query,candidates,budget_bits,
                 trace=v.refinement_records;rounds=len(trace)//5
             for j,i in enumerate(indexes):
                 r=rows[i];cell=TriangleEnvelope(v.depths[j],v.codes[j],engine='vectorized');packet=encode_triangle_wire(cell)
-                rows[i]=ProgressiveCurrentRow(r.anchor,r.identity,r.status,r.source,v.depths[j],packet,v.lower[j],v.upper[j])
+                rows[i]=ProgressiveCurrentRow(r.anchor,r.identity,r.status,r.source,v.depths[j],r.known_facets,packet,v.lower[j],v.upper[j])
             numeric_possible={inventory[i]for i in v.possible}
             possible=tuple(r.anchor for r in rows if r.lower is None or r.anchor in numeric_possible)
             if len(indexes)==len(rows)and v.winner is not None:winner=inventory[v.winner]
             logical=v.logical_bits;wire=v.final_wire_bytes;evals=v.evaluations
         else:possible=tuple(r.anchor for r in rows)
-        binding=sha256(encode(dict(version='goa.current-progressive-directed-rank.v1',model=proof.binding_sha,query=ss.ref_wire(query),query_frame=px.frame_sha,
+        binding=sha256(encode(dict(version='goa.current-progressive-directed-rank.v2',model=proof.binding_sha,query=ss.ref_wire(query),query_frame=px.frame_sha,
           budget_bits=budget_bits,policy=policy,engine=engine,round_width=round_width,max_depth=max_depth,stop_when_certified=stop_when_certified,
-          rows=tuple((r.anchor,r.identity,r.status,r.source.frame_sha,r.source.pins,r.source.role,r.depths,
+          rows=tuple((r.anchor,r.identity,r.status,r.source.frame_sha,r.source.pins,r.source.role,r.depths,r.known_facets,
           sha256(r.cell_packet).hexdigest()if r.cell_packet else None,r.lower,r.upper)for r in rows),
           inventory=inventory,trace_sha=sha256(trace).hexdigest(),logical=logical,wire_bytes=wire,winner=winner,possible=possible))).hexdigest()
         pool.guard()

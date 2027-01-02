@@ -26,4 +26,4 @@ def test_absent_candidate_is_retained_and_never_certified():
         b.write(encode(dict(obs,revision=1,present=False,after={})),expected_prior=0)
     r=rank_current_progressive_directed(b,proof=m,query=x[0],candidates=y[:4],budget_bits=2*4*2*8)
     assert r.status=='partial_numeric_progressive_ranking_only' and r.numeric_winner is None
-    assert r.rows[0].lower is None and y[0].anchor in r.possible and y[0].anchor not in r.numeric_inventory
+    assert r.rows[0].lower is None and r.rows[0].known_facets==() and y[0].anchor in r.possible and y[0].anchor not in r.numeric_inventory
