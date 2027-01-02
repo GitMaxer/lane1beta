@@ -215,7 +215,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             best=int(min(done,key=lambda i:(h[i],keys[i][0])))
             if not all(h[best]<l[i]for i in valid if i!=best):best=None
         return l,h,complete,valid,done,best
-    def star_state(l,h,valid,done,best):
+    def star_state(l,h,valid,done,best,*,final=False):
         nonlocal star_count,star_proofs,star_method,last_star
         # One complete incumbent, smallest independent upper. All its
         # verified current role frames already exist. Only ambiguous rivals
@@ -229,7 +229,11 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
         ambiguous=[k for k in rival if l[k]<=h[i]]
         u={k:float(h[i]-l[k])for k in rival if k not in ambiguous}
         if ambiguous:
-            if star_count+len(ambiguous)*B>star_comparison_cap:
+            # Reserve one final complete-incumbent star even if early
+            # advisory scheduling exhausted its allocation. A finite work
+            # cap must not be consumed by redundant intermediate checks.
+            limit=star_comparison_cap if final else max(0,star_comparison_cap-(N-1)*B)
+            if star_count+len(ambiguous)*B>limit:
                 star_method='shared_query_work_cap'
                 return best,set()
             accum=np.zeros(len(ambiguous))
@@ -265,7 +269,7 @@ def refine_roles(body,*,namespace,blocks,budget,policy='best_first',engine='refe
             j=min((j for j in range(B)if(j,i+1)not in seen),key=lambda j:(-(high[i,j]-low[i,j]),j))
             if not read(j,i+1):break
             consume_packets((canonical[j,i+1],))
-    l,h,complete,valid,done,best=state();best,_=star_state(l,h,valid,done,best);best_upper=min((h[i]for i in valid),default=np.inf)
+    l,h,complete,valid,done,best=state();best,_=star_state(l,h,valid,done,best,final=True);best_upper=min((h[i]for i in valid),default=np.inf)
     possible=tuple(keys[i][0]for i in sorted(valid,key=lambda i:(l[i],keys[i][0]))if l[i]<=best_upper)
     rows=tuple(RoleCandidate(*keys[i],float(l[i]),float(h[i]),tuple(proofs[j,i+1]for j in range(B)if(j,i+1)in seen),tuple(blocks[j].spec.key for j in range(B)if(j,i+1)not in seen))for i in sorted(valid,key=lambda i:(l[i],keys[i][0])))
     winner=keys[best][0]if best is not None and not refusals else None

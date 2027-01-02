@@ -26,3 +26,10 @@ Compare independent G51 full/lazy, star full/lazy, exact geometry oracle
 on unmasked values; record certification/false count/actual role read
 simulation, pairwise work, numeric CPU and value memory. Source-current
 actual HKB tested separately; external masks are synthetic.
+
+Controlled large-scope audit exposed early star checks consuming the entire
+comparison cap before final certificate (32/64 candidates). Reserve one
+complete final star ((N−1)×B comparisons) within the existing cap; interim
+checks cannot spend it. If cap too small, explicit fallback still applies.
+No extra budget, no change to mathematical bounds or source checks.
+External 12-candidate scenarios never reach cap, so no held policy tuning.
