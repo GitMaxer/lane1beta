@@ -85,6 +85,10 @@ class TheoryBook:
             return edition.origin.merge(self._scored[key])
         return edition.origin
 
+    def require_sources(self, groups):
+        if self._retired.intersection(groups):
+            raise Unresolved("withdrawn_evidence")
+
     def withdraw(self, source):
         _names(source)
         self._retired.add(source)

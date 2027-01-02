@@ -9,7 +9,6 @@ from .formation import TOLERANCE, Verdict
 from .living import Ruling, features
 from .panels import Origin
 from .validity import Sample
-from .witness import Unresolved
 
 
 def hypotheses(ruling, points):
@@ -107,6 +106,7 @@ class LiveMonitor:
                 or self._adaptive not in (None, adaptive)):
             raise ValueError("out-of-order block, size or budget")
         ruling = self.book.active(self.key)
+        self.book.require_sources(self._origin.groups)
         choices = tuple(map(tuple, ports(menu).tolist()))
         if (len(choices) < count or
                 _identity(ruling, choices) & (self._origin.subjects | self._future)):
@@ -115,6 +115,7 @@ class LiveMonitor:
         indices = _choose(table, count)
         origin = self._origin
         readings = []
+
         def read(j):
             nonlocal origin
             p = choices[indices[j]]
@@ -122,6 +123,7 @@ class LiveMonitor:
             if (not isinstance(sample, Sample) or sample.mode != self.mode
                     or sample.units != ("1", "1") or sample.inputs != (p,)):
                 raise ValueError("wrong control reading")
+            self.book.require_sources(sample.origin.groups)
             ids = _identity(ruling, (p,))
             receipt = Origin(sample.origin.groups, ids, sample.origin.facts)
             origin = origin.separate(receipt)
@@ -174,6 +176,8 @@ class LiveMonitor:
         controls = tuple(choices[i] for i in indices)
         decision = Decision(block, controls, tuple(readings), tuple(matches.tolist()), names,
                             selected, rows, prediction, origin, offset)
+        self.book.active(self.key)
+        self.book.require_sources(origin.groups)
         self._adaptive = adaptive
         if adaptive:
             self._reserve -= len(indices)-1

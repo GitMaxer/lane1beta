@@ -19,6 +19,8 @@ def frozen(a):
 
 
 def setting(x, y, *fix):
+    if any(type(p) is not tuple or len(p) != 2 for p in fix):
+        raise ValueError("a clamp binds a name to a scalar")
     _names(*(k for k, v in fix))
     if (type(x) is not int or type(y) is not int or min(x, y) < 0 or max(x, y) > 127
             or len({k for k, _ in fix}) != len(fix)

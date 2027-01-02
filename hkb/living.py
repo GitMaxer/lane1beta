@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import numpy as np
 from .composition import grammar, predict_all, _worst
-from .core import digest
+from .core import digest, _names
 from .decomposition import Structure, identify, isolate
 from .experimental import Gap, Query, Setup, TargetReadings, accept, setting, locations
 from .formation import TOLERANCE
@@ -93,7 +93,7 @@ class Ruling:
     def passed(self):
         return len(self.errors) == 2 and all(
             len(block) == 1+len(self.model.setup.groups)*len(self.model.graph.names)
-            and max(block) <= TOLERANCE and np.isfinite(block).all() for block in self.errors)
+            and min(block) >= 0 and max(block) <= TOLERANCE and np.isfinite(block).all() for block in self.errors)
 
     @property
     def key(self):
@@ -133,6 +133,8 @@ def discover(opening, calibration, menu, measure, *, budget=5, rng=None, donors=
     if (type(budget) is not int or budget < 1 or n < 16 or opening.target is not None
             or opening.rows != tuple(setting(x, 0) for x in range(n))):
         raise ValueError("complete unlabelled axis and positive question budget required")
+    if policy not in ("local", "reuse", "evolve") or horizon not in (None, "random", "active"):
+        raise ValueError("invalid transfer policy")
     if not callable(calibration):
         if (calibration.mode != setup.mode or calibration.units != ("1", "1")
                 or len(calibration.inputs) < 12 or len(set(calibration.inputs)) != len(calibration.inputs)
@@ -245,7 +247,9 @@ class LivingBook:
         for parent in ruling.model.parents:
             if not self.active(parent).origin.groups <= ruling.origin.groups:
                 raise ValueError("lost ancestor")
-        self._editions[ruling.key] = ruling
+        self.require_sources(ruling.origin.groups)
+        if self._editions.setdefault(ruling.key, ruling) != ruling:
+            raise ValueError("inconsistent evidence for the same key")
         return ruling.key
 
     def active(self, key):
@@ -257,6 +261,11 @@ class LivingBook:
     def research(self, *args, parents=(), **kwargs):
         return discover(*args, donors=tuple(self.active(k) for k in parents), **kwargs)
 
+    def require_sources(self, groups):
+        if self._retired.intersection(groups):
+            raise Unresolved("withdrawn_evidence")
+
     def withdraw(self, source):
+        _names(source)
         self._retired.add(source)
         return tuple(k for k, edition in self._editions.items() if source in edition.origin.groups)
