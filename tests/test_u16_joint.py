@@ -63,3 +63,21 @@ class JointTests(unittest.TestCase):
         self.assertTrue(result.audit(*panels).passed)
         with self.assertRaises(ValueError):
             result.audit(panels[0], panels[0])
+
+
+class SealedTests(unittest.TestCase):
+    def test_simultaneous_sign_change_can_hide_failed_forecast(self):
+        from experiments.u16.score import evaluate
+        prior = dict(status="issued", predictions=[.4, -.4], probes=[])
+        result = evaluate(prior, (-.4, .4))
+        self.assertTrue(result["hit"])
+        self.assertFalse(result["success"])
+
+    def test_refusal_retains_error_and_zero_credit(self):
+        from experiments.u16.score import evaluate
+        decision = dict(status="ambiguous", predictions=[], probes=[])
+        result = evaluate(decision, (.2, .2))
+        self.assertAlmostEqual(result["rms"], .2)
+        self.assertFalse(result["success"])
+        with self.assertRaises(ValueError):
+            evaluate(dict(decision, status="issued"), (.2, .2))
