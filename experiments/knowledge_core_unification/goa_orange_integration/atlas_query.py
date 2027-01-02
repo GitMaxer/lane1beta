@@ -1,0 +1,109 @@
+"""Readout-neutral join: actual HKB atlas -> qualified projected geometry.
+
+The observed query anchor supplies the target coordinate. Selection never
+rewrites HKB or maps detached HKB receipts onto native RoleAddress authority.
+Optional metric and filter are advisory geometric operators, not source facts.
+"""
+from dataclasses import dataclass,field,replace
+import numpy as np
+from ..goa_orange.cross_space import Atlas,RigidMap,project_batch_current
+from ..goa_orange_geometry.geometry import ContextMetric
+from .region import QueryRegion
+
+@dataclass(frozen=True)
+class RankedCandidate:
+    identity:str
+    anchor:str
+    coordinate:tuple[float,...]
+    squared_distance:float
+    pins:tuple
+    roles:tuple
+    metric_evidence:tuple[str,...]
+    execution_permitted:bool=field(default=False,init=False)
+
+@dataclass(frozen=True)
+class AtlasQueryResult:
+    status:str
+    candidates:tuple[RankedCandidate,...]=()
+    refusals:tuple[tuple[str,str],...]=()
+    hkb_calls:int=0
+    hkb_inspected:int=0
+    map_digest:str|None=None
+    execution_permitted:bool=field(default=False,init=False)
+
+
+@dataclass(frozen=True)
+class AtlasQueryBatch:
+    results:tuple[AtlasQueryResult,...]
+    hkb_calls:int
+    hkb_inspected:int
+    execution_permitted:bool=field(default=False,init=False)
+
+
+def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,shares=None,region_filter=None):
+    """One actual HKB requalification for a bounded set of target queries.
+
+    Metric `source_version` must be the current exact map digest. This binds
+    chart generation, not independent authentication of caller's effect data.
+    `region_filter` may reference only exact map/target digests; its selected
+    inequalities remain geometric constraints, never logical facts.
+
+    The single temporary projection is never cached across calls. Caller
+    must serialize the live HKB owner against writers. Counters live at the
+    batch level; individual results do not repeat the same source reads.
+    """
+    if type(atlas) is not Atlas or type(transform) is not RigidMap:raise ValueError('typed atlas/map required')
+    qs=tuple(query_anchors)
+    if not qs or len(qs)>64 or len(set(qs))!=len(qs):raise ValueError('bounded unique target queries required')
+    try:target=atlas.region(transform.target)
+    except KeyError:
+        return AtlasQueryBatch(tuple(AtlasQueryResult('unverified_query_anchor')for _ in qs),0,0)
+    if metric is not None:
+        if type(metric) is not ContextMetric or metric.source_version!=transform.digest or metric.chart.width!=target.width or shares is None:
+            raise ValueError('metric bound to current local map required')
+        shares=np.asarray(shares,dtype=np.float64)
+        if shares.ndim==1:shares=np.broadcast_to(shares,(len(qs),len(shares)))
+        if shares.shape!=(len(qs),metric.anchor_count):raise ValueError('one context simplex per target query')
+    elif shares is not None:raise ValueError('context shares without metric')
+    if region_filter is not None:
+        if type(region_filter) is not QueryRegion or region_filter.positive.chart!=target.spec.key or region_filter.positive.dim!=target.width:
+            raise ValueError('filter must match exact target chart')
+        versions={'goa.map':transform.digest,'goa.target':target.digest}
+        if any(versions.get(p.source)!=p.version for p in region_filter.pins):raise ValueError('foreign or stale filter pin')
+    queries=[]
+    for key in qs:
+        try:queries.append(target.point(key))
+        except KeyError:queries.append(None)
+    if not any(q is not None for q in queries):
+        return AtlasQueryBatch(tuple(AtlasQueryResult('unverified_query_anchor')for _ in qs),0,0)
+    batch=project_batch_current(body,atlas,transform,anchors)
+    if not batch.points:
+        return AtlasQueryBatch(tuple(AtlasQueryResult(batch.status,map_digest=transform.digest)for _ in qs),batch.hkb_calls,batch.hkb_inspected)
+    admitted=[p for p in batch.points if p.status=='candidate_only']
+    refusals=[(p.anchor,p.status)for p in batch.points if p.status!='candidate_only']
+    coords=np.asarray([p.coordinate for p in admitted],dtype=np.float64).reshape(-1,target.width)
+    if len(admitted) and region_filter is not None:
+        ok=region_filter.evaluate(coords,chart=target.spec.key,source_versions=versions)
+        refusals.extend((p.anchor,'geometric_exclusion' if s==-1 else 'geometric_ambiguity')for p,s in zip(admitted,ok)if s!=1)
+        admitted=[p for p,s in zip(admitted,ok)if s==1];coords=coords[ok==1]
+    results=[]
+    for row,query in enumerate(queries):
+        if query is None:
+            results.append(AtlasQueryResult('unverified_query_anchor'));continue
+        q=np.asarray(query.coordinate)
+        if len(admitted):
+            if metric is None:
+                distances=np.sum((coords-q)**2,axis=-1); effect_ids=()
+            else:
+                distances=metric.squared_distance(coords,q,shares[row],source_version=transform.digest); effect_ids=metric.evidence_ids
+            if distances.shape!=(len(admitted),) or not np.isfinite(distances).all() or (distances<0).any():raise ValueError('invalid metric distance')
+            out=tuple(sorted((RankedCandidate(p.identity,p.anchor,p.coordinate,float(d),tuple(sorted(set(p.pins)|set(query.pins))),tuple(sorted(set(p.typed_roles)|set(query.roles))),effect_ids)for p,d in zip(admitted,distances)),key=lambda v:(v.squared_distance,v.anchor)))
+        else:out=()
+        status='candidate_only' if out and not refusals else 'partially_admitted' if out else 'no_admitted_candidates'
+        results.append(AtlasQueryResult(status,out,tuple(refusals),map_digest=transform.digest))
+    return AtlasQueryBatch(tuple(results),batch.hkb_calls,batch.hkb_inspected)
+
+
+def rank_atlas(body,atlas,transform,anchors,query_anchor,*,metric=None,shares=None,region_filter=None):
+    batch=rank_atlas_batch(body,atlas,transform,anchors,(query_anchor,),metric=metric,shares=shares,region_filter=region_filter)
+    return replace(batch.results[0],hkb_calls=batch.hkb_calls,hkb_inspected=batch.hkb_inspected)
