@@ -16,7 +16,7 @@ from .view_representation_selector import select_verified_view_representation
 from .anytime_cover import audited_cover_escrow
 from .incremental_interval import IncrementalIntervalSearch
 from .qualified_catalog_read import read_qualified_catalog
-from .law_catalog import CatalogPin, LawCatalog
+from .law_catalog import CatalogPin, LawCatalog, LawSelection
 from .recursive_reasoning import certified_recursive_read
 from .linear_recursive import certified_linear_read
 from .regular_recursive import certified_regular_read
@@ -35,6 +35,11 @@ from .logical_alternatives import LogicalAlternativeTask,read_logical_alternativ
 from .shared_logical_alternatives import read_shared_logical_alternatives,SHARED_POLICIES
 from .direct_relaxed_interval import qualified_direct_interval
 from .relaxed_cover_interval import qualified_relaxed_interval
+from .hard_relaxed_cover import qualified_hard_interval
+from .disjoint_hard_cover import qualified_disjoint_interval
+from .focus_topk import qualified_focus_topk,MODES as FOCUS_MODES
+from .clarification_depth_sequence import DepthOffer,clarify_depth_sequence
+from .hypothesis_refinement import RefinementBudget,Refinement,refine
 from .navigation_clarification import AuthorizedQuestion,ClarificationBudget,clarify_navigation
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
@@ -167,6 +172,60 @@ class LogicalAlternativesIntent:
     def __post_init__(self):
         if type(self.task) is not LogicalAlternativeTask or self.policy not in (*POLICIES,*SHARED_POLICIES):
             raise ValueError('explicit selected-batch logical intent required')
+
+
+@dataclass(frozen=True)
+class ClarificationSequenceIntent:
+    """Explicit intermediate depth offers, one current immutable menu."""
+    navigation_intent:NavigationIntent
+    menu:tuple
+    offers:tuple
+    limits:ClarificationBudget=ClarificationBudget()
+
+    def __post_init__(self):
+        if (type(self.navigation_intent) is not NavigationIntent or type(self.menu) is not tuple
+                or type(self.limits) is not ClarificationBudget or len(self.menu)>self.limits.max_questions
+                or any(type(q) is not AuthorizedQuestion for q in self.menu) or len(set(self.menu))!=len(self.menu)
+                or type(self.offers) is not tuple or not 1<=len(self.offers)<=6
+                or any(type(x) is not DepthOffer or x.depth>self.limits.max_depth for x in self.offers)
+                or any(a.depth>b.depth for a,b in zip(self.offers,self.offers[1:]))):
+            raise ValueError('explicit authorized menu and nondecreasing bounded depth offers required')
+
+
+@dataclass(frozen=True)
+class HypothesisRefinementIntent:
+    """Current competing direct path declarations, prior only an ordering hint."""
+    pin:CatalogPin
+    laws:tuple
+    selection:LawSelection
+    query:Query
+    method:str='greedy'
+    prior:Refinement|None=None
+    limits:RefinementBudget=RefinementBudget()
+
+    def __post_init__(self):
+        if (type(self.pin) is not CatalogPin or type(self.laws) is not tuple
+                or type(self.selection) is not LawSelection or type(self.query) is not Query
+                or self.query.object is not None or type(self.limits) is not RefinementBudget
+                or self.method not in ('restart','greedy','static_cost','prior_cost','prior_impact','prior_impact_light')
+                or self.prior is not None and type(self.prior) is not Refinement):
+            raise ValueError('bounded current competing direct path task required')
+
+
+@dataclass(frozen=True)
+class FocusTopKIntent:
+    """Distinct object alternatives in an explicit current functional conflict."""
+    request:GraphRequest
+    focus:tuple
+    top_k:int=3
+    method:str='topology'
+
+    def __post_init__(self):
+        if (type(self.request) is not GraphRequest or type(self.focus) is not tuple or len(self.focus)!=2
+                or any(type(x) is not str or not x for x in self.focus)
+                or self.focus[0] not in self.request.subjects or self.focus[1] not in self.request.roles
+                or type(self.top_k) is not int or not 1<=self.top_k<=16 or self.method not in FOCUS_MODES):
+            raise ValueError('explicit current focused conflict and bounded rank needed')
 
 
 @dataclass(frozen=True)
@@ -423,8 +482,8 @@ class GraphIntent:
             'maximal_compatibility':{'pivot','degeneracy_pivot','component'},
             'kplex_hypothesis':{'reference','pruned'},
             'quasiclique_hypothesis':{'reference','pruned'},
-            'kplex_interval':{'direct_cover','weighted_cover'},
-            'quasiclique_interval':{'direct_cover','weighted_cover'}}
+            'kplex_interval':{'direct_cover','weighted_cover','hard_cover','disjoint_cover'},
+            'quasiclique_interval':{'direct_cover','weighted_cover','hard_cover','disjoint_cover'}}
         if self.purpose not in eligible or self.solver not in eligible[self.purpose]:
             raise ValueError('solver cannot implement declared epistemic intent')
         if type(self.output_limit) is not int or not 1<=self.output_limit<=32:
@@ -521,6 +580,15 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     elif isinstance(intent,LogicalAlternativesIntent):
         p=intent.task.pin;owner,generation,context=p.owner,p.generation,p.context
         purpose='conditional_logical_alternatives'
+    elif isinstance(intent,ClarificationSequenceIntent):
+        req=intent.navigation_intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='conditional_navigation_clarification_sequence'
+    elif isinstance(intent,HypothesisRefinementIntent):
+        p=intent.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='current_competing_path_hypotheses'
+    elif isinstance(intent,FocusTopKIntent):
+        req=intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='focused_competing_structural_hypotheses'
     elif isinstance(intent,ClarificationIntent):
         req=intent.navigation_intent.request;owner,generation,context=req.owner,req.generation,req.context
         purpose='conditional_navigation_clarification'
@@ -611,6 +679,22 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         r=op(hkb_binding,world,intent.task,navigation,budget=cap,policy=intent.policy)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work,
                                cost_scope='pooled_selected_batch_and_independent_logical_reads')
+    if isinstance(intent,ClarificationSequenceIntent):
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        r=clarify_depth_sequence(hkb_binding,world,intent.navigation_intent,navigation,menu=intent.menu,
+                             offers=intent.offers,total_work_units=cap,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_menu_depth_sequence_independent_replay')
+    if isinstance(intent,HypothesisRefinementIntent):
+        if navigation is not None:raise ValueError('competing path refinement requires explicit subject')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=refine(hkb_binding,world,intent.laws,intent.pin,intent.selection,intent.query,
+                 budget=replace(intent.limits,max_work_units=min(cap,intent.limits.max_work_units)),
+                 method=intent.method,prior=intent.prior)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,'current_competing_direct_paths',r,
+                               relation_work=r.work,cost_scope='pooled_current_candidate_and_independent_path_replay_caller_selection_separate')
     if isinstance(intent,ClarificationIntent):
         if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
@@ -757,16 +841,17 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                pair_evidence=f,view_verification=verified,
                                cost_scope=('pooled_current_source_group_independent_audit' if isinstance(intent,SourceDiverseIntent) else 'pooled_current_proposition_topology_independent_audit' if isinstance(intent,PropositionDiverseIntent) else 'pooled_current_cardinality_topology_independent_audit' if isinstance(intent,CardinalityIntent) else 'pooled_current_maximal_topology_independent_audit' if isinstance(intent,MaximalTopologyIntent) else 'pooled_'+({'exact':'exact_build','selected':'selected_build','grouped':'grouped_build','view_selected':'verified_view_selected_build','legacy_shape':'shape_build'}[build_mode])+'_'+('metered_audit' if audit_mode=='metered' else 'shape_audit')),
                                audit_receipt=audit_receipt,group_audit_receipt=group_audit)
+    if isinstance(intent,FocusTopKIntent) and navigation is not None:raise ValueError('focused structural hypothesis requires explicit subject')
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if purpose=='compatibility_interval' and intent.solver in ('incremental_partition','hybrid_three') and (not isinstance(hkb_binding,HKBReadBinding) or build_mode not in ('exact','selected') or audit_mode!='metered'):
         return finish('refused','partition_requires_actual_binding_and_current_metered_pair_graph')
-    if purpose in ('kplex_interval','quasiclique_interval') and (type(hkb_binding) is not HKBReadBinding
+    if purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses') and (type(hkb_binding) is not HKBReadBinding
             or not _binding_current(hkb_binding) or type(world) is not hkb_binding.map_type or audit_mode!='metered'):
         return finish('refused','relaxed_interval_requires_actual_binding_and_current_metered_audit')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') or purpose in ('kplex_interval','quasiclique_interval') else 128
+    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') or purpose in ('kplex_interval','quasiclique_interval','focused_competing_structural_hypotheses') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -783,7 +868,7 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
         # The qualified interval owns all remaining current-view verification,
         # graph construction, lower and upper audit accounting. Its aggregate
         # charge is retained, no duplicate extraction/verification or grant.
-        op=qualified_direct_interval if intent.solver=='direct_cover' else qualified_relaxed_interval
+        op={'direct_cover':qualified_direct_interval,'weighted_cover':qualified_relaxed_interval,'hard_cover':qualified_hard_interval,'disjoint_cover':qualified_disjoint_interval}[intent.solver]
         params={'k':intent.k} if purpose=='kplex_interval' else {'numerator':intent.numerator,'denominator':intent.denominator}
         out=op(world,view,vb,owner=owner,total_budget=cap-work.total,**params)
         charged=work.total+out.work
@@ -795,6 +880,18 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                                out if out.ok else None,view.view_digest,relation_work=charged,
                                independently_certified=out.independently_optimal,query_view=view,
                                cost_scope='pooled_current_relaxed_interval_independent_audit')
+    if isinstance(intent,FocusTopKIntent):
+        out=qualified_focus_topk(world,view,vb,owner=owner,total_budget=cap-work.total,
+                                 focus=intent.focus,top_k=intent.top_k,mode=intent.method)
+        charged=work.total+out.work
+        if charged>cap:raise AssertionError('focus top-k cap')
+        if world.version!=generation:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','snapshot_changed',relation_work=charged)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,
+                               'conditional_structural_rank_complete' if out.ranking_complete else 'conditional_structural_rank_partial' if out.ok else 'unresolved',
+                               out.reason,out if out.ok else None,view.view_digest,relation_work=charged,
+                               independently_certified=out.ranking_complete,query_view=view,
+                               cost_scope='pooled_current_focused_hypotheses_independent_audit')
     if purpose=='compatibility_interval' and intent.solver=='hybrid_three':
         out=read_hybrid_interval(hkb_binding,world,view,owner=owner,verification_budget=vb,total_budget=cap-work.total)
         work=replace(work,verification=out.verification_work,record_pair=out.pair_work,
