@@ -123,9 +123,12 @@ def _verify_forest(i,cutset,order,bags,m):
     all_edges={frozenset((a.left,a.right)) for a in i.atoms if a.left!=a.right}
     seen={names[0]};changed=True
     while changed:
-        old=len(seen);m.pay('verification',len(all_edges))
+        # Synchronous closure: a pass reads a frozen frontier, so the exact
+        # number of charged rounds is independent of frozenset iteration order.
+        # Charge the snapshot separately; each edge test remains precharged.
+        old=len(seen);m.pay('verification',old+len(all_edges));prior=frozenset(seen)
         for edge in all_edges:
-            if edge&seen:seen.update(edge)
+            if edge&prior:seen.update(edge)
         changed=len(seen)!=old
     if len(seen)!=len(names) or type(bags)is not tuple or len(bags)!=len(order):return False
     original={e for e in all_edges if e<=rset};edges=set(original);tree={j:set() for j in range(len(order))}

@@ -1,0 +1,149 @@
+"""Detached count-only policy over same-call independently verified projections.
+
+The read_projected_count function is a narrow source-derived copy of frozen
+observed_cutset.py SHA8461247e. Both exact count engines and verification
+unchanged; no caller-provided projections, cache, source identity or facts.
+"""
+from dataclasses import dataclass,replace
+from itertools import product,zip_longest
+from math import prod
+from .observed_cutset_pre_deterministic import (CutsetIntent,CutsetBudget,CutsetResult,ConditionCount,
+    _derive_forest,_verify_forest,_prepare,_prepare_independent,_verify_prepared_once,
+    _condition_keys,_condition,_condition_bucket,_condition_bag,_residual_stream,
+    _class_key,_reference_class_key,_signature_entries,_ClassResult,_verify_classes,
+    _add)
+from .observed_conjunctive import (PatternCost,_current,_slots,_project,
+    _independent_project,_search,_Meter,_Limit,_Invalid,_semijoin,_index)
+from .observed_factorized import (_enumerate_stream,_independent_stream_count,
+    _selected,_independent_selected,_bounded_count,FactorBlock)
+from .law_catalog import MAX_WORK
+FIXED=('condition_bucket','condition_stream','direct_stream','condition_grouped')
+ADAPTIVE=('auto_density','auto_class','auto_bound','auto_support')
+@dataclass(frozen=True)
+class Decision:
+    method:str
+    reason:str
+    pair_count:int
+    pair_universe:int
+    class_upper:int|None=None
+    direct_upper:int|None=None
+    grouped_floor:int|None=None
+    support_product:int|None=None
+@dataclass(frozen=True)
+class ProjectedCountResult:
+    requested_method:str
+    selected_method:str
+    decision:Decision|None
+    selection_work:int
+    shared_preparation_work:int
+    shared_front_work:int
+    result:CutsetResult
+    @property
+    def work_units(self):return self.result.work_units
+
+def _direct_meter_bound(i,domains,rels,m):
+    """Conservative upper of *logical work* of existing stream pair only.
+
+    Actual count certificate remains mandatory. MRV producer branching bounded
+    by smallest domain root and max cross-edge degree for connected graph;
+    independent static order has exact one-pass projected support domains.
+    All arithmetic/search over <=6 declared variables, no outcome value used.
+    """
+    ns=tuple(domains);n=len(ns);A=len(i.atoms);d={x:len(v) for x,v in domains.items()};D=max(d.values())
+    support={x:set(v) for x,v in domains.items()};m.pay('projection',sum(d.values())+n+A)
+    side={x:[] for x in ns};edge={x:set() for x in ns};maxdegree=0;P=0
+    for a,r in zip(i.atoms,rels):
+        lr={};rl={};m.pay('projection',1+3*len(r))
+        for x,y in r:
+            lr[x]=lr.get(x,0)+1;rl[y]=rl.get(y,0)+1
+        L,R=a.left,a.right;P+=len(r)
+        m.pay('projection',len(support[L])+len(support[R])+len(lr)+len(rl))
+        support[L].intersection_update(lr);support[R].intersection_update(rl)
+        dl=max(lr.values(),default=0);dr=max(rl.values(),default=0)
+        side[L].append((R,dr));side[R].append((L,dl))
+        if L!=R:
+            edge[L].add(R);edge[R].add(L);maxdegree=max(maxdegree,dl,dr)
+    # Semijoin can shrink at most sum declared members over all rounds;
+    # every whole round charged at most full initial pair/domain inventory.
+    m.pay('projection',n+A)
+    sj=sum(d.values())+(sum(d.values())+1)*sum(1+len(r)+d[a.left]+d[a.right] for a,r in zip(i.atoms,rels))
+    reach={ns[0]}
+    for _ in ns:
+        for x in tuple(reach):m.pay('projection',1+len(edge[x]));reach.update(edge[x])
+    branches=[min(d.values())]+[min(D,maxdegree) if len(reach)==n else D]*(n-1)
+    # At every non-leaf producer: scan names, <=2A neighbor scans,
+    # part counts <=n+2A, intersections <=2A*D, each child charged1.
+    levels=1;prod_join=0;per=2*n+4*A+2*A*D
+    for B in branches:
+        m.pay('projection');prod_join+=levels*per;levels*=B;prod_join+=levels
+    prod_join+=levels
+    producer=sj+P+n+A+prod_join
+    # Independent verifier exact (independent of insertion order) support
+    # domains and static sorted order; bound candidate minimum by each
+    # already-assigned neighbor's maximum conditional degree.
+    m.pay('projection',n*(1+n.bit_length()))
+    order=tuple(sorted(ns,key=lambda x:(len(support[x]),-len(side[x]),x)))
+    assignment=set();levels=1;ver_join=0
+    for x in order:
+        m.pay('projection',1+len(side[x]));degs=[k for y,k in side[x] if y in assignment]
+        B=min([len(support[x]),*degs]);parts=1+len(degs)
+        ver_join+=levels*(len(side[x])+parts);levels*=B;ver_join+=levels*parts
+        assignment.add(x)
+    ver_join+=levels
+    # Independent index does original domain construction, pair index scan,
+    # support intersection, order sort; one final comparison charge.
+    verifier=sum(d.values())+P+sum(d[a.left]+d[a.right] for a in i.atoms)+n*(1+n.bit_length())+ver_join+1
+    return producer+verifier
+
+def _decide(policy,i,cutset,order,bags,domains,relations,other,universe,m):
+    # All projections have already been independently compared in same call.
+    m.pay('projection',len(i.atoms)+len(domains));P=sum(map(len,relations))
+    C=sum(len(domains[a.left])*(1 if a.left==a.right else len(domains[a.right])) for a in i.atoms)
+    cart=prod(map(len,domains.values()))
+    if any(not r for r in relations):return Decision('direct_stream','empty_observed_pair_factor',P,C),None,0
+    # Direct lower density and declaration-only small bound, no full graph claim.
+    if policy=='auto_support':
+        mark=m.work;semi=_semijoin(i,relations,m);sw=m.work-mark
+        m.pay('projection',len(domains));remaining=prod(map(len,semi[0].values())) if semi[1] else 0
+        choose='direct_stream' if not semi[1] or P*4<=C or remaining<=4096 and 2*remaining<cart else 'condition_grouped'
+        return Decision(choose,'exact_current_semijoin_support_heuristic',P,C,support_product=remaining),('semijoin',semi),sw
+    if policy=='auto_density':
+        choose='direct_stream' if P*4<=C or (cart<=4096 and 2*P<C) else 'condition_grouped'
+        return Decision(choose,'exact_projected_density_heuristic',P,C),None,0
+    direct_upper=None;floor=None
+    if policy=='auto_bound':
+        direct_upper=_direct_meter_bound(i,domains,relations,m)
+        # Each grouped condition necessarily charges coverage comparison
+        # and producer/reference condition construction before any table work.
+        floor=universe*(1+len(cutset)+2*(len(cutset)+len(i.atoms)))
+        if direct_upper<=floor and direct_upper<=m.rem:
+            return Decision('direct_stream','certified_direct_meter_upper_le_grouped_floor',P,C,None,direct_upper,floor),None,0
+    if P*4<=C:
+        return Decision('direct_stream','low_exact_projected_density',P,C,None,direct_upper,floor),None,0
+    # Build exactly once and use this independently qualified preparation
+    # in grouped engine if selected. If direct selected, charge wasted work.
+    mark=m.work
+    producer=_prepare(i,cutset,order,relations,m);verifier=_prepare_independent(i,cutset,order,other,m)
+    crossing,constant,factor_count=_verify_prepared_once(producer,verifier,m)
+    prep=(producer,verifier,crossing,constant,factor_count);prepwork=m.work-mark
+    # For each cutset variable, exact crossing unary signature. Product of
+    # unique per-variable signatures bounds valid equivalence classes;
+    # guards may discard keys. Invalid guard keys remain singleton later.
+    # This is structural indicator only, not provenance or source identity.
+    U=1
+    for x in cutset:
+        atom_rows=[f[3] for f in producer if f[0]=='cross' and f[1]==x]
+        m.pay('projection',len(producer));keys=set()
+        for v in domains[x]:
+            rows=[]
+            for ix in atom_rows:
+                tab=ix.get(v,{});m.pay('projection',1+2*len(tab));rows.append(frozenset(tab.items()))
+            m.pay('projection',1+len(rows));keys.add(tuple(rows))
+        U*=len(keys)
+    # Strong duplication or dense join => grouped. Otherwise exact
+    # low-to-mid overall density and small declaration may favor direct.
+    choose='direct_stream' if 2*U>universe and 2*P<C and cart<=65536 else 'condition_grouped'
+    if policy=='auto_bound' and direct_upper is not None and direct_upper<=m.rem and choose=='condition_grouped' and floor is not None and direct_upper<=floor:
+        choose='direct_stream'
+    why='exact_crossing_class_upper_density_heuristic'
+    return Decision(choose,why,P,C,U,direct_upper,floor),prep,prepwork

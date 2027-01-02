@@ -365,9 +365,12 @@ def _literal(s,productions,root,mask,b,m,relaxed=False):
                 if p.guard:
                     gp,gv=p.guard
                     if gv not in s.selected(x.subject,gp,mask,strict=not relaxed):continue
-                front={x.subject}
+                # Ordered-set frontier: actual rows are checked in ascending
+                # IDs; explicit proposals and productions fix insertion order.
+                # Preserve independent DFS and existing per-value update fee.
+                front={x.subject:None}
                 for role in p.prefix:
-                    nxt=set()
+                    nxt={}
                     for u in front:
                         vs=s.selected(u,role,mask,strict=not relaxed);m.charge(len(vs));nxt.update(vs)
                         if len(nxt)>b.max_prefix_entries:raise _Stop('literal_prefix_limit')

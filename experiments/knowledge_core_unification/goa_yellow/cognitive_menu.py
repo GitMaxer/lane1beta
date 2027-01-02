@@ -37,6 +37,8 @@ from .observed_treewidth import TreewidthIntent,TreewidthBudget,read_treewidth_c
 from .observed_cutset import CutsetIntent,CutsetBudget,read_cutset_count
 from .observed_distinct_sources import DistinctSourceIntent,DistinctSourceResult,qualify_distinct_sources
 from .observed_source_capacity import SourceCapacityResult,qualify_source_capacity
+from .observed_source_stability import SourceStabilityResult,qualify_source_stability
+from .observed_source_resilience import SourceResilienceResult,SourceDeletionWitness,qualify_source_resilience
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
@@ -111,8 +113,10 @@ class RecursiveIntent:
     operator:str='delta'
 
     def __post_init__(self):
-        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_right_shared_prefix','regular_left','regular_left_global','static_portfolio'):
+        if type(self.pin) is not CatalogPin or type(self.laws) is not tuple or not isinstance(self.query,Query) or self.query.object is not None or self.operator not in ('delta','linear_specialized','regular_right','regular_right_shared_prefix','regular_left','regular_left_global','static_portfolio','transitive_copy_scc'):
             raise ValueError('exact full caller declaration pin and open query required')
+        if self.operator=='transitive_copy_scc' and (type(self.operator) is not str or type(self.query) is not Query):
+            raise ValueError('exact typed explicit nonlinear copy-SCC operator required')
 
 
 @dataclass(frozen=True)
@@ -491,9 +495,11 @@ class ObservedSourceAllocationIntent:
     def __post_init__(self):
         if (type(self.task) is not DistinctSourceIntent or type(self.limits) is not PatternBudget or
                 type(self.objective) is not str or type(self.method) is not str or
-                self.objective not in ('distinct','capacity') or
+                self.objective not in ('distinct','capacity','stability','resilience') or
                 self.objective=='distinct' and self.method not in ('augment','augment_free_first') or
-                self.objective=='capacity' and self.method not in ('kuhn','kuhn_free_first')):
+                self.objective=='capacity' and self.method not in ('kuhn','kuhn_free_first') or
+                self.objective=='stability' and self.method!='alternating' or
+                self.objective=='resilience' and self.method not in ('subset_bitset','subset_incidence')):
             raise ValueError('explicit selected observed source-label objective/method required')
 
 
@@ -1090,6 +1096,48 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                     r.status=='insufficient_distinct_labels' and (r.choices or r.deficit is None) or
                     r.status not in ('distinct_labels','insufficient_distinct_labels') and (r.choices or r.deficit is not None)):
                 return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_distinct_label_certificate_required',relation_work=r.work_units)
+        elif intent.objective=='stability':
+            r=qualify_source_stability(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+            if type(r) is not SourceStabilityResult:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_complete_stability_certificate_required',relation_work=cap)
+            if (r.request!=intent.task or r.jointly_feasible_allowed_edges or
+                    r.qualified!=(r.status in ('exact_source_allocation_stability','unqualified_observed_pattern')) or
+                    r.qualified and (not r.current_pin_verified or type(r.allocation) is not SourceCapacityResult or
+                        r.allocation.request!=intent.task or not r.allocation.current_pin_verified) or
+                    r.stability_independently_verified!=(r.status=='exact_source_allocation_stability') or
+                    r.stability_independently_verified and (not r.allocation.capacity_independently_verified or
+                        len(r.occurrences)!=len(intent.task.pattern.atoms)) or
+                    not r.stability_independently_verified and r.occurrences or
+                    r.status=='unqualified_observed_pattern' and r.allocation.capacity is not None or
+                    not r.qualified and r.allocation is not None):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_complete_stability_certificate_required',relation_work=r.work_units)
+        elif intent.objective=='resilience':
+            r=qualify_source_resilience(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
+            if type(r) is not SourceResilienceResult:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_minimum_deletion_certificate_required',relation_work=cap)
+            n=len(intent.task.pattern.atoms)
+            if (r.request!=intent.task or r.deletion_permitted or
+                    r.qualified!=(r.status in ('exact_source_label_resilience','unqualified_observed_pattern')) or
+                    r.qualified and (not r.current_pin_verified or type(r.allocation) is not SourceCapacityResult or
+                        r.allocation.request!=intent.task or not r.allocation.current_pin_verified) or
+                    r.resilience_independently_verified!=(r.status=='exact_source_label_resilience') or
+                    r.resilience_independently_verified and (not r.allocation.capacity_independently_verified or
+                        type(r.minimum_removals) is not int or type(r.distinct_labels_considered) is not int or
+                        not 0<=r.minimum_removals<=r.distinct_labels_considered or
+                        type(r.witness) is not SourceDeletionWitness or
+                        type(r.witness.hall_atoms) is not tuple or not 1<=len(r.witness.hall_atoms)<=n or
+                        type(r.witness.neighborhood) is not tuple or len(r.witness.neighborhood)>r.distinct_labels_considered or
+                        type(r.witness.removed_labels) is not tuple or len(r.witness.removed_labels)!=r.minimum_removals or
+                        len(r.witness.neighborhood)-r.minimum_removals>=len(r.witness.hall_atoms) or
+                        r.minimum_removals==0 and (r.allocation.capacity>=n or r.guaranteed_safe_deletions is not None or r.independent_subsets_checked!=0) or
+                        r.minimum_removals>0 and (r.allocation.capacity!=n or r.guaranteed_safe_deletions!=r.minimum_removals-1 or
+                            r.independent_subsets_checked!=(1<<n)-1 or
+                            len(r.witness.neighborhood)-len(r.witness.hall_atoms)+1!=r.minimum_removals)) or
+                    not r.resilience_independently_verified and (r.minimum_removals is not None or
+                        r.guaranteed_safe_deletions is not None or r.witness is not None or r.distinct_labels_considered or r.independent_subsets_checked) or
+                    r.status=='unqualified_observed_pattern' and r.allocation.capacity is not None or
+                    not r.qualified and r.allocation is not None):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_minimum_deletion_certificate_required',relation_work=r.work_units)
         else:
             r=qualify_source_capacity(hkb_binding,world,intent.task,budget=cap,method=intent.method,limits=intent.limits)
             if type(r) is not SourceCapacityResult:
@@ -1280,6 +1328,25 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
         if intent.operator in ('regular_left','regular_left_global'):
             r=certified_left_regular_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap,global_suffix=intent.operator=='regular_left_global')
+        elif intent.operator=='transitive_copy_scc':
+            # Exact explicit nonlinear grammar only: mutually reachable
+            # unguarded copy roles plus binary composition. No auto fallback,
+            # no general transitivity claim for arbitrary declared rules.
+            if type(intent) is not RecursiveIntent or type(intent.operator) is not str or type(intent.query) is not Query:
+                raise ValueError('exact typed explicit nonlinear copy-SCC operator required')
+            if type(hkb_binding) is not HKBReadBinding:
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+            from .transitive_copy_scc import TransitiveSCCCertified,TransitiveSCCResult,certified_transitive_scc_read
+            r=certified_transitive_scc_read(hkb_binding,world,intent.pin,intent.query,intent.laws,total_work_units=cap)
+            if (type(r) is not TransitiveSCCCertified or any(type(x) is not int or x<0 for x in (r.work,r.read_work,r.verification_work))
+                or r.work!=r.read_work+r.verification_work or r.work>cap or type(r.complete) is not bool
+                or r.execution_permitted is not False or r.write_permitted is not False
+                or r.complete!=(r.result is not None)
+                or r.complete and (type(r.result) is not TransitiveSCCResult or r.result.complete is not True
+                    or r.result.pin!=intent.pin or r.result.query!=intent.query or r.result.work!=r.read_work
+                    or r.result.execution_permitted is not False or r.result.write_permitted is not False
+                    or r.result.hkb_support_qualified is not False)):
+                return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','current_transitive_scc_certificate_required',relation_work=cap)
         elif intent.operator=='regular_right_shared_prefix':
             # Explicit same-current-call optimization only. Preserve all
             # independent current proof/certificate checks; no auto fallback.

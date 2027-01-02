@@ -363,16 +363,20 @@ def _literal_overlay(s,by,root,mask,targets,b,m):
                 if p.guard:
                     gp,gv=p.guard
                     if gv not in s.selected(x.subject,gp,mask):continue
-                front={x.subject}
+                # Ordered-set frontier (keys only). The already charged
+                # canonical actual row ID order, caller proposal tuple and
+                # production order determine insertion order; no hash-set
+                # iteration can alter which conflict terminates this DFS.
+                front={x.subject:None}
                 for role in p.prefix:
-                    nxt=set()
+                    nxt={}
                     for u in front:
                         vs=s.selected(u,role,mask);m.charge(len(vs));nxt.update(vs)
                         if len(nxt)>b.max_prefix_entries:raise _Stop('literal_prefix_limit')
                     front=nxt
                     if not front:break
                 m.charge(len(front))
-                if p.tail is None:goals.update(targets&front)
+                if p.tail is None:goals.update(targets&front.keys())
                 else:
                     for v in front:
                         y=ProductState(v,p.tail)

@@ -311,12 +311,16 @@ def _potential_actual_ambiguity(s,productions,root,b,m,independent=False):
                 opts=s.selected(x.subject,gp,all_mask,strict=False) if independent else s.positive(x.subject,gp)
                 if gv not in opts:continue
             if p.tail is None:continue
-            front={x.subject}
+            # Ordered-set frontier preserves actual canonical row and
+            # explicit proposal insertion order for early clash detection.
+            # Values are ignored; charge each key insertion as before.
+            front={x.subject:None}
             for role in p.prefix:
-                nxt=set()
+                nxt={}
                 for u in front:
                     vs=s.selected(u,role,all_mask,strict=False) if independent else s.positive(u,role)
-                    m.charge(len(vs));nxt.update(vs)
+                    m.charge(len(vs))
+                    for v in vs:nxt[v]=None
                     if len(nxt)>b.max_prefix_entries:raise _Stop('potential_conflict_prefix_limit')
                 front=nxt
                 if not front:break
