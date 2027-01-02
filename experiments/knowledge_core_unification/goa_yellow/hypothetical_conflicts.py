@@ -415,7 +415,7 @@ def _witness(s,productions,root,mask,b,m):
     return None
 
 def _replay_witness(s,productions,root,mask,w,m,b):
-    if type(w) is not ConflictWitness or not s.w.schema[w.predicate].functional or type(w.path) is not tuple or len(w.path)>b.max_rank:raise _Refuse('invalid_conflict_witness')
+    if type(w) is not ConflictWitness or not s.role(w.predicate).functional or type(w.path) is not tuple or len(w.path)>b.max_rank:raise _Refuse('invalid_conflict_witness')
     allowed={q.id:q for i,q in enumerate(s.p) if mask>>i&1};m.charge(len(s.p));used=set()
     by={p.key:p for p in productions};m.charge(len(by))
     def hop(h,a,p,v=None):

@@ -24,7 +24,8 @@ from dataclasses import dataclass,replace
 from itertools import combinations
 from .proofs import Query,Receipt,MAX_WORK
 from .regular_recursive import (regular_recursive,verify_regular,ProductState)
-from .recursive_reasoning import RecursiveBudget,_Stop,_Refuse
+from .recursive_reasoning import (RecursiveBudget,_Stop,_Refuse,_actual_local_types,
+    _canonical_local_role,_require_local_fact)
 from .law_catalog import CatalogBudget,CatalogPin
 from .hkb_direct import HKBReadBinding,_binding_current
 from .extraction import _edge
@@ -115,14 +116,16 @@ def _name(x):return type(x) is str and 0<len(x)<=256 and bool(x.strip()) and '\x
 def _validate(binding,w,pin,q,target,proposals,b,m):
     m.charge()
     if type(binding) is not HKBReadBinding or not _binding_current(binding) or type(w) is not binding.map_type or type(pin) is not CatalogPin:raise _Refuse('actual_current_HKB_required')
-    if type(q) is not Query or q.object is not None or not _name(target) or q.predicate not in w.schema or w.entities.get(target)!=w.schema[q.predicate].target:raise _Refuse('explicit_known_typed_target_required')
+    if type(q) is not Query or q.object is not None or not _name(target):raise _Refuse('explicit_known_typed_target_required')
+    role_type,_=_actual_local_types(w);r=_canonical_local_role(w,q.predicate,role_type)
+    if r is None or w.entities.get(target)!=r.target:raise _Refuse('explicit_known_typed_target_required')
     if type(proposals) is not tuple or len(proposals)>b.max_proposals:raise _Stop('proposal_limit')
     seen=set()
     for p in proposals:
         m.charge()
         if type(p) is not Proposal or not all(_name(x) for x in (p.id,p.subject,p.predicate,p.object)) or p.id in seen:
             raise _Refuse('invalid_or_duplicate_proposal_id')
-        seen.add(p.id);r=w.schema.get(p.predicate)
+        seen.add(p.id);r=_canonical_local_role(w,p.predicate,role_type)
         if r is None or w.entities.get(p.subject)!=r.domain or w.entities.get(p.object)!=r.target:raise _Refuse('ill_typed_proposal')
         if (p.subject,p.predicate,p.object)==(q.subject,q.predicate,target):raise _Refuse('direct_target_self_observation_unqualified')
 
@@ -130,22 +133,28 @@ class _Slots:
     """Bounded same-call **actual** observation lookup plus separate proposal labels."""
     def __init__(self,w,pin,proposals,b,m):
         self.w,self.pin,self.p,self.b,self.m=w,pin,proposals,b,m
+        self.role_type,self.fact_type=_actual_local_types(w)
         self.groups={};self.rows=0;self.proposed=defaultdict(list);self.functional_masks={}
         for i,p in enumerate(proposals):
             m.charge();key=p.subject,p.predicate;self.proposed[key].append((i,p))
-            if w.schema[p.predicate].functional:
+            if self.role(p.predicate).functional:
                 m.charge();self.functional_masks[key]=self.functional_masks.get(key,0)|(1<<i)
+    def role(self,p):
+        role=_canonical_local_role(self.w,p,self.role_type)
+        if role is None:raise _Refuse('unknown_current_role')
+        return role
     def actual(self,a,p):
         self.m.charge();key=a,p
         if key in self.groups:return self.groups[key]
         if len(self.groups)>=self.b.max_slots:raise _Stop('overlay_slot_limit')
-        role=self.w.schema[p]
+        role=self.role(p)
         if self.w.entities.get(a)!=role.domain:raise _Refuse('ill_typed_overlay_slot')
         self.m.charge();raw=self.w.lookup(self.pin.context,a,p)
         if type(raw) is not tuple:raise _Refuse('invalid_actual_slot')
         if len(raw)>self.b.max_rows-self.rows:raise _Stop('overlay_row_limit')
         self.m.charge(len(raw));self.rows+=len(raw);groups={};last=None
         for f in raw:
+            _require_local_fact(f,self.fact_type)
             e=_edge(self.w,f,a,p,self.pin.context,self.pin.scope_version,role)
             if last is not None and e.id<=last:raise _Refuse('noncanonical_actual_slot')
             last=e.id;groups.setdefault(e.object,[]).append(Receipt(e.id,e.source,e.version,e.scope_version))
@@ -163,7 +172,7 @@ class _Slots:
             self.m.charge()
             if mask>>i&1 and x.object not in out:
                 out[x.object]=HypotheticalHop(a,p,x.object,(),x.id) if witness else None
-        if strict and self.w.schema[p].functional and len(out)>1:raise _Conflict
+        if strict and self.role(p).functional and len(out)>1:raise _Conflict
         return out
     def proposal_conflicts(self,mask):
         # Added observations themselves cannot introduce an ambiguous

@@ -147,9 +147,9 @@ class _Transitive:
         self.engine.preflight();by=self.engine.byhead;heads={h for h,ls in by.items() if ls};self.charge(len(by)+len(heads)*(1+len(heads).bit_length()))
         rep=self.q.predicate
         if len(heads)<2 or rep not in heads:raise _Ineligible('nontrivial_copy_SCC_required')
-        kind=self.world.schema[rep].domain
+        kind=self.engine.role(rep).domain
         for h in heads:
-            self.charge();r=self.world.schema[h]
+            self.charge();r=self.engine.role(h)
             if r.functional or (r.domain,r.target)!=(kind,kind):raise _Ineligible('homogeneous_set_valued_heads_required')
         copies=[];cats=[];terms=[];outgoing=defaultdict(list);incoming=defaultdict(list)
         for h in sorted(heads):
@@ -189,13 +189,14 @@ class _Transitive:
         self.charge();key=a,p
         if key in self.slots:return self.slots[key]
         if len(self.slots)>=self.b.max_demands:raise _Stop('slot_limit')
-        role=self.world.schema[p]
+        role=self.engine.role(p)
         if self.world.entities.get(a)!=role.domain:raise _Refuse('ill_typed_slot')
         self.charge();rows=self.world.lookup(self.pin.context,a,p)
         if type(rows) is not tuple:raise _Refuse('invalid_lookup')
         if len(rows)>self.b.max_rows-self.rows:raise _Stop('row_limit')
         self.charge(len(rows));group={};last=None
         for row in rows:
+            self.engine.require_fact(row)
             ed=_edge(self.world,row,a,p,self.pin.context,self.pin.scope_version,role)
             if last is not None and ed.id<=last:raise _Refuse('noncanonical_actual_slot')
             last=ed.id;group.setdefault(ed.object,[]).append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))

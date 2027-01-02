@@ -116,7 +116,7 @@ class _Regular:
                 self.charge(1+len(l.path));positions=[i for i,p in enumerate(l.path) if p in heads]
                 if positions and positions!=[len(l.path)-1]:raise _Ineligible('non_right_linear_body')
                 tail=l.path[-1] if positions else None;prefix=l.path[:-1] if positions else l.path
-                if any(self.world.schema[p].functional for p in (h,*prefix, *((tail,) if tail else ()))):raise _Ineligible('functional_path_role')
+                if any(self.engine.role(p).functional for p in (h,*prefix, *((tail,) if tail else ()))):raise _Ineligible('functional_path_role')
                 prods.append(Production(l.key,h,prefix,tail,l.guard));self.actual_laws[l.key]=l
         self.charge(len(prods)*(1+len(prods).bit_length()));self.productions=tuple(sorted(prods,key=lambda p:p.key))
         for p in self.productions:self.by.setdefault(p.head,[]).append(p)
@@ -124,13 +124,14 @@ class _Regular:
         self.charge();key=a,p
         if key in self.slots:return self.slots[key]
         if len(self.slots)>=self.b.max_demands:raise _Stop('slot_limit')
-        role=self.world.schema[p]
+        role=self.engine.role(p)
         if self.world.entities.get(a)!=role.domain:raise _Refuse('slot_type')
         self.charge();rows=self.world.lookup(self.pin.context,a,p)
         if type(rows) is not tuple:raise _Refuse('invalid_lookup')
         if len(rows)>self.b.max_rows-self.rows:raise _Stop('row_limit')
         self.charge(len(rows));group={}
         for row in rows:
+            self.engine.require_fact(row)
             ed=_edge(self.world,row,a,p,self.pin.context,self.pin.scope_version,role)
             group.setdefault(ed.object,[]).append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))
         self.rows+=len(rows)

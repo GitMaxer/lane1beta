@@ -132,6 +132,13 @@ def _current(binding,w,i):
             w.scope_versions.get(i.context)==i.scope_version)
 
 def _slots(binding,w,i,b,m):
+    # The pinned upstream Map currently accepts Fact/Role subclasses at
+    # construction. Reject nonexact locally encountered HKB components before
+    # overridden fields could masquerade as current canonical source/schema.
+    # This is not a global index-integrity attestation for a malformed owner.
+    core=binding.read_fn.__globals__;fact_type=core.get('Fact');role_type=core.get('Role')
+    if type(fact_type) is not type or type(role_type) is not type:
+        raise _Invalid('nonexact_HKB_component_types')
     m.pay('identity',len(i.variables)+len(i.atoms));variables={v.name:v for v in i.variables};roles={}
     for v in i.variables:
         m.pay('identity',len(v.subjects))
@@ -139,6 +146,8 @@ def _slots(binding,w,i,b,m):
     requests={}
     for a in i.atoms:
         role=w.schema.get(a.role)
+        if role is not None and type(role) is not role_type:
+            raise _Invalid('nonexact_HKB_Role_type')
         if role is None or (role.domain,role.target)!=(variables[a.left].kind,variables[a.right].kind):
             raise _Invalid('unknown_or_ill_typed_atom')
         roles[a.role]=role;m.pay('identity',len(variables[a.left].subjects))
@@ -151,11 +160,12 @@ def _slots(binding,w,i,b,m):
             return ExtractionBudget(max_work_units=cap,max_candidates=0,max_seeds=len(subjects),max_roles=1,
                                     max_role_checks=len(subjects),max_lookups=len(subjects),max_rows=remaining,
                                     max_edges=remaining,max_nodes=b.max_nodes)
-        view=extract_view(w,q,shape(m.rem),owner=i.owner);m.pay('extraction',view.cost.work_units)
+        view=extract_view(w,q,shape(m.rem),owner=i.owner,expected_fact_type=fact_type);m.pay('extraction',view.cost.work_units)
         m.pay('projection',1+len(subjects))
         if not matches_direct_view_request(view,q,i.scope_version):raise _Invalid('requested_view_mismatch')
+        if 'malformed_current_row_type' in view.reason.split('+'):raise _Invalid('nonexact_HKB_Fact_type')
         if not view.complete:raise _Limit('current_slot_view_incomplete:'+view.reason)
-        v=verify_current_view(w,view,shape(m.rem),owner=i.owner);m.pay('verification',v.work_units)
+        v=verify_current_view(w,view,shape(m.rem),owner=i.owner,expected_fact_type=fact_type);m.pay('verification',v.work_units)
         if not v.ok:
             if v.reason.endswith('budget'):raise _Limit(v.reason)
             raise _Invalid('independent_slot:'+v.reason)

@@ -1,0 +1,36 @@
+# GOA-YELLOW · Local canonical actual HKB type guard
+
+## Reproduced actual boundary
+
+The exact pinned upstream U16 HKB `Map` accepts `Fact` subclasses (using `isinstance`) and role objects before their field access/canonical serialization. Detached adversarial fixtures demonstrate a subclass that overrides `source` while `vars(f)` still contains the original stored source. Canonical Map and scope digests remain the same, yet lookup attribute access returns an altered source group. A `Role` subclass can similarly override `functional` from stored true to false and make a previously functional role appear set-valued. This is a genuine local provenance/contradiction qualification vulnerability if a malformed Map was admitted. It is not something normal canonical HKB construction does. No real user HKB, external source, production state or native run modified.
+
+## Scoped local repair (no general hostile runtime claim)
+
+Exact current actual binding and Map qualification still required first. The pinned actual Map lookup method's local Python globals supply its actual `Role`/`Fact` dataclass classes (same actual source-bound runtime; no class-name/duck-type trust). Require `type(role) is Role` and matching role key before local relevant semantic schema attribute access; require `type(row) is Fact` before `_edge` accesses any actual returned row field. The latter is inside already-paid actual lookup row loop. Exact class check strengthens existing metered role/row validation; no extra global enumeration, no index copy, no persistent fact store. Actual current role/head/path/guard checks remain relevant to the query; actual source/version/record receipt validation unchanged after exact class check. Generic complete caller catalog admission remains separate (it may inspect supplied declarations before our local relevant semantic role checks; any encountered noncanonical relevant role then refuses), not a security sandbox for arbitrary hostile Python objects or altered runtime classes.
+
+Scope patch exact contextual base HEAD `16791bf2`, original eight source SHA pins recorded in `LOCAL_TYPE_GUARD_BASE_SHA256.txt` and exact prior files preserved in scratch. `recursive_local_types.patch` SHA `0af5f900…`:
+
+- `_Engine` exact relevant Role checks, actual local Fact producer and existing independent generic witness/final closure replay, preserving existing type/fit/catalog policy and refusal.
+- `_Regular.read` actual local Fact/Role, therefore inherited left-regular/prefix/transition readers and current exact independent regular verifier. Narrow linear read and router-approved resumable `gread` same exact local validation; no changed continuation work or stage semantics on canonical data.
+- Shared `_Slots` exact typed proposal schema/current actual lookup, full finite hypothetical/conflict/joint and multi-goal overlay local actual read. Independent actual overlay producer/verification both use strict slot helper; new proposal may reveal a previously unreachable noncanonical row, correctly refuses rather than producing a partial menu. Existing strict current regular base already guarded.
+- Nonlinear transitive copy-SCC local schema+Fact read and its independent compact/ordered target witness replay. Shared balanced witness materializer inherits actual read verifier via `_Transitive`; no change to closure or witness mathematics.
+
+This is deliberately **not** an integrity claim against hostile Python runtime or omitted/hidden index contents. A second reproduced detached `Fact` subclass overrides `subject` to displace a canonical root row into another index slot while canonical `vars(f)` digest remains unchanged. The queried root lookup appears empty. No bounded local algorithm can distinguish an omitted/displaced row it never reads from an actually absent row using this public API. The regression explicitly retains the negative: canonical query has a conditional endpoint, malformed same-hash displaced-index query remains locally complete unknown. A safe upstream canonical Map constructor must reject nonexact `Fact` and `Role` classes **before** indexing/field access/serialization, or an independently trusted bounded admission must establish canonical indexed content. No global scanning or second knowledge store is smuggled into GOA to fake that guarantee. All new result semantics remain conditional read-only, no HKB support/actual authority/native qualification.
+
+## Real actual adversarial regression
+
+Five actual pinned test groups `test_recursive_local_types.py` SHA `703ed683…`:
+
+1. Same-hash exposed actual `Fact.source` spoof refuses fresh nonlinear and generic recursive read, prior canonical source proof replay against forged actual Map, and expanded target witness replay. No qualified proof result returned.
+2. Same-hash actual `Role.functional` spoofed false refuses relevant schema for nonlinear/generic and right-regular admission, including empty relevant terminal role (not dependent on seeing a bad row).
+3. Current visible root/right-regular Fact spoof refuses fresh and independent prior proof. Previously unreachable noncanonical actual source exposed only by explicit hypothetical bridge is refused by all exact goal overlay methods including independent verification and full completion, no partial current/target menu. Touched unreachable noncanonical functional guard also refuses conflict-family read.
+4. Hidden displaced index row negative retained as described; local exact type check cannot invent a missing row or prove hostile runtime integrity.
+5. Narrow linear and actual right continuation exposed row guard both refuse, no partial proof.
+
+Combined 116 actual tests across recursive generic, regular/left/prefix, narrow, portfolio, source/goal/completion/conflict, nonlinear transitive, actual public admission, why-not/follow-up, transition repair, revision-slot gate and continuation pass (8.03 s). No broad changes to extraction, HKB, native stock or other branches.
+
+## Independent fresh canonical ordinary parity
+
+`benchmark_recursive_local_type_guard_parity.py` SHA `1636d370…` runs exact same script on prior package bytes and guarded package. 112 new actual canonical worlds: 48 mixed typed right-regular/explicit hypothetical overlays (17289317+337i), 48 nonlinear transitive/current ordered witness (18104231+311i), 16 canonical narrow/right continuation (19078317+313i). Exact current results/receipt fields, work counts, status/reason and continuation output digests compared with same fixed hash seed; 562/562 byte-exact digest+work checks. Both JSON artifacts **byte identical**, SHA `651f976c…`. This confirms existing paid ordinary metrics preserved by type checks, not a proof of hostile runtime integrity or an excuse to reuse old current receipts. No unseen row authority.
+
+Remaining separate surfaces (e.g. direct native source joins, independent nonrecursive evidence reads, historical local revision gates that independently read slots outside current demanded closure) must maintain their own canonical local guard or trustworthy admission; this patch only covers the listed recursive/overlay readers and their inherited current verification routes. Coordinate further audit rather than silently broaden authority claims.

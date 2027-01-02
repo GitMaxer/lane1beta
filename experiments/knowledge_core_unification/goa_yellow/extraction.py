@@ -356,7 +356,8 @@ def _seed_hits(world, request, budget, navigation, reasons, meter):
 
 
 def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
-                 owner: str, navigation: NavigationBatch | None = None) -> GraphView:
+                 owner: str, navigation: NavigationBatch | None = None,
+                 expected_fact_type: type | None = None) -> GraphView:
     """BFS over explicit typed outgoing roles and one context.
 
     Each functional slot is retrieved atomically or marked truncated: a
@@ -445,6 +446,15 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
             group = []
             for row in rows:
                 meter.charge("rows_inspected")
+                # An exact pinned HKB caller may require locally encountered
+                # observations to have the actual immutable Fact class.
+                # Preserve the charged partial receipt on malformed subtype;
+                # do not execute its attribute overrides or expose the slot.
+                if expected_fact_type is not None and type(row) is not expected_fact_type:
+                    reasons.add("malformed_current_row_type")
+                    slots.append(SlotEvidence(subject, predicate, role.functional, "truncated", ()))
+                    stop = True
+                    break
                 edge = _edge(world, row, subject, predicate, request.context,
                              scope_version, role)
                 # The actual HKB Map index is key-sorted; reject an adapter that
@@ -452,6 +462,8 @@ def extract_view(world, request: GraphRequest, budget: ExtractionBudget, *,
                 if group and group[-1].id >= edge.id:
                     raise ValueError("noncanonical or duplicate observation identity")
                 group.append(edge)
+            if stop:
+                break
             new_nodes = tuple(dict.fromkeys(e.object for e in group if e.object not in seen))
             if len(seen) + len(new_nodes) > budget.max_nodes:
                 reasons.add("node_budget")
@@ -520,7 +532,8 @@ def matches_direct_view_request(view: GraphView, request: GraphRequest, scope_ve
                for h, subject in zip(view.seeds, request.subjects))
 
 
-def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, owner: str):
+def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, owner: str,
+                        expected_fact_type: type | None = None):
     """Revalidate current refs and slot closure without trusting the view digest.
 
     A complete view additionally has all typed slots reachable from its chosen
@@ -607,6 +620,8 @@ def verify_current_view(world, view: GraphView, budget: ExtractionBudget, *, own
             group = []
             for row in actual:
                 meter.charge("rows_inspected")
+                if expected_fact_type is not None and type(row) is not expected_fact_type:
+                    return result(False, "malformed_current_row_type")
                 edge = _edge(world, row, slot.subject, slot.predicate,
                              view.context, view.scope_version, role)
                 if group and group[-1].id >= edge.id:

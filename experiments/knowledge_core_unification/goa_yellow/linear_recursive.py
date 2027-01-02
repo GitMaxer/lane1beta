@@ -109,7 +109,7 @@ class _Linear:
             if extra and extra[0].path!=(e,):continue
             self.charge(len(self.engine.selected))
             if set(self.engine.selected)!={fold.key,adv.key,*[l.key for l in extra]}:continue
-            rs=[self.world.schema[p] for p in (h,m,e)];self.charge(3)
+            rs=[self.engine.role(p) for p in (h,m,e)];self.charge(3)
             if any(r.functional or r.domain!=r.target or r.domain!=rs[0].domain for r in rs):continue
             matches.append(LinearShape(h,m,e,ori,fold.key,adv.key,extra[0].key if extra else None))
         if len(matches)!=1:raise _Ineligible('not_exact_linear_mutual_SCC')
@@ -118,13 +118,14 @@ class _Linear:
         self.charge();key=a,p
         if key in self.slots:return self.slots[key]
         if len(self.slots)>=self.b.max_demands:raise _Stop('slot_limit')
-        role=self.world.schema[p]
+        role=self.engine.role(p)
         if self.world.entities.get(a)!=role.domain:raise _Refuse('slot_type')
         self.charge();rows=self.world.lookup(self.pin.context,a,p)
         if type(rows) is not tuple:raise _Refuse('invalid_lookup')
         if len(rows)>self.b.max_rows-self.rows:raise _Stop('row_limit')
         self.charge(len(rows));group={}
         for row in rows:
+            self.engine.require_fact(row)
             ed=_edge(self.world,row,a,p,self.pin.context,self.pin.scope_version,role)
             group.setdefault(ed.object,[]).append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))
         self.rows+=len(rows);self.charge(len(group));result={v:tuple(rs) for v,rs in group.items()};self.slots[key]=result;return result

@@ -72,7 +72,7 @@ class _ResumableRegular(_Regular):
         yield from self.pay();key=a,p
         if key in self.slots:return self.slots[key]
         if len(self.slots)>=self.b.max_demands:raise _Stop('slot_limit')
-        role=self.world.schema[p]
+        role=self.engine.role(p)
         if self.world.entities.get(a)!=role.domain:raise _Refuse('slot_type')
         yield from self.pay();rows=self.world.lookup(self.pin.context,a,p)
         if type(rows) is not tuple:raise _Refuse('invalid_lookup')
@@ -81,6 +81,7 @@ class _ResumableRegular(_Regular):
         # before materializing any receipt. Never expose a partial group.
         yield from self.pay(len(rows));group={}
         for row in rows:
+            self.engine.require_fact(row)
             ed=_edge(self.world,row,a,p,self.pin.context,self.pin.scope_version,role)
             group.setdefault(ed.object,[]).append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))
         self.rows+=len(rows)

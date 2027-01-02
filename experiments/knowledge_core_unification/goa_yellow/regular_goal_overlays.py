@@ -102,13 +102,13 @@ class _DirectSlots(_Slots):
         g=self.actual(a,p);self.m.charge(len(g)+len(self.active));out={v:HypotheticalHop(a,p,v,rs) if witness else None for v,rs in g.items()}
         for z in self.active:
             if (z.subject,z.predicate)==(a,p) and z.object not in out:out[z.object]=HypotheticalHop(a,p,z.object,(),z.id) if witness else None
-        if strict and self.w.schema[p].functional and len(out)>1:raise _Conflict
+        if strict and self.role(p).functional and len(out)>1:raise _Conflict
         return out
     def proposal_conflicts(self,mask):
         if mask!=self.mask:raise _Refuse('overlay_selection_mismatch')
         for p in self.active:
             self.m.charge()
-            if self.w.schema[p.predicate].functional:self.selected(p.subject,p.predicate,mask)
+            if self.role(p.predicate).functional:self.selected(p.subject,p.predicate,mask)
 
 
 def _scenarios(proposals,pairs,b,m):
@@ -140,7 +140,7 @@ def _packed(s,productions,root,scenarios,targets,b,m):
         for i,z in s.proposed.get(key,()):
             m.charge(words);v[z.object]=v.get(z.object,0)|bits[i];touched|=bits[i]
         clash=0
-        if s.w.schema[p].functional:
+        if s.role(p).functional:
             prev=0
             for vv in v.values():m.charge(words);clash|=prev&vv;prev|=vv
         item=(v,clash,touched);slot_options[key]=item;return item
@@ -219,10 +219,10 @@ def _reverse_packed(s,productions,root,scenarios,targets,b,m):
         m.charge();key=a,p
         if key in cache:return cache[key]
         if len(cache)>=b.max_slots:raise _Stop('reverse_overlay_slot_limit')
-        actual=s.actual(a,p);m.charge(words*len(actual));v={x:allbits for x in actual};touched=0;bad=allbits if s.w.schema[p].functional and len(actual)>1 else 0
+        actual=s.actual(a,p);m.charge(words*len(actual));v={x:allbits for x in actual};touched=0;bad=allbits if s.role(p).functional and len(actual)>1 else 0
         for i,z in s.proposed.get(key,()):
             m.charge(words);mask=which[i];touched|=mask;v[z.object]=v.get(z.object,0)|mask
-            if s.w.schema[p].functional and actual and z.object not in actual:bad|=mask
+            if s.role(p).functional and actual and z.object not in actual:bad|=mask
         # All scenario pairs are distinct-slot and every scenario has <=2
         # proposals, so no previously empty slot receives two new values.
         cache[key]=(v,bad,touched);return cache[key]
@@ -257,7 +257,7 @@ def _reverse_packed(s,productions,root,scenarios,targets,b,m):
                     opts,bad,_=slot(a,pred)
                     # admitted extensional path roles are set-valued; a
                     # functional path must never be smuggled into this grammar.
-                    if s.w.schema[pred].functional or bad:raise _Refuse('functional_prefix_not_admitted')
+                    if s.role(pred).functional or bad:raise _Refuse('functional_prefix_not_admitted')
                     for v,edge in opts.items():
                         m.charge(words);z=mask&edge
                         if z:

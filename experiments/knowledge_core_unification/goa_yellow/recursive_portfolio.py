@@ -73,10 +73,10 @@ def _classify(e):
             for pred,ls in by.items():
                 for l in ls:
                     e.charge(2+len(l.path));positions=[i for i,p in enumerate(l.path) if p in heads]
-                    roles_nonfunctional=not any(e.world.schema[p].functional for p in (pred,*l.path))
+                    roles_nonfunctional=not any(e.role(p).functional for p in (pred,*l.path))
                     if not roles_nonfunctional or (positions and positions!=[len(l.path)-1]):right=False
-                    if (not roles_nonfunctional or (positions and positions!=[0]) or e.world.schema[pred].domain!=root_kind or
-                            (positions and e.world.schema[l.path[0]].domain!=root_kind)):left=False
+                    if (not roles_nonfunctional or (positions and positions!=[0]) or e.role(pred).domain!=root_kind or
+                            (positions and e.role(l.path[0]).domain!=root_kind)):left=False
             narrow=False;hl=tuple(by[h]);e.charge(1+len(hl))
             if len(hl) in (1,2) and all(l.guard is None and len(l.path)==1 for l in hl):
                 matches=0
@@ -92,7 +92,7 @@ def _classify(e):
                     if extra and extra[0].path!=(edge,):continue
                     e.charge(len(e.selected)+3)
                     if set(e.selected)!={f.key,adv.key,*[l.key for l in extra]}:continue
-                    rs=[e.world.schema[p] for p in (h,m,edge)]
+                    rs=[e.role(p) for p in (h,m,edge)]
                     if any(r.functional or r.domain!=r.target or r.domain!=rs[0].domain for r in rs):continue
                     matches+=1
                 narrow=matches==1

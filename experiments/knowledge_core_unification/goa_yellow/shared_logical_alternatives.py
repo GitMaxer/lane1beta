@@ -17,6 +17,7 @@ try:
     from .proofs import Query,MAX_WORK
     from .logical_orchestration import LogicalTask,LogicalRead,_fact,_flat,_nested
     from .samecall_logical_reuse import _walk,_run_recursive
+    from .recursive_reasoning import _Refuse,_actual_local_types,_canonical_local_role
 except ImportError:
     from logical_alternatives import LogicalAlternativeTask,LogicalAlternative,LogicalAlternatives
     from experiments.knowledge_core_unification.goa_yellow.navigation_read import CandidateEvidence
@@ -27,6 +28,7 @@ except ImportError:
     from experiments.knowledge_core_unification.goa_yellow.proofs import Query,MAX_WORK
     from logical_orchestration import LogicalTask,LogicalRead,_fact,_flat,_nested
     from samecall_logical_reuse import _walk,_run_recursive
+    from experiments.knowledge_core_unification.goa_yellow.recursive_reasoning import _Refuse,_actual_local_types,_canonical_local_role
 from dataclasses import replace
 
 SHARED_POLICIES=('shared_sequential','shared_fair')
@@ -63,7 +65,9 @@ def _prepare(binding,world,task,alts,cap):
     # query type check; no identity or semantic selection. All alternatives
     # remain in original rank order and get independent current type check.
     if len(alts)+1>cap-work:return finish('unqualified','representative_type_budget')
-    work+=len(alts)+1;r=world.schema.get(role)
+    work+=len(alts)+1
+    try:role_type,_=_actual_local_types(world);r=_canonical_local_role(world,role,role_type)
+    except (_Refuse,ValueError,TypeError,KeyError,AttributeError) as ex:return finish('unqualified',str(ex))
     if r is None:return finish('unqualified','unknown_query_role')
     rep=next((x.subject for x in alts if world.entities.get(x.subject)==r.domain),None)
     if rep is None:return finish('unqualified','no_typed_candidate')
@@ -93,7 +97,9 @@ def _read_one(issuer,binding,world,task,subject,admission,cap):
     if cap<4:return finish('unqualified','current_candidate_admission_budget')
     cost=4
     if (admission.catalog._world is not world or admission.catalog._binding is not binding or admission.catalog.pin is not p or not _binding_current(binding) or world.version!=p.generation or world.scope_versions.get(p.context,'')!=p.scope_version):return finish('unqualified','foreign_or_stale_shared_declaration')
-    if world.entities.get(subject)!=world.schema[role].domain:return finish('unqualified','ill_typed_query')
+    try:role_type,_=_actual_local_types(world);r=_canonical_local_role(world,role,role_type)
+    except (_Refuse,ValueError,TypeError,KeyError,AttributeError) as ex:return finish('unqualified',str(ex))
+    if r is None or world.entities.get(subject)!=r.domain:return finish('unqualified','ill_typed_query')
     lt=LogicalTask(p,task.laws,Query(subject,role),task.intent,'none');room=cap-cost
     if op=='observation':
         status,why,vals,primary,work=_fact(binding,world,lt,admission.catalog,room,task.intent=='complete_conditional_closure');cost+=work

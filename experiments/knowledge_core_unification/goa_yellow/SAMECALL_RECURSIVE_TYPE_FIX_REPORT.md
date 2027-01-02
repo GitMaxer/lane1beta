@@ -1,0 +1,19 @@
+# GY38 private same-call recursive local type compatibility correction
+
+## Root cause and scoped fix
+
+Full GY38 regression exposed six ordinary canonical failures after the local exact `Fact`/`Role` guard. `_PrivateAdmittedEngine` overrides `_Engine.preflight` to reuse a same-call current, explicitly selected declaration walk. The new original engine initializes `role_type`/`fact_type` in its normal current preflight, but the private override did not call it or initialize the two local class identities. It consequently rejected genuine actual exact Role objects as noncanonical (`type(role) is None` false) in reused narrow/regular/generic and shared selected alternatives instead of maintaining the previous valid result. This was an integration oversight in the guard, not a reason to weaken canonical data checks or accept any caller-supplied admission token.
+
+Two exact contextual patches, base HEAD6b09da99, original source pins preserved:
+- `samecall_recursive_type_fix.patch` SHAfd13548e: samecall_logical_reuse.py (`ea56a80d`→`ab933df5`), recursive_portfolio.py (`93598758`→`f4a37cc2`). Private engine initializes exact current actual classes in its already-paid same-object current binding check, checks current subject and role, relevant declaration head/path/guard exact local Role types before own semantic use. Declaration walk uses canonical role helper before attributes and catches local refusal. Recursive classifier reads through exact `engine.role` rather than direct schema attributes. Independent final verifier remains original full current pin/catalog/closure, not reduced private receipt.
+- `samecall_shared_role_fix.patch` SHAc6b09ffe: shared_logical_alternatives.py (`4987368d`→`9afe3188`). Shared representative type precheck and each actual candidate local type check validate exact current Role class before reading domain. Same already-paid checks; no scan/slot copy or change in shared authority contract.
+
+Same-call current immutable declaration reuse only; no new HKB source or execution authority. No global scan or second knowledge storage. Hidden displaced index row remains upstream canonical Map construction/trusted admission prerequisite (actual local checks cannot observe absent hidden row), not a claim against hostile Python runtime.
+
+## Verification
+
+- All six original full-suite failed cases now pass in targeted rerun. First correction 34 actual samecall/logical-alternatives/shared/recursive-portfolio groups passed. Combined with second exact shared role precheck and two new adversarial groups: **36 actual groups pass** (1.21 s), no false ordinary refusal.
+- `test_samecall_recursive_local_types.py` SHAf4068347: actual canonical private reused recursive proof matches ordinary; same-hash local source-spoof Fact refuses reused current actual proof; relevant noncanonical Role before semantic usage refuses; shared and sequential selected recursive alternatives reject one exposed spoof source and do not claim invariant; shared relevant spoofed Role candidate admission cannot bypass exact guard. Reuse does not weaken underlying local Fact/Role policy.
+- `benchmark_samecall_type_fix_parity.py` SHA8f627cdf: 48 fresh actual canonical recursive worlds across narrow left/right, left/right regular, both regular, mixed general; both ordinary and private reused reads, fresh two-candidate typed navigation batch and sequential/shared sequential/shared fair alternatives. 240/240 full result/work digest checks on reconstructed exact pre-local-guard canonical package and final two corrections, same deterministic hash seed, byte-identical JSON `SAMECALL_TYPE_FIX_ORDINARY_BASE.json` / `SAMECALL_TYPE_FIX_ORDINARY_FINAL.json` SHA077d4247. Original local guard parity 112 worlds/562 earlier checks separate. No changed ordinary work, receipts or outcomes.
+
+Full package rerun run by parent (not claimed from these targeted tests). No pushes by this worker.

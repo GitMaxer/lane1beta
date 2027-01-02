@@ -69,16 +69,51 @@ class RecursiveResult:
 class _Stop(Exception):pass
 class _Refuse(Exception):pass
 
+def _actual_local_types(world):
+    """The actual pinned Map's canonical dataclass classes, not subclasses.
+
+    Call only after existing actual HKB binding/Map qualification (or inside
+    a private same-current helper of that qualification). This is a local
+    data shape guard, not authentication of hostile Python runtime or the
+    absence of a displaced/omitted noncanonical index row elsewhere.
+    """
+    gl=type(world).lookup.__globals__
+    role,fact=gl.get('Role'),gl.get('Fact')
+    if gl.get('Map') is not type(world) or not isinstance(role,type) or not isinstance(fact,type):raise _Refuse('actual_hkb_local_types_unavailable')
+    return role,fact
+
+
+def _canonical_local_role(world,predicate,role_type):
+    role=world.schema.get(predicate)
+    if role is not None and type(role) is not role_type:raise _Refuse('noncanonical_actual_role_type')
+    if role is not None and role.name!=predicate:raise _Refuse('actual_role_key_mismatch')
+    return role
+
+
+def _require_local_fact(row,fact_type):
+    # Already-paid actual row validation. Before any row attribute access:
+    # Fact subclasses may override source/subject/role despite the same
+    # vars()-based upstream Map version. A locally absent displaced row is
+    # not discoverable from a bounded lookup; trusted Map admission required.
+    if type(row) is not fact_type:raise _Refuse('noncanonical_actual_fact_type')
+
+
 class _Engine:
     def __init__(self,binding,world,pin,query,laws,budget,method,catalog_budget):
         self.binding,self.world,self.pin,self.q,self.laws,self.b,self.method= binding,world,pin,query,laws,budget,method
         self.cb=catalog_budget;self.work=self.catalog_work=self.rows=self.states=self.rounds=0
+        self.role_type=self.fact_type=None
         self.byhead=defaultdict(list);self.selected=[];self.cycles=();self.nodes=[];self.table={};self.observed={};self.missing=set();self.active={};self.agenda=deque();self.subs=defaultdict(list);self.seen=set();self.dirty=deque();self.dirty_set=set();self.dirty_deps=defaultdict(dict)
     def charge(self,n=1):
         if self.work+n>self.b.max_work_units:raise _Stop('work_limit')
         self.work+=n
+    def role(self,predicate):
+        return _canonical_local_role(self.world,predicate,self.role_type)
+    def require_fact(self,row):
+        _require_local_fact(row,self.fact_type)
     def preflight(self):
         if type(self.binding) is not HKBReadBinding or not _binding_current(self.binding) or type(self.world) is not self.binding.map_type:raise _Refuse('actual_pinned_HKB_required')
+        self.role_type,self.fact_type=_actual_local_types(self.world)
         if type(self.pin) is not CatalogPin or self.world.version!=self.pin.generation or self.world.scope_versions.get(self.pin.context,'')!=self.pin.scope_version:raise _Refuse('stale_snapshot')
         if type(self.laws) is not tuple or len(self.laws)>self.cb.max_catalog_laws:raise _Stop('catalog_limit')
         cap=min(self.cb.max_work_units,self.b.max_work_units-self.work)
@@ -92,7 +127,7 @@ class _Engine:
             if law.key in keys:raise _Refuse('duplicate_law')
             keys.add(law.key);index[law.head].append(law)
         pending=deque([self.q.predicate]);seen={self.q.predicate};deps={}
-        r=self.world.schema.get(self.q.predicate)
+        r=self.role(self.q.predicate)
         if r is None or self.world.entities.get(self.q.subject)!=r.domain:raise _Refuse('ill_typed_query')
         while pending:
             h=pending.popleft();self.charge();deps[h]=set()
@@ -100,14 +135,14 @@ class _Engine:
             for law in sorted(index[h],key=lambda l:l.key):
                 self.charge(3+len(law.path)+len(law.fit_versions)+len(law.sources));self.selected.append(law.key)
                 if len(self.selected)>min(self.b.max_laws,self.cb.max_selected_laws):raise _Stop('law_limit')
-                head=self.world.schema.get(h)
+                head=self.role(h)
                 if head is None or head.functional:raise _Refuse('functional_derived_role_unqualified')
                 kind=head.domain
                 if law.guard:
-                    g=self.world.schema.get(law.guard[0]);self.charge()
+                    g=self.role(law.guard[0]);self.charge()
                     if g is None or not g.functional or g.domain!=kind or self.world.entities.get(law.guard[1])!=g.target:raise _Refuse('ill_typed_guard')
                 for p in law.path:
-                    role=self.world.schema.get(p)
+                    role=self.role(p)
                     if role is None or role.domain!=kind:raise _Refuse('ill_typed_path')
                     kind=role.target;deps[h].add(p)
                     if p not in seen:
@@ -132,13 +167,14 @@ class _Engine:
         self.charge()
         if key in self.observed:return self.observed[key]
         if len(self.observed)>=self.b.max_demands:raise _Stop('slot_limit')
-        a,p=key;r=self.world.schema[p]
+        a,p=key;r=self.role(p)
         if self.world.entities.get(a)!=r.domain:raise _Refuse('ill_typed_subject')
         rows=self.world.lookup(self.pin.context,a,p);self.charge()
         if type(rows) is not tuple:raise _Refuse('invalid_lookup')
         if len(rows)>self.b.max_rows-self.rows:raise _Stop('row_limit')
         self.charge(len(rows));group=defaultdict(list)
         for row in rows:
+            self.require_fact(row)
             e=_edge(self.world,row,a,p,self.pin.context,self.pin.scope_version,r)
             group[e.object].append(Receipt(e.id,e.source,e.version,e.scope_version))
         self.rows+=len(rows)
@@ -267,7 +303,7 @@ def verify_recursive(binding,world,laws,result,*,pin,query,budget=RecursiveBudge
             e.charge();c=n.claim
             if type(n) is not RankedNode or n.id!=i or type(n.rank) is not int or not 0<=n.rank<=budget.max_rank or c in seen:raise _Refuse('invalid_node_or_duplicate')
             seen.add(c);claims[c]=i
-            role=world.schema[c.predicate]
+            role=e.role(c.predicate)
             if world.entities.get(c.subject)!=role.domain or world.entities.get(c.object)!=role.target:raise _Refuse('node_type')
             if n.kind=='observed':
                 if n.rank!=0 or n.law is not None or n.children or n.guard is not None:raise _Refuse('observed_shape')
@@ -275,9 +311,11 @@ def verify_recursive(binding,world,laws,result,*,pin,query,budget=RecursiveBudge
                 if key not in obs_cache:
                     if len(obs_cache)>=budget.max_demands:raise _Stop('slot_limit')
                     e.charge();rows=world.lookup(pin.context,*key)
+                    if type(rows) is not tuple:raise _Refuse('invalid_lookup')
                     if len(rows)>budget.max_rows-e.rows:raise _Stop('row_limit')
                     e.charge(len(rows));e.rows+=len(rows);group=defaultdict(list)
                     for row in rows:
+                        e.require_fact(row)
                         ed=_edge(world,row,*key,pin.context,pin.scope_version,role)
                         group[ed.object].append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))
                     if role.functional and len(group)>1:raise _Refuse('observed_conflict')
@@ -326,12 +364,13 @@ def verify_recursive(binding,world,laws,result,*,pin,query,budget=RecursiveBudge
                 e.charge()
                 if key in obs_cache:return obs_cache[key]
                 if len(obs_cache)>=budget.max_demands:raise _Stop('slot_limit')
-                a,p=key;role=world.schema[p]
+                a,p=key;role=e.role(p)
                 if world.entities.get(a)!=role.domain:raise _Refuse('slot_type')
                 rows=world.lookup(pin.context,a,p);e.charge()
                 if type(rows) is not tuple or len(rows)>budget.max_rows-e.rows:raise _Stop('row_limit')
                 e.charge(len(rows));e.rows+=len(rows);group=defaultdict(list)
                 for row in rows:
+                    e.require_fact(row)
                     ed=_edge(world,row,a,p,pin.context,pin.scope_version,role)
                     group[ed.object].append(Receipt(ed.id,ed.source,ed.version,ed.scope_version))
                 if role.functional and len(group)>1:raise _Refuse('observed_conflict')

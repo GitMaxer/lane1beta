@@ -12,7 +12,7 @@ try:
     from .law_catalog import CatalogBudget,LawSelection,issue_law_catalog,verify_selection_scan
     from .hkb_direct import HKBReadBinding,_binding_current
     from .proofs import MAX_WORK
-    from .recursive_reasoning import RecursiveBudget,_Stop,_Refuse,verify_recursive
+    from .recursive_reasoning import RecursiveBudget,_Stop,_Refuse,verify_recursive,_actual_local_types,_canonical_local_role
     from .recursive_portfolio import _PaidEngine,_classify,PortfolioRead
     from .regular_recursive import _Regular,verify_regular
     from .linear_recursive import _Linear,verify_linear
@@ -23,7 +23,7 @@ except ImportError:
     from experiments.knowledge_core_unification.goa_yellow.law_catalog import CatalogBudget,LawSelection,issue_law_catalog,verify_selection_scan
     from experiments.knowledge_core_unification.goa_yellow.hkb_direct import HKBReadBinding,_binding_current
     from experiments.knowledge_core_unification.goa_yellow.proofs import MAX_WORK
-    from experiments.knowledge_core_unification.goa_yellow.recursive_reasoning import RecursiveBudget,_Stop,_Refuse,verify_recursive
+    from experiments.knowledge_core_unification.goa_yellow.recursive_reasoning import RecursiveBudget,_Stop,_Refuse,verify_recursive,_actual_local_types,_canonical_local_role
     from experiments.knowledge_core_unification.goa_yellow.recursive_portfolio import _PaidEngine,_classify,PortfolioRead
     from experiments.knowledge_core_unification.goa_yellow.regular_recursive import _Regular,verify_regular
     from experiments.knowledge_core_unification.goa_yellow.linear_recursive import _Linear,verify_linear
@@ -56,16 +56,20 @@ def _walk(catalog,binding,world,task,cap,cb):
     try:
         m.pay(8)
         if catalog._binding is not binding or catalog._world is not world or catalog.pin is not p or not _binding_current(binding) or world.version!=p.generation or world.scope_versions.get(p.context,'')!=p.scope_version:raise _Invalid('foreign_or_stale_catalog')
-        if q.predicate not in world.schema or world.entities.get(q.subject)!=world.schema[q.predicate].domain:raise _Invalid('ill_typed_query')
+        role_type,_=_actual_local_types(world);r=_canonical_local_role(world,q.predicate,role_type)
+        if r is None or world.entities.get(q.subject)!=r.domain:raise _Invalid('ill_typed_query')
         pending=deque([q.predicate]);seen={q.predicate}
         while pending:
             h=pending.popleft();m.pay();decls=catalog._by_head.get(h,());by[h]=decls;deps[h]=[]
+            if _canonical_local_role(world,h,role_type) is None:raise _Invalid('ill_typed_reachable_role')
             if len(decls)>cb.max_selected_laws-len(ordered):raise _RouteStop('selected_law_limit')
             for d in decls:
                 m.pay(1+len(d.fit_versions));ordered.append(d)
                 if any(world.scope_versions.get(s)!=v for s,v in d.fit_versions):raise _Invalid('stale_reachable_law')
+                if d.guard is not None and _canonical_local_role(world,d.guard[0],role_type) is None:raise _Invalid('ill_typed_reachable_guard')
                 for role in d.path:
                     m.pay();deps[h].append(role)
+                    if _canonical_local_role(world,role,role_type) is None:raise _Invalid('ill_typed_reachable_path')
                     if role not in seen:
                         if len(seen)>=cb.max_dependency_roles:raise _RouteStop('dependency_role_limit')
                         seen.add(role);pending.append(role)
@@ -102,10 +106,10 @@ def _walk(catalog,binding,world,task,cap,cb):
         # heads. Acyclic functional roles retain ordinary nested semantics.
         for h,decls in by.items():
             m.pay()
-            if decls and world.schema[h].functional:raise _Invalid('functional_derived_role_unqualified')
+            if decls and _canonical_local_role(world,h,role_type).functional:raise _Invalid('functional_derived_role_unqualified')
         return finish('cycle','reachable_law_cycle',cycles=tuple(cycles))
     except _RouteStop as e:return finish('deferred',str(e))
-    except (_Invalid,ValueError,TypeError,KeyError,AttributeError) as e:return finish('refused',str(e))
+    except (_Invalid,_Refuse,ValueError,TypeError,KeyError,AttributeError) as e:return finish('refused',str(e))
 
 class _PrivateAdmittedEngine(_PaidEngine):
     """Never externally issued; created only in same-call current route.
@@ -121,16 +125,25 @@ class _PrivateAdmittedEngine(_PaidEngine):
         self.charge(4)
         t=self._internal_task;p=t.pin
         if self.pin is not p or self.q is not t.query or self.laws is not t.laws or not _binding_current(self.binding) or self.world.version!=p.generation or self.world.scope_versions.get(p.context,'')!=p.scope_version:raise _Refuse('stale_same_call_admission')
+        # Original _Engine.preflight initializes canonical local classes;
+        # this private same-current declaration reuse bypasses that preflight.
+        # Initialize them under the same already-paid trusted binding check.
+        self.role_type,self.fact_type=_actual_local_types(self.world)
+        role=self.role(self.q.predicate)
+        if role is None or self.world.entities.get(self.q.subject)!=role.domain:raise _Refuse('ill_typed_query')
         if self._validated:return
         w=self._internal_walk
         # All declaration shape/schema validated by actual catalog issuance.
         # Relevant law materialization is charged, no copied observations.
         for h,ds in w.by_head:
             self.charge(1+len(ds))
+            if self.role(h) is None:raise _Refuse('ill_typed_reachable_role')
             if not ds:continue
             self.byhead[h]=[]
             for d in ds:
                 self.charge(3+len(d.path)+len(d.sources)+len(d.fit_versions)+int(d.guard is not None))
+                if d.guard is not None and self.role(d.guard[0]) is None:raise _Refuse('ill_typed_reachable_guard')
+                if any(self.role(p) is None for p in d.path):raise _Refuse('ill_typed_reachable_path')
                 self.byhead[h].append(d.materialize(self.binding.law_type))
         self.charge(len(w.ordered)+len(w.cycles));self.selected=[d.key for d in w.ordered];self.cycles=w.cycles
         self._validated=True
