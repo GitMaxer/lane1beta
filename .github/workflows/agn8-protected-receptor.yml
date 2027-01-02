@@ -1,0 +1,90 @@
+name: AGN8 Protected Receptor Plasticity
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/knowledge_core_unification/agn8_protected_receptor_plasticity/**'
+      - '.github/workflows/agn8-protected-receptor.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  CUDA_VISIBLE_DEVICES: ''
+  MALLOC_ARENA_MAX: '2'
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - seed: 19341
+            columns: 4
+            neurons: 64
+          - seed: 19347
+            columns: 8
+            neurons: 128
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /ziwago/
+            /training/
+            /tools/*.py
+            /tools/probes/*.py
+            /experiments/multidimensional_knowledge/*/*.py
+            /experiments/knowledge_core_unification/adaptive_geometric_neurodynamics/
+            /experiments/knowledge_core_unification/agn2_contact_conditioned/
+            /experiments/knowledge_core_unification/agn3_phase_contrast/
+            /experiments/knowledge_core_unification/agn4_local_causal/
+            /experiments/knowledge_core_unification/agn4_cycle_followup/
+            /experiments/knowledge_core_unification/agn6_causal_random_field/
+            /experiments/knowledge_core_unification/agn7_stochastic_geometric_plasticity/
+            /experiments/knowledge_core_unification/agn7_stochastic_receptivity/
+            /experiments/knowledge_core_unification/agn8_protected_receptor_plasticity/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin native source/runtime
+        run: |
+          test "$(git rev-parse HEAD:ziwago)" = 9358e3951e07ea2ecfe53f6776d7373780f39ed5
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 PyYAML regex pyarrow psutil
+      - name: Receiver contracts and native acquisition
+        run: |
+          set -o pipefail
+          P=experiments/knowledge_core_unification
+          Q=$P/agn8_protected_receptor_plasticity
+          R=$P/agn7_stochastic_receptivity
+          A=$P/agn7_stochastic_geometric_plasticity
+          WORK=$(mktemp -d)
+          mkdir -p "$WORK/blue_contact_native/upstream" "$WORK/agn2_native"
+          cp "$P/adaptive_geometric_neurodynamics/"*.py "$WORK/blue_contact_native/upstream/"
+          cp "$P/agn2_contact_conditioned/support/native_contact.py" "$WORK/blue_contact_native/"
+          cp "$P/agn2_contact_conditioned/agn2_native/"*.py "$WORK/agn2_native/"
+          export PYTHONPATH="$PWD:$WORK:$PWD/$Q:$PWD/$R:$PWD/$A:$PWD/$P/agn6_causal_random_field:$PWD/$P/agn3_phase_contrast:$PWD/$P/agn4_local_causal:$PWD/$P/agn4_cycle_followup"
+          cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" python -m unittest discover -s "$Q" -p test_receptor.py -v 2>&1 | tee contracts.log
+          timeout -k 15s 920s taskset -c "$cpu" prlimit --as=5500000000 --cpu=850 -- python "$Q/native_acquisition.py" --seed ${{ matrix.seed }} --columns ${{ matrix.columns }} --neurons ${{ matrix.neurons }} --output native.json 2>&1 | tee native.log
+          python "$Q/verify_campaign.py" native.json | tee verified.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agn8-native-${{ matrix.seed }}
+          path: |
+            contracts.log
+            native.json
+            verified.json
+            native.log
+          if-no-files-found: warn
