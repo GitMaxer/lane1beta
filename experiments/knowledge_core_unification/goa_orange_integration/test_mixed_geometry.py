@@ -48,3 +48,18 @@ def test_explicit_solver_budget_counts_all_families():
     assert mixed_membership(reg,c,[.1],p,mode='dual',max_dual_calls=3).dual_calls==3
     d=mixed_membership(reg,c,[.1],p,mode='pair',max_dual_calls=0)
     assert d.state==-1 and d.dual_calls==0
+
+def test_fast_pair_same_or_stronger_and_bounded():
+    rng=np.random.default_rng(24001);wins=0
+    for _ in range(36):
+        c=rng.dirichlet([1,1,1],size=(2,2))
+        A=rng.normal(size=(2,4));center=(c[0]@_SIMPLEX).ravel()
+        lo=A@center-.2;hi=lo+.4
+        reg=region(A,lo,hi);p=np.full((2,3),np.nan);r=[.03,.8]
+        slow=mixed_membership(reg,c,r,p,mode='pair',max_dual_calls=0)
+        fast=mixed_membership(reg,c,r,p,mode='pair_fast',max_dual_calls=0)
+        assert slow.state==0 or fast.state==slow.state
+        assert fast.pair_checks<=24 and fast.proposal_evals<=fast.pair_checks*40
+        if fast.state==-1:
+            assert fast.certified_lower>0;wins+=int(fast.proposal_evals<slow.proposal_evals)
+    assert wins>0

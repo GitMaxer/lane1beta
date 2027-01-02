@@ -13,6 +13,7 @@ class MixedDecision:
     certified_lower:float|None=None
     pair_checks:int=0
     dual_calls:int=0
+    proposal_evals:int=0
     execution_permitted:bool=field(default=False,init=False)
 
 def _prepare(region,centers,radii,point,weights,tolerance):
@@ -72,7 +73,7 @@ def _certificate(problem,lam):
     return None
 
 def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',max_pairs=24,max_dual_calls=3,tolerance=1e-10):
-    if mode not in ('independent','separate','pair','dual') or type(max_pairs)is not int or not 0<=max_pairs<=64 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=3:raise ValueError('bounded mixed proposal policy')
+    if mode not in ('independent','separate','pair','pair_fast','dual') or type(max_pairs)is not int or not 0<=max_pairs<=64 or type(max_dual_calls)is not int or not 0<=max_dual_calls<=3:raise ValueError('bounded mixed proposal policy')
     prob=_prepare(region,centers,radii,point,weights,tolerance)
     off,A,L,c,w,pad,U,known=prob
     # Respect stock complete observations; incomplete simplexes have a
@@ -98,27 +99,43 @@ def mixed_membership(region,centers,radii,point,*,weights=None,mode='separate',m
             # certificate, even if the mixed pad is more conservative.
             return MixedDecision(-1,'separate_'+family,*(proof or ((),None)),dual_calls=dual_used)
     if mode=='separate':return MixedDecision(0,'unresolved',dual_calls=dual_used)
-    if mode=='pair':
+    if mode in ('pair','pair_fast'):
         from scipy.optimize import minimize_scalar
         low=off+np.min(A,axis=-1).sum(-1)
         order=np.argsort(-low,kind='stable')
         other=np.argsort(-L,kind='stable')
-        checks=0
+        checks=evals=0
         for i in order:
             for j in other:
-                if checks>=max_pairs:return MixedDecision(0,'pair_budget_unresolved',pair_checks=checks,dual_calls=dual_used)
+                if checks>=max_pairs:return MixedDecision(0,'pair_budget_unresolved',pair_checks=checks,dual_calls=dual_used,proposal_evals=evals)
                 checks+=1;j2=len(off)+j
                 def proposal(t):
                     a=np.zeros(n);a[i]=t;a[j2]=1-t
                     return a
                 def objective(t):
+                    nonlocal evals
+                    evals+=1
                     result=_support(prob,proposal(t))
                     return -result[3] if result is not None else np.inf
+                if mode=='pair_fast':
+                    left,right=0.,1.
+                    for _ in range(5):
+                        t=.5*(left+right);evals+=1
+                        result=_support(prob,proposal(t))
+                        if result is None:break
+                        if result[1]>0:
+                            proof=_certificate(prob,proposal(t));evals+=1
+                            if proof:return MixedDecision(-1,'mixed_pair',*proof,pair_checks=checks,dual_calls=dual_used,proposal_evals=evals)
+                        # Envelope derivative at constrained minimizer is
+                        # difference of the actual two violation rows.
+                        # It steers proposals only, never certifies.
+                        if result[2][i]>result[2][j2]:left=t
+                        else:right=t
                 fit=minimize_scalar(objective,bounds=(0.,1.),method='bounded',options={'maxiter':32,'xatol':1e-7})
                 for t in (fit.x,.5):
-                    proof=_certificate(prob,proposal(t))
-                    if proof:return MixedDecision(-1,'mixed_pair',*proof,pair_checks=checks,dual_calls=dual_used)
-        return MixedDecision(0,'unresolved',pair_checks=checks,dual_calls=dual_used)
+                    proof=_certificate(prob,proposal(t));evals+=1
+                    if proof:return MixedDecision(-1,'mixed_pair',*proof,pair_checks=checks,dual_calls=dual_used,proposal_evals=evals)
+        return MixedDecision(0,'unresolved',pair_checks=checks,dual_calls=dual_used,proposal_evals=evals)
     if dual_used>=max_dual_calls:return MixedDecision(0,'dual_budget_unresolved',dual_calls=dual_used)
     from scipy.optimize import minimize
     scale=max(1.,float(np.abs(off).max()),float(np.abs(L).max()),float(np.abs(A).max()),float(w.sum()))
