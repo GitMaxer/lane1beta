@@ -167,3 +167,15 @@ projection; unsafe arithmetic cannot authorize pruning. Existing
 prepared R13/R18 often win real-source workloads. Exact original
 source score and actual activation/source receipt remain unchanged.
 See ORTHOGONAL_ANCHOR_CERTIFICATE.md and R22 locked results.
+
+## Optional R23 slab threshold envelope
+
+R23 is a narrow bandwidth experiment for a deliberately selective
+caller threshold (especially mixed-role reversal) and sufficiently
+large source bank. It never uses a guessed threshold or source
+authority from metadata. In held panels local traffic fell substantially
+at very high thresholds, but setup and diagnostic/group work often
+erased CPU benefit; broad/correlated/fragmented cases did not justify
+automatic use, and strong prepared R13/R18 remain alternatives.
+No general latency default. Use original exact R20/R22 when uncertain.
+See SLAB_ANCHOR_CERTIFICATE.md and R23 locked results.

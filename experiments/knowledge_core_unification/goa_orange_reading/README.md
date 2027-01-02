@@ -1123,3 +1123,62 @@ selective orientation use only, not a learned semantic claim.
 Raw locked results, policy, summary and benchmark:
 R22_ORTHOGONAL_ANCHOR_{PROTOCOL,RESULTS,SUMMARY}.json and
 benchmark_orthogonal_anchor.py.
+
+## R23 — exact contiguous authorized slab threshold envelope
+
+Fixed 16/64-row groups within each actual selected zone retain the
+extrema of stock anchor dots and norms, and use an outward chord or
+orthogonal upper. Signed division uses the appropriate current
+denominator extremum, includes zero if native cutoff may apply,
+and rejects only on strict actual caller threshold, never guessed
+top-k. Surviving rows go through the original exact R20/R22
+per-row certificate and stock scorer. No dormant source/role access,
+row reordering, new source reads at build or source authority from
+group metadata. See SLAB_ANCHOR_CERTIFICATE.md.
+
+17,280/17,280 exact held reads:1,920 direct,15,360 comparisons, across
+7 panels, 8 regimes and 9 arms. 11,520 orthogonal numerical
+group-row bounds +23,040 independent chord fallback checks on
+tiny/zero anchors, native ties/subnormal/cutoff and explicit dormant
+row trace; full92/92 tests. All504 representative working-allocation
+samples pass. Each arm300 actual pin-group full censuses vs1920
+individual diagnostics; group qualification3,908,608B vs43,031,552B
+individual emitted-receipt source hashes (includes complete
+threshold queries). All source scoring bytes and exact receipts
+unchanged relative to the matching row-bound control in these panels.
+
+At most23.0% energy16 retained ceiling for slab16,21.4% slab64
+(R20/R22 at most19.6%). Summary build charges all reductions and
+abs temporary read/write36B/row/block, source-derived arrays and
+index metadata, group scan and surviving mapping bytes, explicit
+false survivor row diagnostic reads. No physical traffic/RSS claim.
+
+Median across seven panels relative to matching R20 chord or R22
+orthogonal row-only reader:
+
+| Regime / group | Groups rejected | Local screen traffic | Cold logical proxy | Cold CPU |
+|---|---:|---:|---:|---:|
+| Nearby broad .2 / chord16 | 0% | 113.9% | 120.3% | 135.1% |
+| Nearby high .6 / chord16 | 17.6% | 97.0% | 110.9% | 140.2% |
+| Nearby very high .85 / chord16 | 83.2% | 29.4% | 79.5% | 153.4% |
+| Fragmented high .6 / chord16 | 17.6% | 96.8% | 114.3% | 137.3% |
+| Generic drift high / chord16 | 3.4% | 112.1% | 109.3% | 88.8% |
+| Mixed-role reversal high / orth16 | 94.8% | 19.6% | 82.3% | 115.1% |
+| Mixed-role reversal high / orth64 | 80.6% | 33.7% | 84.1% | 98.5% |
+
+CPU is measured local fixed-order and noisy, not universal; lower
+logical bytes are not proof of speed/energy. At isotropic C512/2048,
+nearby .6 orth64 pruned96% groups and retained only7% row-screen
+traffic, cold logical77%, cold CPU53% matching R22. But correlated
+512 nearby .6 only5% groups rejected by size16; MHEALTH and HAPT
+nearby .6 mostly failed to amortize setup. R23's most specific held
+win is reduced logical local traffic at a deliberately selective
+threshold/mixed-role reversal (which need not preserve semantic
+coverage). Mixed-role orth16 false survivors median100% of all
+remaining groups (every remaining row upper below threshold), exposing
+loose independent extrema across different rows. No general
+performance promotion. R24 can examine joint per-row signed sums
+to preserve correlation rather than combining independent extrema.
+Raw locked protocol/results/summary and benchmark:
+R23_SLAB_ENVELOPE_{PROTOCOL,RESULTS,SUMMARY}.json,
+benchmark_slab_anchor.py.
