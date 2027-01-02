@@ -14,10 +14,14 @@ from pathlib import Path
 from types import CodeType, FunctionType
 import inspect
 import sys
+from weakref import WeakValueDictionary
 
 from .extraction import EdgeRef, SlotEvidence, StaleSnapshot, _edge, _name, _slot_status
 
 PINNED_CORE_SHA256 = "68e2cecd92a40d2a110efb4811a75939b67a30a1398801a2bafb069497454998"
+# Process-local issuance identity, not a second memory or a trust boundary
+# against arbitrary Python execution. Weak values cannot retain dead bindings.
+_ISSUED_BINDINGS = WeakValueDictionary()
 
 
 def _nested(code, *names):
@@ -89,11 +93,16 @@ def bind_hkb_read(read_fn) -> HKBReadBinding:
         raise ValueError("upstream Law/Answer/Trace type unavailable")
     pins=(read_fn.__code__,gl["inspect"].__code__,gl["_clash"].__code__,
           m.lookup.__code__,m.check.__code__)
-    return HKBReadBinding(read_fn,PINNED_CORE_SHA256,m,*kinds,pins)
+    binding=HKBReadBinding(read_fn,PINNED_CORE_SHA256,m,*kinds,pins)
+    _ISSUED_BINDINGS[id(binding)]=binding
+    return binding
 
 
 def _binding_current(binding):
     try:
+        if (type(binding) is not HKBReadBinding or binding.source_sha256!=PINNED_CORE_SHA256 or
+                _ISSUED_BINDINGS.get(id(binding)) is not binding):
+            return False
         fn=binding.read_fn
         gl=fn.__globals__
         actual=(fn.__code__,gl["inspect"].__code__,gl["_clash"].__code__,

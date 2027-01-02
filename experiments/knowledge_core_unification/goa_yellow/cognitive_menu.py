@@ -32,6 +32,9 @@ from .navigation_screen import read_screened_navigation
 from .logical_orchestration import LogicalTask,orchestrate
 from .samecall_logical_reuse import orchestrate_reused
 from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
+from .shared_logical_alternatives import read_shared_logical_alternatives,SHARED_POLICIES
+from .direct_relaxed_interval import qualified_direct_interval
+from .relaxed_cover_interval import qualified_relaxed_interval
 from .navigation_clarification import AuthorizedQuestion,ClarificationBudget,clarify_navigation
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
@@ -52,7 +55,7 @@ from .relaxed_core import relaxed_core_max, verify_relaxed_core
 from .path_read import read_path
 from .navigation_read import NavigationIntent, read_navigation
 from .proofs import Query
-from .hkb_direct import HKBReadBinding, DirectBudget, direct_hkb_read
+from .hkb_direct import HKBReadBinding, DirectBudget, direct_hkb_read, _binding_current
 from .support_read import read_support
 from .obligation_read import read_obligations
 from .budget_audit import (worst_case_audit_reserve, audit_search_result, audit_hybrid_result,
@@ -162,7 +165,7 @@ class LogicalAlternativesIntent:
     policy:str='sequential'
 
     def __post_init__(self):
-        if type(self.task) is not LogicalAlternativeTask or self.policy not in POLICIES:
+        if type(self.task) is not LogicalAlternativeTask or self.policy not in (*POLICIES,*SHARED_POLICIES):
             raise ValueError('explicit selected-batch logical intent required')
 
 
@@ -419,7 +422,9 @@ class GraphIntent:
             'compatibility_interval':{'escrow_cover','incremental_partition','hybrid_three'},
             'maximal_compatibility':{'pivot','degeneracy_pivot','component'},
             'kplex_hypothesis':{'reference','pruned'},
-            'quasiclique_hypothesis':{'reference','pruned'}}
+            'quasiclique_hypothesis':{'reference','pruned'},
+            'kplex_interval':{'direct_cover','weighted_cover'},
+            'quasiclique_interval':{'direct_cover','weighted_cover'}}
         if self.purpose not in eligible or self.solver not in eligible[self.purpose]:
             raise ValueError('solver cannot implement declared epistemic intent')
         if type(self.output_limit) is not int or not 1<=self.output_limit<=32:
@@ -602,7 +607,8 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,LogicalAlternativesIntent):
         if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
             return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
-        r=read_logical_alternatives(hkb_binding,world,intent.task,navigation,budget=cap,policy=intent.policy)
+        op=read_shared_logical_alternatives if intent.policy in SHARED_POLICIES else read_logical_alternatives
+        r=op(hkb_binding,world,intent.task,navigation,budget=cap,policy=intent.policy)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work,
                                cost_scope='pooled_selected_batch_and_independent_logical_reads')
     if isinstance(intent,ClarificationIntent):
@@ -754,10 +760,13 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if cap==0:return finish('unresolved','resource_or_work_budget')
     if purpose=='compatibility_interval' and intent.solver in ('incremental_partition','hybrid_three') and (not isinstance(hkb_binding,HKBReadBinding) or build_mode not in ('exact','selected') or audit_mode!='metered'):
         return finish('refused','partition_requires_actual_binding_and_current_metered_pair_graph')
+    if purpose in ('kplex_interval','quasiclique_interval') and (type(hkb_binding) is not HKBReadBinding
+            or not _binding_current(hkb_binding) or type(world) is not hkb_binding.map_type or audit_mode!='metered'):
+        return finish('refused','relaxed_interval_requires_actual_binding_and_current_metered_audit')
     if not world.scope_versions.get(context):return finish('unresolved','absent_current_scope')
     # Full local closed view prerequisite. An incomplete extraction could hide
     # a functional hard conflict, so even relaxed search must not consume it.
-    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') else 128
+    edge_limit=512 if isinstance(intent,(SourceDiverseIntent,PropositionDiverseIntent,CardinalityIntent,MaximalTopologyIntent)) or build_mode in ('grouped','view_selected') or purpose in ('kplex_interval','quasiclique_interval') else 128
     eb=_shape(cap//3,edge_limit)
     if len(req.roles)>eb.max_roles or not eb.max_seeds:
         return finish('unresolved','insufficient_shape_budget')
@@ -768,6 +777,24 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     work=replace(work,extraction=view.cost.work_units)
     if not view.complete:return finish('unresolved','incomplete_current_view')
     vb=_shape(min(cap-work.total,cap//3+eb.max_work_units-work.extraction),edge_limit)
+    if purpose in ('kplex_interval','quasiclique_interval'):
+        if audit_mode!='metered':
+            return finish('unresolved','relaxed_interval_requires_current_independent_audit')
+        # The qualified interval owns all remaining current-view verification,
+        # graph construction, lower and upper audit accounting. Its aggregate
+        # charge is retained, no duplicate extraction/verification or grant.
+        op=qualified_direct_interval if intent.solver=='direct_cover' else qualified_relaxed_interval
+        params={'k':intent.k} if purpose=='kplex_interval' else {'numerator':intent.numerator,'denominator':intent.denominator}
+        out=op(world,view,vb,owner=owner,total_budget=cap-work.total,**params)
+        charged=work.total+out.work
+        if charged>cap:raise AssertionError('relaxed interval cap')
+        if world.version!=generation:
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','snapshot_changed',relation_work=charged)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,
+                               'relaxed_hypothesis_interval' if out.ok else 'unresolved',out.reason,
+                               out if out.ok else None,view.view_digest,relation_work=charged,
+                               independently_certified=out.independently_optimal,query_view=view,
+                               cost_scope='pooled_current_relaxed_interval_independent_audit')
     if purpose=='compatibility_interval' and intent.solver=='hybrid_three':
         out=read_hybrid_interval(hkb_binding,world,view,owner=owner,verification_budget=vb,total_budget=cap-work.total)
         work=replace(work,verification=out.verification_work,record_pair=out.pair_work,

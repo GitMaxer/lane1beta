@@ -17,10 +17,25 @@ from typing import Protocol
 
 MAX_STEPS = 32
 MAX_LANES = 64
+MAX_NATIVE_PREFLIGHT_CAPACITY = 4096
 LANE_BYTES = 64 * 4
 MAX_INT = (1 << 53) - 1
 VERIFIED = frozenset(("fact", "derived"))
 STATUSES = VERIFIED | {"hypothesis", "refused", "refusal", "unknown", "budget_exhausted"}
+
+
+def bounded_native_capacity(bank,limit=MAX_NATIVE_PREFLIGHT_CAPACITY,*,expected=None):
+    """Cheap conservative stock preflight work bound. Stock public pages
+    materializes/sorts the FULL inventory for each lookup; capacity bounds
+    that inventory under stock acquire/restore invariants. No page enumeration
+    here, no bank mutation, no claim of metered CPU/native physical work.
+    """
+    if type(limit) is not int or not 1<=limit<=MAX_NATIVE_PREFLIGHT_CAPACITY:
+        raise ValueError('bounded native preflight capacity limit required')
+    capacity=bank.capacity
+    if type(capacity) is not int or not 1<=capacity<=limit or (expected is not None and capacity!=expected):
+        raise ValueError('native bank capacity exceeds or changed preflight work cap')
+    return capacity
 
 
 def _name(x: str) -> str:

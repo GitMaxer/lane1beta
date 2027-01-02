@@ -3,7 +3,7 @@ An independent serialized producer must supply original precommit observation an
 authenticate its current association. This helper never selects or rewrites Events.
 """
 from dataclasses import dataclass
-from .goa_native import _sha
+from .goa_native import _sha,bounded_native_capacity
 from .live_cut_guard import LIVE,FIXTURE
 
 @dataclass(frozen=True,slots=True)
@@ -53,6 +53,28 @@ class AcquisitionLaneVerdict:
     @property
     def production_association_permitted(self):return False
 
+def _native_cut_pin(owner,bank,*,allow_detached_bank=False):
+    """Snapshot cheap supported stock owner attributes, no full inventory.
+    External callbacks must not race current native revision/incarnation/clock."""
+    from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
+    if type(bank) is NativeKnowledgeCore:
+        capacity=bounded_native_capacity(bank);revision=bank.revision
+        if type(revision) is not int or revision<0:raise ValueError('invalid native bank revision')
+    elif allow_detached_bank:capacity=revision=None
+    else:raise ValueError('exact stock bank required')
+    try:
+        chem=owner.chemistry;cortex=owner.moe_cortex
+        tick=chem.tick;cortex_tick=cortex.global_clock_tick
+    except AttributeError as ex:raise ValueError('exact native clock components required') from ex
+    if type(tick) is not int or type(cortex_tick) is not int or tick<0 or tick!=cortex_tick:
+        raise ValueError('native owner clocks disagree')
+    return (chem,cortex,tick,revision,capacity)
+
+def _check_native_cut_pin(owner,bank,pin,*,allow_detached_bank=False):
+    fresh=_native_cut_pin(owner,bank,allow_detached_bank=allow_detached_bank)
+    if fresh[0] is not pin[0] or fresh[1] is not pin[1] or fresh[2:]!=pin[2:]:
+        raise ValueError('native owner clock/capacity/revision changed during external source callback')
+
 def verify_selected_acquisition(*, receipt, owner, bank, page, event, authority, clock,
                                 current_epoch, current_tick, authenticate_capture,
                                 allow_fixture=False):
@@ -66,6 +88,7 @@ def verify_selected_acquisition(*, receipt, owner, bank, page, event, authority,
         type(current_epoch) is not int or type(current_tick) is not int or not callable(authenticate_capture) or
         receipt.origin not in (LIVE,FIXTURE) or (receipt.origin==FIXTURE and not allow_fixture)):
         raise ValueError('independent selected acquisition authority required')
+    native_pin=_native_cut_pin(owner,bank)
     if any(type(n) is not int or n<0 for n in (receipt.epoch,receipt.precommit_revision,receipt.page_revision,receipt.lane.tick,receipt.lane.zone,receipt.lane.tile)) or not receipt.epoch<=current_epoch or not receipt.precommit_revision<bank.revision:
         raise ValueError('acquisition cut/revision invalid')
     if owner.chemistry.tick!=current_tick or owner.moe_cortex.global_clock_tick!=current_tick:
@@ -91,6 +114,7 @@ def verify_selected_acquisition(*, receipt, owner, bank, page, event, authority,
         raise ValueError('observe-only physical input receipt required')
     if authenticate_capture(receipt,page,current_epoch,current_tick) is not True:
         raise ValueError('external original physical capture/current source association refused')
+    _check_native_cut_pin(owner,bank,native_pin)
     return AcquisitionLaneVerdict(receipt.observed_receipt,event.key,receipt.lane.record)
 
 def selected_lane_authenticator(*,read_capture,owner,bank,authority,clock,current_cut,authenticate_capture,allow_fixture=False):
@@ -98,12 +122,15 @@ def selected_lane_authenticator(*,read_capture,owner,bank,authority,clock,curren
     Original capture and current cut supplied by trusted independent producer;
     observed receipt pin must match claim. No automatic associations."""
     def authenticate(claim,page):
+        native_pin=_native_cut_pin(owner,bank)
         r=read_capture(claim,page);epoch,tick=current_cut()
+        _check_native_cut_pin(owner,bank,native_pin)
         if type(r) is not SelectedAcquisition or r.observed_receipt!=claim.observed_event_receipt:return False
         verify_selected_acquisition(receipt=r,owner=owner,bank=bank,page=page,event=claim.event,
                                     authority=authority,clock=clock,current_epoch=epoch,current_tick=tick,
                                     authenticate_capture=authenticate_capture,allow_fixture=allow_fixture)
         if current_cut()!=(epoch,tick):raise ValueError('producer cut moved while validating selected acquisition')
+        _check_native_cut_pin(owner,bank,native_pin)
         return True
     return authenticate
 

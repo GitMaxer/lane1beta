@@ -8,7 +8,7 @@ search, geometry construction, acquisition, physical run, or HKB write.
 """
 from dataclasses import dataclass
 from .nested_handoff import DAGEnvelope,DAGLeaf,DAGSource,DAGCut,NativeDAGInput,MAX_RECEIPTS
-from .goa_native import FactPin,NativeBinding,_sha
+from .goa_native import FactPin,NativeBinding,_sha,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY
 from .live_cut_guard import LIVE,FIXTURE,_int
 from .selected_acquisition_lane import SelectedAcquisition,require_selected_lane_authority,verify_association_selected_lane
 
@@ -81,16 +81,24 @@ class ExternalAssociationAdapter:
     Repeated HKB independence groups are retained with all observed rows;
     reused physical event/page/receipt across distinct leaf rows refuses.
     """
-    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False,authenticate_selected=None):
+    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,allow_fixture=False,authenticate_selected=None,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         if (not callable(read_batch) or not callable(authenticate_acquisition) or authority is None or
                 clock is None or owner is None or type(bank) is not NativeKnowledgeCore or type(allow_fixture) is not bool):
             raise ValueError('external acquisition owner and observer authority required')
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
         self._owner=owner;self._bank=bank;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
+        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity
+        self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
+    def _inventory_guard(self):
+        bounded_native_capacity(self._bank,self._capacity_limit,expected=self._capacity)
+        if self._owner.chemistry is not self._chem or self._owner.moe_cortex is not self._cortex:
+            raise ValueError('native clock incarnation changed during association')
     def _checked_batch(self,world,env):
+        self._inventory_guard()
         b=self._read()
+        self._inventory_guard()
         if (type(b) is not AssociationBatch or b.origin not in (LIVE,FIXTURE) or b.authority is not self._authority or
             b.clock is not self._clock or b.world is not world or b.owner is not self._owner or b.bank is not self._bank or
             b.snapshot!=env.snapshot or b.envelope_seal!=env.seal or b.law_digest!=env.law_digest or
@@ -120,6 +128,7 @@ class ExternalAssociationAdapter:
         # API; no copied global HKB or geometry index retained here.
         ids=set();pages=set();events=set();receipts=set();observations=set();groups={};sources=[]
         for leaf,row,item in zip(env.leaves,b.rows,inputs):
+            self._inventory_guard()
             if (type(leaf) is not DAGLeaf or type(row) is not AssociationRow or type(item) is not NativeDAGInput or
                 type(row.fact) is not FactPin or type(row.native) is not DAGSource or type(row.acquisition_event) is not Event or
                 type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or

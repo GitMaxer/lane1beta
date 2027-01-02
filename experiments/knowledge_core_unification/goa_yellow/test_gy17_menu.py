@@ -4,7 +4,6 @@ from dataclasses import replace
 import pytest
 from .benchmark_proofs_hkb import load_core
 from .hkb_direct import bind_hkb_read
-from .test_logical_alternatives import LogicalAlternativesTests as _LogicalFixture
 from .test_navigation_clarification import fixture
 from .cognitive_menu import (dispatch,LogicalReuseIntent,LogicalAlternativesIntent,
                              ClarificationIntent)
@@ -18,6 +17,7 @@ from .navigation_clarification import clarify_navigation
 def actual():
     path=os.environ.get('GOA_HKB_CORE_PATH')
     if not path:pytest.skip('actual pinned HKB required')
+    from .test_logical_alternatives import LogicalAlternativesTests as _LogicalFixture
     h=load_core(path);b=bind_hkb_read(h.read);f=_LogicalFixture()
     f.h=h;f.b=b
     return h,b,f

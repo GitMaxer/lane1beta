@@ -9,7 +9,7 @@ repeated logical occurrences are references, not extra native geometry.
 from dataclasses import dataclass
 from .recursive_handoff import RecursiveEnvelope,recursive_envelope
 from .observed_source_contract import ObservedSourceClaim,verify_observed_source
-from .goa_native import NativeBinding,native_page_geometry,MAX_LANES,MAX_STEPS
+from .goa_native import NativeBinding,native_page_geometry,MAX_LANES,MAX_STEPS,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY
 from .live_cut_guard import LIVE,FIXTURE,_int
 from .selected_acquisition_lane import SelectedAcquisition,require_selected_lane_authority,verify_association_selected_lane
 
@@ -97,7 +97,7 @@ class RecursiveSourceGuard:
     This metadata/role plan preflight never fires, schedules or qualifies
     conditional law semantics as native truth. Fixture origin stays detached.
     """
-    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,view,allow_fixture=False,authenticate_selected=None):
+    def __init__(self,*,read_batch,authenticate_acquisition,authority,clock,owner,bank,view,allow_fixture=False,authenticate_selected=None,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         from ziwago.memory.native_knowledge_coordinates import CoordinateView
         if (not callable(read_batch) or not callable(authenticate_acquisition) or authority is None or clock is None or owner is None or
@@ -105,10 +105,17 @@ class RecursiveSourceGuard:
             raise ValueError('independent current recursive source/cut authority required')
         self._read=read_batch;self._authenticate=authenticate_acquisition;self._authority=authority;self._clock=clock
         self._owner=owner;self._bank=bank;self._view=view;self._fixture=allow_fixture;self._authenticate_selected=authenticate_selected
+        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity
         self._chem=owner.chemistry;self._cortex=owner.moe_cortex;self._ticket=None;self._args=None;self._closed=False
 
+    def _inventory_guard(self):
+        bounded_native_capacity(self._bank,self._capacity_limit,expected=self._capacity)
+        if self._owner.chemistry is not self._chem or self._owner.moe_cortex is not self._cortex:
+            raise ValueError('native clock incarnation changed during recursive association')
     def _checked_batch(self,world,env):
+        self._inventory_guard()
         b=self._read()
+        self._inventory_guard()
         if (type(b) is not RecursiveAssociationBatch or b.origin not in (LIVE,FIXTURE) or b.authority is not self._authority or
             b.clock is not self._clock or b.world is not world or b.owner is not self._owner or b.bank is not self._bank or
             b.snapshot!=env.snapshot or b.catalog_pin!=env.catalog_pin or b.proof_certificate!=env.proof_certificate or
@@ -143,6 +150,7 @@ class RecursiveSourceGuard:
             raise ValueError('bounded complete distinct recursive leaf inputs required')
         ids=set();pages=set();events=set();receipts=set();observations=set();lineages=set();steps=[];groups={};context_epoch=None
         for leaf,row,item in zip(env.receipts,b.rows,inputs):
+            self._inventory_guard()
             occurs=tuple((n,i,env.nodes[n].rank) for n,i in leaf.occurrences)
             if (type(row) is not RecursiveAssociationRow or type(item) is not RecursiveNativeInput or
                 type(row.source) is not ObservedSourceClaim or type(item.binding) is not NativeBinding or
@@ -172,6 +180,7 @@ class RecursiveSourceGuard:
                 cut_tick=b.tick,authenticate=authenticate_row)
             if (leaf.fact.id in ids or v.page_key in pages or v.event_key in events or v.source.receipt_sha in receipts or v.observed_event_receipt in observations):
                 raise ValueError('physical source/Event receipt replay across distinct recursive leaves')
+            self._inventory_guard()
             s=v.source;h=self._view.validate(item.lease,owner=self._owner,bank=self._bank)
             stock=plan_role_read(self._view,item.lease,item.activation)
             page=next(p for p in self._bank.pages if p.key==v.page_key)
@@ -187,6 +196,7 @@ class RecursiveSourceGuard:
             ids.add(leaf.fact.id);pages.add(v.page_key);events.add(v.event_key);receipts.add(s.receipt_sha);observations.add(v.observed_event_receipt);lineages.add(stock.lineage);context_epoch=stock.context_epoch
             groups.setdefault(leaf.independence_group,[]).append(leaf.fact.id)
             steps.append(RecursiveSourceStep(occurs,leaf.fact,leaf.independence_group,s,v.observed_event_receipt,lanes,item.activation.zones,item.activation.weights,item.activation.energy,stock.lineage,stock.context_epoch))
+        self._inventory_guard()
         for item,step in zip(inputs,steps):
             if self._view.validate(item.lease,owner=self._owner,bank=self._bank).fingerprint!=step.source.activation_source:raise ValueError('recursive source changed during stock preflight')
         if not b.same(self._checked_batch(world,env)):raise ValueError('external recursive cut moved during stock association')

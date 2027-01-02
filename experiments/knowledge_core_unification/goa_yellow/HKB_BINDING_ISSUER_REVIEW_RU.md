@@ -1,0 +1,14 @@
+# GY18 public wrapper authority review: exact issued HKB binding
+
+Independent audit of staged GY18 GraphIntent relaxed interval, LogicalAlternativesIntent/shared policy, nested revision opaque handle.
+
+**Confirmed ordinary forged receiver bug:** HKBReadBinding is public frozen dataclass. Prior _binding_current checked code pin object identities supplied inside that same dataclass, but did not check actual issuance or source SHA. A dataclasses.replace(binding) equal-valued new object was accepted as current pinned HKB authority, and public relaxed interval omitted even source_sha256 check. Ordinary caller forgery does not require arbitrary Python code execution.
+
+Before fix, six targeted actual pinned U16 tests failed to refuse:
+1–4. direct_cover / weighted_cover GraphIntent accepted unissued equal-value binding copy AND binding copy with wrong source SHA (status relaxed_hypothesis_interval), despite claimed current actual HKB binding.
+5. shared logical alternatives accepted unissued equal-value binding copy, producing invariant_conditional_over_selected.
+6. nested revision independent initial verification accepted unissued copy, returned qualified closure handle.
+
+Minimal shared correction in hkb_direct.py: genuine bind_hkb_read performs all existing pinned source/executable validations, then registers exact returned object identity in process-local WeakValueDictionary keyed by id. _binding_current now requires exact HKBReadBinding type, correct pinned source hash and identity of genuinely issued object, then existing actual function-map-law code pins. Equal-valued copied bindings, altered source metadata and independently constructed receipts are not capabilities. Legitimate independent rebind using actual pinned upstream function is still accepted; no durable authority and no HKB data or facts stored. Weak registry holds no live object beyond caller references and drops collected binding. Current binding object plus trusted local runtime still required; not cryptographic security or protection against arbitrary Python execution/private registry tampering. Existing actual mutation check still compares live executable pin identities. No new HKB source association, geometry, native execution or external authority.
+
+Regression test_binding_issuer.py: 6 previously failing public cases now fail closed; additional copy.copy, weak lifetime and independent reissue checks. Targeted pinned actual U16 tests incl existing GY18 public menu, logical/shared alternatives, nested revision verifier and hkb_direct mutation/source checks: **43/43 passed in 0.64s**, 1 unrelated pytest warning. No physical ticks or HKB/native writes. No source/role interval math or semantic status changed for genuinely issued receiver. Nested revision opaque dependency handle remains binding identity pinned; copied authority cannot mint a new independent handle. All changes isolated scratch, no branch/runtime modifications.

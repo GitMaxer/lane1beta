@@ -12,7 +12,7 @@ from .nested_reasoning import (NestedResult,NestedBudget,ProofNode,Claim,
                                verify_nested_replay,verify_nested_witnesses)
 from .extraction import ExtractionBudget
 from .goa_native import (SnapshotPin,FactPin,NativeBinding,ObservedLane,native_page_geometry,
-                         cue_bytes,_sha,MAX_STEPS,MAX_LANES)
+                         cue_bytes,_sha,MAX_STEPS,MAX_LANES,bounded_native_capacity,MAX_NATIVE_PREFLIGHT_CAPACITY)
 from .live_cut_guard import LIVE,FIXTURE,_int
 
 MAX_RECEIPTS=min(MAX_STEPS,MAX_LANES//3)
@@ -193,7 +193,7 @@ class NestedNativeGuard:
     pause and independently acquired source mapping. No scheduler is called.
     Ticket consumed once; consumption repeats proof and stock plan checks.
     """
-    def __init__(self,*,capture_current,authority,clock,owner,bank,view,allow_fixture=False):
+    def __init__(self,*,capture_current,authority,clock,owner,bank,view,allow_fixture=False,max_bank_capacity=MAX_NATIVE_PREFLIGHT_CAPACITY):
         from ziwago.memory.native_knowledge_core import NativeKnowledgeCore
         from ziwago.memory.native_knowledge_coordinates import CoordinateView
         if (not callable(capture_current) or authority is None or clock is None or owner is None or
@@ -201,9 +201,17 @@ class NestedNativeGuard:
             raise ValueError('exact independent owner/clock/source authority required')
         self.capture=capture_current;self.authority=authority;self.clock=clock;self.owner=owner;self.bank=bank;self.view=view
         self.fixture=allow_fixture;self.ticket=None;self.args=None;self.closed=False
+        self._capacity=bounded_native_capacity(bank,max_bank_capacity);self._capacity_limit=max_bank_capacity
+        self._chem=owner.chemistry;self._cortex=owner.moe_cortex
 
+    def _inventory_guard(self):
+        bounded_native_capacity(self.bank,self._capacity_limit,expected=self._capacity)
+        if self.owner.chemistry is not self._chem or self.owner.moe_cortex is not self._cortex:
+            raise ValueError('native clock incarnation changed during DAG handoff')
     def _cut(self,world,env):
+        self._inventory_guard()
         c=self.capture()
+        self._inventory_guard()
         if (type(c) is not DAGCut or c.authority is not self.authority or c.clock is not self.clock or
             c.world is not world or c.owner is not self.owner or c.bank is not self.bank or
             c.origin not in (LIVE,FIXTURE) or c.snapshot!=env.snapshot or c.envelope_seal!=env.seal or
@@ -227,12 +235,15 @@ class NestedNativeGuard:
 
     def _preflight(self,world,result,laws,inputs,kwargs):
         from ziwago.memory.native_knowledge_coordinates import CoordinateLease,plan_role_read
+        self._inventory_guard()
         before=self.capture()
+        self._inventory_guard()
         env=resolve_envelope(world,result,laws,**kwargs);c=self._cut(world,env)
         if not c.same(before):raise ValueError('external DAG cut moved during proof qualification')
         if type(inputs) is not tuple or len(inputs)!=len(env.leaves):raise ValueError('all ordered leaf receipts require native lease')
         steps=[];used=set();used_pages=set();epoch=None
         for leaf,s,item in zip(env.leaves,c.sources,inputs):
+            self._inventory_guard()
             if (type(item) is not NativeDAGInput or type(item.binding) is not NativeBinding or type(item.lease) is not CoordinateLease or
                 (item.node,item.ordinal,item.binding.fact)!=(leaf.node,leaf.ordinal,leaf.fact) or
                 item.binding.tiles!=tuple((r,0) for r in ROLES) or item.binding.page_key in used_pages):raise ValueError('ambiguous/foreign/permuted leaf mapping')
@@ -251,6 +262,7 @@ class NestedNativeGuard:
                 if (pin.page_key,pin.kind,pin.page_revision,pin.page_sha,pin.page_event,pin.zone,pin.tile,pin.weight,pin.values64)!=(a.key,a.role,a.revision,a.page_sha,a.event,r.zone,l.index,l.weight,l.values.astype('<f4',copy=False).tobytes()) or (l.record,l.kind)!=(a.key,a.role):
                     raise ValueError('exact stock geometry differs from current source pin')
             steps.append(DAGNativeStep(leaf,s,expected,stock.lineage,stock.context_epoch,item.activation.zones,item.activation.weights,item.activation.energy,stock.interaction_indices))
+        self._inventory_guard()
         for item,step in zip(inputs,steps):
             if self.view.validate(item.lease,owner=self.owner,bank=self.bank).fingerprint!=step.source.activation_source:raise ValueError('source changed during plan')
         if not c.same(self._cut(world,env)):raise ValueError('external DAG cut changed')

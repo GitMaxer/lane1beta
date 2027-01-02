@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from .goa_native import _sha,FactPin
 from .live_cut_guard import LIVE,FIXTURE
-from .selected_acquisition_lane import SelectedAcquisition,verify_selected_acquisition
+from .selected_acquisition_lane import SelectedAcquisition,verify_selected_acquisition,_native_cut_pin,_check_native_cut_pin
 
 @dataclass(frozen=True,slots=True,eq=False)
 class SourceReservation:
@@ -91,7 +91,9 @@ class SourceCorrelationVerifier:
             raise ValueError('predeclared directed fact/group required')
         for n in (r.epoch,r.tick,r.bank_revision,c.epoch,c.native_tick):
             if type(n) is not int or n<0:raise ValueError('invalid ordering')
+        native_pin=_native_cut_pin(self.owner,self.bank)
         cut=self.current_cut()
+        _check_native_cut_pin(self.owner,self.bank,native_pin)
         if (type(cut) is not tuple or len(cut)!=3 or cut[0] is not world or
             any(type(n) is not int or n<0 for n in cut[1:]) or self.owner.chemistry.tick!=cut[2] or self.owner.moe_cortex.global_clock_tick!=cut[2]):
             raise ValueError('current exact owner/Map cut required')
@@ -120,6 +122,7 @@ class SourceCorrelationVerifier:
             raise ValueError('pre-existing identical Fact does not establish a new attributable observation')
         if self.read_reservation(r.token) is not r or self.read_commit(r.token) is not c or self.auth_res(r) is not True:
             raise ValueError('external reservation or commit ledger authority refused')
+        _check_native_cut_pin(self.owner,self.bank,native_pin)
         verify_selected_acquisition(receipt=actual,owner=self.owner,bank=self.bank,page=page,event=event,
             authority=self.authority,clock=self.clock,current_epoch=epoch,current_tick=tick,
             authenticate_capture=lambda a,p,ep,t:self.auth_capture(r,a,p,c.acquisition_token,ep,t),allow_fixture=r.origin==FIXTURE)
@@ -128,4 +131,11 @@ class SourceCorrelationVerifier:
         new=self.current_cut()
         if type(new) is not tuple or len(new)!=3 or new[0] is not world or new[1:]!=cut[1:] or self.read_reservation(r.token) is not r or self.read_commit(r.token) is not c:
             raise ValueError('external correlation changed during verification')
+        # Ledger callbacks may race a monotonic external cut advance after
+        # returning a snapshot. Re-read cut after final ledger reads. The
+        # producer must still hold its serialized/paused cut until return.
+        final_cut=self.current_cut()
+        if type(final_cut) is not tuple or len(final_cut)!=3 or final_cut[0] is not world or final_cut[1:]!=cut[1:]:
+            raise ValueError('external correlation cut changed after final ledger read')
+        _check_native_cut_pin(self.owner,self.bank,native_pin)
         return SourceCorrelation(r.token,p,actual.observed_receipt,event.key,epoch)
