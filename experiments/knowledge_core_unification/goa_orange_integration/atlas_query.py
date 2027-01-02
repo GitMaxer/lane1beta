@@ -11,6 +11,7 @@ from ..goa_orange_geometry.geometry import ContextMetric
 from ..goa_orange_geometry.learned_orientation import OrientedMetric
 from ..goa_orange_geometry.reserved_orientation import ReservedOrientation
 from .region import QueryRegion
+from .localized_metric import LocalizedMetric
 
 @dataclass(frozen=True)
 class RankedCandidate:
@@ -76,6 +77,8 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
             version,width,count,ids=metric.frame.source_version,metric.frame.basis.shape[0],len(metric.weights),metric.evidence_ids
         elif type(metric) is ReservedOrientation:
             version,width,count,ids=metric.frame.source_version,metric.frame.basis.shape[0],len(metric.base_weights),metric.seen_evidence_ids
+        elif type(metric) is LocalizedMetric:
+            version,width,count,ids=metric.source_version,metric.width,metric.anchor_count,()
         else:raise ValueError('known advisory metric required')
         if version!=transform.digest or width!=target.width or shares is None:
             raise ValueError('metric bound to current local map required')
@@ -128,7 +131,7 @@ def rank_atlas_batch(body,atlas,transform,anchors,query_anchors,*,metric=None,sh
             if metric is None:
                 distances=np.sum((local_coords-q)**2,axis=-1); effect_ids=()
             else:
-                distances=metric.squared_distance(local_coords,q,shares[row],source_version=transform.digest); effect_ids=ids
+                distances=metric.squared_distance(local_coords,q,shares[row],source_version=transform.digest); effect_ids=metric.evidence_ids_for(shares[row]) if type(metric)is LocalizedMetric else ids
             if distances.shape!=(len(local_admitted),) or not np.isfinite(distances).all() or (distances<0).any():raise ValueError('invalid metric distance')
             out=tuple(sorted((RankedCandidate(p.identity,p.anchor,p.coordinate,float(d),tuple(sorted(set(p.pins)|set(query.pins))),tuple(sorted(set(p.typed_roles)|set(query.roles))),effect_ids)for p,d in zip(local_admitted,distances)),key=lambda v:(v.squared_distance,v.anchor)))
         else:out=()
